@@ -12,6 +12,7 @@ import { useMomentPeople } from '@/hooks/useMomentPeople'
 import { STORIES_ENABLED } from '@/lib/stories'
 import CreatePactFlowModal from '@/components/create-pact-flow/CreatePactFlowModal'
 import PactFeed from '@/components/PactFeed'
+import SuggestedPacts from '@/components/home/SuggestedPacts'
 import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
 import { useAuthStore } from '@/store/auth'
 import { useUnreadNotificationCount } from '@/hooks/useNotifications'
@@ -162,6 +163,13 @@ export default function FeedPageClient() {
                 Discover
               </Link>
             </nav>
+          </div>
+        )}
+
+        {/* Suggested for you: pacts to join (claude/circlepact-suggestions-algorithm.md). Hidden on the paid filter. */}
+        {isInitialized && user && !paidOnly && (
+          <div className="max-w-md mx-auto px-4">
+            <SuggestedPacts />
           </div>
         )}
 

@@ -74,11 +74,25 @@ export function sentenceTitle(text: string, days: number): string {
   return titleCase(`${action} ${total ? 'in' : 'for'} ${length}`)
 }
 
+// Very different examples on purpose: CirclePact is for anything people want to show up for
+// (owner, 29 Nov), not only fitness.
 export const IDEAS = [
-  'run 5 km every morning for 30 days',
-  'read 20 pages every night for 21 days',
-  'post one reel a day for 30 days',
-  'save ₹500 every day for 60 days',
-  'wake up at 6 every day for 14 days',
-  'ship one thing every week for 8 weeks',
+  'write 300 words every day for 30 days',
+  'learn 10 Tamil words every day for 21 days',
+  'ship one feature every week for 8 weeks',
+  'keep my phone away after 10 pm for 14 days',
+  'save ₹100 every day for 60 days',
+  'practise guitar every evening for 30 days',
+]
+
+/** Placeholder lines that rotate in the "I will…" box. */
+export const PLACEHOLDERS = [
+  'finish my thesis chapter',
+  'learn Tamil every day',
+  'ship my app in 30 days',
+  'no phone after 10 pm',
+  'save ₹100 a day',
+  'cook for Amma on Sundays',
+  'practise guitar daily',
+  'run 5 km every morning',
 ]
