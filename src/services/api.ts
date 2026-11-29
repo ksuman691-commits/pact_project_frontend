@@ -584,6 +584,30 @@ export const pactService = {
   personalized: (skip = 0, limit = 20) => api.get('/api/pacts/feed/personalized', { params: { skip, limit } }),
 };
 
+/** One suggested pact with its "why" line (backend services/suggestions.py). */
+export type SuggestedPact = { pact: any; reason: string; reason_kind: 'people' | 'topic' | 'timing' | 'new' | 'popular' | string };
+
+/** Pact suggestions, topics and the viewer's own goal. Only Everyone pacts reach people
+ * who don't follow the creator; the server enforces it (rule zero). */
+export const suggestionService = {
+  list: async (surface: 'home' | 'similar' = 'home', options: { pactId?: number; limit?: number } = {}) => {
+    const response = await api.get('/api/suggestions', { params: { surface, pact_id: options.pactId, limit: options.limit ?? 8 } });
+    const items = (response.data?.items || []) as SuggestedPact[];
+    return items.map((item) => ({ ...item, pact: mapPact(item.pact) }));
+  },
+  /** open | send (shared out of the app) | hide ("Not for me"). Never throws. */
+  event: (pactId: number, type: 'open' | 'send' | 'hide') =>
+    api.post('/api/suggestions/events', { pact_id: pactId, type }).catch(() => undefined),
+  topicPacts: async (topic: string, limit = 20) => {
+    const response = await api.get(`/api/topics/${encodeURIComponent(topic)}/pacts`, { params: { limit } });
+    return { topic: String(response.data?.topic || topic), total: Number(response.data?.total || 0), items: ((response.data?.items || []) as any[]).map(mapPact) };
+  },
+  setTopics: (pactId: number, topics: string[]) => api.put(`/api/pacts/${pactId}/topics`, { topics }),
+  getProfile: async () => (await api.get('/api/me/suggestions-profile')).data as { show_up_goal: string | null; personalised_suggestions: boolean },
+  saveProfile: async (body: { show_up_goal: string | null; personalised_suggestions: boolean }) =>
+    (await api.put('/api/me/suggestions-profile', body)).data as { show_up_goal: string | null; personalised_suggestions: boolean },
+};
+
 // Cheers (photo-only encouragement posts from non-creator members)
 // Pact Join Requests (NEW)
 export const joinRequestService = {

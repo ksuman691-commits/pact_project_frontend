@@ -18,7 +18,9 @@ import { useUser } from '@/hooks/useUserQueries'
 import Avatar from '@/components/Avatar'
 import { useAuthStore } from '@/store/auth'
 import { createStory, putStoryVideo, requestStoryUploadUrl } from '@/lib/api/stories'
-import { IDEAS, parseSentence, typedTitle, type Frequency } from '@/lib/pactSentence'
+import { IDEAS, PLACEHOLDERS, parseSentence, typedTitle, type Frequency } from '@/lib/pactSentence'
+import { suggestionService } from '@/services/api'
+import { suggestTopicsFrom, cleanTopic } from '@/lib/topics'
 import { STORY_MAX_SECONDS } from '@/lib/stories'
 import PactLiveBeat from '@/components/celebrations/PactLiveBeat'
 import FlowHero, { FlowFooter } from '@/components/flow/FlowHero'
@@ -109,6 +111,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const [locked, setLocked] = useState(false)
   const [watchPrice, setWatchPrice] = useState<number | null>(null)
   const [created, setCreated] = useState<{ id: number; title: string; days: number } | null>(null)
+  // Up to 3 topics in the creator's own words; people find each other by topic (Everyone pacts only).
+  const [topics, setTopics] = useState<string[]>([])
+  const [topicDraft, setTopicDraft] = useState('')
+  const [placeholderIndex, setPlaceholderIndex] = useState(0)
   // The full-screen "your pact is live" moment plays once, then the share screen is there underneath.
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -121,6 +127,19 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   useEffect(() => {
     if (step === 'say') window.setTimeout(() => inputRef.current?.focus(), 250)
   }, [step])
+
+  useEffect(() => {
+    if (step !== 'say' || text) return
+    const timer = window.setInterval(() => setPlaceholderIndex((i) => (i + 1) % PLACEHOLDERS.length), 2600)
+    return () => window.clearInterval(timer)
+  }, [step, text])
+
+  const addTopic = (raw: string) => {
+    const topic = cleanTopic(raw)
+    setTopicDraft('')
+    if (!topic) return
+    setTopics((prev) => (prev.includes(topic) || prev.length >= 3 ? prev : [...prev, topic]))
+  }
 
   const parsed = parseSentence(text)
   const days = pickedDays ?? parsed.days ?? 30
@@ -163,6 +182,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       proof_submission_frequency: frequency === 'Every week' ? 'weekly' : 'daily',
       is_milestone: false,
       sprint: sprint && audience === 'circle',
+      topics: [...topics, ...(cleanTopic(topicDraft) ? [cleanTopic(topicDraft) as string] : [])].slice(0, 3),
     }
     setPosting('Starting your pact…')
     let pactId: number
@@ -200,6 +220,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       queryClient.invalidateQueries({ queryKey: ['circles'] }),
       queryClient.invalidateQueries({ queryKey: ['feed'] }),
     ])
+    if (first) {
+      // Their answer to "What do you want to show up for?" shapes their suggestions. Private.
+      void suggestionService.saveProfile({ show_up_goal: cleanText.slice(0, 160), personalised_suggestions: true }).catch(() => undefined)
+    }
     setCreated({ id: pactId, title, days })
     setPosting(null)
     setStep('live')
@@ -317,15 +341,15 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               </p>
             )}
             <label className="block">
-              <span className="block text-[26px] font-bold leading-[1.1] tracking-[-0.03em]">Say it out loud</span>
-              <span className="mt-1.5 block text-[14.5px]" style={{ color: MUTED }}>Finish the sentence. Your circle will hold you to it.</span>
+              <span className="block text-[26px] font-bold leading-[1.1] tracking-[-0.03em]">{first ? 'What do you want to show up for?' : 'Say it out loud'}</span>
+              <span className="mt-1.5 block text-[14.5px]" style={{ color: MUTED }}>{first ? 'Anything at all, in your own words. Your people will hold you to it.' : 'Finish the sentence. Your circle will hold you to it.'}</span>
               <span className="mt-4 flex items-center gap-2 rounded-[18px] bg-[var(--card)] px-4 shadow-[inset_0_0_0_1.5px_#DCD3C1] focus-within:shadow-[inset_0_0_0_2px_#1F3A93]">
                 <span className="text-[20px] font-bold" style={{ color: NAVY }}>I will</span>
                 <input
                   ref={inputRef}
                   value={text}
                   onChange={(e) => setText(e.target.value.slice(0, 120))}
-                  placeholder="run 5 km every morning"
+                  placeholder={PLACEHOLDERS[placeholderIndex]}
                   enterKeyHint="next"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && ready) setStep('who')
@@ -437,6 +461,54 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                   </button>
                 )
               })}
+            </div>
+
+            {/* Topics: optional, in their own words. */}
+            <div className="mt-4 rounded-[18px] p-3.5" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
+              <label htmlFor="pact-topic" className="block text-[16px] font-bold">Topics <span className="text-[13px] font-semibold" style={{ color: MUTED }}>· optional, up to 3</span></label>
+              <span className="mt-px block text-[13px] leading-snug" style={{ color: MUTED }}>
+                {audience === 'public' ? 'People doing the same thing find your pact by these.' : 'Only people who can see this pact see its topics.'}
+              </span>
+              {topics.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {topics.map((t) => (
+                    <button key={t} type="button" onClick={() => setTopics((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                      #{t} <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {topics.length < 3 && (
+                <>
+                  <div className="mt-2.5 flex items-center gap-2 rounded-full bg-white px-3.5" style={{ boxShadow: `inset 0 0 0 1px ${LINE}` }}>
+                    <span className="text-[16px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
+                    <input
+                      id="pact-topic"
+                      value={topicDraft}
+                      onChange={(e) => setTopicDraft(e.target.value.slice(0, 32))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
+                          e.preventDefault()
+                          addTopic(topicDraft)
+                        }
+                      }}
+                      onBlur={() => topicDraft && addTopic(topicDraft)}
+                      placeholder="learntamil, thesis, buildinpublic"
+                      enterKeyHint="done"
+                      className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8A8578]"
+                    />
+                  </div>
+                  {suggestTopicsFrom(title).filter((t) => !topics.includes(t)).length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {suggestTopicsFrom(title).filter((t) => !topics.includes(t)).slice(0, 4).map((t) => (
+                        <button key={t} type="button" onClick={() => addTopic(t)} className="flex h-9 items-center rounded-full px-3 text-[13px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
+                          + #{t}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
             {/* Paid moments: one row until you want it. */}

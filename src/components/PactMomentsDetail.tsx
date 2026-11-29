@@ -3,6 +3,7 @@
 import Avatar from '@/components/Avatar'
 import { daysSinceEnded, endedLabel, endedOnDate } from '@/lib/pactEnded'
 import Image from 'next/image'
+import Link from 'next/link'
 import AutoPlayVideo from '@/components/media/AutoPlayVideo'
 import { cleanTitle } from '@/lib/titleCase'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -11,7 +12,7 @@ import toast from 'react-hot-toast'
 import LockedMedia from '@/components/private/LockedMedia'
 import WatchersSheet from '@/components/private/WatchersSheet'
 import { useWatchers } from '@/hooks/usePactAccess'
-import { joinRequestService } from '@/services/api'
+import { joinRequestService, suggestionService } from '@/services/api'
 import LikeButton from '@/components/LikeButton'
 import TipButton from '@/components/tips/TipButton'
 import { useMyTipSettings } from '@/hooks/useTips'
@@ -339,6 +340,8 @@ export default function PactMomentsDetail({
     try {
       if (navigator.share) {
         await navigator.share({ title, text: message, url })
+        // A send: the strongest signal for suggestions (only counts if it was suggested to them).
+        if (pact?.id != null) void suggestionService.event(Number(pact.id), 'send')
         return
       }
     } catch (error: any) {
@@ -346,6 +349,7 @@ export default function PactMomentsDetail({
     }
     try {
       await navigator.clipboard.writeText(`${message} ${url}`)
+      if (pact?.id != null) void suggestionService.event(Number(pact.id), 'send')
       toast.success('Invite copied. Paste it anywhere.')
     } catch {
       toast.error('Could not copy the link')
@@ -676,6 +680,20 @@ export default function PactMomentsDetail({
           <h1 className="mt-0.5 line-clamp-2 font-sans text-[19px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
             {cleanTitle(pact?.title)}
           </h1>
+          {Array.isArray(pact?.topics) && pact.topics.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+              {(pact.topics as string[]).map((t) =>
+                // Topic pages list Everyone pacts only, so only public pacts link there.
+                pact?.visibility === 'public' ? (
+                  <Link key={t} href={`/topics/${encodeURIComponent(t)}`} className="flex min-h-8 items-center text-[13.5px] font-bold text-[var(--navy)]">
+                    #{t}
+                  </Link>
+                ) : (
+                  <span key={t} className="flex min-h-8 items-center text-[13.5px] font-bold text-[var(--muted)]">#{t}</span>
+                ),
+              )}
+            </div>
+          )}
         </div>
 
     </>
