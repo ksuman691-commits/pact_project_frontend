@@ -95,8 +95,10 @@ export async function reactToStory(storyId: number, emoji: string) {
   await api.post(`/api/stories/${storyId}/react`, { emoji })
 }
 
-export async function replyToStory(storyId: number, text: string) {
-  await api.post(`/api/stories/${storyId}/reply`, { text })
+/** in_chat: it went into the pact's chat (you're in a Followers or Circle pact); otherwise only the poster sees it. */
+export async function replyToStory(storyId: number, text: string): Promise<{ in_chat: boolean }> {
+  const response = await api.post(`/api/stories/${storyId}/reply`, { text })
+  return { in_chat: Boolean(response.data?.in_chat) }
 }
 
 /** Only the author of a moment may call this; anyone else gets a 404. */

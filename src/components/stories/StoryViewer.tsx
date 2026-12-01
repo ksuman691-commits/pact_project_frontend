@@ -39,6 +39,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   const { remove: removeMoment, deleting } = useDeleteMoment()
   const [composing, setComposing] = useState(false)
   const [replyText, setReplyText] = useState('')
+  const [sentToChat, setSentToChat] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const [sendError, setSendError] = useState(false)
   // Fill the screen like Instagram; a landscape photo or video is shown whole instead of cropped.
@@ -179,8 +180,9 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
     if (!story || !text) return
     setSendError(false)
     try {
-      await replyToStory(story.id, text)
+      const result = await replyToStory(story.id, text)
       setReplyText('')
+      setSentToChat(result.in_chat)
       setSent('✓')
       setComposing(false)
     } catch {
@@ -367,7 +369,17 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               </div>
             )}
           </div>
-          {sent === '✓' && <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>Reply sent</div>}
+          {sent === '✓' ? (
+            <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              {sentToChat ? 'Sent to the pact chat' : `Reply sent. Only ${(story.name || 'they').split(' ')[0]} sees it.`}
+            </div>
+          ) : (
+            story.pact_visibility === 'public' && (
+              <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                Only {(story.name || 'they').split(' ')[0]} sees your reply.
+              </div>
+            )
+          )}
         </div>
       )}
 

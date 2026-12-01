@@ -4,6 +4,7 @@ import Avatar from '@/components/Avatar'
 import { daysSinceEnded, endedLabel, endedOnDate } from '@/lib/pactEnded'
 import Image from 'next/image'
 import Link from 'next/link'
+import PactChatButton from '@/components/chat/PactChatButton'
 import AutoPlayVideo from '@/components/media/AutoPlayVideo'
 import { cleanTitle } from '@/lib/titleCase'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -572,7 +573,12 @@ export default function PactMomentsDetail({
               <X className="size-5" />
             </button>
           ) : (
-            pact?.id != null && (isCreatorView || isParticipant) && <span className="ml-auto"><PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark /></span>
+            pact?.id != null && (
+              <span className="ml-auto flex items-center gap-1.5">
+                <PactChatButton pactId={Number(pact.id)} onDark />
+                {(isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark />}
+              </span>
+            )
           )}
         </div>
       </div>
@@ -675,6 +681,7 @@ export default function PactMomentsDetail({
             {!isCreatorView && !(!presentationEnded && !lockedForMe && (hasMoments || isParticipant)) && (
               <TipButton creatorId={creatorId} creatorName={creatorName} creatorAvatarUrl={pact?.creator_avatar_url} context={pact?.title} pactId={Number(pact?.id)} tipsEnabled={typeof pact?.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined} locked={Boolean(pact?.media_locked)} className="ml-auto !h-8 !px-3 !text-[13px]" />
             )}
+            {pact?.id != null && <PactChatButton pactId={Number(pact.id)} />}
             {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} />}
           </div>
           <h1 className="mt-0.5 line-clamp-2 font-sans text-[19px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">

@@ -608,6 +608,84 @@ export const suggestionService = {
     (await api.put('/api/me/suggestions-profile', body)).data as { show_up_goal: string | null; personalised_suggestions: boolean },
 };
 
+/** Pact chat (members' room in Followers and Circle pacts; watchers' room in paid pacts). Never public. */
+export type ChatRoom = 'members' | 'watchers'
+export type ChatMessage = {
+  id: number
+  room: ChatRoom
+  kind: 'text' | 'question' | 'moment'
+  user: { id: number | null; name: string; username: string | null; avatar_url: string | null }
+  is_mine: boolean
+  is_creator: boolean
+  body: string
+  state: 'ok' | 'deleted' | 'removed' | 'hidden'
+  created_at: string
+  day_number: number
+  reply_to: { id: number; name: string; body: string } | null
+  story_id: number | null
+  pinned: boolean
+  answered: boolean
+  reactions: { emoji: string; count: number; mine: boolean }[]
+}
+export type ChatPage = {
+  pact: { id: number; title: string; creator_id: number; duration_days: number | null; start_date: string | null; visibility: string; rooms: ChatRoom[] }
+  room: ChatRoom
+  is_creator: boolean
+  closed: boolean
+  can_post: boolean
+  post_hint: string | null
+  watchers_mode: 'creator' | 'questions' | 'everyone' | null
+  slow_mode: boolean
+  people: number
+  muted: boolean
+  last_read_id: number
+  pinned: ChatMessage | null
+  has_more: boolean
+  messages: ChatMessage[]
+}
+export type ChatSummary = {
+  pact_id: number
+  room: ChatRoom
+  title: string
+  visibility: string
+  is_creator: boolean
+  closed: boolean
+  muted: boolean
+  people: number
+  last: string | null
+  last_at: string | null
+  unread: number
+  duration_days: number | null
+  start_date: string | null
+}
+export type ChatPerson = { id: number; name: string; username: string | null; avatar_url: string | null; is_creator: boolean; removed: boolean; in_pact: boolean }
+
+export const chatService = {
+  get: async (pactId: number, room: ChatRoom, beforeId?: number) =>
+    (await api.get(`/api/pacts/${pactId}/chat`, { params: { room, before_id: beforeId } })).data as ChatPage,
+  send: async (pactId: number, body: { room: ChatRoom; body: string; kind?: 'text' | 'question'; reply_to_id?: number | null }) =>
+    (await api.post(`/api/pacts/${pactId}/chat/messages`, body)).data as ChatMessage,
+  react: async (messageId: number, emoji: string | null) => (await api.post(`/api/chat/messages/${messageId}/react`, { emoji })).data as ChatMessage,
+  remove: (messageId: number) => api.delete(`/api/chat/messages/${messageId}`),
+  report: (messageId: number, reason: string) => api.post(`/api/chat/messages/${messageId}/report`, { reason }),
+  pin: (messageId: number, pinned: boolean) => api.post(`/api/chat/messages/${messageId}/pin`, null, { params: { pinned } }),
+  read: (pactId: number, room: ChatRoom, lastId: number) => api.post(`/api/pacts/${pactId}/chat/read`, { room, last_id: lastId }).catch(() => undefined),
+  mute: (pactId: number, room: ChatRoom, muted: boolean) => api.put(`/api/pacts/${pactId}/chat/mute`, { room, muted }),
+  people: async (pactId: number, room: ChatRoom) => ((await api.get(`/api/pacts/${pactId}/chat/people`, { params: { room } })).data?.people || []) as ChatPerson[],
+  removePerson: (pactId: number, room: ChatRoom, userId: number) => api.post(`/api/pacts/${pactId}/chat/people/${userId}/remove`, null, { params: { room } }),
+  restorePerson: (pactId: number, room: ChatRoom, userId: number) => api.post(`/api/pacts/${pactId}/chat/people/${userId}/restore`, null, { params: { room } }),
+  settings: (pactId: number, body: { watchers_mode: 'creator' | 'questions' | 'everyone'; slow_mode: boolean }) => api.put(`/api/pacts/${pactId}/chat/settings`, body),
+  mine: async () => ((await api.get('/api/me/chats')).data?.chats || []) as ChatSummary[],
+  /** Remove from pact: not a quit for them, they can't rejoin, and they leave its chat. */
+  removeFromPact: (pactId: number, userId: number) => api.post(`/api/pacts/${pactId}/members/${userId}/remove`),
+}
+
+export const blockService = {
+  block: (userId: number) => api.post(`/api/users/${userId}/block`),
+  unblock: (userId: number) => api.delete(`/api/users/${userId}/block`),
+  list: async () => ((await api.get('/api/me/blocks')).data?.blocked || []) as { id: number; name: string; username: string | null; avatar_url: string | null; blocked_at: string }[],
+}
+
 // Cheers (photo-only encouragement posts from non-creator members)
 // Pact Join Requests (NEW)
 export const joinRequestService = {

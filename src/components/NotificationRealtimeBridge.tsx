@@ -69,6 +69,11 @@ export default function NotificationRealtimeBridge() {
             // Refresh the dares on screen so a proof shows up without leaving and coming back.
             queryClient.invalidateQueries({ queryKey: queryKeys.dares.all });
           }
+          if (parsed.chat && typeof parsed.chat === 'object') {
+            // A new pact chat message: the open chat and the unread counts.
+            queryClient.invalidateQueries({ queryKey: ['pact-chat', Number(parsed.chat.pact_id), parsed.chat.room] });
+            queryClient.invalidateQueries({ queryKey: ['my-chats'] });
+          }
           if (parsed.moment && typeof parsed.moment === 'object') {
             // Every moments list (Home row, See All, pact rings) and the circles' "posted today" counts.
             queryClient.invalidateQueries({ queryKey: ['stories'] });

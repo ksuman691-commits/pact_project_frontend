@@ -19,7 +19,8 @@ import SegmentTabs from '@/components/profile/SegmentTabs';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import TipButton from '@/components/tips/TipButton';
 import { useAuthStore } from '@/store/auth';
-import { followService, userService } from '@/services/api';
+import { blockService, followService, userService } from '@/services/api';
+import ConfirmModal from '@/components/ConfirmModal';
 import {
   useAcceptFollow,
   useFollowers,
@@ -56,6 +57,7 @@ export default function PublicProfilePage() {
   const [tab, setTab] = useState<Tab>('active');
   const [peopleSheet, setPeopleSheet] = useState<'followers' | 'following' | null>(null);
   const [showAddToCircle, setShowAddToCircle] = useState(false);
+  const [confirmBlock, setConfirmBlock] = useState(false)
   const [daring, setDaring] = useState(false);
   const daresPaused = usePaused('dares');
 
@@ -255,6 +257,9 @@ export default function PublicProfilePage() {
                   Decline follow request
                 </button>
               )}
+              <button type="button" onClick={() => setConfirmBlock(true)} className="h-10 self-center px-3 text-[13px] font-bold text-[#B42318]">
+                Block {firstName}
+              </button>
               {supporters && supporters.count > 0 && (
                 <div className="flex items-center gap-2.5 px-1">
                   <span className="flex shrink-0">
@@ -345,6 +350,24 @@ export default function PublicProfilePage() {
       <PeopleSheet open={peopleSheet === 'followers'} title="Followers" people={followers} emptyText={`No one follows ${firstName} yet.`} onClose={() => setPeopleSheet(null)} />
       <CreateDareModal isOpen={daring} onClose={() => setDaring(false)} recipientId={profileUser.id} />
       <PeopleSheet open={peopleSheet === 'following'} title="Following" people={following} emptyText={`${firstName} isn't following anyone yet.`} onClose={() => setPeopleSheet(null)} />
+      <ConfirmModal
+        isOpen={confirmBlock}
+        onClose={() => setConfirmBlock(false)}
+        onConfirm={async () => {
+          try {
+            await blockService.block(Number(profileUser.id))
+            toast.success(`${firstName} is blocked`)
+            setConfirmBlock(false)
+            router.push('/feed')
+          } catch {
+            toast.error("Couldn't block. Try again.")
+          }
+        }}
+        title={`Block ${firstName}?`}
+        description="They won't be told. You won't see each other's moments, comments, replies or chat messages, and you stop following each other. They can't follow you, dare you, invite you or join your pacts. Unblock any time in Edit profile."
+        confirmLabel="Block"
+        destructive
+      />
       <AddToCircleSheet isOpen={showAddToCircle} onClose={() => setShowAddToCircle(false)} targetUserId={profileUser.id} targetName={name} />
     </main>
   );
