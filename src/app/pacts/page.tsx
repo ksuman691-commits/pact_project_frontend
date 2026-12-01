@@ -13,6 +13,8 @@ import CpScorePopover from '@/components/profile/CpScorePopover'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { Suspense, useEffect, useMemo, useState } from 'react'
+import ChatsList from '@/components/chat/ChatsList'
+import { useMyChats } from '@/hooks/usePactChat'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Camera, Check, Eye, Megaphone, Plus, Search } from 'lucide-react'
@@ -29,7 +31,7 @@ import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
 
 // All = Watching + Active + Ended. Watching is pacts the viewer paid to watch and
 // the creator accepted (plus open asks); once one ends it moves to Ended.
-const filters = ['All', 'Active', 'Watching', 'Ended'] as const
+const filters = ['All', 'Active', 'Watching', 'Ended', 'Chats'] as const
 
 // useSearchParams() requires a Suspense boundary or `next build` fails.
 export default function PactsPage() {
@@ -95,6 +97,8 @@ function PactsPageInner() {
   const [search, setSearch] = useState('')
   const [pactLimit, setPactLimit] = useState(30)
   const [scoreOpen, setScoreOpen] = useState(false)
+  const chatsQuery = useMyChats()
+  const chatsUnread = (chatsQuery.data || []).reduce((sum, c) => sum + (c.closed ? 0 : c.unread), 0)
 
   // /pacts?filter=Active seeds the tab on mount (stat card deep link).
   useEffect(() => {
@@ -194,6 +198,7 @@ function PactsPageInner() {
     Active: pacts.filter((p) => isActive(p) && p.is_joined_by_me !== false).length,
     Watching: watchingAll.filter(isActive).length,
     Ended: pacts.filter((p) => !isActive(p)).length + watchingAll.filter((p) => !isActive(p)).length,
+    Chats: chatsUnread,
   }
   const countAll = counts.Active + counts.Watching + counts.Ended
   const watchingHasNew = watchingAll.some((p) => isActive(p) && Number(p.watch?.new_moments ?? 0) > 0)
@@ -400,12 +405,18 @@ function PactsPageInner() {
               >
                 {item === 'Watching' && watchingHasNew && <span className={`size-[7px] rounded-full ${selected ? 'bg-white' : 'bg-[var(--navy)]'}`} aria-label="New moments" />}
                 {item}
-                {query.isSuccess && <span className={selected ? 'opacity-75' : 'text-[var(--muted)]'}>{count}</span>}
+                {item === 'Chats'
+                  ? count > 0 && <span className={`rounded-full px-1.5 text-[11.5px] ${selected ? 'bg-white/25' : 'bg-[#E5363B] text-white'}`}>{count}</span>
+                  : query.isSuccess && <span className={selected ? 'opacity-75' : 'text-[var(--muted)]'}>{count}</span>}
               </button>
             )
           })}
         </nav>
 
+        {filter === 'Chats' ? (
+          <ChatsList />
+        ) : (
+        <>
         {query.isError && (
           <div className="flex flex-col items-start gap-3 px-6 py-8 text-[14px] text-[var(--muted)]">
             <p>We couldn&apos;t load your pacts.</p>
@@ -563,6 +574,8 @@ function PactsPageInner() {
               </button>
             )}
           </div>
+        )}
+        </>
         )}
       </div>
       {STORIES_ENABLED && capturePact && (

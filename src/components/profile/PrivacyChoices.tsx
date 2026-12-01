@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import api, { suggestionService } from '@/services/api';
+import api, { blockService, suggestionService } from '@/services/api';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
@@ -89,6 +89,7 @@ export default function PrivacyChoices() {
         Details in our <Link href="/privacy" className="font-semibold underline">Privacy Policy</Link>.
       </p>
       <SuggestionChoices />
+      <BlockedPeople />
     </section>
   );
 }
@@ -158,6 +159,44 @@ function SuggestionChoices() {
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+
+/** Edit profile → Blocked people: unblock any time. */
+function BlockedPeople() {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ['me', 'blocks'], queryFn: () => blockService.list() });
+  const unblock = useMutation({
+    mutationFn: (id: number) => blockService.unblock(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['me', 'blocks'] });
+      toast.success('Unblocked');
+    },
+    onError: () => toast.error('Could not unblock. Try again.'),
+  });
+  const people = data || [];
+  return (
+    <div className="mt-6">
+      <h2 className="mb-2 px-1 text-[13px] font-bold uppercase tracking-wide" style={{ color: MUTED }}>Blocked people</h2>
+      <div className="overflow-hidden rounded-[18px]" style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}>
+        {people.length === 0 ? (
+          <p className="px-4 py-3.5 text-[13.5px]" style={{ color: MUTED }}>Nobody. Block someone from their profile or from a chat message.</p>
+        ) : (
+          people.map((p, i) => (
+            <div key={p.id} className="flex min-h-[56px] items-center gap-3 px-4" style={i ? { borderTop: `1px solid ${LINE}` } : undefined}>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{p.name}</span>
+                {p.username && <span className="block text-[12.5px]" style={{ color: MUTED }}>@{p.username}</span>}
+              </span>
+              <button type="button" disabled={unblock.isPending} onClick={() => unblock.mutate(p.id)} className="h-9 rounded-full px-3.5 text-[13px] font-bold disabled:opacity-60" style={{ border: `1px solid ${LINE}`, color: INK }}>
+                Unblock
+              </button>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
