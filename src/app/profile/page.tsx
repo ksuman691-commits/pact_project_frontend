@@ -23,9 +23,9 @@ import FeedPactCard from '@/components/FeedPactCard';
 import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
 import SegmentTabs from '@/components/profile/SegmentTabs';
 import PeopleSheet from '@/components/profile/PeopleSheet';
+import { dayNotePromptFor } from '@/lib/pactStory';
 import TipsEntryCard from '@/components/tips/TipsEntryCard';
 import RequestsEntryCard from '@/components/requests/RequestsEntryCard';
-import { dayNotePromptFor } from '@/lib/pactStory';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
