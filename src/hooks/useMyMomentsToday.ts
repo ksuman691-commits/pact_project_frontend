@@ -24,5 +24,6 @@ export function useMyMomentsToday(circles: CircleLike[], viewerId?: number | nul
     ;[...(myPactStories ?? []), ...mine].forEach((s) => byId.set(s.id, s))
     return Array.from(byId.values()).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
   }, [myPactStories, mine])
-  return { myStories, postedToday: myStories.length > 0 }
+  // A Wrapped picture shows on the ring but isn't a check-in.
+  return { myStories, postedToday: myStories.some((s) => s.kind !== 'wrapped') }
 }
