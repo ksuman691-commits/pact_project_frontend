@@ -589,6 +589,38 @@ export type SuggestedPact = { pact: any; reason: string; reason_kind: 'people' |
 
 /** Pact suggestions, topics and the viewer's own goal. Only Everyone pacts reach people
  * who don't follow the creator; the server enforces it (rule zero). */
+export interface OccasionStarter {
+  id: number;
+  title: string;
+  prompt: string;
+  examples: string[];
+  topic: string;
+  opens_on: string;
+  closes_on: string;
+  /** yyyy-mm-dd; never in the past (the server moves it to today). */
+  pact_start: string | null;
+  pact_days: number | null;
+}
+
+export interface ShowedUp {
+  day: number;
+  total_days: number | null;
+  people: number;
+  today: number;
+  /** People who posted on each day so far, Day 1 first. */
+  days: number[];
+}
+
+/** Occasion starters (New pact) and shared day counts on Everyone pacts. */
+export const occasionService = {
+  current: async () => (await api.get('/api/occasions/current')).data as OccasionStarter[],
+  showedUp: async (pactId: number) => (await api.get(`/api/pacts/${pactId}/showed-up`)).data as ShowedUp,
+};
+
+export const circleDigestService = {
+  set: async (circleId: number, on: boolean) => (await api.post(`/api/circles/${circleId}/weekly-digest`, { on })).data as { on: boolean },
+};
+
 export const suggestionService = {
   list: async (surface: 'home' | 'similar' = 'home', options: { pactId?: number; limit?: number } = {}) => {
     const response = await api.get('/api/suggestions', { params: { surface, pact_id: options.pactId, limit: options.limit ?? 8 } });

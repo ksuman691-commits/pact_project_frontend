@@ -27,6 +27,8 @@ interface CircleLike {
   id: number
   name: string
   stories_today_count?: number | null
+  /** Big circles: rings only from people you follow (they come in through the following list). */
+  is_big?: boolean | null
 }
 
 /** The most bubbles the Home row shows. Everyone else is one tap away in See All. */
@@ -49,7 +51,7 @@ export function isLive(person: Pick<MomentPerson, 'latestAt'>, now: number) {
  * today are queried, and those queries share their cache with the circle viewer.
  */
 export function useMomentPeople(circles: CircleLike[], viewerId?: number | null) {
-  const active = useMemo(() => circles.filter((c) => (c.stories_today_count ?? 0) > 0), [circles])
+  const active = useMemo(() => circles.filter((c) => (c.stories_today_count ?? 0) > 0 && !c.is_big), [circles])
 
   const pactQueries = useQueries({
     queries: active.map((circle) => ({

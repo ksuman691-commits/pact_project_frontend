@@ -14,6 +14,7 @@ export interface MomentsCircle {
   photo_url?: string | null
   stories_today_count?: number | null
   has_unseen_story?: boolean | null
+  is_big?: boolean | null
 }
 
 const GREEN = '#22C55E'

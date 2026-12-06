@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Camera, ChevronRight, Globe, Heart, Lock, Plus, Search, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
@@ -19,7 +19,7 @@ import Avatar from '@/components/Avatar'
 import { useAuthStore } from '@/store/auth'
 import { createStory, putStoryVideo, requestStoryUploadUrl } from '@/lib/api/stories'
 import { IDEAS, PLACEHOLDERS, parseSentence, typedTitle, type Frequency } from '@/lib/pactSentence'
-import { suggestionService } from '@/services/api'
+import { occasionService, suggestionService, type OccasionStarter } from '@/services/api'
 import { suggestTopicsFrom, cleanTopic } from '@/lib/topics'
 import { STORY_MAX_SECONDS } from '@/lib/stories'
 import PactLiveBeat from '@/components/celebrations/PactLiveBeat'
@@ -115,6 +115,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const [topics, setTopics] = useState<string[]>([])
   const [topicDraft, setTopicDraft] = useState('')
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
+  // An occasion starter ("What will you show up for in January?"): its dates and topic, the pact is theirs.
+  const [occasion, setOccasion] = useState<OccasionStarter | null>(null)
+  const occasions = useQuery({ queryKey: ['occasions', 'current'], queryFn: occasionService.current, enabled: !sprint, staleTime: 30 * 60 * 1000, retry: 1 })
+  const starter = occasions.data?.[0] ?? null
   // The full-screen "your pact is live" moment plays once, then the share screen is there underneath.
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -139,6 +143,15 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     setTopicDraft('')
     if (!topic) return
     setTopics((prev) => (prev.includes(topic) || prev.length >= 3 ? prev : [...prev, topic]))
+  }
+
+  const startsLater = Boolean(occasion?.pact_start && occasion.pact_start > localToday())
+  const startLabel = occasion?.pact_start ? new Date(`${occasion.pact_start}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : null
+  const pickStarter = (o: OccasionStarter, example?: string) => {
+    setOccasion(o)
+    if (o.pact_days) setPickedDays(o.pact_days)
+    if (example) setText(example.charAt(0).toLowerCase() + example.slice(1))
+    else window.setTimeout(() => inputRef.current?.focus(), 50)
   }
 
   const parsed = parseSentence(text)
@@ -176,13 +189,13 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       visibility: audience === 'circle' ? 'circle_only' : audience === 'followers' ? 'private' : 'public',
       media_locked: locked,
       watch_price: locked ? watchPrice : null,
-      start_date: localToday(),
+      start_date: occasion?.pact_start && occasion.pact_start > localToday() ? occasion.pact_start : localToday(),
       duration_days: days,
       verification_method: 'video',
       proof_submission_frequency: frequency === 'Every week' ? 'weekly' : 'daily',
       is_milestone: false,
       sprint: sprint && audience === 'circle',
-      topics: [...topics, ...(cleanTopic(topicDraft) ? [cleanTopic(topicDraft) as string] : [])].slice(0, 3),
+      topics: [...new Set([...(occasion ? [occasion.topic] : []), ...topics, ...(cleanTopic(topicDraft) ? [cleanTopic(topicDraft) as string] : [])])].slice(0, 3),
     }
     setPosting('Starting your pact…')
     let pactId: number
@@ -358,6 +371,51 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 />
               </span>
             </label>
+
+            {occasion && (
+              <div className="mt-2.5 flex items-center gap-2 rounded-full py-1 pl-3 pr-1 text-[13px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>
+                <span className="min-w-0 flex-1 truncate">
+                  #{occasion.topic}
+                  {startLabel ? ` · ${startsLater ? `starts ${startLabel}` : 'starts today'}` : ''}
+                </span>
+                <button type="button" onClick={() => setOccasion(null)} aria-label={`Not for ${occasion.title}`} className="flex size-9 items-center justify-center rounded-full">
+                  <X className="size-4" strokeWidth={2.6} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            {!ready && !occasion && starter && (
+              <div className="mt-5 rounded-[20px] p-4 text-white" style={{ background: NAVY }}>
+                <div className="text-[12px] font-bold uppercase tracking-[0.12em] opacity-75">{starter.title}</div>
+                <div className="mt-1 text-[20px] font-bold leading-[1.15] tracking-[-0.02em]">{starter.prompt}</div>
+                {starter.examples.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {starter.examples.slice(0, 6).map((example) => (
+                      <button
+                        key={example}
+                        type="button"
+                        onClick={() => pickStarter(starter, example)}
+                        className="min-h-9 rounded-full px-3 text-[13.5px] font-bold active:scale-95"
+                        style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.25)' }}
+                      >
+                        {example}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => pickStarter(starter)}
+                  className="mt-3 flex h-11 w-full items-center justify-center rounded-full bg-white text-[15px] font-bold"
+                  style={{ color: NAVY }}
+                >
+                  Make it yours
+                </button>
+                <p className="mt-2 text-center text-[12px] opacity-75">
+                  {[starter.pact_start ? `Starts ${new Date(`${starter.pact_start}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : null, starter.pact_days ? `${starter.pact_days} days` : null, `#${starter.topic}`].filter(Boolean).join(' · ')}
+                </p>
+              </div>
+            )}
 
             {ready ? (
               <>
@@ -564,6 +622,17 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
           <FlowFooter>
             <div className="mx-auto max-w-md">
+              {startsLater && !blockedReason ? (
+                <button
+                  type="button"
+                  onClick={() => void post(null)}
+                  disabled={Boolean(posting)}
+                  className={primary}
+                  style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}
+                >
+                  Start on {startLabel}
+                </button>
+              ) : (
               <button
                 type="button"
                 onClick={() => setStep('shoot')}
@@ -578,7 +647,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                   </>
                 )}
               </button>
-              {!blockedReason && (
+              )}
+              {!blockedReason && !startsLater && (
                 <button type="button" onClick={() => void post(null)} disabled={Boolean(posting)} className="mt-1 h-11 w-full text-[14.5px] font-bold underline decoration-2 underline-offset-4" style={{ color: NAVY, textDecorationColor: '#C9D3F2' }}>
                   Start now, add Day 1 later
                 </button>
@@ -678,6 +748,11 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           onInvite={() => void share('native')}
           onCopy={() => void share('copy')}
           onOpen={openPact}
+          pactId={created.id}
+          onPickOther={(id) => {
+            onExit()
+            router.push(`/pacts/${id}`)
+          }}
         />
       )}
     </div>
