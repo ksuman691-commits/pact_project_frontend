@@ -29,7 +29,7 @@ export function putStoryVideo(uploadUrl: string, blob: Blob, contentType: string
   })
 }
 
-export async function createStory(pactId: number, body: { object_key: string; duration_seconds: number; caption?: string }) {
+export async function createStory(pactId: number, body: { object_key: string; duration_seconds: number; caption?: string; feeling?: number; metric_value?: number }) {
   const response = await api.post(`/api/pacts/${pactId}/stories`, body)
   return response.data as PactStory
 }

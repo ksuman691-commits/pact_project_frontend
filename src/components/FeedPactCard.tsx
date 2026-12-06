@@ -37,7 +37,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { syncPactLike } from '@/lib/syncPactLike';
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
-import { dayNotePromptFor } from '@/lib/pactStory';
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 
 // Support (the old swipe-right vote-support action) has been removed —
 // Cheer and Join now cover that ground, so "skip" is the only remaining
@@ -1423,7 +1423,7 @@ export default function FeedPactCard({
 
       {captureOpen && (
         <BodyPortal>
-          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} />
+          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} />
         </BodyPortal>
       )}
 

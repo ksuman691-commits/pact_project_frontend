@@ -3,7 +3,7 @@
 import { X } from 'lucide-react'
 import BodyPortal from '@/components/BodyPortal'
 import { useBackToClose } from '@/hooks/useBackToClose'
-import { chapterLine, type Chapter, type StoryDay } from '@/lib/pactStory'
+import { FEELINGS, chapterLine, formatMetric, type Chapter, type StoryDay } from '@/lib/pactStory'
 
 type Tile = { day: number; thumbnail_url?: string | null; video_url?: string | null; type?: string | null }
 
@@ -20,6 +20,9 @@ export default function PactDaysSheet({
   chapters,
   selected,
   onPick,
+  feelings = [],
+  metrics = [],
+  unit = null,
 }: {
   open: boolean
   onClose: () => void
@@ -29,6 +32,10 @@ export default function PactDaysSheet({
   chapters: Chapter[]
   selected: number
   onPick: (day: number) => void
+  /** Per day (index 0 = Day 1): how it felt (1–4) and the day's number. */
+  feelings?: (number | null)[]
+  metrics?: (number | null)[]
+  unit?: string | null
 }) {
   useBackToClose(open, onClose)
   if (!open) return null
@@ -54,6 +61,8 @@ export default function PactDaysSheet({
             </button>
           </div>
           <div className="overflow-y-auto px-5 pb-2">
+            {feelings.filter((f) => f != null).length >= 3 && <FeelingLine feelings={feelings} total={story.length} />}
+            {metrics.filter((m) => m != null).length >= 2 && <MetricLine metrics={metrics} total={story.length} unit={unit} />}
             {weeks.map((week, w) => {
               const chapter = story.length <= 56 ? chapters[w] : chapters.find((c) => c.from >= week[0].day && c.from <= week[week.length - 1].day)
               return (
@@ -112,5 +121,61 @@ export default function PactDaysSheet({
         </div>
       </div>
     </BodyPortal>
+  )
+}
+
+const CHART_W = 320
+const CHART_H = 64
+
+/** How it felt across the pact: one dot per day that has a feeling, easy at the top, brutal at the bottom. */
+function FeelingLine({ feelings, total }: { feelings: (number | null)[]; total: number }) {
+  const points = feelings
+    .map((f, i) => (f == null ? null : { x: total <= 1 ? 0 : (i / (total - 1)) * CHART_W, y: ((f - 1) / 3) * (CHART_H - 8) + 4, f }))
+    .filter(Boolean) as { x: number; y: number; f: number }[]
+  const counts = FEELINGS.map((f) => ({ ...f, n: feelings.filter((v) => v === f.value).length }))
+  return (
+    <section className="mb-4 rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] p-3" aria-label="How it felt">
+      <div className="flex items-baseline justify-between">
+        <h3 className="text-[13.5px] font-extrabold">How it felt</h3>
+        <span className="text-[11.5px] text-[var(--muted)]">{counts.filter((c) => c.n).map((c) => `${c.label} ${c.n}`).join(' · ')}</span>
+      </div>
+      <svg viewBox={`-6 0 ${CHART_W + 12} ${CHART_H}`} className="mt-2 h-16 w-full" role="img" aria-label={`Felt: ${counts.filter((c) => c.n).map((c) => `${c.label} ${c.n} days`).join(', ')}`}>
+        <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#D3CBBB" strokeWidth="2" strokeLinejoin="round" />
+        {points.map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r="4" fill={FEELINGS[p.f - 1].color} />
+        ))}
+      </svg>
+      <div className="flex justify-between text-[10.5px] text-[var(--muted)]">
+        <span>Easy ↑</span>
+        <span>Brutal ↓</span>
+      </div>
+    </section>
+  )
+}
+
+/** The day's number across the pact ("5 km → 8.2 km"). */
+function MetricLine({ metrics, total, unit }: { metrics: (number | null)[]; total: number; unit: string | null }) {
+  const values = metrics.filter((m): m is number => m != null)
+  const max = Math.max(...values)
+  const min = Math.min(...values)
+  const span = max - min || 1
+  const points = metrics
+    .map((m, i) => (m == null ? null : { x: total <= 1 ? 0 : (i / (total - 1)) * CHART_W, y: CHART_H - 6 - ((m - min) / span) * (CHART_H - 12) }))
+    .filter(Boolean) as { x: number; y: number }[]
+  const first = values[0]
+  const last = values[values.length - 1]
+  return (
+    <section className="mb-4 rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] p-3" aria-label={unit ? `Your ${unit}` : 'Your numbers'}>
+      <div className="flex items-baseline justify-between">
+        <h3 className="text-[13.5px] font-extrabold">{formatMetric(first, unit)} → {formatMetric(last, unit)}</h3>
+        <span className="text-[11.5px] text-[var(--muted)]">Best {formatMetric(max, unit)}</span>
+      </div>
+      <svg viewBox={`-6 0 ${CHART_W + 12} ${CHART_H}`} className="mt-2 h-16 w-full" role="img" aria-label={`From ${formatMetric(first, unit)} to ${formatMetric(last, unit)}, best ${formatMetric(max, unit)}`}>
+        <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="var(--navy)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {points.map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r="3" fill="var(--navy)" />
+        ))}
+      </svg>
+    </section>
   )
 }

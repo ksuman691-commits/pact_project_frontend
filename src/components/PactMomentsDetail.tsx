@@ -30,6 +30,12 @@ import { pactInviteMessage } from '@/lib/inviteMessages'
 import { dayMarks, sharePactCard, type DayMark } from '@/lib/pactShareCard'
 import { chapterLine, chapterOf, chapters, dayDate, storyDays, type StoryDay } from '@/lib/pactStory'
 import PactDaysSheet from '@/components/pacts/PactDaysSheet'
+import DayNoteSheet from '@/components/pacts/DayNoteSheet'
+import DayShareSheet from '@/components/pacts/DayShareSheet'
+import BodyPortal from '@/components/BodyPortal'
+import { feelingLabel, formatMetric } from '@/lib/pactStory'
+import { dayNoteService } from '@/lib/api/dayNotes'
+import { metricUnit } from '@/lib/pactStory'
 import { DayLine, EmptyDay, JumpChips, ShowedUpRow } from '@/components/pacts/StoryDayParts'
 import { useQuery } from '@tanstack/react-query'
 import { socialService } from '@/services/api'
@@ -333,7 +339,35 @@ export default function PactMomentsDetail({
   const story: StoryDay[] = useMemo(() => (strip ? storyDays(strip, localToday, visualDayEnded) : []), [strip, localToday, visualDayEnded])
   const chapterList = useMemo(() => chapters(story), [story])
   const storyDay = story[shownDay - 1]
+  const pactCreatorId = pact?.creator_id ?? null
   const [daysOpen, setDaysOpen] = useState(false)
+  const [noteOpen, setNoteOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  // Press and hold the strip, then slide: the picture follows the day under your finger.
+  const [scrub, setScrub] = useState<{ day: number; x: number; top: number } | null>(null)
+  const goToDayRef = useRef<(day: number) => void>(() => undefined)
+  // Notes on days with no moment, from everyone doing the pact.
+  const dayNotes = useQuery({
+    queryKey: ['pacts', Number(pact?.id), 'day-notes'],
+    queryFn: () => dayNoteService.list(Number(pact?.id)),
+    enabled: Boolean(pact?.id) && !(Boolean(pact?.media_locked) && pact?.can_view_media === false),
+    staleTime: 60_000,
+  })
+  const notesToday = (dayNotes.data ?? []).filter((n) => n.day_number === shownDay)
+  const myNote = notesToday.find((n) => String(n.user_id) === String(viewerId))?.text ?? null
+  const unit = metricUnit(pact?.title)
+  // The creator's feeling and number per day (their story), for the All days charts and Day 1 vs today.
+  const perDay = useMemo(() => {
+    const feelings: (number | null)[] = Array.from({ length: total }, () => null)
+    const metrics: (number | null)[] = Array.from({ length: total }, () => null)
+    orderedMoments.forEach((m) => {
+      if (m.day == null || m.day < 1 || m.day > total) return
+      if (pactCreatorId != null && String(m.userId) !== String(pactCreatorId)) return
+      if (m.feeling != null && feelings[m.day - 1] == null) feelings[m.day - 1] = m.feeling
+      if (m.metric != null) metrics[m.day - 1] = Math.max(metrics[m.day - 1] ?? 0, m.metric)
+    })
+    return { feelings, metrics }
+  }, [orderedMoments, total, pactCreatorId])
   // "Most talked about": the day with the most comments.
   const commentDays = useQuery({
     queryKey: [...queryKeys.pacts.comments(Number(pact?.id)), 'days'],
@@ -347,7 +381,6 @@ export default function PactMomentsDetail({
     return rows.reduce((a: any, b: any) => (b.count > a.count ? b : a)).day_number as number
   }, [commentDays.data])
   // Group pacts: who posted on the day on screen, out of everyone doing it.
-  const pactCreatorId = pact?.creator_id ?? null
   const showedUpOnDay = useMemo(() => {
     const ids = new Set<string>()
     if (pactCreatorId != null) ids.add(String(pactCreatorId))
@@ -407,6 +440,79 @@ export default function PactMomentsDetail({
     if (target < 1 || target > total) return
     goToDay(target)
   }
+  goToDayRef.current = (day: number) => {
+    const first = orderedMoments.find((moment) => moment.day === day)?.id ?? null
+    setSelectedDay(day)
+    setSelectedMomentId(first)
+  }
+  useEffect(() => {
+    const strip = stripRef.current
+    if (!strip) return
+    let timer: number | null = null
+    let scrubbing = false
+    let startX = 0
+    let startY = 0
+    let last = 0
+    const dayAt = (x: number, y: number) => {
+      const el = document.elementFromPoint(x, y)?.closest('[data-day]') as HTMLElement | null
+      return el ? Number(el.dataset.day) : null
+    }
+    const show = (x: number, y: number) => {
+      const day = dayAt(x, y)
+      if (day == null) return
+      const box = strip.getBoundingClientRect()
+      setScrub({ day, x: Math.max(70, Math.min(window.innerWidth - 70, x)), top: box.top })
+      if (day !== last) {
+        last = day
+        goToDayRef.current(day)
+        try {
+          navigator.vibrate?.(6)
+        } catch {
+          // No vibration.
+        }
+      }
+    }
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0]
+      startX = t.clientX
+      startY = t.clientY
+      timer = window.setTimeout(() => {
+        scrubbing = true
+        show(startX, startY)
+      }, 280)
+    }
+    const onMove = (e: TouchEvent) => {
+      const t = e.touches[0]
+      if (scrubbing) {
+        e.preventDefault()
+        show(t.clientX, startY)
+      } else if (timer && (Math.abs(t.clientX - startX) > 8 || Math.abs(t.clientY - startY) > 8)) {
+        window.clearTimeout(timer)
+        timer = null
+      }
+    }
+    const onEnd = (e: TouchEvent) => {
+      if (timer) window.clearTimeout(timer)
+      timer = null
+      if (scrubbing) {
+        e.preventDefault() // no click on the tile under the finger
+        scrubbing = false
+        last = 0
+        setScrub(null)
+      }
+    }
+    strip.addEventListener('touchstart', onStart, { passive: true })
+    strip.addEventListener('touchmove', onMove, { passive: false })
+    strip.addEventListener('touchend', onEnd)
+    strip.addEventListener('touchcancel', onEnd)
+    return () => {
+      strip.removeEventListener('touchstart', onStart)
+      strip.removeEventListener('touchmove', onMove)
+      strip.removeEventListener('touchend', onEnd)
+      strip.removeEventListener('touchcancel', onEnd)
+      if (timer) window.clearTimeout(timer)
+    }
+  }, [strip])
   // Keep ?day= in the address so a copied link opens on the same day.
   useEffect(() => {
     if (typeof window === 'undefined' || selectedDay == null) return
@@ -434,6 +540,32 @@ export default function PactMomentsDetail({
     if (momentAgo === 'Today' || !momentAgo) return time ? `Today · ${time}` : 'Today'
     return momentAgo
   })()
+  // Sharing a day: never for locked pacts; in circle pacts only your own moments (no one else's face leaves the circle).
+  const mineOnScreen = current != null && viewerId != null && String(current.userId) === String(viewerId)
+  const dayShareable = Boolean(current?.url) && current?.type !== 'video' && !pact?.media_locked && (pact?.visibility !== 'circle_only' || mineOnScreen)
+  const dayLink = typeof window !== 'undefined' ? `${window.location.origin}/pacts/${pact?.id}?day=${shownDay}` : ''
+  const dayCard = dayShareable && current
+    ? {
+        photoUrl: current.url,
+        day: shownDay,
+        total,
+        title: cleanTitle(pact?.title),
+        note: current.description || null,
+        name: current.authorName || current.username || '',
+        states: story.map((d) => d.state),
+        extra:
+          storyDay?.comebackAfter != null
+            ? `Came back after ${storyDay.comebackAfter} ${storyDay.comebackAfter === 1 ? 'day' : 'days'}`
+            : [feelingLabel(current.feeling) ? `Felt ${feelingLabel(current.feeling)?.toLowerCase()}` : null, current.metric != null ? formatMetric(current.metric, unit) : null].filter(Boolean).join(' · ') || null,
+      }
+    : null
+  // Day 1 vs today: the same person's first photo and this one, from Day 7.
+  const firstOfAuthor = current ? orderedMoments.find((m) => m.day === 1 && String(m.userId) === String(current.userId) && m.type !== 'video' && m.url) : undefined
+  const thenNow =
+    dayShareable && current?.url && shownDay >= 7 && firstOfAuthor?.url
+      ? { firstUrl: firstOfAuthor.url, nowUrl: current.url, day: shownDay, title: cleanTitle(pact?.title), name: current.authorName || current.username || '' }
+      : null
+
   const sharePact = async () => {
     const url = typeof window !== 'undefined' ? `${window.location.origin}/pacts/${pact?.id}` : ''
     const title = cleanTitle(pact?.title)
@@ -635,6 +767,9 @@ export default function PactMomentsDetail({
           daysAway={shownDay - currentDay}
           chapter={chapterOf(chapterList, shownDay)}
           canPost={isParticipant && !isEnded && shownDay === currentDay}
+          notes={notesToday.map((n) => ({ name: n.name, text: n.text, mine: String(n.user_id) === String(viewerId) }))}
+          myNote={myNote}
+          onNote={isParticipant && shownDay <= currentDay && storyDay?.state !== 'future' ? () => setNoteOpen(true) : undefined}
         />
       ) : current.type === 'video' ? (
         <AutoPlayVideo key={current.id} src={current.url as string} soundButtonClassName="right-3 top-[168px]" className="absolute inset-0 size-full object-cover" />
@@ -715,7 +850,7 @@ export default function PactMomentsDetail({
             </p>
           </div>
         )}
-        <DayLine day={shownDay} total={total} story={storyDay} />
+        <DayLine day={shownDay} total={total} story={storyDay} feeling={current?.feeling ?? null} metric={current?.metric ?? null} unit={unit} />
         <h2 className="mt-1 line-clamp-1 text-[17px] font-extrabold leading-[1.25] tracking-[-0.015em] text-white">{cleanTitle(pact?.title)}</h2>
         {showedUpOnDay.members > 1 && (
           <ShowedUpRow people={showedUpOnDay.people} members={showedUpOnDay.members} day={shownDay} currentId={current?.id ?? null} onPick={(id) => goToDay(shownDay, id)} />
@@ -737,7 +872,7 @@ export default function PactMomentsDetail({
                 <MessageCircle className="h-6 w-6" strokeWidth={2} />
                 {Number(pact?.comment_count ?? 0) > 0 && Number(pact?.comment_count ?? 0)}
               </button>
-              <button type="button" onClick={() => void sharePact()} aria-label="Share pact" className="flex h-11 w-11 items-center justify-center transition active:scale-95">
+              <button type="button" onClick={() => (dayCard || thenNow ? setShareOpen(true) : void sharePact())} aria-label="Share" className="flex h-11 w-11 items-center justify-center transition active:scale-95">
                 <Share className="h-[22px] w-[22px]" strokeWidth={2} />
               </button>
             </div>
@@ -848,11 +983,11 @@ export default function PactMomentsDetail({
                 comebacks={story.filter((d) => d.comebackAfter != null).map((d) => d.day)}
                 bestDay={bestDay}
                 onJump={(d) => selectDay({ day: d })}
-                onAllDays={story.length >= 14 ? () => setDaysOpen(true) : undefined}
+                onAllDays={story.length >= 7 ? () => setDaysOpen(true) : undefined}
               />
             )}
             <div className="flex shrink-0 items-center gap-2">
-              <div ref={stripRef} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1 scrollbar-hide" aria-label="Pact day strip">
+              <div ref={stripRef} className="relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1 scrollbar-hide" aria-label="Pact day strip. Press and hold, then slide, to move through the days.">
                 {strip.map((entry) => {
                   const isToday = !visualDayEnded && entry.date === localToday
                   const isPast = entry.date < localToday
@@ -865,6 +1000,7 @@ export default function PactMomentsDetail({
                     <button
                       key={entry.day}
                       ref={isSelected ? selectedTileRef : undefined}
+                      data-day={entry.day}
                       type="button"
                       aria-label={`Day ${entry.day}${story[entry.day - 1]?.comebackAfter != null ? ', comeback' : ''}${entry.has_moment ? `, ${(momentsPerDay.get(entry.day) || 0) > 1 ? `${momentsPerDay.get(entry.day)} moments` : entry.type === 'video' ? 'video' : 'photo'}` : isToday ? ', today' : isRest ? ', rest day' : isMissed ? ', no post' : ', upcoming'}`}
                       aria-pressed={isSelected}
@@ -1223,6 +1359,27 @@ export default function PactMomentsDetail({
       {isCreatorView && (
         <WatchersSheet open={watchersOpen} onClose={() => setWatchersOpen(false)} pactId={Number(pact?.id)} mediaLocked={Boolean(pact?.media_locked)} watchPrice={pact?.watch_price ?? null} watchAutoApprove={Boolean(pact?.watch_auto_approve)} inCircle={pact?.circle_id != null} />
       )}
+      {scrub && (
+        <BodyPortal>
+          <div
+            className="pointer-events-none fixed z-[80] -translate-x-1/2 -translate-y-full rounded-full bg-[var(--ink)] px-3.5 py-1.5 text-[13.5px] font-extrabold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
+            style={{ left: scrub.x, top: scrub.top - 8 }}
+            aria-hidden="true"
+          >
+            Day {scrub.day}
+            {story[scrub.day - 1]?.date ? ` · ${dayDate(story[scrub.day - 1].date)}` : ''}
+          </div>
+        </BodyPortal>
+      )}
+      <DayShareSheet open={shareOpen} onClose={() => setShareOpen(false)} link={dayLink} dayCard={dayCard} thenNow={thenNow} onSharePact={() => void sharePact()} />
+      <DayNoteSheet
+        open={noteOpen}
+        onClose={() => setNoteOpen(false)}
+        pactId={Number(pact?.id)}
+        day={shownDay}
+        initial={myNote}
+        onSaved={() => void dayNotes.refetch()}
+      />
       <PactDaysSheet
         open={daysOpen}
         onClose={() => setDaysOpen(false)}
@@ -1232,6 +1389,9 @@ export default function PactMomentsDetail({
         chapters={chapterList}
         selected={shownDay}
         onPick={(d) => selectDay({ day: d })}
+        feelings={perDay.feelings}
+        metrics={perDay.metrics}
+        unit={unit}
       />
       <style>{`
         .pact-day-flash { animation: pact-day-flash 900ms cubic-bezier(.2,.8,.2,1) both }

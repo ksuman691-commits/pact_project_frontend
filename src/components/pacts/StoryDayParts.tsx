@@ -1,8 +1,8 @@
 'use client'
 
-import { CalendarDays, Coffee, Moon, RotateCcw, Sparkles } from 'lucide-react'
+import { CalendarDays, Coffee, Moon, Pencil, RotateCcw, Sparkles } from 'lucide-react'
 import Avatar from '@/components/Avatar'
-import { chapterLine, dayDate, type Chapter, type DayState, type StoryDay } from '@/lib/pactStory'
+import { FEELINGS, chapterLine, dayDate, formatMetric, type Chapter, type DayState, type StoryDay } from '@/lib/pactStory'
 
 /**
  * The pieces of a pact's story on the pact page (claude/circlepact-storytelling-journey-plan.md):
@@ -11,11 +11,26 @@ import { chapterLine, dayDate, type Chapter, type DayState, type StoryDay } from
  */
 
 /** "Day 15 of 30 · Came back after 3 days" over the picture. */
-export function DayLine({ day, total, story }: { day: number; total: number; story?: StoryDay }) {
+export function DayLine({
+  day,
+  total,
+  story,
+  feeling = null,
+  metric = null,
+  unit = null,
+}: {
+  day: number
+  total: number
+  story?: StoryDay
+  feeling?: number | null
+  metric?: number | null
+  unit?: string | null
+}) {
+  const felt = FEELINGS.find((f) => f.value === feeling)
   const milestone = story?.milestones.find((m) => m.kind === 'comeback') ?? story?.milestones.find((m) => m.kind !== 'first' || day !== 1)
   const comeback = milestone?.kind === 'comeback'
   return (
-    <div className="mt-2.5 flex items-center gap-1.5 text-[12.5px] font-extrabold">
+    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[12.5px] font-extrabold">
       <span className="rounded-[8px] bg-white/[0.22] px-2 py-[3px]">
         Day {day} of {total}
         {story?.date ? ` · ${dayDate(story.date)}` : ''}
@@ -26,6 +41,12 @@ export function DayLine({ day, total, story }: { day: number; total: number; sto
           {milestone.label}
         </span>
       )}
+      {felt && (
+        <span className="rounded-[8px] px-2 py-[3px]" style={{ background: felt.color, textShadow: 'none' }}>
+          Felt {felt.label.toLowerCase()}
+        </span>
+      )}
+      {metric != null && <span className="rounded-[8px] bg-white/[0.22] px-2 py-[3px]">{formatMetric(metric, unit)}</span>}
     </div>
   )
 }
@@ -47,6 +68,9 @@ export function EmptyDay({
   daysAway,
   chapter,
   canPost,
+  notes = [],
+  myNote = null,
+  onNote,
 }: {
   day: number
   total: number
@@ -55,6 +79,11 @@ export function EmptyDay({
   daysAway: number
   chapter?: Chapter
   canPost: boolean
+  /** Notes people left on this day ("Fever. Back tomorrow."). */
+  notes?: { name: string | null; text: string; mine: boolean }[]
+  myNote?: string | null
+  /** Set when I can write a note on this day. */
+  onNote?: () => void
 }) {
   const copy = EMPTY_COPY[state](day, Math.max(1, daysAway))
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
@@ -71,6 +100,22 @@ export function EmptyDay({
       {date && <p className="mt-1 text-[15px] font-bold text-white/80">{dayDate(date)} · Day {day} of {total}</p>}
       {(copy.body || (state === 'today' && canPost)) && (
         <p className="mt-2 max-w-[270px] text-[14.5px] leading-[1.4] text-white/80">{state === 'today' && canPost ? 'Post today’s moment below.' : copy.body}</p>
+      )}
+      {notes.length > 0 && (
+        <div className="mt-4 flex w-full max-w-[300px] flex-col gap-2">
+          {notes.map((n, i) => (
+            <p key={i} className="rounded-[16px] bg-white/[0.12] px-3.5 py-2.5 text-left text-[15px] font-semibold leading-[1.35]">
+              “{n.text}”
+              {!n.mine && n.name && <span className="mt-0.5 block text-[12px] font-bold text-white/70">{n.name}</span>}
+            </p>
+          ))}
+        </div>
+      )}
+      {onNote && (
+        <button type="button" onClick={onNote} className="relative z-20 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-extrabold text-[#1F3A93]">
+          <Pencil className="size-4" strokeWidth={2.4} aria-hidden="true" />
+          {myNote ? 'Edit your note' : 'Add a note for this day'}
+        </button>
       )}
       {chapter && <p className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">{chapterLine(chapter)}</p>}
     </div>

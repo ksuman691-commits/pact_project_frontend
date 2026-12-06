@@ -22,6 +22,10 @@ export interface ViewerMoment {
   authorName?: string
   avatarUrl?: string
   userId?: number | string
+  /** How the day felt: 1 easy … 4 brutal. */
+  feeling?: number | null
+  /** The day's number (km, pages…). */
+  metric?: number | null
 }
 
 interface MomentViewerProps {
