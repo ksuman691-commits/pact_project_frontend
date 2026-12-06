@@ -133,7 +133,7 @@ function Board() {
             <Tile label="Dares done" value={n(data.dares.done_7d)} sub="last 7 days" />
             <Tile label="Rewards marked paid" value={rupees(data.dares.rewards_marked_paid_7d)} sub="between people, last 7 days" />
           </Section>
-          <Section title="Needs attention" cols="grid-cols-1 sm:grid-cols-3">
+          <Section title="Needs attention" cols="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             <Tile
               label={data.attention.scam_reports ? `Open reports · ${data.attention.scam_reports} scam` : 'Open reports'}
               value={n(data.attention.open_reports)}
@@ -141,6 +141,15 @@ function Board() {
               href={canReports ? '/console/reports' : undefined}
               warn={data.attention.open_reports > 0}
             />
+            {data.attention.chat_reports != null && (
+              <Tile
+                label="Reported chat messages"
+                value={n(data.attention.chat_reports)}
+                sub={data.attention.chat_reports ? 'waiting for a look' : 'none waiting'}
+                href={canReports ? '/console/reports?what=chat' : undefined}
+                warn={data.attention.chat_reports > 0}
+              />
+            )}
             <Tile
               label="Drafts to review"
               value={n(data.attention.drafts_to_review)}

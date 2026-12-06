@@ -132,7 +132,7 @@ export interface Overview {
     done_7d: number;
     rewards_marked_paid_7d: number;
   };
-  attention: { open_reports: number; oldest_report_at: string | null; scam_reports: number; drafts_to_review: number; oldest_draft_at: string | null; empty_days_ahead: string[] };
+  attention: { open_reports: number; oldest_report_at: string | null; scam_reports: number; drafts_to_review: number; oldest_draft_at: string | null; empty_days_ahead: string[]; chat_reports?: number };
   series: { first_day: string; signups: number[]; check_ins: number[]; dares_sent: number[] };
 }
 
@@ -178,6 +178,25 @@ export interface ConsoleCircle {
   is_big: boolean;
   owner: { id: number; username: string | null } | null;
   created_at: string;
+}
+
+export interface ChatReportItem {
+  message_id: number;
+  body: string;
+  deleted_by_writer: boolean;
+  kind: 'text' | 'question' | 'moment';
+  room: string;
+  sent_at: string;
+  hidden: boolean;
+  removed: boolean;
+  pact_id: number;
+  pact_title: string | null;
+  author: { id: number; username: string | null; name: string | null } | null;
+  author_reported_messages: number;
+  reports: number;
+  reasons: Record<string, number>;
+  first_reported_at: string | null;
+  context: { id: number; username: string | null; body: string; sent_at: string }[];
 }
 
 export interface ContentItem {
@@ -396,6 +415,11 @@ export const consoleApi = {
 
   circles: (q: string, official = false) => client.get<ConsoleCircle[]>('/circles', { params: { q, official } }).then((r) => r.data),
   setOfficial: (id: number, on: boolean) => client.post<ConsoleCircle>(`/circles/${id}/official`, { on }).then((r) => r.data),
+  chatReports: (status: 'open' | 'dismissed' | 'removed' = 'open') =>
+    client.get<ChatReportItem[]>('/chat-reports', { params: { status } }).then((r) => r.data),
+  dismissChat: (messageId: number) => client.post(`/chat-reports/${messageId}/dismiss`).then((r) => r.data),
+  removeChat: (messageId: number, removeFromChat: boolean) =>
+    client.post(`/chat-reports/${messageId}/remove`, { remove_from_chat: removeFromChat }).then((r) => r.data),
 
   grievances: (status: 'open' | 'resolved' | 'all' = 'open') => client.get<Grievance[]>('/grievances', { params: { status } }).then((r) => r.data),
   logGrievance: (body: { kind: GrievanceKind; channel: GrievanceChannel; received_at?: string; from_name?: string; from_email?: string; username?: string; summary: string }) =>

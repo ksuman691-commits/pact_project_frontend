@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import ConsoleFrame, { useConsoleMember } from '@/components/console/ConsoleFrame';
 import NotYours from '@/components/console/NotYours';
 import ContentReports from '@/components/console/ContentReports';
+import ChatReports from '@/components/console/ChatReports';
 import { consoleApi, errorText, type ReportItem } from '@/lib/console/api';
 
 const RED = '#B3261E';
@@ -13,6 +14,7 @@ type Status = 'open' | 'dismissed' | 'removed';
 const WHAT = [
   ['dares', 'Dares'],
   ['content', 'Pacts and moments'],
+  ['chat', 'Chat messages'],
 ] as const;
 
 const REASON: Record<string, string> = { scam: 'Scam or fraud', unsafe: 'Harmful', mean: 'Mean', spam: 'Spam', other: 'Other' };
@@ -111,9 +113,10 @@ function Reports() {
   const [status, setStatus] = useState<Status>('open');
   const [items, setItems] = useState<ReportItem[] | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
-  const [what, setWhat] = useState<'dares' | 'content'>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('what') === 'content' ? 'content' : 'dares',
-  );
+  const [what, setWhat] = useState<'dares' | 'content' | 'chat'>(() => {
+    const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('what') : null;
+    return q === 'content' || q === 'chat' ? q : 'dares';
+  });
   const allowed = member?.role === 'moderator' || member?.role === 'owner';
 
   const load = useCallback(async () => {
@@ -148,7 +151,7 @@ function Reports() {
             aria-pressed={what === k}
             onClick={() => {
               setWhat(k);
-              window.history.replaceState(null, '', k === 'content' ? '?what=content' : window.location.pathname);
+              window.history.replaceState(null, '', k === 'dares' ? window.location.pathname : `?what=${k}`);
             }}
             className={`h-9 rounded-full px-4 text-[14px] font-bold ${what === k ? 'bg-[var(--ink)] text-white' : 'text-[var(--ink)]'}`}
           >
@@ -156,7 +159,7 @@ function Reports() {
           </button>
         ))}
       </div>
-      {what === 'content' ? <ContentReports /> : <>
+      {what === 'content' ? <ContentReports /> : what === 'chat' ? <ChatReports /> : <>
       <div role="tablist" className="mt-3 flex flex-wrap gap-1.5">
         {(['open', 'dismissed', 'removed'] as Status[]).map((s) => (
           <button
