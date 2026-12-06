@@ -17,6 +17,7 @@ import { useSnapSwipe } from '@/hooks/useSnapSwipe'
 import { useNow } from '@/hooks/useNow'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import type { MomentPerson } from '@/hooks/useMomentPeople'
+import { dayNotePromptFor } from '@/lib/pactStory'
 
 const GAP = 16
 
@@ -335,7 +336,7 @@ export default function TodayCheckInRow({
       )}
 
       {capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} />
       )}
       {pickerOpen && (
         <PostTodaySheet

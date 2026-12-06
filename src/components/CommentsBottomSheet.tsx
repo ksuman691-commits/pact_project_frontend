@@ -23,6 +23,8 @@ interface CommentsBottomSheetProps {
   question?: MomentQuestion | null;
   askerName?: string;
   creatorId?: number | null;
+  /** The day on screen: new comments belong to it, and its comments come first. */
+  day?: number | null;
 }
 
 /**
@@ -42,6 +44,7 @@ export default function CommentsBottomSheet({
   question = null,
   askerName,
   creatorId = null,
+  day = null,
 }: CommentsBottomSheetProps) {
   useBackToClose(isOpen, onClose);
   if (typeof document === 'undefined') return null;
@@ -88,6 +91,7 @@ export default function CommentsBottomSheet({
               question={question}
               askerName={askerName}
               creatorId={creatorId}
+              day={day}
             />
           </motion.div>
         </>

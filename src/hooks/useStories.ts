@@ -105,7 +105,8 @@ export function usePostStory(pactId: number) {
   const [proofId, setProofId] = useState<number | null>(null)
 
   const post = useCallback(
-    async ({ blob, contentType, durationSeconds }: { blob: Blob; contentType: string; durationSeconds: number }) => {
+    async ({ blob, contentType, durationSeconds, caption }: { blob: Blob; contentType: string; durationSeconds: number; caption?: string }) => {
+      const note = caption?.trim() || undefined
       setError(null)
       setRetryable(false)
       setProgress(0)
@@ -118,7 +119,7 @@ export function usePostStory(pactId: number) {
           setPhase('uploading')
           const extension = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : contentType.includes('hei') ? 'heic' : 'jpg'
           const file = new File([blob], `moment.${extension}`, { type: contentType })
-          const uploaded = await pactService.uploadProofFile(pactId, file, 'photo', undefined, undefined, setProgress)
+          const uploaded = await pactService.uploadProofFile(pactId, file, 'photo', note, undefined, setProgress)
           postedId = Number((uploaded as any)?.data?.id) || null
           setProofId(postedId)
           setPhase('saving')
@@ -131,6 +132,7 @@ export function usePostStory(pactId: number) {
           const story = await createStory(pactId, {
             object_key,
             duration_seconds: Math.min(STORY_MAX_SECONDS, Math.max(1, Math.round(durationSeconds))),
+            ...(note ? { caption: note } : {}),
           })
           postedId = Number((story as any)?.proof_id) || null
           setProofId(postedId)

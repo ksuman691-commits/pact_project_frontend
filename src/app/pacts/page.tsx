@@ -28,6 +28,7 @@ import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import FeedPactCard from '@/components/FeedPactCard'
 import { usePactsStoriesToday } from '@/hooks/useStories'
 import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
+import { dayNotePromptFor } from '@/lib/pactStory'
 
 // All = Watching + Active + Ended. Watching is pacts the viewer paid to watch and
 // the creator accepted (plus open asks); once one ends it moves to Ended.
@@ -579,7 +580,7 @@ function PactsPageInner() {
         )}
       </div>
       {STORIES_ENABLED && capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
       )}
       <CpScorePopover
         open={scoreOpen}

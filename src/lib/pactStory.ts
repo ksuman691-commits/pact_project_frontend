@@ -1,0 +1,158 @@
+/**
+ * The story of a pact, worked out on the phone from the days we already have
+ * (claude/circlepact-storytelling-journey-plan.md, Phase 1): the state of every day,
+ * milestones (first post, streaks, halfway, comebacks, last day), chapters, and the
+ * prompt for the day note.
+ */
+
+export type DayState = 'moment' | 'rest' | 'missed' | 'today' | 'future'
+
+export interface StoryDayInput {
+  day: number
+  date: string // yyyy-mm-dd
+  has_moment: boolean
+  is_rest?: boolean
+}
+
+export type MilestoneKind = 'first' | 'streak' | 'halfway' | 'comeback' | 'last'
+
+export interface Milestone {
+  kind: MilestoneKind
+  /** One short line: "Came back after 2 days", "7 days in a row", "Halfway". */
+  label: string
+}
+
+export interface StoryDay {
+  day: number
+  date: string
+  state: DayState
+  milestones: Milestone[]
+  /** First moment after one or more missed days: how many were missed. */
+  comebackAfter: number | null
+}
+
+export interface Chapter {
+  label: string // "Week 2", "Quarter 3"
+  from: number
+  to: number
+  posted: number
+  rests: number
+  /** Days in the chapter that are over or today (the rest are still to come). */
+  sofar: number
+}
+
+const STREAK_MARKS = [3, 7, 14, 21, 30, 50, 75, 100]
+
+export function storyDays(entries: StoryDayInput[], localToday: string, ended: boolean): StoryDay[] {
+  const total = entries.length
+  const half = Math.ceil(total / 2)
+  let run = 0
+  let missedRun = 0
+  let posted = 0
+  return entries.map((entry) => {
+    const isToday = !ended && entry.date === localToday
+    const isPast = entry.date < localToday || ended
+    const state: DayState = entry.has_moment ? 'moment' : isToday ? 'today' : !isPast ? 'future' : entry.is_rest ? 'rest' : 'missed'
+    const milestones: Milestone[] = []
+    let comebackAfter: number | null = null
+    if (state === 'moment') {
+      posted += 1
+      if (posted === 1) milestones.push({ kind: 'first', label: entry.day === 1 ? 'Day 1' : 'First moment' })
+      if (missedRun > 0 && posted > 1) {
+        comebackAfter = missedRun
+        milestones.push({ kind: 'comeback', label: `Came back after ${missedRun} ${missedRun === 1 ? 'day' : 'days'}` })
+      }
+      missedRun = 0
+      run += 1
+      if (STREAK_MARKS.includes(run)) milestones.push({ kind: 'streak', label: `${run} days in a row` })
+    } else if (state === 'rest') {
+      // A rest day doesn't break a run, and doesn't add to it.
+    } else if (state === 'missed') {
+      run = 0
+      if (posted > 0) missedRun += 1
+    }
+    if (entry.day === half && total >= 6) milestones.push({ kind: 'halfway', label: 'Halfway' })
+    if (entry.day === total && total > 1) milestones.push({ kind: 'last', label: 'Last day' })
+    return { day: entry.day, date: entry.date, state, milestones, comebackAfter }
+  })
+}
+
+/** Weeks for pacts up to 8 weeks, quarters for longer ones. */
+export function chapters(days: StoryDay[]): Chapter[] {
+  const total = days.length
+  if (total < 8) return []
+  const size = total <= 56 ? 7 : Math.ceil(total / 4)
+  const word = total <= 56 ? 'Week' : 'Quarter'
+  const out: Chapter[] = []
+  for (let from = 1, n = 1; from <= total; from += size, n += 1) {
+    const to = Math.min(total, from + size - 1)
+    const slice = days.slice(from - 1, to)
+    out.push({
+      label: `${word} ${n}`,
+      from,
+      to,
+      posted: slice.filter((d) => d.state === 'moment').length,
+      rests: slice.filter((d) => d.state === 'rest').length,
+      sofar: slice.filter((d) => d.state !== 'future').length,
+    })
+  }
+  return out
+}
+
+export function chapterLine(c: Chapter): string {
+  if (c.sofar === 0) return `${c.label} · to come`
+  const length = c.to - c.from + 1
+  return `${c.label} · ${c.posted} of ${c.sofar < length ? c.sofar : length} days${c.rests ? ` · ${c.rests} rest` : ''}`
+}
+
+export function chapterOf(chapterList: Chapter[], day: number): Chapter | undefined {
+  return chapterList.find((c) => day >= c.from && day <= c.to)
+}
+
+/** "Tue 17 Nov" */
+export function dayDate(date: string): string {
+  const d = new Date(`${date}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+/**
+ * The placeholder for the one-line day note, by where the pact is:
+ * Day 1, the first days, a comeback, halfway, the hard middle, the last day.
+ */
+export function notePrompt(day: number, total: number, cameBack: boolean): string {
+  if (day <= 1) return 'Why are you starting?'
+  if (day >= total) return 'What would you tell Day-1 you?'
+  if (cameBack) return 'What brought you back?'
+  if (day === Math.ceil(total / 2) && total >= 6) return 'What’s changed since Day 1?'
+  if (day <= 6) return 'How did today go?'
+  if (day > total / 4 && day <= (total * 3) / 4) return 'What nearly stopped you today?'
+  return 'How did today go?'
+}
+
+/** Whether posting today would be a comeback: the last day before today was missed (after a first post). */
+export function wouldComeBack(days: StoryDay[], today: number): boolean {
+  let sawMissed = false
+  for (let i = today - 2; i >= 0; i--) {
+    const d = days[i]
+    if (!d) break
+    if (d.state === 'rest') continue
+    if (d.state === 'missed') {
+      sawMissed = true
+      continue
+    }
+    return sawMissed && d.state === 'moment'
+  }
+  return false
+}
+
+/** The day note prompt for a pact object as the API sends it (with or without its day strip). */
+export function dayNotePromptFor(pact: any, localToday?: string): string {
+  if (!pact?.start_date) return 'How did today go?'
+  const strip: StoryDayInput[] | null = Array.isArray(pact.day_strip) ? pact.day_strip : null
+  const total = Math.max(1, Number(pact.duration_days || strip?.length || 1))
+  const today = localToday || new Date().toLocaleDateString('en-CA')
+  const day = Math.min(total, Math.max(1, Math.floor((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${pact.start_date}T00:00:00Z`)) / 86400000) + 1))
+  const cameBack = strip ? wouldComeBack(storyDays(strip, today, false), day) : false
+  return notePrompt(day, total, cameBack)
+}

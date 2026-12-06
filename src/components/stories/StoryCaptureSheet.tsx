@@ -70,6 +70,8 @@ interface StoryCaptureSheetProps {
   lockMode?: Mode
   /** Replaces the pact blurb on the start screen. */
   introText?: string
+  /** The day note's placeholder, by where the pact is ("Why are you starting?"). Shows the note box when set. */
+  notePrompt?: string | null
 }
 
 type Step = 'idle' | 'live' | 'preview'
@@ -88,11 +90,13 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
   const [clip, setClip] = useState<Clip | null>(initialClip)
+  // The one-line day note (saved as the moment's caption).
+  const [note, setNote] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -187,6 +191,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     replaceClip(null)
     setNotice(null)
     setStep('idle')
+    setNote('')
     reset()
     onClose()
   }, [onClose, replaceClip, reset, stopStream])
@@ -716,13 +721,27 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                 <div role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>
                   <p>Join this pact to post a moment.</p>
                   <div className="mt-3 flex gap-3">
-                    {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration }) }} className="h-11 flex-1 rounded-full bg-[var(--navy)] text-sm font-bold text-white">Join this pact</button>}
+                    {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note }) }} className="h-11 flex-1 rounded-full bg-[var(--navy)] text-sm font-bold text-white">Join this pact</button>}
                     <button type="button" onClick={closeSheet} className="h-11 flex-1 rounded-full border border-[#E9B4AE] text-sm font-bold">Close</button>
                   </div>
                 </div>
               ) : phase === 'error' && error ? (
                 <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{error}</p>
               ) : null}
+              {notePrompt && !onCaptured && !permissionError && (
+                <label className="block">
+                  <span className="sr-only">Day note (optional)</span>
+                  <input
+                    value={note}
+                    onChange={(e) => setNote(e.target.value.slice(0, 120))}
+                    maxLength={120}
+                    placeholder={notePrompt}
+                    enterKeyHint="done"
+                    className="h-12 w-full rounded-full px-4 text-[15px] font-semibold text-white outline-none placeholder:text-white/70 focus:ring-2 focus:ring-white/70"
+                    style={glass}
+                  />
+                </label>
+              )}
               {phase === 'error' && error && !permissionError && !retryable ? (
                 <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[16px] font-extrabold text-[var(--ink)]">Close</button>
               ) : !permissionError && (
@@ -739,7 +758,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                         onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration })
                         return
                       }
-                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration })
+                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note })
                     }}
                     className="flex h-14 flex-[1.4] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)] disabled:opacity-50"
                     style={{ boxShadow: '0 10px 24px -10px rgba(0,0,0,0.6)' }}
@@ -863,7 +882,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                   <div role="alert" className="w-full rounded-[6px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--ink)]">
                     <p>Join this pact to post a moment</p>
                     <div className="mt-3 flex gap-3">
-                      {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration }) }} className="h-10 flex-1 rounded-full bg-[var(--navy)] text-sm font-semibold text-white">Join this pact</button>}
+                      {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note }) }} className="h-10 flex-1 rounded-full bg-[var(--navy)] text-sm font-semibold text-white">Join this pact</button>}
                       <button type="button" onClick={closeSheet} className="h-10 flex-1 rounded-full border border-[var(--hairline)] text-sm font-semibold">Close</button>
                     </div>
                   </div>
@@ -891,7 +910,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                         onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration })
                         return
                       }
-                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration })
+                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note })
                     }}
                     className="h-12 flex-1 rounded-full text-[15px] font-semibold disabled:bg-[var(--card-muted)] disabled:text-[var(--muted)]"
                     style={comingSoon ? undefined : { background: 'var(--navy)', color: '#fff' }}

@@ -16,7 +16,8 @@ import { pactService } from '@/services/api';
 import { markWatchingSeen } from '@/lib/api/access';
 import { getPactProgress } from '@/lib/pactProgress';
 import { isTransientError } from '@/lib/transient';
-import { resolvePactCompletionViewState } from '@/lib/pactCompletionState';
+import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState';
+import { dayNotePromptFor } from '@/lib/pactStory';
 import { usePendingMoments } from '@/lib/pendingMoments';
 
 /** While the pact loads: the same full-screen dark frame the moment will fill, so nothing jumps. */
@@ -42,6 +43,7 @@ export default function PactDetailPage() {
   const { user } = useAuthStore();
   const [storyCaptureOpen, setStoryCaptureOpen] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentsDay, setCommentsDay] = useState<number | null>(null);
   const [commentsAboveViewer, setCommentsAboveViewer] = useState(false);
   const [liveCommentCount, setLiveCommentCount] = useState<number | null>(null);
   const [focusCommentId, setFocusCommentId] = useState<number | null>(null);
@@ -127,6 +129,16 @@ export default function PactDetailPage() {
   const isCreator = Boolean(user && pact?.creator_id === user.id);
   const isParticipant = Boolean(user && (joinedLocally || pact?.is_joined_by_me || isCreator || participants.some((participant: any) => participant.id === user.id || participant.user_id === user.id)));
   const isEnded = pact?.status !== 'active' || completionView !== null;
+  // The day note's placeholder changes with where the pact is (Day 1, a comeback, halfway…).
+  const dayNotePrompt = (() => {
+    let today: string | undefined;
+    try {
+      today = pact ? pactLocalToday(pact) : undefined;
+    } catch {
+      today = undefined;
+    }
+    return dayNotePromptFor(pact, today);
+  })();
   // Once the pact is on screen, open the comments for a ?comment= link. Opening after the page
   // has mounted keeps the sheet's back-button history entry from being pushed twice.
   const openedFromLink = useRef(false);
@@ -316,7 +328,7 @@ export default function PactDetailPage() {
         // Go again starts a fresh pact through the normal flow, carrying over only the name.
         onRestart={() => router.push(`/pacts/create?note=${encodeURIComponent(pact.title || '')}`)}
         onShareRecap={() => void handleShareRecap()}
-        onComment={(aboveViewer = false) => { setCommentsAboveViewer(aboveViewer); setCommentsOpen(true) }}
+        onComment={(aboveViewer = false, day = null) => { setCommentsAboveViewer(aboveViewer); setCommentsDay(day); setCommentsOpen(true) }}
       />
       <StoryCaptureSheet
         isOpen={storyCaptureOpen && !isEnded}
@@ -325,6 +337,7 @@ export default function PactDetailPage() {
         pactTitle={pact.title}
         canJoin={Boolean(pact.can_join)}
         onJoin={joinPact}
+        notePrompt={dayNotePrompt}
       />
       <CommentsBottomSheet
         pactId={pact.id}
@@ -338,6 +351,7 @@ export default function PactDetailPage() {
         question={pact.moment_question ?? null}
         askerName={String(pact.creator_full_name || pact.creator_username || 'They').split(/\s+/)[0]}
         creatorId={pact.creator_id ?? null}
+        day={commentsDay}
       />
     </>
   );
