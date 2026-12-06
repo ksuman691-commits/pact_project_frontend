@@ -25,6 +25,7 @@ import SegmentTabs from '@/components/profile/SegmentTabs';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import TipsEntryCard from '@/components/tips/TipsEntryCard';
 import RequestsEntryCard from '@/components/requests/RequestsEntryCard';
+import { dayNotePromptFor } from '@/lib/pactStory';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
@@ -234,7 +235,7 @@ function ProfileContent() {
       </div>
 
       {STORIES_ENABLED && capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} />
       )}
       <StoryViewer open={viewingMoment} onClose={() => setViewingMoment(false)} stories={myStories} />
       <PeopleSheet open={peopleSheet === 'followers'} title="Followers" people={followers} emptyText="No followers yet." onClose={() => setPeopleSheet(null)} />

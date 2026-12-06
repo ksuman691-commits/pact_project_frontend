@@ -283,6 +283,8 @@ interface CommentSectionProps {
   /** First name of whoever asked it ("Priya asks"). */
   askerName?: string;
   creatorId?: number | null;
+  /** The day on screen on the pact page: new comments belong to it and its comments come first. */
+  day?: number | null;
 }
 
 export default function CommentSection({
@@ -293,6 +295,7 @@ export default function CommentSection({
   question = null,
   askerName = 'They',
   creatorId = null,
+  day = null,
 }: CommentSectionProps) {
   const { user } = useAuthStore();
   const me = typeof user?.id === 'number' ? user.id : user?.id != null ? Number(user.id) : undefined;
@@ -307,7 +310,8 @@ export default function CommentSection({
     staleTime: 1000 * 30,
   });
   const dayList = days.data ?? [];
-  const latestDay = dayList.find((d) => d.day_number != null)?.day_number ?? null;
+  // The day on screen wins; without one, the latest day with comments.
+  const latestDay = day ?? dayList.find((d) => d.day_number != null)?.day_number ?? null;
   const query = usePactComments(pactId, sort, true, null);
   const startCount = useRef(initialCount);
   const net = useRef(0);
@@ -320,10 +324,13 @@ export default function CommentSection({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const comments = useMemo(
-    () => (query.data?.pages ?? []).flatMap((page: any) => page.data ?? []) as PactComment[],
-    [query.data],
-  );
+  // That day's comments first (newest first), then everything else.
+  const comments = useMemo(() => {
+    const all = (query.data?.pages ?? []).flatMap((page: any) => page.data ?? []) as PactComment[];
+    if (day == null) return all;
+    return [...all.filter((c) => c.day_number === day), ...all.filter((c) => c.day_number !== day)];
+  }, [query.data, day]);
+  const dayCount = day == null ? 0 : comments.filter((c) => c.day_number === day).length;
   const total = query.data?.pages?.[0]?.pagination?.total ?? comments.length;
 
   const report = useCallback(
@@ -465,7 +472,7 @@ export default function CommentSection({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center px-5 pb-1.5 pt-1">
         <span className="text-[13px] font-semibold" style={{ color: MUTED }}>
-          {Math.max(0, startCount.current + net.current)} {Math.max(0, startCount.current + net.current) === 1 ? 'comment' : 'comments'} · newest first
+          {Math.max(0, startCount.current + net.current)} {Math.max(0, startCount.current + net.current) === 1 ? 'comment' : 'comments'} · {day != null && dayCount > 0 ? `Day ${day} first` : 'newest first'}
         </span>
       </div>
 
