@@ -22,6 +22,7 @@ import { useAtRiskPact } from '@/hooks/useAtRiskPact'
 import { useFeaturedDare } from '@/hooks/useFeaturedDare'
 import { usePendingDareCount } from '@/hooks/usePendingDareCount'
 import toast from 'react-hot-toast'
+import WrappedBanner from '@/components/wrapped/WrappedBanner'
 
 export default function FeedPageClient() {
   const router = useRouter()
@@ -139,6 +140,7 @@ export default function FeedPageClient() {
 
         {isInitialized && user && (
           <div className="max-w-md mx-auto px-4 pb-3 pt-3">
+            <WrappedBanner />
             <TodayCheckInRow onCreatePact={handleCreatePact} peers={momentPeople.people} streak={currentStreak} circles={STORIES_ENABLED ? circles : []} />
           </div>
         )}

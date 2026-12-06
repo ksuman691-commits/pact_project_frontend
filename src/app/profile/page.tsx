@@ -25,6 +25,7 @@ import SegmentTabs from '@/components/profile/SegmentTabs';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import TipsEntryCard from '@/components/tips/TipsEntryCard';
 import RequestsEntryCard from '@/components/requests/RequestsEntryCard';
+import WrappedEntryCard from '@/components/wrapped/WrappedEntryCard';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
@@ -153,7 +154,7 @@ function ProfileContent() {
               </button>
             </>
           }
-          footer={<div className="flex flex-col gap-2"><RequestsEntryCard /><TipsEntryCard /></div>}
+          footer={<div className="flex flex-col gap-2"><WrappedEntryCard /><RequestsEntryCard /><TipsEntryCard /></div>}
         />
 
         <SegmentTabs

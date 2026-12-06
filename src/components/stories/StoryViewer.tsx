@@ -330,7 +330,15 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
         </div>
       )}
 
-      {story && !isOwn && (
+      {story && !isOwn && story.kind === 'wrapped' && (
+        <div className="relative z-10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+          <Link href="/wrapped" onClick={goTo('/wrapped')} className="flex h-12 items-center justify-center rounded-full bg-[#FFD23F] text-[15px] font-extrabold text-[#17181D]">
+            See your own {story.year ?? 'year'}
+          </Link>
+        </div>
+      )}
+
+      {story && !isOwn && story.kind !== 'wrapped' && (
         <div className="relative z-10 flex flex-col gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
           {sendError && <div className="text-[12px]" style={{ color: '#F6B8B8' }}>Could not send. Try again.</div>}
           <div className="flex items-center gap-2">
@@ -424,8 +432,8 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
         busy={deleting}
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
-          if (!story || story.pact_id == null) return
-          const ok = await removeMoment({ pactId: story.pact_id, storyId: story.id })
+          if (!story || (story.pact_id == null && story.kind !== 'wrapped')) return
+          const ok = await removeMoment({ pactId: story.pact_id ?? 0, storyId: story.id })
           setConfirmDelete(false)
           if (ok) {
             toast.success('Moment deleted')
