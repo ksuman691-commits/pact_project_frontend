@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, X } from 'lucide-react'
 import LogoMark from '@/components/LogoMark'
+import { FEELINGS } from '@/lib/pactStory'
 import { cleanTitle } from '@/lib/titleCase'
 import { CAMERA_FILTERS } from '@/lib/cameraFilters'
 import { useCameraPipeline } from '@/lib/camera/useCameraPipeline'
@@ -72,6 +73,8 @@ interface StoryCaptureSheetProps {
   introText?: string
   /** The day note's placeholder, by where the pact is ("Why are you starting?"). Shows the note box when set. */
   notePrompt?: string | null
+  /** The pact's unit ("km", "pages") when its title has one: shows a number box. */
+  metricUnit?: string | null
 }
 
 type Step = 'idle' | 'live' | 'preview'
@@ -90,13 +93,16 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null, metricUnit = null }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
   const [clip, setClip] = useState<Clip | null>(initialClip)
   // The one-line day note (saved as the moment's caption).
   const [note, setNote] = useState('')
+  const [feeling, setFeeling] = useState<number | null>(null)
+  const [metric, setMetric] = useState('')
+  const metricValue = metric.trim() ? Number(metric.replace(',', '.')) : null
   const [notice, setNotice] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -192,6 +198,8 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     setNotice(null)
     setStep('idle')
     setNote('')
+    setFeeling(null)
+    setMetric('')
     reset()
     onClose()
   }, [onClose, replaceClip, reset, stopStream])
@@ -721,13 +729,42 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                 <div role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>
                   <p>Join this pact to post a moment.</p>
                   <div className="mt-3 flex gap-3">
-                    {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note }) }} className="h-11 flex-1 rounded-full bg-[var(--navy)] text-sm font-bold text-white">Join this pact</button>}
+                    {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null }) }} className="h-11 flex-1 rounded-full bg-[var(--navy)] text-sm font-bold text-white">Join this pact</button>}
                     <button type="button" onClick={closeSheet} className="h-11 flex-1 rounded-full border border-[#E9B4AE] text-sm font-bold">Close</button>
                   </div>
                 </div>
               ) : phase === 'error' && error ? (
                 <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{error}</p>
               ) : null}
+              {notePrompt && !onCaptured && !permissionError && (
+                <div className="flex items-center gap-1.5" role="group" aria-label="How did it feel? (optional)">
+                  {FEELINGS.map((f) => (
+                    <button
+                      key={f.value}
+                      type="button"
+                      aria-pressed={feeling === f.value}
+                      onClick={() => setFeeling((v) => (v === f.value ? null : f.value))}
+                      className="h-10 flex-1 rounded-full text-[13.5px] font-extrabold"
+                      style={feeling === f.value ? { background: '#fff', color: f.color } : glass}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                  {metricUnit && (
+                    <label className="flex h-10 w-[92px] shrink-0 items-center gap-1 rounded-full pl-3 pr-2.5" style={glass}>
+                      <span className="sr-only">Today’s {metricUnit} (optional)</span>
+                      <input
+                        value={metric}
+                        onChange={(e) => setMetric(e.target.value.replace(/[^0-9.,]/g, '').slice(0, 7))}
+                        inputMode="decimal"
+                        placeholder="0"
+                        className="w-full min-w-0 bg-transparent text-[14px] font-bold text-white outline-none placeholder:text-white/60"
+                      />
+                      <span className="shrink-0 text-[12px] font-bold text-white/80">{metricUnit}</span>
+                    </label>
+                  )}
+                </div>
+              )}
               {notePrompt && !onCaptured && !permissionError && (
                 <label className="block">
                   <span className="sr-only">Day note (optional)</span>
@@ -758,7 +795,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                         onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration })
                         return
                       }
-                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note })
+                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
                     }}
                     className="flex h-14 flex-[1.4] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)] disabled:opacity-50"
                     style={{ boxShadow: '0 10px 24px -10px rgba(0,0,0,0.6)' }}
@@ -882,7 +919,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                   <div role="alert" className="w-full rounded-[6px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--ink)]">
                     <p>Join this pact to post a moment</p>
                     <div className="mt-3 flex gap-3">
-                      {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note }) }} className="h-10 flex-1 rounded-full bg-[var(--navy)] text-sm font-semibold text-white">Join this pact</button>}
+                      {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null }) }} className="h-10 flex-1 rounded-full bg-[var(--navy)] text-sm font-semibold text-white">Join this pact</button>}
                       <button type="button" onClick={closeSheet} className="h-10 flex-1 rounded-full border border-[var(--hairline)] text-sm font-semibold">Close</button>
                     </div>
                   </div>
@@ -910,7 +947,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                         onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration })
                         return
                       }
-                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note })
+                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
                     }}
                     className="h-12 flex-1 rounded-full text-[15px] font-semibold disabled:bg-[var(--card-muted)] disabled:text-[var(--muted)]"
                     style={comingSoon ? undefined : { background: 'var(--navy)', color: '#fff' }}

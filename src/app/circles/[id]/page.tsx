@@ -20,7 +20,7 @@ import ConfirmModal from '@/components/ConfirmModal'
 import LogoSpinner from '@/components/LogoSpinner'
 import { CircleInviteQRSheet } from '@/components/CircleInviteQR'
 import FeedPactCard from '@/components/FeedPactCard'
-import { dayNotePromptFor } from '@/lib/pactStory';
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import OrbitRing from '@/components/circles/OrbitRing'
 import CircleBoard from '@/components/circles/CircleBoard'
@@ -530,7 +530,7 @@ export default function CircleDetailPage() {
         onClose={() => setCapturePact(null)}
         pactId={Number(capturePact.id)}
         pactTitle={capturePact.title}
-        notePrompt={dayNotePromptFor(capturePact)}
+        notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)}
         canJoin={Boolean(capturePact.can_join)}
         onJoin={() => joinPactForCapture(capturePact)}
       />

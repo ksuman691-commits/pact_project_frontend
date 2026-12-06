@@ -156,3 +156,44 @@ export function dayNotePromptFor(pact: any, localToday?: string): string {
   const cameBack = strip ? wouldComeBack(storyDays(strip, today, false), day) : false
   return notePrompt(day, total, cameBack)
 }
+
+/** How the day felt, 1 to 4. */
+export const FEELINGS = [
+  { value: 1, label: 'Easy', color: '#2E7D5B' },
+  { value: 2, label: 'Okay', color: '#1F3A93' },
+  { value: 3, label: 'Hard', color: '#C4661F' },
+  { value: 4, label: 'Brutal', color: '#E5363B' },
+] as const
+
+export const feelingLabel = (n?: number | null) => FEELINGS.find((f) => f.value === n)?.label ?? null
+
+const UNITS: Record<string, string> = {
+  km: 'km', kms: 'km', kilometre: 'km', kilometres: 'km', kilometer: 'km', kilometers: 'km',
+  mi: 'miles', mile: 'miles', miles: 'miles',
+  m: 'm', metres: 'm', meters: 'm',
+  page: 'pages', pages: 'pages', pg: 'pages',
+  min: 'min', mins: 'min', minute: 'min', minutes: 'min',
+  hr: 'hours', hrs: 'hours', hour: 'hours', hours: 'hours',
+  kg: 'kg', kgs: 'kg',
+  step: 'steps', steps: 'steps',
+  rep: 'reps', reps: 'reps', pushups: 'push-ups', 'push-ups': 'push-ups', situps: 'sit-ups',
+  word: 'words', words: 'words',
+  chapter: 'chapters', chapters: 'chapters',
+  litre: 'litres', litres: 'litres', liter: 'litres', liters: 'litres', l: 'litres',
+  glass: 'glasses', glasses: 'glasses',
+  problem: 'problems', problems: 'problems', question: 'questions', questions: 'questions',
+  lesson: 'lessons', lessons: 'lessons',
+}
+
+/** The unit in a pact's title, when it has one: "Run 5 km" → km, "Read 20 pages" → pages. */
+export function metricUnit(title?: string | null): string | null {
+  if (!title) return null
+  const match = title.toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*([a-z-]+)/)
+  if (!match) return null
+  return UNITS[match[2]] ?? null
+}
+
+export function formatMetric(value: number, unit: string | null): string {
+  const n = Number.isInteger(value) ? String(value) : value.toFixed(value < 10 ? 1 : 0)
+  return unit ? `${n} ${unit}` : n
+}

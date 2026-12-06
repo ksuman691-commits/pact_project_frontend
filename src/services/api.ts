@@ -542,11 +542,13 @@ export const pactService = {
   extend: (id: number, days: number) => api.post(`/api/pacts/${id}/extend`, { days }),
   uploadProof: (id: number, payload: any) =>
     api.post(`/api/pacts/${id}/upload-proof`, payload),
-  uploadProofFile: (id: number, file: File, proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string, dayNumber?: number, onProgress?: (fraction: number) => void) => {
+  uploadProofFile: (id: number, file: File, proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string, dayNumber?: number, onProgress?: (fraction: number) => void, extra?: { feeling?: number | null; metric_value?: number | null }) => {
     const formData = new FormData();
     formData.append('proof_type', proofType);
     formData.append('file', file);
     if (caption) formData.append('caption', caption);
+    if (extra?.feeling) formData.append('feeling', String(extra.feeling));
+    if (extra?.metric_value != null && Number.isFinite(extra.metric_value)) formData.append('metric_value', String(extra.metric_value));
     if (typeof dayNumber === 'number') formData.append('day_number', String(dayNumber));
     // See uploadAvatar above: Content-Type must be explicitly cleared, not
     // hardcoded to 'multipart/form-data', or the request 400s silently and

@@ -23,7 +23,7 @@ import FeedPactCard from '@/components/FeedPactCard';
 import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
 import SegmentTabs from '@/components/profile/SegmentTabs';
 import PeopleSheet from '@/components/profile/PeopleSheet';
-import { dayNotePromptFor } from '@/lib/pactStory';
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import TipsEntryCard from '@/components/tips/TipsEntryCard';
 import RequestsEntryCard from '@/components/requests/RequestsEntryCard';
 import WrappedEntryCard from '@/components/wrapped/WrappedEntryCard';
@@ -236,7 +236,7 @@ function ProfileContent() {
       </div>
 
       {STORIES_ENABLED && capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
       )}
       <StoryViewer open={viewingMoment} onClose={() => setViewingMoment(false)} stories={myStories} />
       <PeopleSheet open={peopleSheet === 'followers'} title="Followers" people={followers} emptyText="No followers yet." onClose={() => setPeopleSheet(null)} />

@@ -17,7 +17,7 @@ import { markWatchingSeen } from '@/lib/api/access';
 import { getPactProgress } from '@/lib/pactProgress';
 import { isTransientError } from '@/lib/transient';
 import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState';
-import { dayNotePromptFor } from '@/lib/pactStory';
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import { usePendingMoments } from '@/lib/pendingMoments';
 
 /** While the pact loads: the same full-screen dark frame the moment will fill, so nothing jumps. */
@@ -110,6 +110,8 @@ export default function PactDetailPage() {
           username: moment.username || moment.submitted_by_username,
           authorName: moment.full_name || moment.name || moment.username || moment.submitted_by_username,
           avatarUrl: moment.avatar_url || undefined,
+          feeling: moment.feeling ?? null,
+          metric: moment.metric_value ?? null,
         }))
         .sort((left: any, right: any) => new Date(right.uploadedAt || 0).getTime() - new Date(left.uploadedAt || 0).getTime());
     },
@@ -338,6 +340,7 @@ export default function PactDetailPage() {
         canJoin={Boolean(pact.can_join)}
         onJoin={joinPact}
         notePrompt={dayNotePrompt}
+        metricUnit={metricUnit(pact.title)}
       />
       <CommentsBottomSheet
         pactId={pact.id}
