@@ -7,7 +7,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { loginHrefForHere } from '@/lib/authNext'
 import { useRouter, useParams } from 'next/navigation'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
-import { circleService, circleJoinRequestService, circleAdvancedService, circleInviteService, pactService } from '@/services/api'
+import { circleDigestService, circleService, circleJoinRequestService, circleAdvancedService, circleInviteService, pactService } from '@/services/api'
 import Avatar from '@/components/Avatar'
 import { Circle, Pact } from '@/types'
 import toast from 'react-hot-toast'
@@ -183,7 +183,11 @@ export default function CircleDetailPage() {
   const privacyLabel = PRIVACY_LABEL[privacyKey] || 'Anyone can join'
   const startedLabel = circle.created_at ? new Date(circle.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : null
   const memberCount = circle.member_count ?? members.length
+  // Big circles (50+ or run by CirclePact): the list holds only the owner, you and people you follow.
+  const isBig = Boolean((circle as any).is_big)
+  const isOfficial = Boolean((circle as any).is_official)
   const showedUp = members.filter((m: any) => m.sent_proof_this_week === true)
+  const showedUpCount = isBig ? Number((circle as any).members_sent_proof_this_week ?? showedUp.length) : showedUp.length
   const notYet = members.filter((m: any) => m.sent_proof_this_week !== true)
   const ringMembers = [
     ...members.filter((m: any) => m.user_id === user.id),
@@ -302,8 +306,14 @@ export default function CircleDetailPage() {
         </h1>
         {circle.description && <p className="mt-2 max-w-[320px] text-[15px] leading-[1.45]" style={{ color: '#5A5C63' }}>{circle.description}</p>}
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUp.length ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#ECE6D8', color: '#5A5C63' }}>
-            {showedUp.length ? `${showedUp.length} of ${memberCount} showed up this week` : 'Quiet this week'}
+          {isOfficial && (
+            <span className="flex items-center gap-1 rounded-full px-3 py-1 text-[12.5px] font-extrabold text-white" style={{ background: '#17181D' }}>
+              <CircleMark size={12} />
+              Run by CirclePact
+            </span>
+          )}
+          <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#ECE6D8', color: '#5A5C63' }}>
+            {showedUpCount ? `${showedUpCount} of ${memberCount} showed up this week` : 'Quiet this week'}
           </span>
           <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
             {memberCount} {memberCount === 1 ? 'member' : 'members'}
@@ -371,7 +381,7 @@ export default function CircleDetailPage() {
         </div>
       </section>
 
-      {isMember && Number((circle as any).quiet_days ?? 0) >= 5 && (
+      {isMember && !isBig && Number((circle as any).quiet_days ?? 0) >= 5 && (
         // A quiet circle: offer a short, shared restart instead of a guilt trip.
         <section className="mx-4 mt-6 rounded-[24px] p-4" style={{ background: '#1F3A93', color: '#FFFFFF' }} aria-label="Start a sprint">
           <p className="text-[13px] font-bold" style={{ opacity: 0.75 }}>Quiet for {(circle as any).quiet_days} days</p>
@@ -389,7 +399,46 @@ export default function CircleDetailPage() {
 
       {isMember && <CircleBoard circleId={circleId} />}
 
-      {(isMember || !isPrivateCircle) && members.length > 0 && (
+      {isMember && isBig && (
+        <section className="mx-4 mt-6 rounded-[24px] p-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }} aria-label="Big circle">
+          <p className="text-[13.5px] leading-snug" style={{ color: '#5A5C63' }}>
+            A big circle: you see moments from people you follow here, and nobody gets a notification for every new pact.
+          </p>
+          <label className="mt-3 flex items-center justify-between gap-3">
+            <span className="text-[15px] font-bold" style={{ color: '#17181D' }}>Monday summary</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={Boolean((circle as any).my_weekly_digest)}
+              onChange={async (e) => {
+                const on = e.target.checked
+                setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: on } as any) : prev))
+                try {
+                  await circleDigestService.set(circleId, on)
+                } catch {
+                  setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: !on } as any) : prev))
+                  toast.error("Couldn't save. Try again.")
+                }
+              }}
+              className="h-6 w-11 cursor-pointer accent-[#1F3A93]"
+            />
+          </label>
+        </section>
+      )}
+
+      {(isMember || !isPrivateCircle) && members.length > 0 && isBig && (
+        <section className="mx-4 mt-8 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
+          <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>People you know here</h2>
+          <ul>{[...showedUp, ...notYet].map((m: any) => memberRow(m, false))}</ul>
+          {memberCount > members.length && (
+            <p className="border-t py-3 text-[13.5px]" style={{ borderColor: '#ECE6D8', color: '#5A5C63' }}>
+              And {memberCount - members.length} {memberCount - members.length === 1 ? 'other' : 'others'}
+            </p>
+          )}
+        </section>
+      )}
+
+      {(isMember || !isPrivateCircle) && members.length > 0 && !isBig && (
         <section className="mx-4 mt-8 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
           <div className="flex items-center justify-between">
             <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Showed up this week · {showedUp.length}</h2>

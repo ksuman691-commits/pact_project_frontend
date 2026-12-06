@@ -31,6 +31,8 @@ export function RolePill({ role }: { role: TeamRole }) {
 const NAV: { href: string; label: string; roles: TeamRole[] }[] = [
   { href: '/console/overview', label: 'Overview', roles: ['staff', 'moderator', 'creator'] },
   { href: '/console/studio', label: 'Dare studio', roles: ['staff', 'creator'] },
+  { href: '/console/occasions', label: 'Occasions', roles: ['staff', 'creator'] },
+  { href: '/console/circles', label: 'Circles', roles: ['staff', 'moderator'] },
   { href: '/console/reports', label: 'Reports', roles: ['moderator'] },
   { href: '/console/users', label: 'Users', roles: ['moderator'] },
   { href: '/console/announcements', label: 'Announcements', roles: ['staff'] },

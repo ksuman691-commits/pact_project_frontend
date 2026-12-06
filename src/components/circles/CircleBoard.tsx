@@ -98,7 +98,10 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
   return (
     <section className="mx-4 mt-8 rounded-[24px] px-3 pb-3 pt-4" style={{ background: '#FFFFFF', border: '1px solid #DCD3C1' }} aria-label="Leaderboard">
       <div className="flex items-baseline justify-between px-1.5">
-        <h2 className="text-[17px] font-extrabold">Leaderboard</h2>
+        <h2 className="text-[17px] font-extrabold">
+          Leaderboard
+          {(board as any)?.is_big && <span className="ml-1.5 text-[12px] font-semibold" style={{ color: 'var(--muted)' }}>Top 10 and you</span>}
+        </h2>
         {board && (
           <span className="flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--muted)' }}>
             {board.total > 0 && <MarkProgress value={board.showed_up / board.total} size={13} track="var(--hairline, #DCD3C1)" />}

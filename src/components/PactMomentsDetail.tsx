@@ -5,6 +5,7 @@ import { daysSinceEnded, endedLabel, endedOnDate } from '@/lib/pactEnded'
 import Image from 'next/image'
 import Link from 'next/link'
 import PactChatButton from '@/components/chat/PactChatButton'
+import ShowedUpLine from '@/components/occasions/ShowedUpLine'
 import AutoPlayVideo from '@/components/media/AutoPlayVideo'
 import { cleanTitle } from '@/lib/titleCase'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -700,6 +701,9 @@ export default function PactMomentsDetail({
                 ),
               )}
             </div>
+          )}
+          {pact?.visibility === 'public' && !pact?.media_locked && (
+            <ShowedUpLine pactId={Number(pact?.id)} enabled={participants.length > 1 || Number(pact?.join_count ?? 0) > 0} />
           )}
         </div>
 

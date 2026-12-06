@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
 import { EASE, haptic } from '@/lib/motion'
+import OthersDoingThis from '@/components/occasions/OthersDoingThis'
 
 const MAX_DOTS = 30
 
@@ -25,6 +26,8 @@ export default function PactLiveBeat({
   onInvite,
   onCopy,
   onOpen,
+  pactId,
+  onPickOther,
 }: {
   title: string
   days: number
@@ -36,6 +39,9 @@ export default function PactLiveBeat({
   onInvite: () => void
   onCopy?: () => void
   onOpen: () => void
+  /** The new pact: shows "Others doing this" under the buttons. */
+  pactId?: number
+  onPickOther?: (pactId: number) => void
 }) {
   const reduce = useReducedMotion()
   const [mounted, setMounted] = useState(false)
@@ -76,7 +82,7 @@ export default function PactLiveBeat({
       aria-modal="true"
       aria-label="Your pact is live"
       data-celebration-open
-      className="fixed inset-0 z-[95] flex flex-col items-center justify-center px-6 text-center text-white"
+      className="fixed inset-0 z-[95] flex flex-col items-center overflow-y-auto px-6 py-10 text-center text-white [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto"
       style={{ background: 'var(--navy, #1F3A93)' }}
     >
       <CircleMark size={44} variant="disc" discColor="rgba(255,255,255,0.12)" animation="draw" className="mb-3" />
@@ -153,6 +159,11 @@ export default function PactLiveBeat({
       >
         Go to pact
       </motion.button>
+      {pactId != null && onPickOther && (
+        <motion.div {...rise(2.4)} className="flex w-full justify-center">
+          <OthersDoingThis pactId={pactId} onPick={onPickOther} />
+        </motion.div>
+      )}
     </div>,
     document.body,
   )
