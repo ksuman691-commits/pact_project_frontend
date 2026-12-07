@@ -479,7 +479,13 @@ export default function CommentSection({
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {question && (
           <div className="px-2 pb-1 pt-1.5">
-            <MomentQuestionCard pactId={pactId} question={question} askerName={askerName} />
+            <MomentQuestionCard
+              pactId={pactId}
+              question={question}
+              askerName={askerName}
+              isAsker={askerName === 'You'}
+              onAnswer={askerName === 'You' ? undefined : () => window.setTimeout(() => inputRef.current?.focus(), 30)}
+            />
           </div>
         )}
         {query.isLoading ? (

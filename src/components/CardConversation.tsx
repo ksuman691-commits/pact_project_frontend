@@ -52,7 +52,9 @@ export default function CardConversation({
 
   return (
     <div className="px-3 pt-2.5" onClick={(event) => event.stopPropagation()}>
-      {question && <MomentQuestionCard pactId={pactId} question={question} askerName={isCreator ? 'You' : creatorFirst} compact />}
+      {question && (
+        <MomentQuestionCard pactId={pactId} question={question} askerName={isCreator ? 'You' : creatorFirst} compact isAsker={isCreator} onAnswer={onOpenComments} />
+      )}
 
       {topComment && (
         <div className="px-1 pt-2.5 text-[14px] leading-[1.35]" style={{ color: INK }}>
