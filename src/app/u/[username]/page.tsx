@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
+import JourneysTab from '@/components/profile/JourneysTab'
 import toast from 'react-hot-toast'
 import { Lock, Share2 } from 'lucide-react'
 import Avatar from '@/components/Avatar'
@@ -196,6 +197,11 @@ export default function PublicProfilePage() {
               })}
             </ul>
           )}
+
+          <h2 className="mt-8 px-1 text-[17px] font-extrabold tracking-[-0.01em]">Journeys</h2>
+          <div className="mt-3">
+            <JourneysTab username={p.username} signedIn={signedIn} />
+          </div>
 
           {!mine && (
             <div className="mt-8 flex items-center gap-3 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] p-4">

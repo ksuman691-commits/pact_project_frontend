@@ -22,6 +22,7 @@ import { ProfileEmpty } from '@/components/profile/ProfilePactCard';
 import FeedPactCard from '@/components/FeedPactCard';
 import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
 import SegmentTabs from '@/components/profile/SegmentTabs';
+import JourneysTab from '@/components/profile/JourneysTab';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import TipsEntryCard from '@/components/tips/TipsEntryCard';
@@ -31,7 +32,7 @@ import WrappedEntryCard from '@/components/wrapped/WrappedEntryCard';
 const INK = '#17181D';
 const MUTED = '#5A5C63';
 
-type Tab = 'active' | 'completed' | 'circles' | 'dares';
+type Tab = 'active' | 'completed' | 'journeys' | 'circles' | 'dares';
 
 // useSearchParams() must sit under its own Suspense boundary or `next build`
 // fails to prerender this page. It is only used for the ?tab=dares deep link.
@@ -55,7 +56,8 @@ function ProfileContent() {
   const [capturePact, setCapturePact] = useState<any | null>(null);
 
   useEffect(() => {
-    if (searchParams.get('tab') === 'dares') setTab('dares');
+    const wanted = searchParams.get('tab');
+    if (wanted === 'dares' || wanted === 'journeys') setTab(wanted);
   }, [searchParams]);
 
   const userId = user?.id;
@@ -165,6 +167,7 @@ function ProfileContent() {
           tabs={[
             { id: 'active', label: 'Active', count: activePacts.length },
             { id: 'completed', label: 'Ended', count: finishedPacts.length },
+            { id: 'journeys', label: 'Journeys' },
             { id: 'circles', label: 'Circles', count: myCircles.length },
             ...(myDares.length > 0 ? [{ id: 'dares', label: 'Dares', count: myDares.length }] : []),
           ]}
@@ -199,6 +202,7 @@ function ProfileContent() {
               )}
             </div>
           )}
+          {tab === 'journeys' && user.username && <JourneysTab username={user.username} />}
           {tab === 'dares' && <DaresTab dares={myDares} />}
           {tab === 'circles' &&
             (myCircles.length === 0 ? (

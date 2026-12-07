@@ -1,0 +1,173 @@
+'use client'
+
+/**
+ * Profile Journeys (storytelling Phase 3): days shown up, a calendar of the last 26
+ * weeks, and finished pacts as rows of dots with their verdict. Tapping one plays its
+ * story. Someone else's profile shows only their Everyone pacts.
+ */
+import Link from 'next/link'
+import { useQuery } from '@tanstack/react-query'
+import { Lock, Play } from 'lucide-react'
+import api from '@/services/api'
+import { cleanTitle } from '@/lib/titleCase'
+
+export interface JourneyPact {
+  id: number
+  title: string
+  days: number
+  start: string
+  end: string
+  verdict: 'kept' | 'ended'
+  posted: number
+  rests: number
+  dots: string
+  private: boolean
+}
+
+export interface Journeys {
+  owner: boolean
+  days_shown_up: number
+  calendar_start: string
+  calendar: string
+  kept: number
+  finished: number
+  pacts: JourneyPact[]
+}
+
+export function useJourneys(username?: string | null) {
+  return useQuery({
+    queryKey: ['journeys', username?.toLowerCase()],
+    queryFn: async () => (await api.get(`/api/profiles/${encodeURIComponent(String(username))}/journeys`)).data as Journeys,
+    enabled: Boolean(username),
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+const CELL: Record<string, string> = { p: '#E5363B', r: '#FFD23F', m: '#D9D2C2', '-': '#ECE6D8' }
+
+function shortDate(iso: string) {
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00`)
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+}
+
+/** 26 columns of weeks, Monday at the top. */
+function Calendar({ days, start }: { days: string; start: string }) {
+  const weeks: string[][] = []
+  Array.from(days).forEach((c, i) => {
+    const w = Math.floor(i / 7)
+    ;(weeks[w] ||= []).push(c)
+  })
+  const months: { col: number; label: string }[] = []
+  const first = new Date(`${start}T00:00:00`)
+  weeks.forEach((_, w) => {
+    const d = new Date(first)
+    d.setDate(d.getDate() + w * 7)
+    const label = d.toLocaleDateString('en-IN', { month: 'short' })
+    if (!months.length || months[months.length - 1].label !== label) months.push({ col: w, label })
+  })
+  return (
+    <div>
+      <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }} aria-hidden="true">
+        {weeks.map((week, w) => (
+          <div key={w} className="grid gap-[3px]">
+            {week.map((c, i) => (
+              <i key={i} className="block aspect-square rounded-[3px]" style={{ background: CELL[c] ?? CELL['-'] }} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="relative mt-1.5 h-4 text-[10.5px] font-bold text-[var(--muted)]" aria-hidden="true">
+        {months.map((m) => (
+          <span key={`${m.col}-${m.label}`} className="absolute" style={{ left: `${(m.col / weeks.length) * 100}%` }}>
+            {m.col < weeks.length - 2 ? m.label : ''}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Dots({ dots }: { dots: string }) {
+  const size = dots.length <= 30 ? 9 : dots.length <= 60 ? 7 : 5
+  return (
+    <span className="flex flex-wrap gap-[3px]" aria-hidden="true">
+      {Array.from(dots).map((c, i) => (
+        <i
+          key={i}
+          className="block rounded-full"
+          style={{ width: size, height: size, background: c === 'p' ? '#E5363B' : c === 'r' ? '#FFD23F' : 'transparent', boxShadow: c === 'm' ? 'inset 0 0 0 1.5px #B8AF9C' : undefined }}
+        />
+      ))}
+    </span>
+  )
+}
+
+export default function JourneysTab({ username, signedIn = true }: { username: string; signedIn?: boolean }) {
+  const { data, isLoading, isError } = useJourneys(username)
+  if (isLoading) return <div className="h-40 animate-pulse rounded-[22px] bg-[var(--card)]" />
+  if (isError || !data) return <p className="px-1 text-[14px] text-[var(--muted)]">Couldn’t load the journeys. Pull to try again.</p>
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-4">
+        <div className="flex items-baseline gap-2">
+          <span className="text-[40px] font-extrabold leading-none tracking-[-0.04em] text-[var(--ink)]">{data.days_shown_up}</span>
+          <span className="text-[15px] font-bold text-[var(--ink)]">{data.days_shown_up === 1 ? 'day' : 'days'} shown up</span>
+        </div>
+        <p className="mt-1 text-[13px] font-semibold text-[var(--muted)]">
+          {data.finished ? `${data.kept} of ${data.finished} ${data.finished === 1 ? 'pact' : 'pacts'} kept` : 'No finished pacts yet'}
+          {!data.owner && ' · Everyone pacts'}
+        </p>
+        <div className="mt-4">
+          <Calendar days={data.calendar} start={data.calendar_start} />
+        </div>
+        <div className="mt-1 flex gap-3 text-[11px] font-bold text-[var(--muted)]">
+          <span className="flex items-center gap-1"><i className="block size-2.5 rounded-[3px]" style={{ background: CELL.p }} />Posted</span>
+          <span className="flex items-center gap-1"><i className="block size-2.5 rounded-[3px]" style={{ background: CELL.r }} />Rest</span>
+          <span className="flex items-center gap-1"><i className="block size-2.5 rounded-[3px]" style={{ background: CELL.m }} />Missed</span>
+        </div>
+      </section>
+
+      {data.pacts.length === 0 ? (
+        <p className="px-1 text-[14px] text-[var(--muted)]">{data.owner ? 'Finish a pact and its story lives here.' : 'No finished Everyone pacts yet.'}</p>
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {data.pacts.map((pact) => {
+            const href = `/pacts/${pact.id}?story=1`
+            return (
+              <li key={pact.id}>
+                <Link
+                  href={signedIn ? href : `/auth/login?next=${encodeURIComponent(href)}`}
+                  className="flex items-center gap-3 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-3.5 transition active:scale-[0.99]"
+                  aria-label={`${cleanTitle(pact.title)}: ${pact.verdict === 'kept' ? 'completed' : 'not completed'}. Play its story`}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      {pact.private && <Lock className="size-3.5 shrink-0 text-[var(--muted)]" strokeWidth={2.6} aria-label="Only you or your circle" />}
+                      <span className="truncate text-[15.5px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">{cleanTitle(pact.title)}</span>
+                    </span>
+                    <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold text-[var(--muted)]">
+                      <span
+                        className="rounded-full px-2 py-[2px] text-[11.5px] font-extrabold"
+                        style={pact.verdict === 'kept' ? { background: '#DCFCE7', color: '#15803D' } : { background: '#FDECEA', color: '#B42318' }}
+                      >
+                        {pact.verdict === 'kept' ? 'Completed' : 'Not completed'}
+                      </span>
+                      {shortDate(pact.start)} – {shortDate(pact.end)} · {pact.posted + pact.rests} of {pact.days}
+                    </span>
+                    <span className="mt-2 block">
+                      <Dots dots={pact.dots} />
+                    </span>
+                  </span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
+                    <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
