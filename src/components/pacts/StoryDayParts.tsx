@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarDays, Coffee, Moon, Pencil, RotateCcw, Sparkles } from 'lucide-react'
+import { CalendarDays, Coffee, Moon, Pencil, Play, RotateCcw, Sparkles } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import { FEELINGS, chapterLine, dayDate, formatMetric, type Chapter, type DayState, type StoryDay } from '@/lib/pactStory'
 
@@ -172,6 +172,7 @@ export function JumpChips({
   bestDay,
   onJump,
   onAllDays,
+  onStory,
 }: {
   current: number
   today: number | null
@@ -179,6 +180,8 @@ export function JumpChips({
   bestDay: number | null
   onJump: (day: number) => void
   onAllDays?: () => void
+  /** "Story so far": plays the pact as a story (Phase 3). */
+  onStory?: () => void
 }) {
   const nextComeback = comebacks.find((d) => d > current) ?? comebacks[0]
   const chips: { label: string; day: number | null; strong?: boolean }[] = [
@@ -189,6 +192,12 @@ export function JumpChips({
   ]
   return (
     <div className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1">
+      {onStory && (
+        <button type="button" onClick={onStory} className="flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold" style={{ background: 'var(--navy)', color: '#fff' }}>
+          <Play className="size-3 fill-current" aria-hidden="true" />
+          Story so far
+        </button>
+      )}
       {chips
         .filter((chip) => chip.day != null)
         .map((chip) => (
