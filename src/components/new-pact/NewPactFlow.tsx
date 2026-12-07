@@ -18,7 +18,7 @@ import { useUser } from '@/hooks/useUserQueries'
 import Avatar from '@/components/Avatar'
 import { useAuthStore } from '@/store/auth'
 import { createStory, putStoryVideo, requestStoryUploadUrl } from '@/lib/api/stories'
-import { IDEAS, PLACEHOLDERS, parseSentence, typedTitle, type Frequency } from '@/lib/pactSentence'
+import { IDEAS, PLACEHOLDERS, deadlineIn, hashtagsIn, parseSentence, typedTitle, withLength, type Frequency } from '@/lib/pactSentence'
 import { occasionService, suggestionService, type OccasionStarter } from '@/services/api'
 import { suggestTopicsFrom, cleanTopic } from '@/lib/topics'
 import { STORY_MAX_SECONDS } from '@/lib/stories'
@@ -114,6 +114,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   // Up to 3 topics in the creator's own words; people find each other by topic (Everyone pacts only).
   const [topics, setTopics] = useState<string[]>([])
   const [topicDraft, setTopicDraft] = useState('')
+  const [topicOpen, setTopicOpen] = useState(false)
+  // The "why", optional: it opens the pact's story on Day 1 and closes it on the last day.
+  const [why, setWhy] = useState('')
+  const [otherDays, setOtherDays] = useState<string | null>(null)
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
   // An occasion starter ("What will you show up for in January?"): its dates and topic, the pact is theirs.
   const [occasion, setOccasion] = useState<OccasionStarter | null>(null)
@@ -154,6 +158,24 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     else window.setTimeout(() => inputRef.current?.focus(), 50)
   }
 
+  // "#buildinpublic" typed in the sentence becomes a hashtag once it's finished (a space after it).
+  const changeText = (value: string) => {
+    const next = value.slice(0, 120)
+    if (/(^|\s)#[^\s#]{2,}\s/u.test(next)) {
+      const { tags, rest } = hashtagsIn(next)
+      tags.forEach((t) => addTopic(t))
+      setText(rest + (next.endsWith(' ') ? ' ' : ''))
+      return
+    }
+    setText(next)
+  }
+  const pickDays = (n: number) => {
+    setPickedDays(n)
+    // A length typed in the sentence follows the chip, so the title can't say 60 on a 30-day pact.
+    setText((t) => withLength(t, n))
+  }
+  const deadline = deadlineIn(text)
+
   const parsed = parseSentence(text)
   const days = pickedDays ?? parsed.days ?? 30
   const frequency = pickedFrequency ?? parsed.frequency ?? 'Every day'
@@ -182,7 +204,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     const photo = Boolean(dayOne?.contentType.startsWith('image/'))
     const payload = {
       title,
-      description: '',
+      description: why.trim(),
       category: parsed.category,
       circle_id: audience === 'circle' ? circleId : null,
       // 'private' on the backend means the creator's followers.
@@ -311,7 +333,9 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       <div className="flex flex-wrap items-center gap-1.5">
         <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{frequency}</span>
         <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{days} days</span>
-        {ready && <span className="flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: INK }}>{parsed.categoryLabel}</span>}
+        {topics.map((t) => (
+          <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: NAVY }}>#{t}</span>
+        ))}
         {withUser && (
           <span className="flex h-6 items-center gap-1 rounded-full py-0.5 pl-0.5 pr-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: INK }}>
             <Avatar name={withUser.full_name || withUser.username || ''} avatarUrl={withUser.avatar_url} size={20} />
@@ -361,7 +385,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 <input
                   ref={inputRef}
                   value={text}
-                  onChange={(e) => setText(e.target.value.slice(0, 120))}
+                  onChange={(e) => changeText(e.target.value)}
                   placeholder={PLACEHOLDERS[placeholderIndex]}
                   enterKeyHint="next"
                   onKeyDown={(e) => {
@@ -429,12 +453,109 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 </div>
                 <div className="mt-5 mb-2 text-[14px] font-bold">For how long</div>
                 <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide">
-                  {[...new Set([...(parsed.days && !DAY_OPTIONS.includes(parsed.days) ? [parsed.days] : []), ...DAY_OPTIONS])].map((n) => (
-                    <button key={n} type="button" onClick={() => setPickedDays(n)} aria-pressed={days === n} className={chip} style={pill(days === n)}>
+                  {deadline && !occasion && (
+                    <button type="button" onClick={() => pickDays(deadline.days)} aria-pressed={days === deadline.days} className={chip} style={pill(days === deadline.days)}>
+                      Until {deadline.label} · {deadline.days} days
+                    </button>
+                  )}
+                  {[...new Set([...(parsed.days && !DAY_OPTIONS.includes(parsed.days) ? [parsed.days] : []), ...(pickedDays && !DAY_OPTIONS.includes(pickedDays) && pickedDays !== deadline?.days ? [pickedDays] : []), ...DAY_OPTIONS])].map((n) => (
+                    <button key={n} type="button" onClick={() => pickDays(n)} aria-pressed={days === n} className={chip} style={pill(days === n)}>
                       {n} days
                     </button>
                   ))}
+                  {otherDays == null ? (
+                    <button type="button" onClick={() => setOtherDays('')} className={chip} style={pill(false)}>
+                      Other
+                    </button>
+                  ) : (
+                    <label className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5" style={{ boxShadow: `inset 0 0 0 2px ${NAVY}` }}>
+                      <span className="sr-only">Number of days</span>
+                      <input
+                        autoFocus
+                        value={otherDays}
+                        inputMode="numeric"
+                        onChange={(e) => {
+                          const v = e.target.value.replace(/\D/g, '').slice(0, 3)
+                          setOtherDays(v)
+                          const n = Number(v)
+                          if (n >= 1 && n <= 365) pickDays(n)
+                        }}
+                        onBlur={() => setOtherDays(null)}
+                        placeholder="45"
+                        className="w-10 bg-transparent text-[14px] font-bold outline-none"
+                      />
+                      <span className="text-[14px] font-bold" style={{ color: MUTED }}>days</span>
+                    </label>
+                  )}
                 </div>
+
+                {/* Hashtags: optional, in their own words. Typing #something in the sentence works too. */}
+                <div className="mt-5 flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[14px] font-bold">Hashtags</span>
+                  <span className="mr-1 text-[12.5px]" style={{ color: MUTED }}>optional, up to 3</span>
+                  {topics.map((t) => (
+                    <button key={t} type="button" onClick={() => setTopics((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                      #{t} <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                {topics.length < 3 && (
+                  <>
+                    {topicOpen ? (
+                      <div className="mt-2 flex items-center gap-2 rounded-full bg-white px-3.5" style={{ boxShadow: `inset 0 0 0 1.5px ${NAVY}` }}>
+                        <span className="text-[16px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
+                        <input
+                          id="pact-topic"
+                          autoFocus
+                          aria-label="Add a hashtag"
+                          value={topicDraft}
+                          onChange={(e) => setTopicDraft(e.target.value.slice(0, 32))}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
+                              e.preventDefault()
+                              addTopic(topicDraft)
+                            }
+                          }}
+                          onBlur={() => {
+                            if (topicDraft) addTopic(topicDraft)
+                            setTopicOpen(false)
+                          }}
+                          placeholder="learntamil, thesis, buildinpublic"
+                          enterKeyHint="done"
+                          className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8A8578]"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <button type="button" onClick={() => setTopicOpen(true)} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13.5px] font-bold" style={{ border: `1.5px dashed ${NAVY}`, color: NAVY, background: '#F5F7FD' }}>
+                          <Plus className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
+                          Add a hashtag
+                        </button>
+                        {suggestTopicsFrom(title)
+                          .filter((t) => !topics.includes(t))
+                          .slice(0, 3)
+                          .map((t) => (
+                            <button key={t} type="button" onClick={() => addTopic(t)} className="flex h-9 items-center rounded-full px-3 text-[13px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
+                              + #{t}
+                            </button>
+                          ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* The why: optional; it opens the pact's story on Day 1 and closes it at the end. */}
+                <label className="mt-5 block">
+                  <span className="text-[14px] font-bold">Why it matters</span> <span className="text-[12.5px]" style={{ color: MUTED }}>optional</span>
+                  <input
+                    value={why}
+                    onChange={(e) => setWhy(e.target.value.slice(0, 140))}
+                    placeholder="So I can talk to Paati without Amma translating"
+                    enterKeyHint="next"
+                    className="mt-2 h-12 w-full rounded-[16px] bg-white px-4 text-[15px] outline-none placeholder:text-[#8A8578] focus:shadow-[inset_0_0_0_2px_#1F3A93]"
+                    style={{ boxShadow: `inset 0 0 0 1px ${LINE}` }}
+                  />
+                </label>
               </>
             ) : (
               <>
@@ -521,53 +642,11 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               })}
             </div>
 
-            {/* Topics: optional, in their own words. */}
-            <div className="mt-4 rounded-[18px] p-3.5" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
-              <label htmlFor="pact-topic" className="block text-[16px] font-bold">Topics <span className="text-[13px] font-semibold" style={{ color: MUTED }}>· optional, up to 3</span></label>
-              <span className="mt-px block text-[13px] leading-snug" style={{ color: MUTED }}>
-                {audience === 'public' ? 'People doing the same thing find your pact by these.' : 'Only people who can see this pact see its topics.'}
-              </span>
-              {topics.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {topics.map((t) => (
-                    <button key={t} type="button" onClick={() => setTopics((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
-                      #{t} <X className="size-3.5" aria-hidden="true" />
-                    </button>
-                  ))}
-                </div>
-              )}
-              {topics.length < 3 && (
-                <>
-                  <div className="mt-2.5 flex items-center gap-2 rounded-full bg-white px-3.5" style={{ boxShadow: `inset 0 0 0 1px ${LINE}` }}>
-                    <span className="text-[16px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
-                    <input
-                      id="pact-topic"
-                      value={topicDraft}
-                      onChange={(e) => setTopicDraft(e.target.value.slice(0, 32))}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
-                          e.preventDefault()
-                          addTopic(topicDraft)
-                        }
-                      }}
-                      onBlur={() => topicDraft && addTopic(topicDraft)}
-                      placeholder="learntamil, thesis, buildinpublic"
-                      enterKeyHint="done"
-                      className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8A8578]"
-                    />
-                  </div>
-                  {suggestTopicsFrom(title).filter((t) => !topics.includes(t)).length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {suggestTopicsFrom(title).filter((t) => !topics.includes(t)).slice(0, 4).map((t) => (
-                        <button key={t} type="button" onClick={() => addTopic(t)} className="flex h-9 items-center rounded-full px-3 text-[13px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
-                          + #{t}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+            {topics.length > 0 && audience && audience !== 'public' && (
+              <p className="mt-3 text-[13px] leading-snug" style={{ color: MUTED }}>
+                Your hashtags show only to people who can see this pact. On Everyone pacts, people doing the same thing find you by them.
+              </p>
+            )}
 
             {/* Paid moments: one row until you want it. */}
             <div className="mt-4 rounded-[18px] p-3.5" style={locked ? { background: NAVY, color: '#FFFFFF' } : { background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
