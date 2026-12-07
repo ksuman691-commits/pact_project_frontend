@@ -85,6 +85,53 @@ export const IDEAS = [
   'practise guitar every evening for 30 days',
 ]
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+/**
+ * A date the person aims for, written in the sentence: "launch by 26th Jan", "till 14 Feb",
+ * "before jan 26". Returns the date and how many days from today it covers (today = Day 1).
+ */
+export function deadlineIn(text: string, today = new Date()): { date: Date; days: number; label: string } | null {
+  const t = (text || '').toLowerCase()
+  const dayFirst = t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)
+  const monthFirst = t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?\b/)
+  let day: number | null = null
+  let month: number | null = null
+  if (dayFirst) {
+    day = Number(dayFirst[1])
+    month = MONTHS.indexOf(dayFirst[2])
+  } else if (monthFirst) {
+    day = Number(monthFirst[2])
+    month = MONTHS.indexOf(monthFirst[1])
+  }
+  if (day == null || month == null || month < 0 || day < 1 || day > 31) return null
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  let date = new Date(start.getFullYear(), month, day)
+  if (date.getMonth() !== month) return null // 31 Feb
+  if (date < start) date = new Date(start.getFullYear() + 1, month, day)
+  const days = Math.round((date.getTime() - start.getTime()) / 86_400_000) + 1
+  if (days < 2 || days > 365) return null
+  return { date, days, label: date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }
+}
+
+/** "#buildinpublic" written in the sentence: the tags, and the sentence without them. */
+export function hashtagsIn(text: string): { tags: string[]; rest: string } {
+  const tags: string[] = []
+  const rest = (text || '').replace(/(^|\s)#([\p{L}\p{N}\p{M}_]{2,32})/gu, (_match: string, space: string, tag: string) => {
+    tags.push(tag)
+    return space
+  })
+  return { tags, rest: rest.replace(/\s+/g, ' ').trim() }
+}
+
+/** When a length chip is picked, a length typed in the sentence follows it, so the title never says 60 days on a 30-day pact. */
+export function withLength(text: string, days: number): string {
+  const pattern = /\b(\d+)\s*(day|days|week|weeks|month|months)\b/i
+  if (!pattern.test(text)) return text
+  const weeks = days % 7 === 0 && /\bweeks?\b/i.test(text)
+  return text.replace(pattern, weeks ? `${days / 7} ${days === 7 ? 'week' : 'weeks'}` : `${days} ${days === 1 ? 'day' : 'days'}`)
+}
+
 /** Placeholder lines that rotate in the "I will…" box. */
 export const PLACEHOLDERS = [
   'finish my thesis chapter',

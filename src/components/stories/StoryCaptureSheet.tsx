@@ -57,7 +57,7 @@ interface StoryCaptureSheetProps {
    * (used by new pact, where the pact doesn't exist until the end).
    * A photo comes back with an image/* contentType and a duration of 0.
    */
-  onCaptured?: (clip: { blob: Blob; contentType: string; duration: number }) => void
+  onCaptured?: (clip: { blob: Blob; contentType: string; duration: number; note?: string; feeling?: number | null; metricValue?: number | null }) => void
   /** Open straight on the live camera instead of the start screen. */
   autoStart?: boolean
   /** Shows "Skip, Start Without Day 1" under the shutter (new pact: Day 1 is optional). */
@@ -736,7 +736,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               ) : phase === 'error' && error ? (
                 <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{error}</p>
               ) : null}
-              {notePrompt && !onCaptured && !permissionError && (
+              {notePrompt && !permissionError && (
                 <div className="flex items-center gap-1.5" role="group" aria-label="How did it feel? (optional)">
                   {FEELINGS.map((f) => (
                     <button
@@ -765,7 +765,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                   )}
                 </div>
               )}
-              {notePrompt && !onCaptured && !permissionError && (
+              {notePrompt && !permissionError && (
                 <label className="block">
                   <span className="sr-only">Day note (optional)</span>
                   <input
@@ -792,7 +792,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                     disabled={comingSoon}
                     onClick={() => {
                       if (onCaptured) {
-                        onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration })
+                        onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration, note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
                         return
                       }
                       void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
@@ -944,7 +944,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                     disabled={comingSoon}
                     onClick={() => {
                       if (onCaptured) {
-                        onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration })
+                        onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration, note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
                         return
                       }
                       void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })

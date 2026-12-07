@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import BodyPortal from '@/components/BodyPortal'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, CalendarPlus, Hash, Lock, LogOut, MoreHorizontal, Pencil, Trash2, X } from 'lucide-react'
+import { CalendarClock, CalendarPlus, Hash, Lock, LogOut, MoreHorizontal, Pencil, Trash2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmModal from '@/components/ConfirmModal'
 import { joinRequestService, pactService, suggestionService } from '@/services/api'
@@ -29,6 +29,7 @@ type PactLike = {
   proof_submission_frequency?: string | null
   visibility?: string | null
   topics?: string[] | null
+  allow_joins?: boolean | null
 }
 
 type Sheet = null | 'menu' | 'edit' | 'extend' | 'calendar' | 'topics'
@@ -201,6 +202,23 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false }
                       <Hash className="size-5 shrink-0" strokeWidth={2} aria-hidden="true" />
                       Topics{topicList.length ? ` · ${topicList.map((t) => `#${t}`).join(' ')}` : ''}
                     </button>
+                    {running && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void run(
+                            () => pactService.update(pactId, { allow_joins: pact.allow_joins === false }),
+                            pact.allow_joins === false ? 'Open: people can do it with you' : 'Closed to new joiners',
+                            "Couldn't change that. Try again.",
+                          )
+                        }
+                        className={row}
+                      >
+                        <Users className="size-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        {pact.allow_joins === false ? 'Let people do it with you' : 'Stop new people joining'}
+                      </button>
+                    )}
                     {!running
                       ? lockedRow(CalendarPlus, 'Extend', 'This pact has ended. Start a new one to keep going.')
                       : isPaid
