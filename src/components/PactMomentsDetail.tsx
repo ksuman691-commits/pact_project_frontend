@@ -802,7 +802,7 @@ export default function PactMomentsDetail({
           <button type="button" onClick={smartBack} aria-label="Go back" className="flex size-11 shrink-0 items-center justify-center rounded-full text-white" style={glass}>
             <ChevronLeft className="size-6" strokeWidth={2.2} aria-hidden="true" />
           </button>
-          <span className={glassChip} style={glass} title={`${pact?.proof_submission_frequency === 'weekly' ? 'Weekly' : 'Daily'} · ${total} days`}>
+          <span className={glassChip} style={glass} title={`${pact?.proof_submission_frequency === 'weekly' ? 'Weekly' : 'Daily'} · ${pact?.proof_submission_frequency === 'weekly' && total % 7 === 0 ? `${total / 7} weeks` : `${total} days`}`}>
             {pact?.media_locked ? <Lock className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : pact?.circle_id != null ? <Users className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : pact?.visibility === 'private' ? <Heart className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : <Globe className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />}
             {pact?.media_locked ? (pact?.watch_price ? `Private · ₹${pact.watch_price}` : 'Private') : pact?.circle_id != null ? 'Circle' : pact?.visibility === 'private' ? 'Followers' : 'Public'}
             {!presentationEnded && (
@@ -926,7 +926,7 @@ export default function PactMomentsDetail({
               </span>
             )}
             <span className="flex h-7 items-center rounded-full px-2.5 text-[12px] font-bold" style={{ background: 'var(--card)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}>
-              {pact?.proof_submission_frequency === 'weekly' ? 'Every week' : 'Every day'} · {total} days
+              {pact?.proof_submission_frequency === 'weekly' ? 'Every week' : 'Every day'} · {pact?.proof_submission_frequency === 'weekly' && total % 7 === 0 ? `${total / 7} ${total === 7 ? 'week' : 'weeks'}` : `${total} days`}
             </span>
             {/* The action row under the media carries Tip; the header only does when that row is hidden. */}
             {!isCreatorView && !(!presentationEnded && !lockedForMe && (hasMoments || isParticipant)) && (

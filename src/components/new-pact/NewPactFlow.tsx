@@ -9,7 +9,8 @@ import toast from 'react-hot-toast'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import PriceChooser from '@/components/private/PriceChooser'
 import { useCreatePact } from '@/hooks/usePactMutations'
-import { pactService } from '@/services/api'
+import { pactService, pushService } from '@/services/api'
+import { enablePushOnThisDevice, notificationPermission, PushNotReadyError, pushSupport } from '@/lib/push'
 import { useCircles } from '@/hooks/useCircles'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useMyTipSettings } from '@/hooks/useTips'
@@ -21,6 +22,7 @@ import { createStory, putStoryVideo, requestStoryUploadUrl } from '@/lib/api/sto
 import { IDEAS, PLACEHOLDERS, deadlineIn, hashtagsIn, parseSentence, typedTitle, withLength, type Frequency } from '@/lib/pactSentence'
 import { occasionService, suggestionService, type OccasionStarter } from '@/services/api'
 import { suggestTopicsFrom, cleanTopic } from '@/lib/topics'
+import { metricUnit } from '@/lib/pactStory'
 import { STORY_MAX_SECONDS } from '@/lib/stories'
 import PactLiveBeat from '@/components/celebrations/PactLiveBeat'
 import FlowHero, { FlowFooter } from '@/components/flow/FlowHero'
@@ -52,6 +54,30 @@ interface Clip {
 }
 
 const DAY_OPTIONS = [7, 14, 21, 30, 60]
+const WEEK_OPTIONS = [2, 4, 6, 8, 12]
+const REMINDER_HOURS: { hour: 9 | 13 | 19; label: string }[] = [
+  { hour: 9, label: '9 am' },
+  { hour: 13, label: '1 pm' },
+  { hour: 19, label: '7 pm' },
+]
+const LAST_AUDIENCE_KEY = 'cp:new-pact-audience'
+
+function isoDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00`)
+  d.setDate(d.getDate() + n)
+  return isoDate(d)
+}
+
+const shortLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+
+function lengthLabel(days: number, weekly: boolean) {
+  return weekly && days % 7 === 0 ? `${days / 7} ${days === 7 ? 'week' : 'weeks'}` : `${days} days`
+}
 const FREQUENCIES: Frequency[] = ['Every day', 'Every morning', 'Every night', 'Weekdays', 'Every week']
 
 function localToday(): string {
@@ -103,10 +129,20 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const [pickedDays, setPickedDays] = useState<number | null>(sprint || first ? 7 : null)
   const [pickedFrequency, setPickedFrequency] = useState<Frequency | null>(null)
   // Nothing is pre-selected: unless opened from a circle, the creator chooses.
-  const [chosenAudience, setAudience] = useState<Audience | null>(initialCircleId != null ? 'circle' : null)
+  // The last audience used is picked again (not for a first pact), so a regular can go straight on.
+  const remembered = (() => {
+    if (initialCircleId != null || first || typeof window === 'undefined') return null
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(LAST_AUDIENCE_KEY) || 'null')
+      return raw && ['circle', 'followers', 'public'].includes(raw.audience) ? (raw as { audience: Audience; circleId?: number | null }) : null
+    } catch {
+      return null
+    }
+  })()
+  const [chosenAudience, setAudience] = useState<Audience | null>(initialCircleId != null ? 'circle' : remembered?.audience === 'circle' && !remembered.circleId ? null : remembered?.audience ?? null)
   const [pickingCircle, setPickingCircle] = useState(false)
   const [circleSearch, setCircleSearch] = useState('')
-  const [circleId, setCircleId] = useState<number | null>(initialCircleId)
+  const [circleId, setCircleId] = useState<number | null>(initialCircleId ?? (remembered?.audience === 'circle' ? remembered.circleId ?? null : null))
   const [posting, setPosting] = useState<string | null>(null)
   const [locked, setLocked] = useState(false)
   const [watchPrice, setWatchPrice] = useState<number | null>(null)
@@ -118,6 +154,17 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   // The "why", optional: it opens the pact's story on Day 1 and closes it on the last day.
   const [why, setWhy] = useState('')
   const [otherDays, setOtherDays] = useState<string | null>(null)
+  // When it starts: today unless they pick another day (an occasion brings its own).
+  const [startDate, setStartDate] = useState<string | null>(null)
+  // "Do it with me": others can join and run it alongside. On unless they close it.
+  const [allowJoins, setAllowJoins] = useState(true)
+  // The daily reminder (account-wide hour), offered here when this phone can take push.
+  const [reminder, setReminder] = useState<9 | 13 | 19 | 'off' | null>(null)
+  const [reminderBusy, setReminderBusy] = useState(false)
+  const canPush = typeof window !== 'undefined' && pushSupport() === 'supported'
+  const prefs = useQuery({ queryKey: ['push-preferences'], queryFn: async () => (await pushService.getPreferences()).data, enabled: canPush, staleTime: 5 * 60 * 1000, retry: 1 })
+  const reminderNow: 9 | 13 | 19 | 'off' | null =
+    reminder ?? (prefs.data ? (prefs.data.daily_reminder && notificationPermission() === 'granted' && (prefs.data.devices ?? 0) > 0 ? prefs.data.reminder_hour : 'off') : null)
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
   // An occasion starter ("What will you show up for in January?"): its dates and topic, the pact is theirs.
   const [occasion, setOccasion] = useState<OccasionStarter | null>(null)
@@ -149,8 +196,39 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     setTopics((prev) => (prev.includes(topic) || prev.length >= 3 ? prev : [...prev, topic]))
   }
 
-  const startsLater = Boolean(occasion?.pact_start && occasion.pact_start > localToday())
-  const startLabel = occasion?.pact_start ? new Date(`${occasion.pact_start}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : null
+  const today = localToday()
+  const start = occasion?.pact_start && occasion.pact_start > today ? occasion.pact_start : startDate && startDate > today ? startDate : today
+  const startsLater = start > today
+  const startLabel = new Date(`${start}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  const nextMonday = (() => {
+    const d = new Date(`${today}T00:00:00`)
+    const add = ((8 - d.getDay()) % 7) || 7
+    return addDays(today, add)
+  })()
+  const setReminderHour = async (choice: 9 | 13 | 19 | 'off') => {
+    if (reminderBusy) return
+    setReminderBusy(true)
+    try {
+      if (choice === 'off') {
+        await pushService.updatePreferences({ daily_reminder: false })
+      } else {
+        if (notificationPermission() !== 'granted' || (prefs.data?.devices ?? 0) === 0) {
+          const ok = await enablePushOnThisDevice()
+          if (!ok) {
+            toast("Reminders need notifications allowed for CirclePact in your phone's settings.")
+            return
+          }
+        }
+        await pushService.updatePreferences({ daily_reminder: true, reminder_hour: choice })
+      }
+      setReminder(choice)
+      void queryClient.invalidateQueries({ queryKey: ['push-preferences'] })
+    } catch (error) {
+      toast.error(error instanceof PushNotReadyError ? error.message : "Couldn't change the reminder. Try again.")
+    } finally {
+      setReminderBusy(false)
+    }
+  }
   const pickStarter = (o: OccasionStarter, example?: string) => {
     setOccasion(o)
     if (o.pact_days) setPickedDays(o.pact_days)
@@ -199,7 +277,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         ? 'Followers see it locked in their feed. Anyone with the link can pay to watch.'
         : 'Shows in Discover, locked. Anyone can pay to watch.'
 
-  const post = async (dayOne: Clip | null) => {
+  const post = async (dayOne: Clip | null, dayNote?: { note?: string; feeling?: number | null; metricValue?: number | null }) => {
     if (!ready || posting || !audience) return
     const photo = Boolean(dayOne?.contentType.startsWith('image/'))
     const payload = {
@@ -211,7 +289,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       visibility: audience === 'circle' ? 'circle_only' : audience === 'followers' ? 'private' : 'public',
       media_locked: locked,
       watch_price: locked ? watchPrice : null,
-      start_date: occasion?.pact_start && occasion.pact_start > localToday() ? occasion.pact_start : localToday(),
+      start_date: start,
+      allow_joins: allowJoins,
       duration_days: days,
       verification_method: 'video',
       proof_submission_frequency: frequency === 'Every week' ? 'weekly' : 'daily',
@@ -237,11 +316,17 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         const onProgress = (fraction: number) => setPosting(`Posting Day 1… ${Math.round(fraction * 100)}%`)
         if (photo) {
           const file = new File([dayOne.blob], dayOne.contentType === 'image/png' ? 'day-1.png' : 'day-1.jpg', { type: dayOne.contentType })
-          await pactService.uploadProofFile(pactId, file, 'photo', undefined, undefined, onProgress)
+          await pactService.uploadProofFile(pactId, file, 'photo', dayNote?.note?.trim() || undefined, undefined, onProgress, { feeling: dayNote?.feeling ?? null, metric_value: dayNote?.metricValue ?? null })
         } else {
           const { upload_url, object_key } = await requestStoryUploadUrl(pactId, { content_type: dayOne.contentType, size_bytes: dayOne.blob.size })
           await putStoryVideo(upload_url, dayOne.blob, dayOne.contentType, onProgress)
-          await createStory(pactId, { object_key, duration_seconds: Math.min(STORY_MAX_SECONDS, Math.max(1, Math.round(dayOne.duration))) })
+          await createStory(pactId, {
+            object_key,
+            duration_seconds: Math.min(STORY_MAX_SECONDS, Math.max(1, Math.round(dayOne.duration))),
+            ...(dayNote?.note?.trim() ? { caption: dayNote.note.trim() } : {}),
+            ...(dayNote?.feeling ? { feeling: dayNote.feeling } : {}),
+            ...(dayNote?.metricValue != null ? { metric_value: dayNote.metricValue } : {}),
+          })
         }
       } catch {
         toast("Your pact is live. Day 1 didn't upload, add it from the pact.")
@@ -258,6 +343,11 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     if (first) {
       // Their answer to "What do you want to show up for?" shapes their suggestions. Private.
       void suggestionService.saveProfile({ show_up_goal: cleanText.slice(0, 160), personalised_suggestions: true }).catch(() => undefined)
+    }
+    try {
+      window.localStorage.setItem(LAST_AUDIENCE_KEY, JSON.stringify({ audience, circleId: audience === 'circle' ? circleId : null }))
+    } catch {
+      // Private mode: nothing to remember.
     }
     setCreated({ id: pactId, title, days })
     setPosting(null)
@@ -299,10 +389,12 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         autoStart
         pactId={0}
         pactTitle={title || 'New pact · Day 1'}
+        notePrompt="Day 1: how does it feel to start?"
+        metricUnit={metricUnit(title)}
         onCaptured={(captured) => {
-          const next = { ...captured, url: URL.createObjectURL(captured.blob) }
+          const next = { blob: captured.blob, contentType: captured.contentType, duration: captured.duration, url: URL.createObjectURL(captured.blob) }
           setClip(next)
-          void post(next)
+          void post(next, { note: captured.note, feeling: captured.feeling, metricValue: captured.metricValue })
         }}
         // Closing the camera goes back a step; "skip" starts the pact without Day 1.
         onClose={() => setStep('who')}
@@ -332,7 +424,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       <div className="my-3 h-px" style={{ background: `repeating-linear-gradient(90deg, ${LINE} 0 6px, transparent 6px 12px)` }} />
       <div className="flex flex-wrap items-center gap-1.5">
         <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{frequency}</span>
-        <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{days} days</span>
+        <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{lengthLabel(days, frequency === 'Every week')}</span>
+        {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#FFF3C2', color: INK }}>Starts {startLabel}</span>}
         {topics.map((t) => (
           <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: NAVY }}>#{t}</span>
         ))}
@@ -458,9 +551,12 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                       Until {deadline.label} · {deadline.days} days
                     </button>
                   )}
-                  {[...new Set([...(parsed.days && !DAY_OPTIONS.includes(parsed.days) ? [parsed.days] : []), ...(pickedDays && !DAY_OPTIONS.includes(pickedDays) && pickedDays !== deadline?.days ? [pickedDays] : []), ...DAY_OPTIONS])].map((n) => (
+                  {(frequency === 'Every week'
+                    ? [...new Set([...(days % 7 === 0 && !WEEK_OPTIONS.includes(days / 7) ? [days] : []), ...WEEK_OPTIONS.map((w) => w * 7)])]
+                    : [...new Set([...(parsed.days && !DAY_OPTIONS.includes(parsed.days) ? [parsed.days] : []), ...(pickedDays && !DAY_OPTIONS.includes(pickedDays) && pickedDays !== deadline?.days ? [pickedDays] : []), ...DAY_OPTIONS])]
+                  ).map((n) => (
                     <button key={n} type="button" onClick={() => pickDays(n)} aria-pressed={days === n} className={chip} style={pill(days === n)}>
-                      {n} days
+                      {lengthLabel(n, frequency === 'Every week')}
                     </button>
                   ))}
                   {otherDays == null ? (
@@ -488,6 +584,38 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                     </label>
                   )}
                 </div>
+
+                {!occasion && (
+                  <>
+                    <div className="mt-5 mb-2 text-[14px] font-bold">Starts</div>
+                    <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide">
+                      {[
+                        { label: 'Today', value: null as string | null },
+                        { label: 'Tomorrow', value: addDays(today, 1) },
+                        ...(nextMonday !== addDays(today, 1) ? [{ label: shortLabel(nextMonday), value: nextMonday }] : []),
+                      ].map((o) => {
+                        const on = (o.value ?? today) === start
+                        return (
+                          <button key={o.label} type="button" onClick={() => setStartDate(o.value)} aria-pressed={on} className={chip} style={pill(on)}>
+                            {o.label}
+                          </button>
+                        )
+                      })}
+                      <label className={`${chip} relative flex items-center`} style={pill(Boolean(startDate) && startDate !== addDays(today, 1) && startDate !== nextMonday)}>
+                        {startDate && startDate !== addDays(today, 1) && startDate !== nextMonday ? shortLabel(startDate) : 'Pick a date'}
+                        <input
+                          type="date"
+                          min={today}
+                          max={addDays(today, 90)}
+                          value={startDate ?? ''}
+                          onChange={(e) => setStartDate(e.target.value || null)}
+                          aria-label="Pick a start date"
+                          className="absolute inset-0 cursor-pointer opacity-0"
+                        />
+                      </label>
+                    </div>
+                  </>
+                )}
 
                 {/* Hashtags: optional, in their own words. Typing #something in the sentence works too. */}
                 <div className="mt-5 flex flex-wrap items-center gap-1.5">
@@ -646,6 +774,50 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               <p className="mt-3 text-[13px] leading-snug" style={{ color: MUTED }}>
                 Your hashtags show only to people who can see this pact. On Everyone pacts, people doing the same thing find you by them.
               </p>
+            )}
+
+            {/* "Do it with me": others can join and run it alongside. */}
+            <div className="mt-4 flex items-center gap-3 rounded-[18px] p-3.5" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#E8E2D4', color: INK }} aria-hidden="true">
+                <Users className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-bold">Let people do it with you</span>
+                <span className="mt-px block text-[13px] leading-snug" style={{ color: MUTED }}>
+                  {allowJoins ? 'Anyone who can see it can join and post their own days.' : 'Only you. You can open it later from the pact menu.'}
+                </span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={allowJoins}
+                aria-label="Let people do it with you"
+                onClick={() => setAllowJoins((v) => !v)}
+                className="relative h-8 w-[52px] shrink-0 rounded-full transition-colors"
+                style={{ background: allowJoins ? NAVY : '#D4CBB8', boxShadow: `inset 0 0 0 1.5px ${INK}` }}
+              >
+                <span className="absolute top-1 size-6 rounded-full bg-white transition-[left]" style={{ left: allowJoins ? 24 : 4, boxShadow: `0 0 0 1.5px ${INK}` }} />
+              </button>
+            </div>
+
+            {/* The daily reminder, right where the habit starts. One hour for all pacts. */}
+            {canPush && (
+              <div className="mt-4 rounded-[18px] p-3.5" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
+                <span className="block text-[16px] font-bold">Remind me if I forget</span>
+                <span className="mt-px block text-[13px] leading-snug" style={{ color: MUTED }}>
+                  One nudge a day, only when a pact is still waiting. Same time for all your pacts.
+                </span>
+                <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Reminder time">
+                  {[...REMINDER_HOURS, { hour: 'off' as const, label: 'Off' }].map((o) => {
+                    const on = reminderNow === o.hour
+                    return (
+                      <button key={String(o.hour)} type="button" role="radio" aria-checked={on} disabled={reminderBusy} onClick={() => void setReminderHour(o.hour)} className={chip} style={pill(on)}>
+                        {o.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
             )}
 
             {/* Paid moments: one row until you want it. */}
