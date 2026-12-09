@@ -77,6 +77,18 @@ export function nextStep(dare: Dare, role: DareRole): DareNext {
   return null
 }
 
+/**
+ * Which way the money went on a finished dare, from where the viewer sits:
+ * "You earned ₹101", "₹101 on its way", "You paid ₹21", "₹21 to pay". Null without a reward.
+ */
+export function rewardLine(dare: Dare, role: DareRole): string | null {
+  const amount = Number(dare.reward_amount ?? 0)
+  if (!amount || role === 'viewer') return null
+  const status = dare.reward?.status
+  if (role === 'doer') return status === 'received' ? `You earned ₹${amount}` : status === 'sent' ? `₹${amount} sent to you` : `₹${amount} on its way`
+  return status === 'received' || status === 'sent' ? `You paid ₹${amount}` : `₹${amount} to pay`
+}
+
 /** Still going: on a clock, waiting on someone, or money still to settle. */
 export function isActive(dare: Dare): boolean {
   const state = dareState(dare)

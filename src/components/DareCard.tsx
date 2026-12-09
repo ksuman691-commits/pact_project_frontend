@@ -31,6 +31,7 @@ import {
   nextStep,
   recipientFace,
   rewardOwed,
+  rewardLine,
   timeLeft,
   type DareFace,
   type DareRole,
@@ -119,7 +120,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   const face: DareFace = role === 'creator' ? recipient ?? { name: 'Someone' } : role === 'viewer' && recipient && state === 'completed' ? recipient : creator;
   const headerSub =
     role === 'creator'
-      ? `Your dare · ${ago(dare.created_at)}`
+      ? `Sent by you · ${ago(dare.created_at)}`
       : role === 'doer'
         ? `Dared you · ${ago(dare.created_at)}`
         : state === 'completed'
@@ -185,7 +186,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
         {statusPill}
         {reward && (
           <span className="rounded-[9px] bg-[var(--ink)] px-2.5 py-[3px] text-[11.5px] font-extrabold text-[var(--dare)]">
-            {state === 'completed' ? `₹${reward} reward` : role === 'creator' ? `You pay ₹${reward}` : `₹${reward} if you do it`}
+            {state === 'completed' ? rewardLine(dare, role) ?? `₹${reward}` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
           </span>
         )}
       </div>
