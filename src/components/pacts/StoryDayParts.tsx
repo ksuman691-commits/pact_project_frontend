@@ -102,7 +102,8 @@ export function EmptyDay({
   const copy = EMPTY_COPY[state](day, Math.max(1, daysAway))
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)] px-8 pb-40 text-center text-white">
+    // pb-16: the caption no longer sits on the photo, so the empty day only clears the author pill.
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)] px-8 pb-16 text-center text-white">
       <span
         className="mb-5 flex size-20 items-center justify-center rounded-full"
         style={state === 'rest' ? { background: '#FFD23F', color: '#17181D' } : state === 'missed' ? { border: '2.5px solid rgba(255,255,255,0.75)' } : { border: '2.5px dashed rgba(255,255,255,0.6)' }}
