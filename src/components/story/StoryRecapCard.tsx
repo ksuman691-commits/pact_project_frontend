@@ -32,9 +32,10 @@ function hiddenFor(pactId: number, kind: Kind) {
 }
 
 const LINES: Record<Kind, { label: string; title: (t: string) => string }> = {
-  week: { label: 'Your first week', title: (t) => `A week of ${t}` },
-  half: { label: 'Halfway', title: (t) => `Halfway through ${t}` },
-  end: { label: '3 days to go', title: (t) => `Nearly there: ${t}` },
+  // The label says where you are; the title is just the pact, so neither repeats the other.
+  week: { label: 'Your first week', title: (t) => t },
+  half: { label: "You're halfway there", title: (t) => t },
+  end: { label: '3 days to go', title: (t) => t },
 }
 
 export default function StoryRecapCard() {
@@ -60,10 +61,10 @@ export default function StoryRecapCard() {
           <Play className="ml-0.5 size-5 fill-current" aria-hidden="true" />
         </span>
         <span className="min-w-0">
-          <span className="block text-[11.5px] font-extrabold uppercase tracking-[0.12em] text-[var(--dare)]">{line.label}</span>
-          <span className="mt-0.5 block truncate text-[17px] font-extrabold leading-tight tracking-[-0.02em]">{line.title(title)}</span>
+          <span className="block text-[13px] font-extrabold text-[var(--dare)]">{line.label}</span>
+          <span className="mt-0.5 line-clamp-2 block text-[17px] font-extrabold leading-tight tracking-[-0.02em]">{line.title(title)}</span>
           <span className="mt-0.5 block text-[13px] font-semibold text-[#D4DBFA]">
-            Day {pact.day} of {pact.total_days} · Watch your story so far
+            Day {pact.day} of {pact.total_days} · watch your story
           </span>
         </span>
       </Link>
