@@ -53,6 +53,8 @@ export default function CircleDetailPage() {
   // today" read endpoint yet to hydrate this from).
   const [nudgedIds, setNudgedIds] = useState<Set<number>>(new Set())
   const [capturePact, setCapturePact] = useState<any | null>(null)
+  // Ended pacts fold away under the live ones.
+  const [showEnded, setShowEnded] = useState(false)
   // Grid layout (mockup): a handful of members shown up front with a "See
   // all" expand toggle, rather than the full roster always rendered flat.
   useSeedBackHistory('/circles')
@@ -195,6 +197,19 @@ export default function CircleDetailPage() {
     ...showedUp.filter((m: any) => m.user_id !== user.id),
     ...notYet.filter((m: any) => m.user_id !== user.id),
   ].map((m: any) => ({ ...m, is_you: m.user_id === user.id }))
+  // Live: still running (active, not past its last day). Everything else is ended.
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
+  const isLivePact = (p: any) => p.status === 'active' && (!p.end_date || String(p.end_date).slice(0, 10) >= yesterday)
+  const livePacts = pacts.filter(isLivePact)
+  const endedPacts = pacts.filter((p) => !isLivePact(p))
+  const pactCard = (pact: any) => {
+    const mine = Boolean(pact.is_joined_by_me || pact.creator_id === user.id)
+    return (
+      <div key={pact.id} className="-mx-4">
+        <FeedPactCard pact={pact} onAddMoment={mine ? () => setCapturePact(pact) : undefined} />
+      </div>
+    )
+  }
   const nudgeable = notYet.filter((m: any) => m.user_id !== user.id && !nudgedIds.has(m.user_id))
   const nudgeAll = async () => {
     for (const member of nudgeable) await handleNudgeMember(member.user_id)
@@ -292,10 +307,11 @@ export default function CircleDetailPage() {
           members={ringMembers}
           total={memberCount}
           active={showedUp.length}
-          size={208}
+          // Smaller than before (208) so this week's people and the pacts show without scrolling.
+          size={168}
           duration="70s"
           center={isOwner ? (
-            <label className="absolute flex size-10 cursor-pointer items-center justify-center rounded-full" style={{ right: 58, bottom: 58, background: '#FFFFFF', color: '#17181D', boxShadow: '0 4px 12px -4px rgba(23,24,29,0.4)' }} aria-label="Change circle photo">
+            <label className="absolute flex size-10 cursor-pointer items-center justify-center rounded-full" style={{ right: 44, bottom: 44, background: '#FFFFFF', color: '#17181D', boxShadow: '0 4px 12px -4px rgba(23,24,29,0.4)' }} aria-label="Change circle photo">
               {uploadingPhoto ? <LogoSpinner size={12} color="var(--navy)" /> : <Camera className="h-4 w-4" strokeWidth={2} aria-hidden="true" />}
               <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoChange} disabled={uploadingPhoto} />
             </label>
@@ -313,7 +329,7 @@ export default function CircleDetailPage() {
               Run by CirclePact
             </span>
           )}
-          <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#ECE6D8', color: '#5A5C63' }}>
+          <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#FFF1C2', color: '#6B4E00', boxShadow: 'inset 0 0 0 1px #F0D27A' }}>
             {showedUpCount ? `${showedUpCount} of ${memberCount} showed up this week` : 'Quiet this week'}
           </span>
           <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
@@ -323,7 +339,11 @@ export default function CircleDetailPage() {
             {privacyLabel}
           </span>
         </div>
-        {startedLabel && <p className="mt-2 text-[12.5px]" style={{ color: '#5A5C63' }}>Started {startedLabel}{(circle as any).owner_username ? ` by @${(circle as any).owner_username}` : ''}</p>}
+        {startedLabel && (
+          <p className="mt-2 text-[12.5px]" style={{ color: '#5A5C63' }}>
+            {isOwner ? `Started by you · ${startedLabel}` : `Started ${startedLabel}${(circle as any).owner_username ? ` by @${(circle as any).owner_username}` : ''}`}
+          </p>
+        )}
       </div>
 
       <div className="mx-4 mt-5 flex gap-2.5">
@@ -362,22 +382,55 @@ export default function CircleDetailPage() {
         )}
       </div>
 
+      {/* Who showed up this week, and one button to nudge the rest, right under the circle. */}
+      {(isMember || !isPrivateCircle) && members.length > 0 && !isBig && (
+        <section className="mx-4 mt-5 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Showed up this week · {showedUp.length}</h2>
+          </div>
+          {showedUp.length === 0 ? (
+            <p className="py-3 text-[13.5px]" style={{ color: '#5A5C63' }}>Nobody yet. Post today and be the first.</p>
+          ) : (
+            <ul>{showedUp.map((m: any) => memberRow(m, false))}</ul>
+          )}
       <section className="mx-4 mt-8">
-        <h2 className="px-1 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>Pacts{pacts.length ? ` · ${pacts.length}` : ''}</h2>
+        <h2 className="px-1 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
         <div className="mt-3 flex flex-col gap-3.5">
           {!isMember && (isPrivateCircle || pacts.length === 0) ? (
             <p className="px-1 text-[14px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
           ) : pacts.length === 0 ? (
             <p className="px-1 text-[14px] text-[var(--muted)]">No pacts here yet. Start the first one.</p>
           ) : (
-            pacts.map((pact: any) => {
-              const mine = Boolean(pact.is_joined_by_me || pact.creator_id === user.id)
-              return (
-                <div key={pact.id} className="-mx-4">
-                  <FeedPactCard pact={pact} onAddMoment={mine ? () => setCapturePact(pact) : undefined} />
-                </div>
-              )
-            })
+            <>
+              {livePacts.length === 0 && isMember && (
+                <button
+                  type="button"
+                  onClick={() => router.push(`/pacts/create?circleId=${circleId}`)}
+                  className="flex items-center gap-3 rounded-[22px] border-2 border-dashed border-[var(--line)] px-4 py-3 text-left"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
+                    <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
+                  </span>
+                  <span className="text-[14px] leading-snug">
+                    <b className="text-[var(--ink)]">Nothing live right now.</b>
+                    <span className="block text-[var(--muted)]">Start a pact and the circle sees it first.</span>
+                  </span>
+                </button>
+              )}
+              {livePacts.map(pactCard)}
+              {endedPacts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowEnded((open) => !open)}
+                  aria-expanded={showEnded}
+                  className="flex min-h-11 items-center justify-between rounded-full px-1 text-[15px] font-extrabold text-[var(--ink)]"
+                >
+                  Ended · {endedPacts.length}
+                  <span className="text-[13px] font-bold text-[var(--navy)]">{showEnded ? 'Hide' : 'Show'}</span>
+                </button>
+              )}
+              {showEnded && endedPacts.map(pactCard)}
+            </>
           )}
         </div>
       </section>
@@ -439,20 +492,10 @@ export default function CircleDetailPage() {
         </section>
       )}
 
-      {(isMember || !isPrivateCircle) && members.length > 0 && !isBig && (
-        <section className="mx-4 mt-8 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
-          <div className="flex items-center justify-between">
-            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Showed up this week · {showedUp.length}</h2>
-          </div>
-          {showedUp.length === 0 ? (
-            <p className="py-3 text-[13.5px]" style={{ color: '#5A5C63' }}>Nobody yet. Post today and be the first.</p>
-          ) : (
-            <ul>{showedUp.map((m: any) => memberRow(m, false))}</ul>
-          )}
           <div className="mt-2 flex items-center justify-between border-t pt-4" style={{ borderColor: '#ECE6D8' }}>
             <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Not yet · {notYet.length}</h2>
             {isMember && nudgeable.length > 1 && (
-              <button type="button" onClick={() => void nudgeAll()} className="h-9 rounded-full px-3.5 text-[13px] font-extrabold" style={{ background: '#1F3A93', color: '#FFFFFF' }}>
+              <button type="button" onClick={() => void nudgeAll()} className="h-10 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: '#FFD23F', color: '#17181D', boxShadow: 'inset 0 0 0 1.5px #17181D, 0 3px 0 #17181D' }}>
                 Nudge all {nudgeable.length}
               </button>
             )}
