@@ -126,7 +126,6 @@ export default function FeedPageClient() {
           onNotificationsClick={handleNotificationsClick}
           streak={currentStreak}
           atRisk={isAtRisk}
-          pendingDares={pendingDares}
         />
 
         {/* Header -> Moments -> Today -> feed. The "For you" chips are gone and
