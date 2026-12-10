@@ -8,6 +8,7 @@ import PageHero from '@/components/PageHero';
 import HeroStats, { HeroSteps, TinyFace, type HeroStat } from '@/components/HeroStats';
 import { BoltBadge, CheckBadge, HourglassBadge } from '@/components/hero/HeroBadges';
 import DareCard from '@/components/DareCard';
+import DareRow from '@/components/dares/DareRow';
 import CreateDareModal from '@/components/CreateDareModal';
 import PausedNote from '@/components/app/PausedNote';
 import { usePaused } from '@/lib/appStatus';
@@ -22,13 +23,13 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'for-you', label: 'For you' },
   { id: 'sent', label: 'Sent' },
   { id: 'discover', label: 'Discover' },
-  // Done and didn't-happen dares, newest first.
-  { id: 'history', label: 'History' },
+  // Done and didn't-happen dares, newest first. (Was "History"; renamed 20 Nov.)
+  { id: 'history', label: 'Done by you' },
 ];
 
 const EMPTY: Record<Tab, { title: string; body: string; cta?: 'create' | 'discover' }> = {
   'for-you': { title: 'No dares waiting on you', body: 'When someone dares you, it shows up here with a clock.', cta: 'discover' },
-  sent: { title: 'Nothing in play right now', body: 'Dares you sent that finished or ran out of time are in History. Dare one person to do one thing, soon.', cta: 'create' },
+  sent: { title: 'Nothing in play right now', body: 'Dares you sent that finished or ran out of time are in Done by you. Dare one person to do one thing, soon.', cta: 'create' },
   discover: { title: 'Nothing shared yet', body: 'Finished dares people choose to show off appear here.', cta: 'create' },
   history: { title: 'Nothing done yet', body: 'Dares you finish, and dares you mark done for friends, land here.' },
 };
@@ -79,7 +80,10 @@ function DaresPageInner() {
     for (const dare of all) {
       const role = dareRole(dare, user?.id);
       const mineToAct = nextStep(dare, role) !== null;
-      if (isActive(dare)) {
+      // A finished dare with nothing left for you to do (a reward on its way to you, say)
+      // belongs with the finished ones, not in For you with no button on it.
+      const finishedForMe = dareState(dare) === 'completed' && !mineToAct;
+      if (isActive(dare) && !finishedForMe) {
         ;(role === 'creator' ? sent : forYou).push(dare);
         if (mineToAct) {
           yourMove += 1;
@@ -161,7 +165,8 @@ function DaresPageInner() {
       icon: <BoltBadge />,
       visual: lists.yourMove > 0 ? <span className="cp-pulse-dot mr-1 size-2.5 rounded-full bg-[#E5363B]" aria-hidden="true" /> : undefined,
       hint: 'Dares waiting on you to answer, post proof or review',
-      selected: tab === moveTab && lists.yourMove > 0,
+      // Only the chips below show which list is open; a zero steps back.
+      quiet: mine.isSuccess && lists.yourMove === 0,
       onSelect: () => setTab(moveTab),
     },
     {
@@ -182,12 +187,21 @@ function DaresPageInner() {
     },
     {
       key: 'done',
-      label: 'Completed',
+      label: 'Done by you',
       value: mine.isSuccess ? lists.doneByYou : null,
-      sub: lists.won > 0 ? `₹${lists.won} won` : lists.paid > 0 ? `₹${lists.paid} paid out` : lists.doneByYou > 0 ? 'Proof checked' : 'None yet',
+      // Which way the money went: earned (you did it) and paid (you sent it).
+      sub:
+        lists.won > 0 && lists.paid > 0
+          ? `₹${lists.won} earned · ₹${lists.paid} paid`
+          : lists.won > 0
+            ? `₹${lists.won} earned`
+            : lists.paid > 0
+              ? `₹${lists.paid} paid`
+              : lists.doneByYou > 0
+                ? 'Proof checked'
+                : 'None yet',
       icon: <CheckBadge />,
       hint: 'Dares you did, and dares you sent and marked done',
-      selected: tab === 'history',
       onSelect: () => setTab('history'),
     },
   ];
@@ -255,7 +269,7 @@ function DaresPageInner() {
           })}
         </nav>
 
-        <section className="space-y-4 px-[10px] sm:px-6" aria-live="polite">
+        <section className={`${tab === 'history' ? 'space-y-2' : 'space-y-4'} px-[10px] sm:px-6`} aria-live="polite">
           {tab === 'discover' && discoverPaused ? (
             <PausedNote text={discoverPaused} />
           ) : loading ? (
@@ -295,16 +309,30 @@ function DaresPageInner() {
                 </button>
               )}
             </div>
+          ) : tab === 'history' ? (
+            // Finished dares as a compact list (about five on a screen); tap one for the proof.
+            <>
+              {[
+                { title: null, items: firstNotDone === -1 ? shown : shown.slice(0, firstNotDone) },
+                { title: "Didn't happen", items: firstNotDone === -1 ? [] : shown.slice(firstNotDone) },
+              ]
+                .filter((group) => group.items.length > 0)
+                .map((group) => (
+                  <div key={group.title ?? 'done'}>
+                    {group.title && <h2 className="px-1 pb-2 pt-2 text-[15px] font-bold text-[var(--muted)]">{group.title}</h2>}
+                    <div className="pact-card divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
+                      {group.items.map((dare) => (
+                        <DareRow key={dare.id} dare={dare} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+            </>
           ) : (
             shown.map((dare, index) => (
-              <React.Fragment key={dare.id}>
-                {index === firstNotDone && (
-                  <h2 className="px-1 pt-2 text-[15px] font-bold text-[var(--muted)]">Didn&apos;t happen</h2>
-                )}
-                <div className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
-                  <DareCard dare={dare} />
-                </div>
-              </React.Fragment>
+              <div key={dare.id} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
+                <DareCard dare={dare} />
+              </div>
             ))
           )}
 

@@ -20,6 +20,8 @@ export interface HeroStat {
   /** Something small drawn in the tile's corner: a ring, a sparkline, faces. */
   visual?: React.ReactNode
   selected?: boolean
+  /** Nothing to do here right now (a zero): drawn as an outline so it steps back. */
+  quiet?: boolean
   onSelect?: () => void
   href?: string
   /** Read out with the label. */
@@ -106,24 +108,28 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
               <span className="flex min-w-0 flex-1 items-baseline gap-1">
                 <span
                   className="text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums"
-                  style={{ color: stat.selected ? undefined : stat.valueColor ?? (dare ? 'var(--dare)' : '#FFFFFF') }}
+                  style={{ color: (stat.selected || stat.quiet) ? undefined : stat.valueColor ?? (dare ? 'var(--dare)' : '#FFFFFF') }}
                 >
                   {stat.value == null ? '–' : typeof stat.value === 'number' ? <CountUp value={stat.value} ready={ready} delay={0.08 * i} /> : stat.value}
                 </span>
                 {stat.unit && stat.value != null && (
-                  <span className="truncate text-[11.5px] font-semibold" style={{ color: stat.selected ? undefined : dare ? '#C9C8CF' : on.soft }}>
+                  <span className="truncate text-[11.5px] font-semibold" style={{ color: (stat.selected || stat.quiet) ? undefined : dare ? '#C9C8CF' : on.soft }}>
                     {stat.unit}
                   </span>
                 )}
               </span>
-                <span className="flex shrink-0">{stat.visual ?? <ChevronRight className="h-3.5 w-3.5 opacity-50" strokeWidth={2.4} aria-hidden="true" />}</span>
+                {/* Every tile has the same chevron, so they all read as tappable; a picture sits before it. */}
+                <span className="flex shrink-0 items-center gap-0.5">
+                  {stat.visual}
+                  <ChevronRight className="h-3.5 w-3.5 opacity-50" strokeWidth={2.4} aria-hidden="true" />
+                </span>
               </span>
-              <span className="mt-1.5 block truncate text-[12.5px] font-bold leading-tight" style={{ color: stat.selected ? undefined : '#FFFFFF' }}>
+              <span className="mt-1.5 block truncate text-[12.5px] font-bold leading-tight" style={{ color: (stat.selected || stat.quiet) ? undefined : '#FFFFFF' }}>
                 {stat.label}
               </span>
               {stat.sub && (
                 // One line, so the three tiles always line up.
-                <span className="mt-0.5 block truncate text-[11px] font-medium leading-[1.3]" style={{ color: stat.selected ? undefined : dare ? '#B5B4BC' : on.soft }}>
+                <span className="mt-0.5 block truncate text-[11px] font-medium leading-[1.3]" style={{ color: (stat.selected || stat.quiet) ? undefined : dare ? '#B5B4BC' : on.soft }}>
                   {stat.sub}
                 </span>
               )}
@@ -133,6 +139,10 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
             animationDelay: `${120 + i * 90}ms`,
             ...(stat.selected
               ? { background: dare ? 'var(--dare)' : '#FFFFFF', color: dare ? 'var(--ink)' : on.strong, boxShadow: '0 10px 24px -12px rgba(0,0,0,0.5)' }
+              : stat.quiet
+                ? dare
+                  ? { background: 'transparent', color: 'var(--ink)', boxShadow: 'inset 0 0 0 1.5px rgba(23,24,29,0.45)' }
+                  : { background: 'transparent', color: '#FFFFFF', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.45)' }
               : dare
                 ? { background: 'var(--ink)', color: '#fff', boxShadow: '0 3px 0 rgba(23,24,29,0.35)' }
                 : { background: on.tile, color: '#fff', boxShadow: `inset 0 0 0 1px rgba(255,255,255,0.22), 0 2px 0 ${on.tileShadow}` }),
