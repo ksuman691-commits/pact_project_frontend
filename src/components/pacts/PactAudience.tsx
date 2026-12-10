@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Camera, Check, ChevronRight, Globe, Heart, Lock, UserPlus, Users, X } from 'lucide-react'
+import { Camera, Check, ChevronRight, Clock, Globe, Heart, Lock, UserPlus, Users, X } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import BodyPortal from '@/components/BodyPortal'
 import OrbitRing from '@/components/circles/OrbitRing'
 import type { OrbitMember } from '@/components/circles/OrbitRing'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useCircles } from '@/hooks/useCircles'
+import { useFollowers } from '@/hooks/useFollows'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -200,7 +201,7 @@ export function PactAudienceLine({
 }
 
 function Section({ children }: { children: React.ReactNode }) {
-  return <div className="px-5 pb-0.5 pt-3.5 text-[12px] font-extrabold tracking-[0.08em]" style={{ color: MUTED }}>{children}</div>
+  return <div className="px-5 pb-0.5 pt-3.5 text-[13.5px] font-extrabold" style={{ color: MUTED }}>{children}</div>
 }
 
 function AudienceRow({ icon, dark, title, sub, href }: { icon: React.ReactNode; dark?: boolean; title: string; sub: string; href?: string }) {
@@ -265,6 +266,10 @@ export function PactAudienceSheet({
   showTurnOnTips?: boolean
 }) {
   useBackToClose(open, onClose)
+  // Followers-only pacts: how many people that actually is, so "Can watch" is a number like the other tiles.
+  const followersOnly = (pact?.visibility || 'public') === 'private' && !pact?.media_locked
+  const followers = useFollowers(open && followersOnly ? Number(pact?.creator_id) || undefined : undefined)
+  const followerCount = Array.isArray((followers.data as any)?.data) ? ((followers.data as any).data as unknown[]).length : null
   if (!open) return null
   const { people, posted, circle } = audience
   const creatorFirst = firstName(creatorName)
@@ -288,17 +293,22 @@ export function PactAudienceSheet({
   if (!locked && visibility === 'public') canSee.push({ icon: <Globe className="size-5" strokeWidth={2} />, title: 'Everyone on CirclePact', sub: 'It can show up on anyone’s feed' })
   if (!locked && visibility === 'private') canSee.push({ icon: <Heart className="size-5" strokeWidth={2} />, title: `People who follow ${isCreatorView ? 'you' : creatorFirst}`, sub: 'It shows on their feed' })
   if (locked) canSee.push({ icon: <Lock className="size-5" strokeWidth={2} />, title: isCreatorView ? 'People you let in' : `People ${creatorFirst} lets in`, sub: `${price ? `${price} to watch · ` : ''}${watchers} approved so far` })
-  if (visibility === 'circle_only' || (inCircle && visibility !== 'public' && visibility !== 'private')) cantSee.push({ title: `Anyone outside ${circleName}`, sub: 'They don’t see its moments' })
+  if (visibility === 'circle_only' || (inCircle && visibility !== 'public' && visibility !== 'private')) cantSee.push({ title: `Anyone outside ${circleName}`, sub: 'They can’t see this pact’s moments' })
   else if (locked) cantSee.push({ title: 'Everyone else', sub: 'They see the pact, but not the photos and videos' })
-  else if (visibility === 'private') cantSee.push({ title: `People who don’t follow ${isCreatorView ? 'you' : creatorFirst}`, sub: 'They don’t see its moments' })
+  else if (visibility === 'private') cantSee.push({ title: `People who don’t follow ${isCreatorView ? 'you' : creatorFirst}`, sub: 'They can’t see this pact’s moments' })
 
+  // Someone else's pact you're in: say where YOUR moments go. A followers-only pact
+  // shows them to the starter's followers, not yours, which is easy to miss.
+  const memberView = !isCreatorView && isParticipant
   const headline = locked
-    ? `Only people ${isCreatorView ? 'you let in' : `${creatorFirst} lets in`} see ${whose} moments.`
+    ? `Only people ${isCreatorView ? 'you let in' : `${creatorFirst} lets in`} see ${memberView ? 'your moments here' : `${whose} moments`}.`
     : visibility === 'public'
-      ? `Anyone on CirclePact can see ${whose} moments.`
+      ? memberView ? 'Your moments here can be seen by anyone on CirclePact.' : `Anyone on CirclePact can see ${whose} moments.`
       : visibility === 'private'
-        ? `Only ${isCreatorView ? 'your' : `${creatorFirst}'s`} followers see these moments.`
-        : `Only ${circleName} sees these moments.`
+        ? memberView
+          ? `Your moments here go to ${creatorFirst}'s followers, not to yours.`
+          : `Only ${isCreatorView ? 'your' : `${creatorFirst}'s`} followers see these moments.`
+        : memberView ? `Your moments here stay inside ${circleName}.` : `Only ${circleName} sees these moments.`
   const fmt = (value?: string | null) => (value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '')
   const from = fmt(pact?.start_date)
   const to = fmt(pact?.end_date)
@@ -314,19 +324,19 @@ export function PactAudienceSheet({
         <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
         <div className="cp-sheet-rise relative max-h-[92vh] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-t-[28px] pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ background: '#F4EFE4', color: INK }}>
           <div className="relative">
-            <span className="absolute left-1/2 top-2.5 z-10 h-[5px] w-10 -translate-x-1/2 rounded-full bg-white/40" aria-hidden="true" />
             <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full text-white" style={{ background: 'rgba(255,255,255,0.14)' }}>
               <X className="size-[22px]" strokeWidth={2.2} />
             </button>
             <PageHero
               tone="navy"
-              title="Who can see"
+              // Today first: who has posted. Who can see the moments follows below.
+              title={ended ? 'Who can see' : `Day ${currentDay} · today`}
               tagline={<>Started by {isCreatorView ? 'you' : creatorName}{from ? ` · ${from}${to ? ` – ${to}` : ''}` : ''}</>}
               line={headline}
             >
               <div className="grid grid-cols-3 gap-2">
                 <div className={tile} style={tileStyle}>
-                  <span className="flex size-7 items-center justify-center rounded-full" style={{ background: ended ? 'rgba(255,255,255,0.2)' : allPosted ? '#22C55E' : nonePosted ? '#E5363B' : '#F5B300' }} aria-hidden="true">
+                  <span className="flex size-7 items-center justify-center rounded-full" style={{ background: ended ? 'rgba(255,255,255,0.2)' : allPosted ? '#22C55E' : nonePosted ? 'rgba(255,255,255,0.2)' : '#F5B300' }} aria-hidden="true">
                     {allPosted ? <Check className="size-4 text-white" strokeWidth={3} /> : <Camera className="size-[15px] text-white" strokeWidth={2.4} />}
                   </span>
                   <span>
@@ -339,31 +349,35 @@ export function PactAudienceSheet({
                     {locked ? <Lock className="size-[15px]" strokeWidth={2.4} /> : inCircle && visibility !== 'public' && visibility !== 'private' ? <Users className="size-[15px]" strokeWidth={2.4} /> : visibility === 'private' ? <Heart className="size-[15px]" strokeWidth={2.4} /> : <Globe className="size-[15px]" strokeWidth={2.4} />}
                   </span>
                   <span>
-                    <span className="block text-[15px] font-extrabold leading-tight">{locked ? 'Private' : visibility === 'public' ? 'Everyone' : visibility === 'private' ? 'Followers' : 'Circle'}</span>
+                    {followersOnly && followerCount != null ? (
+                      <span className="block text-[22px] font-extrabold leading-none tabular-nums">{followerCount}</span>
+                    ) : (
+                      <span className="block text-[15px] font-extrabold leading-tight">{locked ? 'Private' : visibility === 'public' ? 'Everyone' : visibility === 'private' ? 'Followers' : 'Circle'}</span>
+                    )}
                     <span className="mt-1 block text-[11.5px] font-bold text-white/80">Can watch</span>
                   </span>
                 </div>
                 <div className={tile} style={tileStyle}>
                   <span className="flex size-7 items-center justify-center rounded-full bg-white text-[var(--navy)]" aria-hidden="true">
-                    <UserPlus className="size-[15px]" strokeWidth={2.4} />
+                    <Users className="size-[15px]" strokeWidth={2.4} />
                   </span>
                   <span>
                     <span className="block text-[22px] font-extrabold leading-none tabular-nums">{people.length}</span>
-                    <span className="mt-1 block text-[11.5px] font-bold text-white/80">{people.length === 1 ? 'In the pact' : 'In the pact'}</span>
+                    <span className="mt-1 block text-[11.5px] font-bold text-white/80">In the pact</span>
                   </span>
                 </div>
               </div>
             </PageHero>
           </div>
 
-          <Section>{ended ? 'IN THIS PACT' : `TODAY · DAY ${currentDay}`}</Section>
+          <Section>{ended ? 'In this pact' : 'Who’s posted today'}</Section>
           {people.map((person) => {
             const at = timeOf(person.moment?.uploadedAt)
             const didPost = Boolean(person.moment)
             return (
               <div key={person.id} className="flex items-center gap-3 px-5 py-2">
                 <span className="relative inline-flex shrink-0" style={{ width: 46, height: 46 }}>
-                  <span className="absolute inset-0 rounded-full" style={{ border: ended || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #16A34A' : '2px dashed #E5363B' }} aria-hidden="true" />
+                  <span className="absolute inset-0 rounded-full" style={{ border: ended || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #16A34A' : '2px dashed #C9A227' }} aria-hidden="true" />
                   <span className="absolute" style={{ inset: 5 }}>
                     <PersonFace person={person} size={36} />
                   </span>
@@ -381,9 +395,9 @@ export function PactAudienceSheet({
                       Posted{at ? ` · ${at}` : ' today'}
                     </span>
                   ) : (
-                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#FDECEA', color: '#B42318' }}>
-                      <X className="size-3.5" strokeWidth={3} aria-hidden="true" />
-                      Not posted yet
+                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#FFF1C2', color: '#6B4E00' }}>
+                      <Clock className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
+                      Not yet
                     </span>
                   )}
                 </div>
@@ -401,7 +415,7 @@ export function PactAudienceSheet({
             )
           })}
 
-          <Section>WHO CAN SEE THE MOMENTS</Section>
+          <Section>Who can see the moments</Section>
           {canSee.map((row) => {
             const body = (
               <>
