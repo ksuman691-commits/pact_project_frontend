@@ -10,7 +10,10 @@ import { FEELINGS, chapterLine, dayDate, formatMetric, type Chapter, type DaySta
  * and the jump chips.
  */
 
-/** "Day 15 of 30 · Came back after 3 days" over the picture. */
+/**
+ * "Day 15 of 30 · Came back after 3 days". `tone="light"` is for under the photo,
+ * on the page's paper; `hideComeback` when the comeback already sits on the photo as a sticker.
+ */
 export function DayLine({
   day,
   total,
@@ -18,6 +21,9 @@ export function DayLine({
   feeling = null,
   metric = null,
   unit = null,
+  tone = 'dark',
+  hideComeback = false,
+  className = 'mt-2.5',
 }: {
   day: number
   total: number
@@ -25,18 +31,26 @@ export function DayLine({
   feeling?: number | null
   metric?: number | null
   unit?: string | null
+  tone?: 'dark' | 'light'
+  hideComeback?: boolean
+  className?: string
 }) {
   const felt = FEELINGS.find((f) => f.value === feeling)
-  const milestone = story?.milestones.find((m) => m.kind === 'comeback') ?? story?.milestones.find((m) => m.kind !== 'first' || day !== 1)
+  const found = story?.milestones.find((m) => m.kind === 'comeback') ?? story?.milestones.find((m) => m.kind !== 'first' || day !== 1)
+  const milestone = hideComeback && found?.kind === 'comeback' ? undefined : found
   const comeback = milestone?.kind === 'comeback'
+  const plain = tone === 'light' ? 'bg-[var(--card-muted)] text-[var(--ink)]' : 'bg-white/[0.22]'
   return (
-    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[12.5px] font-extrabold">
-      <span className="rounded-[8px] bg-white/[0.22] px-2 py-[3px]">
+    <div className={`${className} flex flex-wrap items-center gap-1.5 text-[12px] font-extrabold`}>
+      <span className={`rounded-[8px] px-2 py-[3px] ${plain}`}>
         Day {day} of {total}
         {story?.date ? ` · ${dayDate(story.date)}` : ''}
       </span>
       {milestone && (
-        <span className="flex items-center gap-1 rounded-[8px] px-2 py-[3px]" style={comeback ? { background: '#FFD23F', color: '#17181D', textShadow: 'none' } : { background: 'rgba(255,255,255,0.22)' }}>
+        <span
+          className={`flex items-center gap-1 rounded-[8px] px-2 py-[3px] ${comeback ? '' : plain}`}
+          style={comeback ? { background: '#FFD23F', color: '#17181D', textShadow: 'none' } : undefined}
+        >
           {comeback ? <RotateCcw className="size-3" strokeWidth={3} aria-hidden="true" /> : <Sparkles className="size-3" strokeWidth={2.6} aria-hidden="true" />}
           {milestone.label}
         </span>
@@ -46,7 +60,7 @@ export function DayLine({
           Felt {felt.label.toLowerCase()}
         </span>
       )}
-      {metric != null && <span className="rounded-[8px] bg-white/[0.22] px-2 py-[3px]">{formatMetric(metric, unit)}</span>}
+      {metric != null && <span className={`rounded-[8px] px-2 py-[3px] ${plain}`}>{formatMetric(metric, unit)}</span>}
     </div>
   )
 }
@@ -88,7 +102,8 @@ export function EmptyDay({
   const copy = EMPTY_COPY[state](day, Math.max(1, daysAway))
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)] px-8 pb-40 text-center text-white">
+    // pb-16: the caption no longer sits on the photo, so the empty day only clears the author pill.
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)] px-8 pb-16 text-center text-white">
       <span
         className="mb-5 flex size-20 items-center justify-center rounded-full"
         style={state === 'rest' ? { background: '#FFD23F', color: '#17181D' } : state === 'missed' ? { border: '2.5px solid rgba(255,255,255,0.75)' } : { border: '2.5px dashed rgba(255,255,255,0.6)' }}
@@ -129,15 +144,18 @@ export function ShowedUpRow({
   day,
   currentId,
   onPick,
+  tone = 'dark',
 }: {
   people: { id: string; name: string; avatarUrl?: string | null; momentId: number | string }[]
   members: number
   day: number
   currentId: number | string | null
   onPick: (momentId: number | string) => void
+  tone?: 'dark' | 'light'
 }) {
+  const light = tone === 'light'
   return (
-    <div className="mt-1.5 flex items-center gap-2">
+    <div className="mt-1 flex items-center gap-2">
       {people.length > 0 && (
         <div className="flex -space-x-1.5">
           {people.slice(0, 6).map((p) => (
@@ -150,14 +168,14 @@ export function ShowedUpRow({
               className="flex size-9 items-center justify-center"
               style={{ textShadow: 'none' }}
             >
-              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#FFD23F]' : 'ring-[1.5px] ring-white/80'}`}>
+              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#FFD23F]' : light ? 'ring-[1.5px] ring-[var(--paper)]' : 'ring-[1.5px] ring-white/80'}`}>
                 <Avatar name={p.name} avatarUrl={p.avatarUrl ?? null} size={26} />
               </span>
             </button>
           ))}
         </div>
       )}
-      <span className="text-[13px] font-bold text-white/90">
+      <span className={`text-[13px] font-bold ${light ? 'text-[var(--muted)]' : 'text-white/90'}`}>
         {people.length} of {members} showed up on Day {day}
       </span>
     </div>
@@ -173,7 +191,10 @@ export function JumpChips({
   onJump,
   onAllDays,
   onStory,
+  label,
 }: {
+  /** "Days": a heading at the start of the row. */
+  label?: string
   current: number
   today: number | null
   comebacks: number[]
@@ -191,9 +212,10 @@ export function JumpChips({
     { label: 'Most talked about', day: bestDay },
   ]
   return (
-    <div className="scrollbar-hide -mx-1 flex gap-1.5 overflow-x-auto px-1">
+    <div className="scrollbar-hide -mx-1 flex items-center gap-0.5 overflow-x-auto px-1">
+      {label && <h2 className="mr-1.5 shrink-0 text-[15px] font-extrabold text-[var(--ink)]">{label}</h2>}
       {onStory && (
-        <button type="button" onClick={onStory} className="flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold" style={{ background: 'var(--navy)', color: '#fff' }}>
+        <button type="button" onClick={onStory} className="mr-1 flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold" style={{ background: 'var(--navy)', color: '#fff' }}>
           <Play className="size-3 fill-current" aria-hidden="true" />
           Story so far
         </button>
@@ -206,13 +228,13 @@ export function JumpChips({
             type="button"
             onClick={() => onJump(chip.day as number)}
             aria-pressed={current === chip.day}
-            className="flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold"
+            className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-extrabold"
             style={
               current === chip.day
-                ? { background: 'var(--ink)', color: '#fff' }
+                ? { color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: 4, textDecorationThickness: 2 }
                 : chip.strong
-                  ? { background: '#FFF3C2', color: '#17181D', border: '1px solid #F0D978' }
-                  : { background: 'var(--card)', color: 'var(--ink)', border: '1px solid var(--hairline)' }
+                  ? { color: '#8A6A00' }
+                  : { color: 'var(--navy)' }
             }
           >
             {chip.strong && <RotateCcw className="size-3" strokeWidth={3} aria-hidden="true" />}
@@ -220,7 +242,7 @@ export function JumpChips({
           </button>
         ))}
       {onAllDays && (
-        <button type="button" onClick={onAllDays} className="flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold" style={{ background: 'var(--card)', color: 'var(--navy)', border: '1px solid var(--hairline)' }}>
+        <button type="button" onClick={onAllDays} className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-extrabold" style={{ color: 'var(--navy)' }}>
           <CalendarDays className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
           All days
         </button>

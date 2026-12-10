@@ -76,8 +76,8 @@ export default function CardConversation({
         </div>
       )}
       {commentCount > (topComment ? 1 : 0) && (
-        <button type="button" onClick={onOpenComments} className="-my-1 flex min-h-9 items-center px-1 text-[13px] font-bold" style={{ color: MUTED }}>
-          View all {commentCount} comments
+        <button type="button" onClick={onOpenComments} className="-my-1 flex min-h-11 items-center px-1 text-[13px] font-bold" style={{ color: MUTED }}>
+          {commentCount === 1 ? 'View 1 comment' : `View all ${commentCount} comments`}
         </button>
       )}
 
