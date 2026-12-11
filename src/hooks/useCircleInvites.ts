@@ -68,11 +68,12 @@ export function useAcceptCircleInvite() {
     // by invite id alone — see the NOTE on circleInviteService.
     mutationFn: ({ circleId, inviteId }: { circleId: number; inviteId: number }) =>
       circleInviteService.accept(circleId, inviteId),
-    onSuccess: () => {
+    onSuccess: (response: any) => {
       queryClient.invalidateQueries({ queryKey: CIRCLE_INVITES_KEY });
       queryClient.invalidateQueries({ queryKey: queryKeys.circles.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
-      toast.success("You're in the circle");
+      // A member's invite to a private circle goes to the owner, who lets you in.
+      toast.success(response?.data?.waiting_for_owner ? 'Sent to the owner. You’ll hear when you’re in.' : "You're in the circle");
     },
     onError: (error: any) => {
       const status = error?.response?.status;

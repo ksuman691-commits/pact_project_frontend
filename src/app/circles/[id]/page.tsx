@@ -35,6 +35,8 @@ const PRIVACY_LABEL: Record<string, string> = {
 
 export default function CircleDetailPage() {
   const router = useRouter(); const params = useParams(); const { user, isInitialized } = useRequireAuth(); const circleId = Number(params.id)
+  // A private circle's invite link carries its key (?k=); it opens the page for someone not in it yet.
+  const inviteKey = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('k') : null
   const [circle, setCircle] = useState<Circle | null>(null); const [members, setMembers] = useState<any[]>([]); const [pacts, setPacts] = useState<Pact[]>([]); const [loading, setLoading] = useState(true); const [isMember, setIsMember] = useState(false); const [qrOpen, setQrOpen] = useState(false); const [inviteModal, setInviteModal] = useState(false); const [leaveModal, setLeaveModal] = useState(false); const [leaving, setLeaving] = useState(false); const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const queryClient = useQueryClient(); const [deleteModal, setDeleteModal] = useState(false); const [deletingCircle, setDeletingCircle] = useState(false)
   const [requested, setRequested] = useState(false)
@@ -59,7 +61,7 @@ export default function CircleDetailPage() {
   // all" expand toggle, rather than the full roster always rendered flat.
   useSeedBackHistory('/circles')
   const smartBack = useSmartBack('/circles')
-  useEffect(() => { if (!isInitialized) return; if (!user) { router.push(loginHrefForHere()); return } (async () => { try { const c = await circleService.getById(circleId); setCircle(c.data); setIsMember(!!c.data?.is_member); setRequested(c.data?.my_join_request === 'pending'); setInvite(c.data?.my_invite ?? null); const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); setMembers(m.status === 'fulfilled' ? m.value.data || [] : []); setPacts(p.status === 'fulfilled' ? p.value.data || [] : []) } catch { toast.error('Failed to load circle'); router.push('/circles') } finally { setLoading(false) } })() }, [isInitialized, user, router, circleId])
+  useEffect(() => { if (!isInitialized) return; if (!user) { router.push(loginHrefForHere()); return } (async () => { try { const c = await circleService.getById(circleId, inviteKey); setCircle(c.data); setIsMember(!!c.data?.is_member); setRequested(c.data?.my_join_request === 'pending'); setInvite(c.data?.my_invite ?? null); const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); setMembers(m.status === 'fulfilled' ? m.value.data || [] : []); setPacts(p.status === 'fulfilled' ? p.value.data || [] : []) } catch { toast.error('Failed to load circle'); router.push('/circles') } finally { setLoading(false) } })() }, [isInitialized, user, router, circleId, inviteKey])
   if (!isInitialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--paper)]"><LogoSpinner size={32} color="var(--navy)" /></div>
   if (!user) return null
   // Real not-found state instead of a blank screen — reachable when the load
@@ -70,7 +72,7 @@ export default function CircleDetailPage() {
   const reloadAfterJoin = async () => { const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); if (m.status === 'fulfilled') setMembers(m.value.data || []); if (p.status === 'fulfilled') setPacts(p.value.data || []) }
   const handleJoin = async () => {
     if (isPrivateCircle) {
-      try { await circleJoinRequestService.sendRequest(circleId); setRequested(true); toast.success(`Asked to join. ${(circle as any)?.owner_username ? '@' + (circle as any).owner_username : 'The owner'} decides.`) } catch (error: any) { toast.error(error?.response?.data?.detail || 'Could not send your request') }
+      try { await circleJoinRequestService.sendRequest(circleId, undefined, inviteKey); setRequested(true); toast.success(`Asked to join. ${(circle as any)?.owner_username ? '@' + (circle as any).owner_username : 'The owner'} decides.`) } catch (error: any) { toast.error(error?.response?.data?.detail || 'Could not send your request') }
       return
     }
     try { await circleService.join(circleId); setIsMember(true); setCircle((prev) => (prev ? ({ ...prev, member_count: Number((prev as any).member_count || 0) + 1, is_member: true } as any) : prev)); await reloadAfterJoin(); toast.success('Joined circle') } catch (error: any) { toast.error(error?.response?.data?.detail || 'Failed to join circle') }
@@ -80,12 +82,18 @@ export default function CircleDetailPage() {
     setAnswering(true)
     try {
       if (accept) {
-        await circleInviteService.accept(circleId, invite.id)
-        setIsMember(true)
+        const answered = await circleInviteService.accept(circleId, invite.id)
         setInvite(null)
-        setCircle((prev) => (prev ? ({ ...prev, member_count: Number((prev as any).member_count || 0) + 1, is_member: true } as any) : prev))
-        await reloadAfterJoin()
-        toast.success(`You're in ${(circle as any)?.name || 'the circle'}`)
+        if (answered.data?.waiting_for_owner) {
+          // A member invited you into a private circle: the owner lets you in.
+          setRequested(true)
+          toast.success(`Sent to ${(circle as any)?.owner_username ? '@' + (circle as any).owner_username : 'the owner'}. You'll hear when you're in.`)
+        } else {
+          setIsMember(true)
+          setCircle((prev) => (prev ? ({ ...prev, member_count: Number((prev as any).member_count || 0) + 1, is_member: true } as any) : prev))
+          await reloadAfterJoin()
+          toast.success(`You're in ${(circle as any)?.name || 'the circle'}`)
+        }
       } else {
         await circleInviteService.decline(circleId, invite.id)
         setInvite(null)
