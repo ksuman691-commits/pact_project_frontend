@@ -6,9 +6,8 @@ import { useAuthStore } from '@/store/auth';
 
 // Mounted once in the root layout, alongside AuthInitializer — this is the
 // single choke point every new user passes through after their first
-// successful signup/login, regardless of method (Google, manual
-// email/password while it still exists, or any OAuth provider added
-// later). It is deliberately NOT wired into the register form or the
+// successful signup/login, regardless of method (Google today, Apple
+// and LinkedIn later). It is deliberately NOT wired into the register form or the
 // Google button individually: both of those already push to different
 // destinations on success (/profile vs /), so gating each entry point
 // separately would mean re-doing this for every provider added going

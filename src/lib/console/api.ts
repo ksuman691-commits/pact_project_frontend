@@ -132,7 +132,7 @@ export interface Overview {
     done_7d: number;
     rewards_marked_paid_7d: number;
   };
-  attention: { open_reports: number; oldest_report_at: string | null; scam_reports: number; drafts_to_review: number; oldest_draft_at: string | null; empty_days_ahead: string[] };
+  attention: { open_reports: number; oldest_report_at: string | null; scam_reports: number; drafts_to_review: number; oldest_draft_at: string | null; empty_days_ahead: string[]; chat_reports?: number };
   series: { first_day: string; signups: number[]; check_ins: number[]; dares_sent: number[] };
 }
 
@@ -154,6 +154,51 @@ export interface TakenDown {
 }
 
 /** A reported (or taken-down) pact or single moment. */
+export interface Occasion {
+  id: number;
+  title: string;
+  prompt: string;
+  examples: string[];
+  topic: string;
+  opens_on: string;
+  closes_on: string;
+  pact_start: string | null;
+  pact_days: number | null;
+  status: 'draft' | 'live';
+}
+
+export type OccasionBody = Omit<Occasion, 'id' | 'status'>;
+
+export interface ConsoleCircle {
+  id: number;
+  name: string;
+  visibility: string;
+  member_count: number;
+  is_official: boolean;
+  is_big: boolean;
+  owner: { id: number; username: string | null } | null;
+  created_at: string;
+}
+
+export interface ChatReportItem {
+  message_id: number;
+  body: string;
+  deleted_by_writer: boolean;
+  kind: 'text' | 'question' | 'moment';
+  room: string;
+  sent_at: string;
+  hidden: boolean;
+  removed: boolean;
+  pact_id: number;
+  pact_title: string | null;
+  author: { id: number; username: string | null; name: string | null } | null;
+  author_reported_messages: number;
+  reports: number;
+  reasons: Record<string, number>;
+  first_reported_at: string | null;
+  context: { id: number; username: string | null; body: string; sent_at: string }[];
+}
+
 export interface ContentItem {
   kind: 'pact' | 'moment';
   id: number;
@@ -361,6 +406,20 @@ export const consoleApi = {
   takeDown: (kind: ContentItem['kind'], id: number, reason: ContentReason, note: string) =>
     client.post(`/content/${kind}/${id}/take-down`, { reason, note: note.trim() || null }).then((r) => r.data),
   restore: (kind: ContentItem['kind'], id: number) => client.post(`/content/${kind}/${id}/restore`).then((r) => r.data),
+
+  occasions: () => client.get<Occasion[]>('/occasions').then((r) => r.data),
+  addOccasion: (body: OccasionBody) => client.post<Occasion>('/occasions', body).then((r) => r.data),
+  editOccasion: (id: number, body: OccasionBody) => client.patch<Occasion>(`/occasions/${id}`, body).then((r) => r.data),
+  occasionStatus: (id: number, status: Occasion['status']) => client.post<Occasion>(`/occasions/${id}/status`, { status }).then((r) => r.data),
+  deleteOccasion: (id: number) => client.delete(`/occasions/${id}`).then((r) => r.data),
+
+  circles: (q: string, official = false) => client.get<ConsoleCircle[]>('/circles', { params: { q, official } }).then((r) => r.data),
+  setOfficial: (id: number, on: boolean) => client.post<ConsoleCircle>(`/circles/${id}/official`, { on }).then((r) => r.data),
+  chatReports: (status: 'open' | 'dismissed' | 'removed' = 'open') =>
+    client.get<ChatReportItem[]>('/chat-reports', { params: { status } }).then((r) => r.data),
+  dismissChat: (messageId: number) => client.post(`/chat-reports/${messageId}/dismiss`).then((r) => r.data),
+  removeChat: (messageId: number, removeFromChat: boolean) =>
+    client.post(`/chat-reports/${messageId}/remove`, { remove_from_chat: removeFromChat }).then((r) => r.data),
 
   grievances: (status: 'open' | 'resolved' | 'all' = 'open') => client.get<Grievance[]>('/grievances', { params: { status } }).then((r) => r.data),
   logGrievance: (body: { kind: GrievanceKind; channel: GrievanceChannel; received_at?: string; from_name?: string; from_email?: string; username?: string; summary: string }) =>

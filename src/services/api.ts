@@ -179,9 +179,7 @@ api.interceptors.response.use(
     const originalRequest = error.config || {};
     const requestUrl: string = error.config?.url || '';
     const isAuthEndpoint =
-      requestUrl.includes('/api/auth/login') ||
-      requestUrl.includes('/api/auth/register') ||
-      requestUrl.includes('/api/auth/token') ||
+      requestUrl.includes('/api/auth/google') ||
       requestUrl.includes('/api/auth/refresh');
 
     if (response && response.status === 401 && !isAuthEndpoint && !originalRequest._retry) {
@@ -403,8 +401,6 @@ async function refreshAccessTokenSilently(): Promise<string | null> {
 
 // Auth Services
 export const authService = {
-  register: (data: any) => api.post('/api/auth/register', data),
-  login: (data: any) => api.post('/api/auth/login', data),
   googleLogin: (data: { id_token: string } & Record<string, unknown>) => api.post('/api/auth/google', data),
   acceptConsent: (data: Record<string, unknown>) => api.post('/api/users/me/consent', data),
   refresh: (refresh_token: string) => api.post('/api/auth/refresh', { refresh_token }),
@@ -463,8 +459,10 @@ export const circleService = {
     const response = await api.get('/api/circles', { params: tz ? { tz } : undefined });
     return normalizeListResponse(response, mapCircle);
   },
-  getById: async (id: number) => {
-    const response = await api.get(`/api/circles/${id}`);
+  // key: a private circle's invite key (?k= on its invite link). Without membership,
+  // an invite or a request, a private circle is "not found" without it.
+  getById: async (id: number, key?: string | null) => {
+    const response = await api.get(`/api/circles/${id}`, { params: key ? { k: key } : undefined });
     return { ...response, data: mapCircle(response.data) };
   },
   listPublic: async (skip = 0, limit = 20) => {
@@ -490,8 +488,8 @@ export const circleService = {
 };
 
 export const circleJoinRequestService = {
-  sendRequest: (circleId: number, message?: string) =>
-    api.post(`/api/circles/${circleId}/join-request`, { message }),
+  sendRequest: (circleId: number, message?: string, key?: string | null) =>
+    api.post(`/api/circles/${circleId}/join-request`, { message }, { params: key ? { k: key } : undefined }),
 
   listPending: (circleId: number) =>
     api.get(`/api/circles/${circleId}/join-requests`),
@@ -542,11 +540,13 @@ export const pactService = {
   extend: (id: number, days: number) => api.post(`/api/pacts/${id}/extend`, { days }),
   uploadProof: (id: number, payload: any) =>
     api.post(`/api/pacts/${id}/upload-proof`, payload),
-  uploadProofFile: (id: number, file: File, proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string, dayNumber?: number, onProgress?: (fraction: number) => void) => {
+  uploadProofFile: (id: number, file: File, proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string, dayNumber?: number, onProgress?: (fraction: number) => void, extra?: { feeling?: number | null; metric_value?: number | null }) => {
     const formData = new FormData();
     formData.append('proof_type', proofType);
     formData.append('file', file);
     if (caption) formData.append('caption', caption);
+    if (extra?.feeling) formData.append('feeling', String(extra.feeling));
+    if (extra?.metric_value != null && Number.isFinite(extra.metric_value)) formData.append('metric_value', String(extra.metric_value));
     if (typeof dayNumber === 'number') formData.append('day_number', String(dayNumber));
     // See uploadAvatar above: Content-Type must be explicitly cleared, not
     // hardcoded to 'multipart/form-data', or the request 400s silently and
@@ -583,6 +583,140 @@ export const pactService = {
   getVotes: (id: number) => api.get(`/api/pacts/${id}/votes`),
   personalized: (skip = 0, limit = 20) => api.get('/api/pacts/feed/personalized', { params: { skip, limit } }),
 };
+
+/** One suggested pact with its "why" line (backend services/suggestions.py). */
+export type SuggestedPact = { pact: any; reason: string; reason_kind: 'people' | 'topic' | 'timing' | 'new' | 'popular' | string };
+
+/** Pact suggestions, topics and the viewer's own goal. Only Everyone pacts reach people
+ * who don't follow the creator; the server enforces it (rule zero). */
+export interface OccasionStarter {
+  id: number;
+  title: string;
+  prompt: string;
+  examples: string[];
+  topic: string;
+  opens_on: string;
+  closes_on: string;
+  /** yyyy-mm-dd; never in the past (the server moves it to today). */
+  pact_start: string | null;
+  pact_days: number | null;
+}
+
+export interface ShowedUp {
+  day: number;
+  total_days: number | null;
+  people: number;
+  today: number;
+  /** People who posted on each day so far, Day 1 first. */
+  days: number[];
+}
+
+/** Occasion starters (New pact) and shared day counts on Everyone pacts. */
+export const occasionService = {
+  current: async () => (await api.get('/api/occasions/current')).data as OccasionStarter[],
+  showedUp: async (pactId: number) => (await api.get(`/api/pacts/${pactId}/showed-up`)).data as ShowedUp,
+};
+
+export const circleDigestService = {
+  set: async (circleId: number, on: boolean) => (await api.post(`/api/circles/${circleId}/weekly-digest`, { on })).data as { on: boolean },
+};
+
+export const suggestionService = {
+  list: async (surface: 'home' | 'similar' = 'home', options: { pactId?: number; limit?: number } = {}) => {
+    const response = await api.get('/api/suggestions', { params: { surface, pact_id: options.pactId, limit: options.limit ?? 8 } });
+    const items = (response.data?.items || []) as SuggestedPact[];
+    return items.map((item) => ({ ...item, pact: mapPact(item.pact) }));
+  },
+  /** open | send (shared out of the app) | hide ("Not for me"). Never throws. */
+  event: (pactId: number, type: 'open' | 'send' | 'hide') =>
+    api.post('/api/suggestions/events', { pact_id: pactId, type }).catch(() => undefined),
+  topicPacts: async (topic: string, limit = 20) => {
+    const response = await api.get(`/api/topics/${encodeURIComponent(topic)}/pacts`, { params: { limit } });
+    return { topic: String(response.data?.topic || topic), total: Number(response.data?.total || 0), items: ((response.data?.items || []) as any[]).map(mapPact) };
+  },
+  setTopics: (pactId: number, topics: string[]) => api.put(`/api/pacts/${pactId}/topics`, { topics }),
+  getProfile: async () => (await api.get('/api/me/suggestions-profile')).data as { show_up_goal: string | null; personalised_suggestions: boolean },
+  saveProfile: async (body: { show_up_goal: string | null; personalised_suggestions: boolean }) =>
+    (await api.put('/api/me/suggestions-profile', body)).data as { show_up_goal: string | null; personalised_suggestions: boolean },
+};
+
+/** Pact chat (members' room in Followers and Circle pacts; watchers' room in paid pacts). Never public. */
+export type ChatRoom = 'members' | 'watchers'
+export type ChatMessage = {
+  id: number
+  room: ChatRoom
+  kind: 'text' | 'question' | 'moment'
+  user: { id: number | null; name: string; username: string | null; avatar_url: string | null }
+  is_mine: boolean
+  is_creator: boolean
+  body: string
+  state: 'ok' | 'deleted' | 'removed' | 'hidden'
+  created_at: string
+  day_number: number
+  reply_to: { id: number; name: string; body: string } | null
+  story_id: number | null
+  pinned: boolean
+  answered: boolean
+  reactions: { emoji: string; count: number; mine: boolean }[]
+}
+export type ChatPage = {
+  pact: { id: number; title: string; creator_id: number; duration_days: number | null; start_date: string | null; visibility: string; rooms: ChatRoom[] }
+  room: ChatRoom
+  is_creator: boolean
+  closed: boolean
+  can_post: boolean
+  post_hint: string | null
+  watchers_mode: 'creator' | 'questions' | 'everyone' | null
+  slow_mode: boolean
+  people: number
+  muted: boolean
+  last_read_id: number
+  pinned: ChatMessage | null
+  has_more: boolean
+  messages: ChatMessage[]
+}
+export type ChatSummary = {
+  pact_id: number
+  room: ChatRoom
+  title: string
+  visibility: string
+  is_creator: boolean
+  closed: boolean
+  muted: boolean
+  people: number
+  last: string | null
+  last_at: string | null
+  unread: number
+  duration_days: number | null
+  start_date: string | null
+}
+export type ChatPerson = { id: number; name: string; username: string | null; avatar_url: string | null; is_creator: boolean; removed: boolean; in_pact: boolean }
+
+export const chatService = {
+  get: async (pactId: number, room: ChatRoom, beforeId?: number) =>
+    (await api.get(`/api/pacts/${pactId}/chat`, { params: { room, before_id: beforeId } })).data as ChatPage,
+  send: async (pactId: number, body: { room: ChatRoom; body: string; kind?: 'text' | 'question'; reply_to_id?: number | null }) =>
+    (await api.post(`/api/pacts/${pactId}/chat/messages`, body)).data as ChatMessage,
+  react: async (messageId: number, emoji: string | null) => (await api.post(`/api/chat/messages/${messageId}/react`, { emoji })).data as ChatMessage,
+  remove: (messageId: number) => api.delete(`/api/chat/messages/${messageId}`),
+  report: (messageId: number, reason: string) => api.post(`/api/chat/messages/${messageId}/report`, { reason }),
+  pin: (messageId: number, pinned: boolean) => api.post(`/api/chat/messages/${messageId}/pin`, null, { params: { pinned } }),
+  read: (pactId: number, room: ChatRoom, lastId: number) => api.post(`/api/pacts/${pactId}/chat/read`, { room, last_id: lastId }).catch(() => undefined),
+  mute: (pactId: number, room: ChatRoom, muted: boolean) => api.put(`/api/pacts/${pactId}/chat/mute`, { room, muted }),
+  people: async (pactId: number, room: ChatRoom) => ((await api.get(`/api/pacts/${pactId}/chat/people`, { params: { room } })).data?.people || []) as ChatPerson[],
+  removePerson: (pactId: number, room: ChatRoom, userId: number) => api.post(`/api/pacts/${pactId}/chat/people/${userId}/remove`, null, { params: { room } }),
+  restorePerson: (pactId: number, room: ChatRoom, userId: number) => api.post(`/api/pacts/${pactId}/chat/people/${userId}/restore`, null, { params: { room } }),
+  settings: (pactId: number, body: { watchers_mode: 'creator' | 'questions' | 'everyone'; slow_mode: boolean }) => api.put(`/api/pacts/${pactId}/chat/settings`, body),
+  mine: async () => ((await api.get('/api/me/chats')).data?.chats || []) as ChatSummary[],
+  /** Remove from pact: not a quit for them, they can't rejoin, and they leave its chat. */
+  removeFromPact: (pactId: number, userId: number) => api.post(`/api/pacts/${pactId}/members/${userId}/remove`),
+}
+
+export const blockService = {
+  block: (userId: number) => api.post(`/api/users/${userId}/block`),
+  unblock: (userId: number) => api.delete(`/api/users/${userId}/block`),
+  list: async () => ((await api.get('/api/me/blocks')).data?.blocked || []) as { id: number; name: string; username: string | null; avatar_url: string | null; blocked_at: string }[],
+}
 
 // Cheers (photo-only encouragement posts from non-creator members)
 // Pact Join Requests (NEW)

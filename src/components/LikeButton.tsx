@@ -11,7 +11,8 @@ interface LikeButtonProps {
   count?: number
   liked?: boolean
   /** 'stage' (default) = round button over media; 'row' = heart and count in a card's action row. */
-  variant?: 'stage' | 'row'
+  /** stage: round floating button; row: icon + count in a row; rail: icon over count, white, for the full-screen viewer's side rail. */
+  variant?: 'stage' | 'row' | 'rail'
   className?: string
 }
 
@@ -53,6 +54,22 @@ export default function LikeButton({ pactId, count = 0, liked: initialLiked = fa
     } finally {
       inFlight.current = false
     }
+  }
+
+  if (variant === 'rail') {
+    return (
+      <button
+        type="button"
+        onClick={() => void toggle()}
+        aria-label={liked ? 'Unlike this pact' : 'Like this pact'}
+        aria-pressed={liked}
+        className={`flex min-h-[52px] w-12 flex-col items-center justify-center gap-0.5 text-[12px] font-bold text-white transition active:scale-95 ${className}`}
+        style={{ filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.5))' }}
+      >
+        <Heart className="size-7" strokeWidth={2} fill={liked ? 'var(--like)' : 'none'} color={liked ? 'var(--like)' : '#FFFFFF'} />
+        {likeCount > 0 && likeCount}
+      </button>
+    )
   }
 
   if (variant === 'row') {

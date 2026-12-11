@@ -7,6 +7,7 @@ import { Camera, Check, X } from 'lucide-react'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 
 /**
  * The camera button: one tap to post today's moment. It sits raised in the
@@ -118,7 +119,7 @@ export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () =>
         document.body,
       )}
 
-      {mounted && capture && createPortal(<StoryCaptureSheet isOpen onClose={() => setCapture(null)} pactId={Number(capture.id)} pactTitle={capture.title} />, document.body)}
+      {mounted && capture && createPortal(<StoryCaptureSheet isOpen onClose={() => setCapture(null)} pactId={Number(capture.id)} pactTitle={capture.title} notePrompt={dayNotePromptFor(capture)} metricUnit={metricUnit(capture?.title)} />, document.body)}
     </>
   )
 }

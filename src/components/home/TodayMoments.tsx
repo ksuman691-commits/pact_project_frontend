@@ -14,6 +14,7 @@ export interface MomentsCircle {
   photo_url?: string | null
   stories_today_count?: number | null
   has_unseen_story?: boolean | null
+  is_big?: boolean | null
 }
 
 const GREEN = '#22C55E'
@@ -105,7 +106,7 @@ export function MomentsLine({ data, open, onToggle }: { data: TodayMomentsData; 
         ))}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate text-[14px] font-extrabold text-white">{data.postedToday ? 'You posted today' : 'Your moment is waiting'}</span>
+        <span className="block truncate text-[14px] font-extrabold text-white">{data.postedToday ? 'Your moment is up today' : 'Your moment is waiting'}</span>
         <span className="block truncate text-[12.5px] font-semibold" style={{ color: SOFT }}>{data.loading ? 'Checking who posted…' : othersLine(data.people)}</span>
       </span>
       <MomentsButton open={open} onToggle={onToggle} count={data.people.length + (data.postedToday ? 1 : 0)} />

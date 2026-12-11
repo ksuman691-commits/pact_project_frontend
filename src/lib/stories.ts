@@ -89,6 +89,9 @@ export interface PactStory {
   created_at: string
   expires_at: string | null
   seen: boolean | null
+  /** A Wrapped picture posted as a moment (negative id): no pact, no replies, never a check-in. */
+  kind?: 'wrapped' | null
+  year?: number | null
 }
 
 export interface StoryUploadUrl {

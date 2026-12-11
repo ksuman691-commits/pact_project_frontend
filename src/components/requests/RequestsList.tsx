@@ -161,6 +161,11 @@ export function RequestsList() {
                       <Link href={`/circles/${row.circle_id}`} className="block truncate text-[12.5px] font-semibold" style={{ color: NAVY }}>
                         {row.circle_name}
                       </Link>
+                      {row.invited_by && (
+                        <div className="truncate text-[12.5px]" style={{ color: MUTED }}>
+                          Invited by {row.invited_by.full_name || row.invited_by.username}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2">

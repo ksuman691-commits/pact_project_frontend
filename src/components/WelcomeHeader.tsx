@@ -1,11 +1,8 @@
 'use client'
 
-import Link from 'next/link'
-import { Bell, Search, Zap } from 'lucide-react'
+import { Bell, Search } from 'lucide-react'
 import { useState } from 'react'
 import LogoMark from '@/components/LogoMark'
-import CircleMark from '@/components/brand/CircleMark'
-import { useTodayStatus } from '@/hooks/useTodayStatus'
 import UserAvatarLink from '@/components/UserAvatarLink'
 import MemberSearchModal from '@/components/MemberSearchModal'
 
@@ -19,16 +16,15 @@ interface WelcomeHeaderProps {
   streak?: number
   /** Pulses the ring amber-red to signal an approaching deadline with no proof yet. */
   atRisk?: boolean
-  /** Dares waiting for the viewer's answer. The lightning flickers while there are any. */
-  pendingDares?: number
 }
 
 const iconButton =
-  'cp-hit relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[var(--ink)] transition active:scale-95'
+  'cp-hit relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[var(--ink)] transition active:scale-95'
 
 /**
  * Home's top bar: the CirclePact wordmark (same as the sign-in page) on the
- * left; dares, search, notifications and your profile on the right.
+ * left; search, notifications and your profile on the right. Pacts and Dares
+ * (with their counts) live in the bottom nav, so they aren't repeated here.
  */
 export default function WelcomeHeader({
   userName = 'User',
@@ -38,13 +34,8 @@ export default function WelcomeHeader({
   onSearch,
   streak,
   atRisk = false,
-  pendingDares = 0,
 }: WelcomeHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false)
-  const waiting = pendingDares > 0
-  // Pacts still waiting for today's moment: a red count on the Pacts button.
-  const { pacts: todayPacts } = useTodayStatus()
-  const pactsWaiting = todayPacts.filter((p) => !p.posted_today).length
 
   return (
     <>
@@ -53,32 +44,6 @@ export default function WelcomeHeader({
           <h1 className="m-0 mr-auto flex min-w-0 items-center overflow-hidden">
             <LogoMark size={23} animate />
           </h1>
-
-          {/* Pacts first, then Dares. */}
-          <Link
-            href="/pacts"
-            aria-label={pactsWaiting > 0 ? `Pacts, ${pactsWaiting} waiting for today's moment` : 'Pacts'}
-            className="cp-hit relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] transition active:scale-95"
-            style={{ boxShadow: '0 6px 14px -8px rgba(31,58,147,0.7)' }}
-          >
-            <span className="flex size-[26px] items-center justify-center rounded-full bg-white">
-              <CircleMark size={18} />
-            </span>
-            {pactsWaiting > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--paper)] px-1 text-[10px] font-bold text-white" style={{ background: '#E5363B' }} aria-hidden="true">
-                {pactsWaiting > 9 ? '9+' : pactsWaiting}
-              </span>
-            )}
-          </Link>
-
-          <Link
-            href="/dares?tab=for-you"
-            aria-label={waiting ? `Dares, ${pendingDares} waiting for you` : 'Dares'}
-            className={`cp-hit relative flex h-10 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--ink)] text-[14px] font-bold text-[var(--dare)] transition active:scale-95 ${waiting ? 'cp-zap-glow pl-2.5 pr-3' : 'w-10'}`}
-          >
-            <Zap className={`h-[18px] w-[18px] ${waiting ? 'cp-zap' : ''}`} fill="currentColor" strokeWidth={1.6} aria-hidden="true" />
-            {waiting && <span aria-hidden="true">{pendingDares > 9 ? '9+' : pendingDares}</span>}
-          </Link>
 
           <button
             type="button"

@@ -60,6 +60,9 @@ const nextConfig = {
       { source: '/signin', destination: '/auth/login', permanent: false },
       { source: '/signup', destination: '/auth/register', permanent: false },
       { source: '/register', destination: '/auth/register', permanent: false },
+      // Password reset ended with email sign-in (11 Dec 2026); old reset emails land on sign-in.
+      { source: '/auth/forgot', destination: '/auth/login', permanent: false },
+      { source: '/auth/reset', destination: '/auth/login', permanent: false },
     ]
   },
   images: {

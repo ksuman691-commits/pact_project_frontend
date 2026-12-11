@@ -125,7 +125,10 @@ function MiniRing({ name }: { name: string }) {
 
 function WallHeader({ circle, isMember, signedIn }: { circle: CirclePublicWallSummary; isMember: boolean; signedIn: boolean }) {
   const subtitle = circle.member_count != null ? `${circle.member_count} ${circle.member_count === 1 ? 'member' : 'members'} · open to join` : null;
-  const joinHref = signedIn ? `/circles/${circle.id}` : `/auth/login?next=${encodeURIComponent(`/circles/${circle.id}`)}`;
+  // Keep the invite key so a private circle's page opens for someone who isn't in it yet.
+  const inviteKey = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('k') : null;
+  const circlePath = inviteKey ? `/circles/${circle.id}?k=${encodeURIComponent(inviteKey)}` : `/circles/${circle.id}`;
+  const joinHref = signedIn ? circlePath : `/auth/login?next=${encodeURIComponent(circlePath)}`;
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center gap-4">

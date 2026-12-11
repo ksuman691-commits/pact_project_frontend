@@ -62,7 +62,8 @@ export default function DareDetailPage() {
   const creator = creatorFace(dare);
   const recipient = recipientFace(dare);
   const involved = role !== 'viewer';
-  const canShare = role === 'doer' && state === 'completed';
+  // A CirclePact dare is everyone's own run, so it can't go to Discover (audit CP-02).
+  const canShare = role === 'doer' && state === 'completed' && !dare.is_official;
   const shareWin = async () => {
     if (!dare || sharing) return;
     setSharing(true);
@@ -90,7 +91,7 @@ export default function DareDetailPage() {
       setSharing(false);
     }
   };
-  const canUnshare = involved && Boolean(dare.shared_publicly);
+  const canUnshare = involved && Boolean(dare.shared_publicly) && !dare.is_official;
 
   const facts: { label: string; value: string }[] = [
     { label: 'Sent', value: when(dare.created_at) },

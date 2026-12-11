@@ -14,6 +14,7 @@ import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
 import ConnectSimilarFolksModal from '@/components/ConnectSimilarFolksModal'
 import OrbitCircleCard from '@/components/circles/OrbitCircleCard'
 import { readCircleActivity } from '@/lib/circleActivity'
+import { parseApiDate } from '@/lib/dareCountdown'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 
 const SORT_OPTIONS = ['Most active', 'Alphabetical (A-Z)', 'Member count'] as const
@@ -68,10 +69,13 @@ export default function CirclesPage() {
     return [...list].sort((a, b) => {
       if (sort === 'Alphabetical (A-Z)') return (a.circle.name || '').localeCompare(b.circle.name || '')
       if (sort === 'Member count') return b.activity.totalMembers - a.activity.totalMembers
-      // Most active: circles with real activity first, quiet ones last.
+      // Most active: circles where people showed up first, then ones with live pacts,
+      // then the most recent post, so a quiet circle with nothing going on sinks.
       const aActive = a.activity.known ? a.activity.activeCount : -1
       const bActive = b.activity.known ? b.activity.activeCount : -1
-      return bActive - aActive || b.activity.totalMembers - a.activity.totalMembers
+      const live = (c: any) => Number(c?.live_pact_count ?? 0)
+      const last = (c: any) => parseApiDate(c?.last_post_at ?? null)?.getTime() ?? 0
+      return bActive - aActive || live(b.circle) - live(a.circle) || last(b.circle) - last(a.circle) || b.activity.totalMembers - a.activity.totalMembers
     })
   }, [searchFiltered, membershipFilter, sort, viewerId])
 
@@ -82,7 +86,7 @@ export default function CirclesPage() {
   const quietCircles = withActivity.filter(({ activity }) => activity.known && activity.activeCount === 0).length
   const glance: { label: string; hint?: string; value: number | null; filter: Filter }[] = [
     { label: circles.length === 1 ? 'Circle' : 'Circles', value: circles.length, filter: 'all' },
-    { label: 'Active', hint: 'Someone posted this week', value: allActivityKnown ? activeCircles : null, filter: 'active' },
+    { label: 'Showed up', hint: 'Someone posted in a circle pact this week', value: allActivityKnown ? activeCircles : null, filter: 'active' },
     { label: 'Quiet', hint: 'Nobody posted this week', value: allActivityKnown ? quietCircles : null, filter: 'quiet' },
   ]
 
@@ -94,7 +98,8 @@ export default function CirclesPage() {
           title="Circles"
           tagline="Your people, keeping you honest"
           busy={circlesQuery.isFetching}
-          line={!circlesQuery.isSuccess || !allActivityKnown ? 'Loading your circles…' : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week.</> : circles.length > 0 ? 'Quiet week. Post something to wake them up.' : 'Start a circle with the people who keep you honest.'}
+          action={circlesPaused ? undefined : { label: 'New circle', href: '/circles/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }}
+          line={!circlesQuery.isSuccess || !allActivityKnown ? 'Loading your circles…' : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week.</> : circles.length > 0 ? 'Quiet week in your circles. Open one to nudge your people.' : 'Start a circle with the people who keep you honest.'}
         >
           <HeroStats
             tone="circle"
@@ -105,13 +110,13 @@ export default function CirclesPage() {
               label: stat.label,
               hint: stat.hint,
               value: circlesQuery.isSuccess ? stat.value : null,
-              sub: i === 0 ? 'You belong to' : i === 1 ? 'Posted this week' : 'Need a nudge',
+              sub: i === 0 ? 'You belong to' : i === 1 ? 'In circle pacts' : 'Need a nudge',
               icon: i === 0 ? <Users className="size-4 text-[var(--circles-deep)]" strokeWidth={2.4} aria-hidden="true" /> : i === 1 ? <Sparkles className="size-4 text-white" strokeWidth={2.4} aria-hidden="true" /> : <Moon className="size-4 text-[var(--ink)]" strokeWidth={2.4} aria-hidden="true" />,
               iconBg: i === 0 ? '#FFFFFF' : i === 1 ? '#22C55E' : '#FFD23F',
-              selected: membershipFilter === stat.filter,
+              // "All" is the chip's job below; a tile only lights up when it's the filter on.
+              selected: stat.filter !== 'all' && membershipFilter === stat.filter,
               onSelect: () => setMembershipFilter(stat.filter),
             }))}
-            action={circlesPaused ? undefined : { label: 'New circle', href: '/circles/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }}
           />
           {circlesPaused && <PausedNote text={circlesPaused} className="mt-3" />}
         </PageHero>

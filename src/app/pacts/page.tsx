@@ -13,6 +13,8 @@ import CpScorePopover from '@/components/profile/CpScorePopover'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { Suspense, useEffect, useMemo, useState } from 'react'
+import ChatsList from '@/components/chat/ChatsList'
+import { useMyChats } from '@/hooks/usePactChat'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Camera, Check, Eye, Megaphone, Plus, Search } from 'lucide-react'
@@ -26,10 +28,11 @@ import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import FeedPactCard from '@/components/FeedPactCard'
 import { usePactsStoriesToday } from '@/hooks/useStories'
 import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 
 // All = Watching + Active + Ended. Watching is pacts the viewer paid to watch and
 // the creator accepted (plus open asks); once one ends it moves to Ended.
-const filters = ['All', 'Active', 'Watching', 'Ended'] as const
+const filters = ['All', 'Active', 'Watching', 'Ended', 'Chats'] as const
 
 // useSearchParams() requires a Suspense boundary or `next build` fails.
 export default function PactsPage() {
@@ -95,6 +98,8 @@ function PactsPageInner() {
   const [search, setSearch] = useState('')
   const [pactLimit, setPactLimit] = useState(30)
   const [scoreOpen, setScoreOpen] = useState(false)
+  const chatsQuery = useMyChats()
+  const chatsUnread = (chatsQuery.data || []).reduce((sum, c) => sum + (c.closed ? 0 : c.unread), 0)
 
   // /pacts?filter=Active seeds the tab on mount (stat card deep link).
   useEffect(() => {
@@ -194,6 +199,7 @@ function PactsPageInner() {
     Active: pacts.filter((p) => isActive(p) && p.is_joined_by_me !== false).length,
     Watching: watchingAll.filter(isActive).length,
     Ended: pacts.filter((p) => !isActive(p)).length + watchingAll.filter((p) => !isActive(p)).length,
+    Chats: chatsUnread,
   }
   const countAll = counts.Active + counts.Watching + counts.Ended
   const watchingHasNew = watchingAll.some((p) => isActive(p) && Number(p.watch?.new_moments ?? 0) > 0)
@@ -269,9 +275,9 @@ function PactsPageInner() {
     streak == null
       ? ' '
       : runningCount === 0
-        ? bestStreak > 0 ? `Best ${bestStreak} days` : 'Starts with your first pact'
+        ? bestStreak > 0 ? `Best ${bestStreak} days` : 'Start a pact'
         : leftToday != null && leftToday > 0
-          ? streak > 0 ? 'Post today to keep it' : 'Post today to start'
+          ? streak > 0 ? 'Post to keep it' : 'Post to start'
           : leftToday === 0
             ? 'Safe for today'
             : bestStreak > 0 ? `Best ${bestStreak} days` : ' '
@@ -279,6 +285,8 @@ function PactsPageInner() {
   const scoreValue = scoreData && scoreData.status !== 'unavailable' && scoreData.score != null ? Math.round(scoreData.score) : null
   const scoreSub = !scoreData
     ? ' '
+    : scoreValue == null
+      ? 'Not rated yet'
     : [scoreData.is_new ? 'New' : scoreData.band, scoreData.change_30d ? `${scoreData.change_30d > 0 ? '▲' : '▼'}${Math.abs(scoreData.change_30d)} in 30 days` : null].filter(Boolean).join(' · ') || ' '
 
   const heroStats: HeroStat[] = [
@@ -298,9 +306,10 @@ function PactsPageInner() {
       label: 'Completed',
       value: query.isSuccess ? kept : null,
       unit: endedMine.length ? `of ${endedMine.length}` : undefined,
-      sub: endedMine.length ? `${Math.round(keptRate * 100)}% of ended pacts` : firstEndsSub,
+      sub: endedMine.length ? `${Math.round(keptRate * 100)}% kept` : firstEndsSub,
       icon: <CheckBadge />,
-      visual: endedMine.length ? <MarkProgress value={keptRate} size={22} color="#4ADE80" track="rgba(255,255,255,0.18)" /> : undefined,
+      // No ring at 0%: an empty ring read as a grey blob.
+      visual: endedMine.length && kept > 0 ? <MarkProgress value={keptRate} size={22} color="#4ADE80" track="rgba(255,255,255,0.18)" /> : undefined,
       hint: 'Ended pacts you completed. Shows your ended pacts',
       selected: filter === 'Ended',
       onSelect: () => setFilter(filter === 'Ended' ? 'All' : 'Ended'),
@@ -330,7 +339,14 @@ function PactsPageInner() {
   return (
     <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
       <div className="mx-auto max-w-2xl">
-        <PageHero tone="navy" title="Pacts" tagline="Promises you keep, out loud" line={heroLine} busy={query.isFetching || statsQuery.isFetching}>
+        <PageHero
+          tone="navy"
+          title="Pacts"
+          tagline="Promises you keep, out loud"
+          line={heroLine}
+          busy={query.isFetching || statsQuery.isFetching}
+          action={nothingYet ? undefined : { label: 'New pact', href: '/pacts/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }}
+        >
           {nothingYet ? (
             <>
               <HeroSteps
@@ -349,7 +365,6 @@ function PactsPageInner() {
               label="How you're doing"
               stats={heroStats}
               ready={query.isSuccess}
-              action={{ label: 'New pact', href: '/pacts/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }}
             />
           )}
         </PageHero>
@@ -391,12 +406,18 @@ function PactsPageInner() {
               >
                 {item === 'Watching' && watchingHasNew && <span className={`size-[7px] rounded-full ${selected ? 'bg-white' : 'bg-[var(--navy)]'}`} aria-label="New moments" />}
                 {item}
-                {query.isSuccess && <span className={selected ? 'opacity-75' : 'text-[var(--muted)]'}>{count}</span>}
+                {item === 'Chats'
+                  ? count > 0 && <span className={`rounded-full px-1.5 text-[11.5px] ${selected ? 'bg-white/25' : 'bg-[#E5363B] text-white'}`}>{count}</span>
+                  : query.isSuccess && <span className={selected ? 'opacity-75' : 'text-[var(--muted)]'}>{count}</span>}
               </button>
             )
           })}
         </nav>
 
+        {filter === 'Chats' ? (
+          <ChatsList />
+        ) : (
+        <>
         {query.isError && (
           <div className="flex flex-col items-start gap-3 px-6 py-8 text-[14px] text-[var(--muted)]">
             <p>We couldn&apos;t load your pacts.</p>
@@ -555,9 +576,11 @@ function PactsPageInner() {
             )}
           </div>
         )}
+        </>
+        )}
       </div>
       {STORIES_ENABLED && capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
       )}
       <CpScorePopover
         open={scoreOpen}

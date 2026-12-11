@@ -52,7 +52,9 @@ export default function CardConversation({
 
   return (
     <div className="px-3 pt-2.5" onClick={(event) => event.stopPropagation()}>
-      {question && <MomentQuestionCard pactId={pactId} question={question} askerName={isCreator ? 'You' : creatorFirst} compact />}
+      {question && (
+        <MomentQuestionCard pactId={pactId} question={question} askerName={isCreator ? 'You' : creatorFirst} compact isAsker={isCreator} onAnswer={onOpenComments} />
+      )}
 
       {topComment && (
         <div className="px-1 pt-2.5 text-[14px] leading-[1.35]" style={{ color: INK }}>
@@ -74,8 +76,8 @@ export default function CardConversation({
         </div>
       )}
       {commentCount > (topComment ? 1 : 0) && (
-        <button type="button" onClick={onOpenComments} className="-my-1 flex min-h-9 items-center px-1 text-[13px] font-bold" style={{ color: MUTED }}>
-          View all {commentCount} comments
+        <button type="button" onClick={onOpenComments} className="-my-1 flex min-h-11 items-center px-1 text-[13px] font-bold" style={{ color: MUTED }}>
+          {commentCount === 1 ? 'View 1 comment' : `View all ${commentCount} comments`}
         </button>
       )}
 

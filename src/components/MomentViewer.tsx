@@ -22,6 +22,10 @@ export interface ViewerMoment {
   authorName?: string
   avatarUrl?: string
   userId?: number | string
+  /** How the day felt: 1 easy … 4 brutal. */
+  feeling?: number | null
+  /** The day's number (km, pages…). */
+  metric?: number | null
 }
 
 interface MomentViewerProps {
@@ -34,14 +38,20 @@ interface MomentViewerProps {
   pactHref?: string
   likeCount: number
   liked: boolean
+  /** The pact's length, for "Day 28 of 30" in the header. */
+  totalDays?: number
+  /** Comments on the pact, shown under the comment button. */
+  commentCount?: number
   onClose: () => void
   onIndexChange: (index: number) => void
   onComment: () => void
 }
 
 const SOFT = 'rgba(255,255,255,0.78)'
-const SHADE_TOP = 'linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0))'
-const SHADE_BOTTOM = 'linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.35) 55%, rgba(0,0,0,0))'
+const SHADE_TOP = 'linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0))'
+const SHADE_BOTTOM = 'linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.3) 55%, rgba(0,0,0,0))'
+const GLASS: React.CSSProperties = { background: 'rgba(23,24,29,0.4)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.18)' }
+const SHADOW: React.CSSProperties = { filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.5))' }
 
 function when(iso?: string) {
   if (!iso) return null
@@ -57,7 +67,7 @@ function Avatar({ moment }: { moment: ViewerMoment }) {
   const [broken, setBroken] = useState(false)
   const letter = (moment.authorName || moment.username || 'M').charAt(0).toUpperCase()
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold text-white" style={{ background: '#1F3A93', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
+    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold text-white" style={{ background: '#1F3A93', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
       {moment.avatarUrl && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={moment.avatarUrl} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
@@ -90,12 +100,12 @@ function FeedVideo({ src, muted, onToggleSound }: { src?: string; muted: boolean
   }, [muted])
   return (
     <div className="relative size-full">
-      <video ref={ref} src={src} playsInline loop muted={muted} preload="metadata" className="size-full object-cover" onClick={onToggleSound} />
+      <video ref={ref} src={src} playsInline loop muted={muted} preload="metadata" className="size-full object-cover" />
       <button
         type="button"
         onClick={onToggleSound}
         aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-        className="absolute right-3 top-[76px] z-10 flex size-10 items-center justify-center rounded-full text-white"
+        className="absolute right-3 top-[64px] z-10 flex size-10 items-center justify-center rounded-full text-white"
         style={{ background: 'rgba(0,0,0,0.55)' }}
       >
         {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
@@ -115,13 +125,13 @@ function FeedVideo({ src, muted, onToggleSound }: { src?: string; muted: boolean
 }
 
 /**
- * A pact's moments full screen, one per screen, scrolling (with snap) through
- * the days like Instagram / Reels: the photo or video fills the screen, who
- * posted it and which day float on top, like / comment / share and the
- * caption float at the bottom. Opens at the moment you tapped; nothing moves
- * on by itself.
+ * A pact's moments full screen, edge to edge, one per screen, scrolling (with snap)
+ * through the days like Reels. Kept out of the photo's way: a slim header (who, when,
+ * which day), like / comment / share on a rail at the right edge, and a short caption
+ * at the bottom. Tap anywhere to hide all of it and see just the photo; tap again to
+ * bring it back. Opens at the moment you tapped; nothing moves on by itself.
  */
-export default function MomentViewer({ moments, startIndex, pactId, title, pactHref, likeCount, liked, onClose, onIndexChange, onComment }: MomentViewerProps) {
+export default function MomentViewer({ moments, startIndex, pactId, title, pactHref, likeCount, liked, totalDays, commentCount = 0, onClose, onIndexChange, onComment }: MomentViewerProps) {
   const me = useAuthStore((state) => state.user)
   const router = useRouter()
   const { remove: removeMoment, deleting } = useDeleteMoment()
@@ -131,6 +141,12 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
   const [portrait, setPortrait] = useState<Record<string, boolean>>({})
   const [deleteTarget, setDeleteTarget] = useState<ViewerMoment | null>(null)
   const [reportTarget, setReportTarget] = useState<ViewerMoment | null>(null)
+  // Tap the photo: everything on it hides, so you see the whole picture.
+  const [chromeHidden, setChromeHidden] = useState(false)
+  const toggleChrome = (event: React.MouseEvent) => {
+    if ((event.target as HTMLElement).closest('button, a')) return
+    setChromeHidden((hidden) => !hidden)
+  }
   const scrollRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Map<number, HTMLElement>>(new Map())
   const historyOwned = useRef(false)
@@ -221,33 +237,8 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
 
   if (moments.length === 0) return null
 
-  const titleBlock = (
-    <div className="min-w-0">
-      <div className="flex items-center gap-0.5 truncate text-[16px] font-extrabold tracking-[-0.02em] text-white">
-        <span className="truncate">{title || 'Moments'}</span>
-        {pactHref && <ChevronRight className="size-4 shrink-0" strokeWidth={2.8} aria-hidden="true" />}
-      </div>
-      <div className="text-[12px] font-semibold" style={{ color: SOFT }}>
-        {moments.length} {moments.length === 1 ? 'moment' : 'moments'}
-      </div>
-    </div>
-  )
-
   return (
     <div role="dialog" aria-modal="true" aria-label="Moments" className="fixed inset-0 z-[100] bg-black text-white">
-      {/* Top bar floats over the picture. */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-1 px-2 pb-6" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', background: SHADE_TOP }}>
-        <button type="button" aria-label="Close moments" onClick={close} className="pointer-events-auto flex size-11 items-center justify-center rounded-full">
-          <ChevronLeft className="size-7" />
-        </button>
-        {pactHref ? (
-          <Link href={pactHref} onClick={openPact} className="pointer-events-auto min-w-0" aria-label={`Open ${title || 'pact'}`}>
-            {titleBlock}
-          </Link>
-        ) : (
-          titleBlock
-        )}
-      </header>
 
       <div ref={scrollRef} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain" style={{ scrollbarWidth: 'none' }}>
         {moments.map((moment, i) => {
@@ -265,6 +256,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
               }}
               className="relative h-[100dvh] w-full snap-start snap-always overflow-hidden bg-black"
               aria-label={`Day ${moment.day ?? i + 1}`}
+              onClick={toggleChrome}
             >
               {moment.type === 'video' ? (
                 <FeedVideo src={moment.url} muted={muted} onToggleSound={() => setMuted((m) => !m)} />
@@ -292,49 +284,69 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 <div className="flex size-full items-center justify-center text-[14px]" style={{ color: SOFT }}>This photo couldn&apos;t load.</div>
               )}
 
-              {/* Who and which day, under the top bar. */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center gap-2.5 px-4 pb-8 pt-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)]" style={{ background: SHADE_TOP }}>
+              {/* A slim header: back, who posted, when and which day, delete or report. */}
+              <div
+                className={`absolute inset-x-0 top-0 z-10 flex items-center gap-2 px-1.5 pb-8 transition-opacity duration-200 ${chromeHidden ? 'pointer-events-none opacity-0' : ''}`}
+                style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', background: SHADE_TOP }}
+              >
+                <button type="button" aria-label="Close moments" onClick={close} className="flex size-11 shrink-0 items-center justify-center rounded-full">
+                  <ChevronLeft className="size-6" strokeWidth={2.4} />
+                </button>
                 <Avatar moment={moment} />
-                <div className="min-w-0 flex-1" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
-                  <div className="truncate text-[14.5px] font-bold">{name}</div>
-                  <div className="truncate text-[12px] font-semibold" style={{ color: SOFT }}>
-                    Day {moment.day ?? i + 1}
-                    {stamp ? ` · ${stamp}` : ''}
-                  </div>
+                <div className="min-w-0 flex-1 leading-tight" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
+                  <div className="truncate text-[14px] font-extrabold">{name}</div>
+                  {stamp && <div className="truncate text-[12px] font-semibold" style={{ color: SOFT }}>{stamp}</div>}
                 </div>
+                {moment.day != null && (
+                  <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-extrabold tabular-nums" style={GLASS}>
+                    Day {moment.day}{totalDays ? `/${totalDays}` : ''}
+                  </span>
+                )}
                 {typeof moment.id === 'number' && mine && (
-                  <button type="button" aria-label={`Delete day ${moment.day ?? i + 1} moment`} onClick={() => setDeleteTarget(moment)} className="pointer-events-auto flex size-11 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                  <button type="button" aria-label={`Delete day ${moment.day ?? i + 1} moment`} onClick={() => setDeleteTarget(moment)} className="flex size-11 shrink-0 items-center justify-center rounded-full">
                     <Trash2 className="size-5" />
                   </button>
                 )}
                 {typeof moment.id === 'number' && !mine && me?.id != null && (
-                  <button type="button" aria-label="Report this moment" onClick={() => setReportTarget(moment)} className="pointer-events-auto flex size-11 items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                  <button type="button" aria-label="Report this moment" onClick={() => setReportTarget(moment)} className="flex size-11 shrink-0 items-center justify-center rounded-full">
                     <Flag className="size-5" />
                   </button>
                 )}
               </div>
 
-              {/* Like / comment / share and the caption, over the bottom of the picture. */}
-              <div className="absolute inset-x-0 bottom-0 z-10 px-2.5 pt-16" style={{ background: SHADE_BOTTOM, paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-                {moment.description && (
-                  <p className="px-1.5 pb-1.5 text-[14px] leading-snug" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
-                    <span className="font-bold">{name}</span> {moment.description}
+              {/* Like / comment / share on the right edge, away from the middle of the photo. */}
+              <div className={`absolute bottom-[120px] right-1.5 z-10 flex flex-col items-center gap-2 transition-opacity duration-200 ${chromeHidden ? 'pointer-events-none opacity-0' : ''}`}>
+                <LikeButton pactId={pactId} count={likeCount} liked={liked} variant="rail" />
+                <button type="button" onClick={onComment} aria-label={`Comments, ${commentCount}`} className="flex min-h-[52px] w-12 flex-col items-center justify-center gap-0.5 text-[12px] font-bold" style={SHADOW}>
+                  <MessageCircle className="size-[26px]" strokeWidth={2} />
+                  {commentCount > 0 && commentCount}
+                </button>
+                <button type="button" onClick={() => void share()} aria-label="Share this pact" className="flex min-h-[52px] w-12 items-center justify-center" style={SHADOW}>
+                  <Send className="size-[25px]" strokeWidth={2} />
+                </button>
+              </div>
+
+              {/* The caption at the bottom: the pact, then what they wrote. Two lines at most each. */}
+              <div
+                className={`absolute inset-x-0 bottom-0 z-[5] pl-4 pr-16 pt-16 transition-opacity duration-200 ${chromeHidden ? 'pointer-events-none opacity-0' : ''}`}
+                style={{ background: SHADE_BOTTOM, paddingBottom: 'max(1rem, env(safe-area-inset-bottom))', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}
+              >
+                {title && (
+                  pactHref ? (
+                    <Link href={pactHref} onClick={openPact} className="flex min-h-8 items-center gap-0.5 text-[15px] font-extrabold tracking-[-0.01em] text-white">
+                      <span className="line-clamp-1">{title}</span>
+                      <ChevronRight className="size-4 shrink-0" strokeWidth={2.8} aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <p className="line-clamp-1 text-[15px] font-extrabold tracking-[-0.01em]">{title}</p>
+                  )
+                )}
+                {moment.description && <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-white/90">{moment.description}</p>}
+                {moments.length > 1 && (
+                  <p className="mt-1 text-[12px] font-semibold tabular-nums" style={{ color: SOFT }}>
+                    {i + 1} of {moments.length} · swipe up for more
                   </p>
                 )}
-                <div className="flex items-center gap-1 [&_button]:text-white">
-                  <LikeButton pactId={pactId} count={likeCount} liked={liked} variant="row" />
-                  <button type="button" onClick={onComment} aria-label="Comments" className="flex size-11 items-center justify-center rounded-full">
-                    <MessageCircle className="size-6" />
-                  </button>
-                  <button type="button" onClick={() => void share()} aria-label="Share this pact" className="flex size-11 items-center justify-center rounded-full">
-                    <Send className="size-6" />
-                  </button>
-                  {moments.length > 1 && (
-                    <span className="ml-auto pr-1.5 text-[12.5px] font-semibold tabular-nums" style={{ color: SOFT }}>
-                      {i + 1} / {moments.length}
-                    </span>
-                  )}
-                </div>
               </div>
             </article>
           )

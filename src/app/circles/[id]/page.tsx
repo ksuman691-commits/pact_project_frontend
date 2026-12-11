@@ -7,7 +7,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { loginHrefForHere } from '@/lib/authNext'
 import { useRouter, useParams } from 'next/navigation'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
-import { circleService, circleJoinRequestService, circleAdvancedService, circleInviteService, pactService } from '@/services/api'
+import { circleDigestService, circleService, circleJoinRequestService, circleAdvancedService, circleInviteService, pactService } from '@/services/api'
 import Avatar from '@/components/Avatar'
 import { Circle, Pact } from '@/types'
 import toast from 'react-hot-toast'
@@ -20,6 +20,7 @@ import ConfirmModal from '@/components/ConfirmModal'
 import LogoSpinner from '@/components/LogoSpinner'
 import { CircleInviteQRSheet } from '@/components/CircleInviteQR'
 import FeedPactCard from '@/components/FeedPactCard'
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import OrbitRing from '@/components/circles/OrbitRing'
 import CircleBoard from '@/components/circles/CircleBoard'
@@ -34,6 +35,8 @@ const PRIVACY_LABEL: Record<string, string> = {
 
 export default function CircleDetailPage() {
   const router = useRouter(); const params = useParams(); const { user, isInitialized } = useRequireAuth(); const circleId = Number(params.id)
+  // A private circle's invite link carries its key (?k=); it opens the page for someone not in it yet.
+  const inviteKey = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('k') : null
   const [circle, setCircle] = useState<Circle | null>(null); const [members, setMembers] = useState<any[]>([]); const [pacts, setPacts] = useState<Pact[]>([]); const [loading, setLoading] = useState(true); const [isMember, setIsMember] = useState(false); const [qrOpen, setQrOpen] = useState(false); const [inviteModal, setInviteModal] = useState(false); const [leaveModal, setLeaveModal] = useState(false); const [leaving, setLeaving] = useState(false); const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const queryClient = useQueryClient(); const [deleteModal, setDeleteModal] = useState(false); const [deletingCircle, setDeletingCircle] = useState(false)
   const [requested, setRequested] = useState(false)
@@ -52,11 +55,13 @@ export default function CircleDetailPage() {
   // today" read endpoint yet to hydrate this from).
   const [nudgedIds, setNudgedIds] = useState<Set<number>>(new Set())
   const [capturePact, setCapturePact] = useState<any | null>(null)
+  // Ended pacts fold away under the live ones.
+  const [showEnded, setShowEnded] = useState(false)
   // Grid layout (mockup): a handful of members shown up front with a "See
   // all" expand toggle, rather than the full roster always rendered flat.
   useSeedBackHistory('/circles')
   const smartBack = useSmartBack('/circles')
-  useEffect(() => { if (!isInitialized) return; if (!user) { router.push(loginHrefForHere()); return } (async () => { try { const c = await circleService.getById(circleId); setCircle(c.data); setIsMember(!!c.data?.is_member); setRequested(c.data?.my_join_request === 'pending'); setInvite(c.data?.my_invite ?? null); const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); setMembers(m.status === 'fulfilled' ? m.value.data || [] : []); setPacts(p.status === 'fulfilled' ? p.value.data || [] : []) } catch { toast.error('Failed to load circle'); router.push('/circles') } finally { setLoading(false) } })() }, [isInitialized, user, router, circleId])
+  useEffect(() => { if (!isInitialized) return; if (!user) { router.push(loginHrefForHere()); return } (async () => { try { const c = await circleService.getById(circleId, inviteKey); setCircle(c.data); setIsMember(!!c.data?.is_member); setRequested(c.data?.my_join_request === 'pending'); setInvite(c.data?.my_invite ?? null); const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); setMembers(m.status === 'fulfilled' ? m.value.data || [] : []); setPacts(p.status === 'fulfilled' ? p.value.data || [] : []) } catch { toast.error('Failed to load circle'); router.push('/circles') } finally { setLoading(false) } })() }, [isInitialized, user, router, circleId, inviteKey])
   if (!isInitialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--paper)]"><LogoSpinner size={32} color="var(--navy)" /></div>
   if (!user) return null
   // Real not-found state instead of a blank screen — reachable when the load
@@ -67,7 +72,7 @@ export default function CircleDetailPage() {
   const reloadAfterJoin = async () => { const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); if (m.status === 'fulfilled') setMembers(m.value.data || []); if (p.status === 'fulfilled') setPacts(p.value.data || []) }
   const handleJoin = async () => {
     if (isPrivateCircle) {
-      try { await circleJoinRequestService.sendRequest(circleId); setRequested(true); toast.success(`Asked to join. ${(circle as any)?.owner_username ? '@' + (circle as any).owner_username : 'The owner'} decides.`) } catch (error: any) { toast.error(error?.response?.data?.detail || 'Could not send your request') }
+      try { await circleJoinRequestService.sendRequest(circleId, undefined, inviteKey); setRequested(true); toast.success(`Asked to join. ${(circle as any)?.owner_username ? '@' + (circle as any).owner_username : 'The owner'} decides.`) } catch (error: any) { toast.error(error?.response?.data?.detail || 'Could not send your request') }
       return
     }
     try { await circleService.join(circleId); setIsMember(true); setCircle((prev) => (prev ? ({ ...prev, member_count: Number((prev as any).member_count || 0) + 1, is_member: true } as any) : prev)); await reloadAfterJoin(); toast.success('Joined circle') } catch (error: any) { toast.error(error?.response?.data?.detail || 'Failed to join circle') }
@@ -77,12 +82,18 @@ export default function CircleDetailPage() {
     setAnswering(true)
     try {
       if (accept) {
-        await circleInviteService.accept(circleId, invite.id)
-        setIsMember(true)
+        const answered = await circleInviteService.accept(circleId, invite.id)
         setInvite(null)
-        setCircle((prev) => (prev ? ({ ...prev, member_count: Number((prev as any).member_count || 0) + 1, is_member: true } as any) : prev))
-        await reloadAfterJoin()
-        toast.success(`You're in ${(circle as any)?.name || 'the circle'}`)
+        if (answered.data?.waiting_for_owner) {
+          // A member invited you into a private circle: the owner lets you in.
+          setRequested(true)
+          toast.success(`Sent to ${(circle as any)?.owner_username ? '@' + (circle as any).owner_username : 'the owner'}. You'll hear when you're in.`)
+        } else {
+          setIsMember(true)
+          setCircle((prev) => (prev ? ({ ...prev, member_count: Number((prev as any).member_count || 0) + 1, is_member: true } as any) : prev))
+          await reloadAfterJoin()
+          toast.success(`You're in ${(circle as any)?.name || 'the circle'}`)
+        }
       } else {
         await circleInviteService.decline(circleId, invite.id)
         setInvite(null)
@@ -183,13 +194,30 @@ export default function CircleDetailPage() {
   const privacyLabel = PRIVACY_LABEL[privacyKey] || 'Anyone can join'
   const startedLabel = circle.created_at ? new Date(circle.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : null
   const memberCount = circle.member_count ?? members.length
+  // Big circles (50+ or run by CirclePact): the list holds only the owner, you and people you follow.
+  const isBig = Boolean((circle as any).is_big)
+  const isOfficial = Boolean((circle as any).is_official)
   const showedUp = members.filter((m: any) => m.sent_proof_this_week === true)
+  const showedUpCount = isBig ? Number((circle as any).members_sent_proof_this_week ?? showedUp.length) : showedUp.length
   const notYet = members.filter((m: any) => m.sent_proof_this_week !== true)
   const ringMembers = [
     ...members.filter((m: any) => m.user_id === user.id),
     ...showedUp.filter((m: any) => m.user_id !== user.id),
     ...notYet.filter((m: any) => m.user_id !== user.id),
   ].map((m: any) => ({ ...m, is_you: m.user_id === user.id }))
+  // Live: still running (active, not past its last day). Everything else is ended.
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
+  const isLivePact = (p: any) => p.status === 'active' && (!p.end_date || String(p.end_date).slice(0, 10) >= yesterday)
+  const livePacts = pacts.filter(isLivePact)
+  const endedPacts = pacts.filter((p) => !isLivePact(p))
+  const pactCard = (pact: any) => {
+    const mine = Boolean(pact.is_joined_by_me || pact.creator_id === user.id)
+    return (
+      <div key={pact.id} className="-mx-4">
+        <FeedPactCard pact={pact} onAddMoment={mine ? () => setCapturePact(pact) : undefined} />
+      </div>
+    )
+  }
   const nudgeable = notYet.filter((m: any) => m.user_id !== user.id && !nudgedIds.has(m.user_id))
   const nudgeAll = async () => {
     for (const member of nudgeable) await handleNudgeMember(member.user_id)
@@ -287,10 +315,11 @@ export default function CircleDetailPage() {
           members={ringMembers}
           total={memberCount}
           active={showedUp.length}
-          size={208}
+          // Smaller than before (208) so this week's people and the pacts show without scrolling.
+          size={168}
           duration="70s"
           center={isOwner ? (
-            <label className="absolute flex size-10 cursor-pointer items-center justify-center rounded-full" style={{ right: 58, bottom: 58, background: '#FFFFFF', color: '#17181D', boxShadow: '0 4px 12px -4px rgba(23,24,29,0.4)' }} aria-label="Change circle photo">
+            <label className="absolute flex size-10 cursor-pointer items-center justify-center rounded-full" style={{ right: 44, bottom: 44, background: '#FFFFFF', color: '#17181D', boxShadow: '0 4px 12px -4px rgba(23,24,29,0.4)' }} aria-label="Change circle photo">
               {uploadingPhoto ? <LogoSpinner size={12} color="var(--navy)" /> : <Camera className="h-4 w-4" strokeWidth={2} aria-hidden="true" />}
               <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoChange} disabled={uploadingPhoto} />
             </label>
@@ -302,8 +331,14 @@ export default function CircleDetailPage() {
         </h1>
         {circle.description && <p className="mt-2 max-w-[320px] text-[15px] leading-[1.45]" style={{ color: '#5A5C63' }}>{circle.description}</p>}
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUp.length ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#ECE6D8', color: '#5A5C63' }}>
-            {showedUp.length ? `${showedUp.length} of ${memberCount} showed up this week` : 'Quiet this week'}
+          {isOfficial && (
+            <span className="flex items-center gap-1 rounded-full px-3 py-1 text-[12.5px] font-extrabold text-white" style={{ background: '#17181D' }}>
+              <CircleMark size={12} />
+              Run by CirclePact
+            </span>
+          )}
+          <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#FFF1C2', color: '#6B4E00', boxShadow: 'inset 0 0 0 1px #F0D27A' }}>
+            {showedUpCount ? `${showedUpCount} of ${memberCount} showed up this week` : 'Quiet this week'}
           </span>
           <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
             {memberCount} {memberCount === 1 ? 'member' : 'members'}
@@ -312,7 +347,11 @@ export default function CircleDetailPage() {
             {privacyLabel}
           </span>
         </div>
-        {startedLabel && <p className="mt-2 text-[12.5px]" style={{ color: '#5A5C63' }}>Started {startedLabel}{(circle as any).owner_username ? ` by @${(circle as any).owner_username}` : ''}</p>}
+        {startedLabel && (
+          <p className="mt-2 text-[12.5px]" style={{ color: '#5A5C63' }}>
+            {isOwner ? `Started by you · ${startedLabel}` : `Started ${startedLabel}${(circle as any).owner_username ? ` by @${(circle as any).owner_username}` : ''}`}
+          </p>
+        )}
       </div>
 
       <div className="mx-4 mt-5 flex gap-2.5">
@@ -351,27 +390,60 @@ export default function CircleDetailPage() {
         )}
       </div>
 
+      {/* Who showed up this week, and one button to nudge the rest, right under the circle. */}
+      {(isMember || !isPrivateCircle) && members.length > 0 && !isBig && (
+        <section className="mx-4 mt-5 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Showed up this week · {showedUp.length}</h2>
+          </div>
+          {showedUp.length === 0 ? (
+            <p className="py-3 text-[13.5px]" style={{ color: '#5A5C63' }}>Nobody yet. Post today and be the first.</p>
+          ) : (
+            <ul>{showedUp.map((m: any) => memberRow(m, false))}</ul>
+          )}
       <section className="mx-4 mt-8">
-        <h2 className="px-1 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>Pacts{pacts.length ? ` · ${pacts.length}` : ''}</h2>
+        <h2 className="px-1 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
         <div className="mt-3 flex flex-col gap-3.5">
           {!isMember && (isPrivateCircle || pacts.length === 0) ? (
             <p className="px-1 text-[14px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
           ) : pacts.length === 0 ? (
             <p className="px-1 text-[14px] text-[var(--muted)]">No pacts here yet. Start the first one.</p>
           ) : (
-            pacts.map((pact: any) => {
-              const mine = Boolean(pact.is_joined_by_me || pact.creator_id === user.id)
-              return (
-                <div key={pact.id} className="-mx-4">
-                  <FeedPactCard pact={pact} onAddMoment={mine ? () => setCapturePact(pact) : undefined} />
-                </div>
-              )
-            })
+            <>
+              {livePacts.length === 0 && isMember && (
+                <button
+                  type="button"
+                  onClick={() => router.push(`/pacts/create?circleId=${circleId}`)}
+                  className="flex items-center gap-3 rounded-[22px] border-2 border-dashed border-[var(--line)] px-4 py-3 text-left"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
+                    <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
+                  </span>
+                  <span className="text-[14px] leading-snug">
+                    <b className="text-[var(--ink)]">Nothing live right now.</b>
+                    <span className="block text-[var(--muted)]">Start a pact and the circle sees it first.</span>
+                  </span>
+                </button>
+              )}
+              {livePacts.map(pactCard)}
+              {endedPacts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowEnded((open) => !open)}
+                  aria-expanded={showEnded}
+                  className="flex min-h-11 items-center justify-between rounded-full px-1 text-[15px] font-extrabold text-[var(--ink)]"
+                >
+                  Ended · {endedPacts.length}
+                  <span className="text-[13px] font-bold text-[var(--navy)]">{showEnded ? 'Hide' : 'Show'}</span>
+                </button>
+              )}
+              {showEnded && endedPacts.map(pactCard)}
+            </>
           )}
         </div>
       </section>
 
-      {isMember && Number((circle as any).quiet_days ?? 0) >= 5 && (
+      {isMember && !isBig && Number((circle as any).quiet_days ?? 0) >= 5 && (
         // A quiet circle: offer a short, shared restart instead of a guilt trip.
         <section className="mx-4 mt-6 rounded-[24px] p-4" style={{ background: '#1F3A93', color: '#FFFFFF' }} aria-label="Start a sprint">
           <p className="text-[13px] font-bold" style={{ opacity: 0.75 }}>Quiet for {(circle as any).quiet_days} days</p>
@@ -389,20 +461,49 @@ export default function CircleDetailPage() {
 
       {isMember && <CircleBoard circleId={circleId} />}
 
-      {(isMember || !isPrivateCircle) && members.length > 0 && (
+      {isMember && isBig && (
+        <section className="mx-4 mt-6 rounded-[24px] p-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }} aria-label="Big circle">
+          <p className="text-[13.5px] leading-snug" style={{ color: '#5A5C63' }}>
+            A big circle: you see moments from people you follow here, and nobody gets a notification for every new pact.
+          </p>
+          <label className="mt-3 flex items-center justify-between gap-3">
+            <span className="text-[15px] font-bold" style={{ color: '#17181D' }}>Monday summary</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={Boolean((circle as any).my_weekly_digest)}
+              onChange={async (e) => {
+                const on = e.target.checked
+                setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: on } as any) : prev))
+                try {
+                  await circleDigestService.set(circleId, on)
+                } catch {
+                  setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: !on } as any) : prev))
+                  toast.error("Couldn't save. Try again.")
+                }
+              }}
+              className="h-6 w-11 cursor-pointer accent-[#1F3A93]"
+            />
+          </label>
+        </section>
+      )}
+
+      {(isMember || !isPrivateCircle) && members.length > 0 && isBig && (
         <section className="mx-4 mt-8 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
-          <div className="flex items-center justify-between">
-            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Showed up this week · {showedUp.length}</h2>
-          </div>
-          {showedUp.length === 0 ? (
-            <p className="py-3 text-[13.5px]" style={{ color: '#5A5C63' }}>Nobody yet. Post today and be the first.</p>
-          ) : (
-            <ul>{showedUp.map((m: any) => memberRow(m, false))}</ul>
+          <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>People you know here</h2>
+          <ul>{[...showedUp, ...notYet].map((m: any) => memberRow(m, false))}</ul>
+          {memberCount > members.length && (
+            <p className="border-t py-3 text-[13.5px]" style={{ borderColor: '#ECE6D8', color: '#5A5C63' }}>
+              And {memberCount - members.length} {memberCount - members.length === 1 ? 'other' : 'others'}
+            </p>
           )}
+        </section>
+      )}
+
           <div className="mt-2 flex items-center justify-between border-t pt-4" style={{ borderColor: '#ECE6D8' }}>
             <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Not yet · {notYet.length}</h2>
             {isMember && nudgeable.length > 1 && (
-              <button type="button" onClick={() => void nudgeAll()} className="h-9 rounded-full px-3.5 text-[13px] font-extrabold" style={{ background: '#1F3A93', color: '#FFFFFF' }}>
+              <button type="button" onClick={() => void nudgeAll()} className="h-10 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: '#FFD23F', color: '#17181D', boxShadow: 'inset 0 0 0 1.5px #17181D, 0 3px 0 #17181D' }}>
                 Nudge all {nudgeable.length}
               </button>
             )}
@@ -480,6 +581,7 @@ export default function CircleDetailPage() {
         onClose={() => setCapturePact(null)}
         pactId={Number(capturePact.id)}
         pactTitle={capturePact.title}
+        notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)}
         canJoin={Boolean(capturePact.can_join)}
         onJoin={() => joinPactForCapture(capturePact)}
       />

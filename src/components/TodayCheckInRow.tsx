@@ -17,6 +17,7 @@ import { useSnapSwipe } from '@/hooks/useSnapSwipe'
 import { useNow } from '@/hooks/useNow'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import type { MomentPerson } from '@/hooks/useMomentPeople'
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 
 const GAP = 16
 
@@ -189,7 +190,11 @@ export default function TodayCheckInRow({
   const scrollerRef = useRef<HTMLUListElement>(null)
   const moments = useTodayMoments(circles)
 
-  const waiting = pacts.filter((p) => !p.posted_today)
+  // Waiting pacts first, the one whose day closes soonest at the front.
+  const closesAt = (p: TodayPact) => (p.day_ends_at ? Date.parse(p.day_ends_at) : NaN)
+  const waiting = pacts
+    .filter((p) => !p.posted_today)
+    .sort((a, b) => (Number.isFinite(closesAt(a)) ? closesAt(a) : Infinity) - (Number.isFinite(closesAt(b)) ? closesAt(b) : Infinity))
   const done = pacts.filter((p) => p.posted_today)
   // Setup steps (first pact, photo, circle) sit under the card.
   const setup = useSetupSteps(pacts.length)
@@ -247,13 +252,14 @@ export default function TodayCheckInRow({
         {allDone ? (
           <>
             <CircleMark size={20} animation="close" tick />
-            <span className="text-[13px] font-extrabold uppercase tracking-[0.08em]" style={{ color: '#86EFAC' }}>
+            <span className="text-[13.5px] font-extrabold" style={{ color: '#86EFAC' }}>
               {pacts.length === 1 ? 'Checked in today' : `All ${pacts.length} checked in`}
             </span>
           </>
         ) : panels.length > 1 ? (
-          <span className="rounded-full bg-white/15 px-2 py-[1px] text-[12px] font-extrabold tabular-nums text-white" aria-label={`Pact ${index + 1} of ${panels.length}`}>
-            {index + 1}/{panels.length}
+          // How many still need you today, not just which slide this is.
+          <span className="rounded-full bg-white/15 px-2.5 py-[2px] text-[12.5px] font-extrabold tabular-nums text-white">
+            {waiting.length} of {pacts.length} left today
           </span>
         ) : null}
         {streak > 0 && <StreakChip streak={streak} tone="onNavy" />}
@@ -265,6 +271,22 @@ export default function TodayCheckInRow({
           </button>
         )}
       </div>
+
+      {panels.length > 1 && (
+        // One mark per pact: done ones filled, the one on screen outlined. Follows the swipe.
+        <div className="relative mt-2 flex gap-[3px]" role="img" aria-label={`Pact ${index + 1} of ${panels.length}; ${done.length} checked in`}>
+          {panels.map((pact, i) => (
+            <span
+              key={pact.id}
+              className="h-[5px] flex-1 rounded-full"
+              style={{
+                background: pact.posted_today ? 'var(--dare)' : 'rgba(255,255,255,0.22)',
+                boxShadow: i === index ? '0 0 0 1.5px #FFFFFF' : undefined,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {panels.length > 0 && (
         <div>
@@ -335,7 +357,7 @@ export default function TodayCheckInRow({
       )}
 
       {capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
       )}
       {pickerOpen && (
         <PostTodaySheet

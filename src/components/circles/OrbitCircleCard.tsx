@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { Lock } from 'lucide-react'
 import type { CircleActivity } from '@/lib/circleActivity'
 import OrbitRing from '@/components/circles/OrbitRing'
+import { parseApiDate } from '@/lib/dareCountdown'
+import { postedAgo } from '@/lib/stories'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -24,11 +26,21 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
   const duration = `${60 + (index % 4) * 12}s`
   const isPrivate = (circle?.visibility ?? 'public') === 'private'
   const live = typeof circle?.live_pact_count === 'number' ? circle.live_pact_count : null
+  // When anyone last posted (from GET /api/circles), so quiet circles don't all say the same thing.
+  const lastPostAt = parseApiDate(circle?.last_post_at ?? null)
+  const lastPost = lastPostAt ? postedAgo(lastPostAt.toISOString()) : null
+  const neverPosted = circle?.last_post_at === null
 
   const status = !activity.known
     ? `${total} ${total === 1 ? 'member' : 'members'}`
     : active === 0
-      ? 'Quiet this week. Be the first to post.'
+      ? lastPost
+        ? `Quiet this week · last post ${lastPost}`
+        : neverPosted
+          ? live
+            ? 'No moments yet. Be the first to post.'
+            : 'No pacts yet. Start the first one.'
+          : 'Quiet this week. Be the first to post.'
       : active >= total
         ? 'Everyone showed up this week.'
         : `${active} of ${total} showed up this week.`
@@ -44,7 +56,13 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
       <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[17px] font-extrabold tracking-[-0.02em]" style={{ color: INK }}>{circle?.name}</span>
-          {isPrivate && <Lock className="size-[13px] shrink-0" strokeWidth={2.4} style={{ color: MUTED }} aria-label="Private circle" />}
+          {isPrivate && (
+            // The word, not just a lock, so it's clear what the icon means.
+            <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={{ background: '#F4EFE4', color: MUTED }}>
+              <Lock className="size-[11px]" strokeWidth={2.6} aria-hidden="true" />
+              Private
+            </span>
+          )}
         </span>
         <span className="flex items-center gap-1.5 text-[13.5px] leading-snug" style={{ color: MUTED }}>
           {activity.known && total > 0 && active > 0 && (
@@ -54,7 +72,7 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
         </span>
         <span className="mt-1 flex flex-wrap gap-1.5">
           {live != null && (
-            <span className="rounded-full px-2.5 py-1 text-[12px] font-extrabold" style={{ background: '#F4EFE4', color: INK }}>
+            <span className="rounded-full px-2.5 py-1 text-[12px] font-extrabold" style={live > 0 ? { background: '#E3E8F8', color: '#1F3A93' } : { background: '#F4EFE4', color: INK }}>
               {live} live {live === 1 ? 'pact' : 'pacts'}
             </span>
           )}

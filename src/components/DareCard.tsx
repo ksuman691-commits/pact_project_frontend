@@ -31,6 +31,7 @@ import {
   nextStep,
   recipientFace,
   rewardOwed,
+  rewardLine,
   timeLeft,
   type DareFace,
   type DareRole,
@@ -119,7 +120,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   const face: DareFace = role === 'creator' ? recipient ?? { name: 'Someone' } : role === 'viewer' && recipient && state === 'completed' ? recipient : creator;
   const headerSub =
     role === 'creator'
-      ? `Your dare · ${ago(dare.created_at)}`
+      ? `Sent by you · ${ago(dare.created_at)}`
       : role === 'doer'
         ? `Dared you · ${ago(dare.created_at)}`
         : state === 'completed'
@@ -134,7 +135,8 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   const involved = role !== 'viewer';
   const reward = involved && dare.reward_amount ? dare.reward_amount : null;
   const canNavigate = variant === 'feed';
-  const shareable = Boolean(dare.shared_publicly) || dare.audience === 'public';
+  // The public page opens only for a dare its doer shared, never a CirclePact dare (audit CP-02).
+  const shareable = Boolean(dare.shared_publicly) && !dare.is_official;
   const otherName = role === 'creator' ? firstName(recipient?.name ?? 'them') : firstName(creator.name);
 
   const open = () => canNavigate && router.push(`/dares/${dare.id}`);
@@ -185,7 +187,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
         {statusPill}
         {reward && (
           <span className="rounded-[9px] bg-[var(--ink)] px-2.5 py-[3px] text-[11.5px] font-extrabold text-[var(--dare)]">
-            {state === 'completed' ? `₹${reward} reward` : role === 'creator' ? `You pay ₹${reward}` : `₹${reward} if you do it`}
+            {state === 'completed' ? rewardLine(dare, role) ?? `₹${reward}` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
           </span>
         )}
       </div>

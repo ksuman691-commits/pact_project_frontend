@@ -1,0 +1,73 @@
+'use client';
+
+import Link from 'next/link';
+import Avatar from '@/components/Avatar';
+import { parseApiDate } from '@/lib/dareCountdown';
+import { STATE_LABEL, creatorFace, dareRole, dareState, firstName, recipientFace, rewardLine } from '@/lib/dareView';
+import { useAuthStore } from '@/store/auth';
+import type { Dare } from '@/types';
+
+function shortDate(raw?: string | null): string {
+  const at = parseApiDate(raw);
+  return at ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+}
+
+/**
+ * One finished dare as a compact row for "Done by you": who, what, when, the
+ * money, and the proof as a thumbnail or a short quote. Tap it for the full dare.
+ * About five fit on a screen, where the big card fitted one.
+ */
+export default function DareRow({ dare }: { dare: Dare }) {
+  const { user } = useAuthStore();
+  const role = dareRole(dare, user?.id);
+  const state = dareState(dare);
+  const creator = creatorFace(dare);
+  const recipient = recipientFace(dare);
+  const face = role === 'creator' ? recipient ?? { name: 'Someone' } : creator;
+  const other = firstName(face.name);
+  const when = shortDate(dare.completed_at || dare.created_at);
+  const who = role === 'creator' ? `You dared ${other}` : role === 'doer' ? `${other} dared you` : `${other}'s dare`;
+  const money = rewardLine(dare, role);
+  const photo = dare.proof_type !== 'video' && dare.proof_url && (state === 'completed' || state === 'awaiting_review') ? dare.proof_url : null;
+  const done = state === 'completed';
+
+  return (
+    <Link
+      href={`/dares/${dare.id}`}
+      className="flex items-center gap-3 px-3.5 py-3 text-[var(--ink)] transition active:bg-[var(--card-muted)]"
+      aria-label={`${dare.title}. ${who}, ${when}. ${done ? (money ?? 'Done') : STATE_LABEL[state]}`}
+    >
+      <span className="shrink-0 overflow-hidden rounded-full">
+        <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-1 text-[15px] font-extrabold leading-tight tracking-[-0.01em]">{dare.title}</span>
+        <span className="mt-0.5 block truncate text-[13px] text-[var(--muted)]">
+          {who} · {when}
+        </span>
+        {/* A note sent with the proof reads as a quote, not a full-screen card. */}
+        {dare.proof_caption && (
+          <span className="mt-1 line-clamp-1 rounded-[4px_12px_12px_12px] bg-[var(--card-muted)] px-2 py-0.5 text-[12.5px] font-semibold text-[var(--ink)]">
+            “{dare.proof_caption}”
+          </span>
+        )}
+      </span>
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" className="size-10 shrink-0 rounded-[10px] object-cover" />
+      )}
+      <span
+        className="shrink-0 rounded-[11px] px-2 py-1 text-right text-[12px] font-extrabold leading-tight"
+        style={
+          !done
+            ? { background: 'var(--card-muted)', color: 'var(--muted)' }
+            : money && role === 'doer'
+              ? { background: '#DCFCE7', color: '#166534' }
+              : { background: 'var(--card-muted)', color: 'var(--ink)' }
+        }
+      >
+        {done ? money ?? 'Done' : STATE_LABEL[state]}
+      </span>
+    </Link>
+  );
+}

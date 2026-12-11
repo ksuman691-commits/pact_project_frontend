@@ -40,6 +40,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   const { remove: removeMoment, deleting } = useDeleteMoment()
   const [composing, setComposing] = useState(false)
   const [replyText, setReplyText] = useState('')
+  const [sentToChat, setSentToChat] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const [sendError, setSendError] = useState(false)
   // Fill the screen like Instagram; a landscape photo or video is shown whole instead of cropped.
@@ -188,8 +189,9 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
     if (!story || !text) return
     setSendError(false)
     try {
-      await replyToStory(story.id, text)
+      const result = await replyToStory(story.id, text)
       setReplyText('')
+      setSentToChat(result.in_chat)
       setSent('✓')
       setComposing(false)
     } catch {
@@ -354,7 +356,15 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
         </div>
       )}
 
-      {story && !isOwn && (
+      {story && !isOwn && story.kind === 'wrapped' && (
+        <div className="relative z-10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+          <Link href="/wrapped" onClick={goTo('/wrapped')} className="flex h-12 items-center justify-center rounded-full bg-[#FFD23F] text-[15px] font-extrabold text-[#17181D]">
+            See your own {story.year ?? 'year'}
+          </Link>
+        </div>
+      )}
+
+      {story && !isOwn && story.kind !== 'wrapped' && (
         <div className="relative z-10 flex flex-col gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
           {sendError && <div className="text-[12px]" style={{ color: '#F6B8B8' }}>Could not send. Try again.</div>}
           <div className="flex items-center gap-2">
@@ -368,8 +378,8 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
                 if (event.key === 'Enter') void sendReply()
               }}
               maxLength={300}
-              placeholder={`Message ${(story.name || 'them').split(' ')[0]} privately…`}
-              aria-label="Send a private reply to this moment"
+              placeholder={`Reply to ${(story.name || 'them').split(' ')[0]}…`}
+              aria-label="Reply to this moment"
               className="h-11 min-w-0 flex-1 rounded-full border px-4 text-[16px] outline-none placeholder:text-white/60"
               style={{ background: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.3)', color: '#fff' }}
             />
@@ -393,10 +403,20 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               </div>
             )}
           </div>
-          {sent && (
-            <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.8)' }}>
-              {sent === '✓' ? 'Sent' : `${sent} sent`} to {(story.name || 'them').split(' ')[0]}. Only they see it, in their notifications.
+          {sent === '✓' ? (
+            <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              {sentToChat ? 'Sent to the pact chat' : `Reply sent. Only ${(story.name || 'they').split(' ')[0]} sees it.`}
             </div>
+          ) : sent ? (
+            <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              {sent} sent to {(story.name || 'them').split(' ')[0]}.
+            </div>
+          ) : (
+            story.pact_visibility === 'public' && (
+              <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                Only {(story.name || 'they').split(' ')[0]} sees your reply.
+              </div>
+            )
           )}
         </div>
       )}
@@ -442,8 +462,8 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
         busy={deleting}
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
-          if (!story || story.pact_id == null) return
-          const ok = await removeMoment({ pactId: story.pact_id, storyId: story.id })
+          if (!story || (story.pact_id == null && story.kind !== 'wrapped')) return
+          const ok = await removeMoment({ pactId: story.pact_id ?? 0, storyId: story.id })
           setConfirmDelete(false)
           if (ok) {
             toast.success('Moment deleted')

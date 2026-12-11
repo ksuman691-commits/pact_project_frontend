@@ -14,6 +14,7 @@ import StoryCaptureSheet from './StoryCaptureSheet'
 import StoryRing from './StoryRing'
 import StoryViewer from './StoryViewer'
 import { useBackToClose } from '@/hooks/useBackToClose'
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 
 interface StoryCircle {
   id: number
@@ -229,7 +230,7 @@ export default function StoryCirclesRow({ circles, isLoading }: { circles: Story
         />
       )}
       {capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
       )}
       <StoryViewer open={viewingOwn} onClose={() => setViewingOwn(false)} stories={myStories} />
       <StoryViewer

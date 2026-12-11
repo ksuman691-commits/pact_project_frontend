@@ -12,7 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronRight, Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreVertical, Lock, Share } from 'lucide-react';
+import { ChevronRight, Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreVertical, Lock, Share, Flame } from 'lucide-react';
 import BodyPortal from './BodyPortal';
 import StoryCaptureSheet from './stories/StoryCaptureSheet';
 import CommentsBottomSheet from './CommentsBottomSheet';
@@ -37,6 +37,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { syncPactLike } from '@/lib/syncPactLike';
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
+import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
+import { finishLine } from '@/lib/finishLine';
 
 // Support (the old swipe-right vote-support action) has been removed —
 // Cheer and Join now cover that ground, so "skip" is the only remaining
@@ -925,6 +927,8 @@ export default function FeedPactCard({
   // Days counted toward finishing (posted + rest days), for the progress line on the photo.
   const finishNeeded = Number(pact.days_required ?? 0) || (totalDays ? Math.ceil(0.75 * totalDays) : 0);
   const finishDone = Math.min(finishNeeded || Infinity, Number(pact.days_completed ?? 0) + restDays);
+  // One wording for the feed and the pact page; says "6 of 23 days posted" once finishing can't happen in the days left.
+  const finish = pactEnded ? null : finishLine({ needed: finishNeeded, done: finishDone, dayNo: dayNo || 1, totalDays, postedToday: Boolean(postedToday) });
   const progressShare = pactEnded
     ? (finishedPact ? 1 : totalDays ? Math.min(1, finishDone / Math.max(1, finishNeeded)) : 0)
     : totalDays ? Math.min(1, Math.max(0.02, dayNo / totalDays)) : 0;
@@ -955,7 +959,7 @@ export default function FeedPactCard({
           )}
           {showMomentum && !pactEnded && (
             <span className="rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)' }}>
-              <span className="cp-flame-outer inline-block">🔥</span> On a roll
+              <Flame className="cp-flame-outer inline-block size-3.5 align-[-2px]" strokeWidth={2.6} fill="#FDBA74" color="#F97316" aria-hidden="true" /> On a roll
             </span>
           )}
           {watch ? (
@@ -987,7 +991,7 @@ export default function FeedPactCard({
         <div className="cp-rise-3 mt-3">
           <div className="flex justify-between gap-2 text-[12.5px] font-extrabold" style={{ color: 'rgba(255,255,255,0.92)' }}>
             <span>{badgeText}</span>
-            {finishNeeded > 0 && !pactEnded && <span className="truncate">{Math.max(0, Math.min(finishNeeded, finishDone))} of {finishNeeded} days to finish</span>}
+            {finish && <span className="truncate">{finish.long}</span>}
           </div>
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/25">
             <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#22C55E' }} />
@@ -1030,12 +1034,16 @@ export default function FeedPactCard({
   })();
   // One mark per day for pacts up to about six weeks, a plain bar for longer ones.
   const segmented = totalDays > 0 && totalDays <= 45;
-  const daysToFinish = Math.max(0, finishNeeded - Math.min(finishNeeded, finishDone));
   const progressRight = pactEnded ? badgeText : dayNo && totalDays ? `Day ${dayNo}/${totalDays}` : null;
   const progressLeft = pactEnded
     ? null
     : showMomentum
-      ? '🔥 On a roll'
+      ? (
+          <span className="inline-flex items-center gap-1">
+            <Flame className="size-3.5" strokeWidth={2.6} fill="#FDBA74" color="#F97316" aria-hidden="true" />
+            On a roll
+          </span>
+        )
       : todayWatch && !todayWatch.done
         ? `${todayWatch.leftLabel} left today`
         : todayWatch?.done
@@ -1083,12 +1091,10 @@ export default function FeedPactCard({
             )}
             {progressRight && <span className="shrink-0 text-[12px] font-extrabold tabular-nums text-[var(--ink)]">{progressRight}</span>}
           </div>
-          {(progressLeft || (finishNeeded > 0 && !pactEnded)) && (
+          {(progressLeft || finish) && (
             <div className="mt-1 flex justify-between gap-2 text-[12px] font-medium text-[var(--muted)]">
               <span className="truncate">{progressLeft}</span>
-              {finishNeeded > 0 && !pactEnded && (
-                <span className="shrink-0">{daysToFinish > 0 ? `${daysToFinish} more to finish` : 'Finish line reached'}</span>
-              )}
+              {finish && <span className="shrink-0">{finish.short}</span>}
             </div>
           )}
         </>
@@ -1304,11 +1310,6 @@ export default function FeedPactCard({
                 )}
               </div>
             )}
-            {tiles.length > 1 && (
-              <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2 py-0.5 text-[12px] font-bold tabular-nums tracking-[0.02em] text-white">
-                {Math.min(activeProofIndex + 1, tiles.length)}/{tiles.length}
-              </span>
-            )}
             {/* Whose photo this is and which day it counts for: follows the swipe. */}
             {tiles.length > 0 && (slideDay || slideWho) && (
               <span className="pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-black/60 py-1 pl-1 pr-2.5 text-[12.5px] font-bold text-white">
@@ -1360,7 +1361,8 @@ export default function FeedPactCard({
                 topComment={pact.top_comment ?? null}
                 commentCount={commentCount}
                 onOpenComments={() => setCommentSheetOpen(true)}
-                postedAgo={postedAgo(activeProof?.uploadedAt ?? momentStory?.created_at ?? null)}
+                // The time is already on the photo's pill; say it once.
+                postedAgo={tiles.length > 0 && (slideDay || slideWho) && slideWhen ? null : postedAgo(activeProof?.uploadedAt ?? momentStory?.created_at ?? null)}
               />
             )}
             {bottomActions}
@@ -1422,7 +1424,7 @@ export default function FeedPactCard({
 
       {captureOpen && (
         <BodyPortal>
-          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} />
+          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} />
         </BodyPortal>
       )}
 
