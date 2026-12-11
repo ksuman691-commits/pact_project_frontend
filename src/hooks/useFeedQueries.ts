@@ -1,6 +1,6 @@
 'use client';
 
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { feedService, pactAdvancedService, socialService } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { retryBackoff, retryTransient } from '@/lib/transient';
@@ -34,6 +34,16 @@ export function useUserPacts(userId: number) {
     initialPageParam: 0,
     enabled: !!userId,
     staleTime: 1000 * 60 * 5,
+  });
+}
+
+/** Your profile's pacts in one list, the one you last posted in first. */
+export function useProfilePacts(userId: number) {
+  return useQuery({
+    queryKey: [...queryKeys.pacts.byUser(userId), 'profile'],
+    queryFn: () => pactAdvancedService.getProfilePacts(userId),
+    enabled: !!userId,
+    staleTime: 1000 * 60,
   });
 }
 
