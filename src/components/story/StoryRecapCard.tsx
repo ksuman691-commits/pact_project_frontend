@@ -31,11 +31,11 @@ function hiddenFor(pactId: number, kind: Kind) {
   }
 }
 
-const LINES: Record<Kind, { label: string; title: (t: string) => string }> = {
+const LINES: Record<Kind, { label: string; short: string; title: (t: string) => string }> = {
   // The label says where you are; the title is just the pact, so neither repeats the other.
-  week: { label: 'Your first week', title: (t) => t },
-  half: { label: "You're halfway there", title: (t) => t },
-  end: { label: '3 days to go', title: (t) => t },
+  week: { label: 'Your first week', short: 'first week done', title: (t) => t },
+  half: { label: "You're halfway there", short: "you're halfway", title: (t) => t },
+  end: { label: '3 days to go', short: '3 days to go', title: (t) => t },
 }
 
 export default function StoryRecapCard() {
@@ -50,22 +50,19 @@ export default function StoryRecapCard() {
   const line = LINES[kind]
   const title = cleanTitle(pact.title)
 
+  // One slim line under the Today card (11 Dec 2026 redesign): "Onlyapp · you're halfway".
   return (
-    <div className="relative mb-3">
+    <div className="relative">
       <Link
         href={`/pacts/${pact.id}?story=1`}
-        className="flex items-center gap-3.5 overflow-hidden rounded-[22px] bg-[var(--navy)] p-4 pr-12 text-white"
+        className="flex h-12 items-center gap-2.5 rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] pl-3 pr-11 text-[var(--ink)]"
         aria-label={`${line.label}: watch your story so far of ${title}`}
       >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--dare)] text-[var(--ink)]" style={{ boxShadow: '0 0 0 2px #17181D' }}>
-          <Play className="ml-0.5 size-5 fill-current" aria-hidden="true" />
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--dare)]">
+          <Play className="ml-px size-3 fill-[var(--ink)] text-[var(--ink)]" aria-hidden="true" />
         </span>
-        <span className="min-w-0">
-          <span className="block text-[13px] font-extrabold text-[var(--dare)]">{line.label}</span>
-          <span className="mt-0.5 line-clamp-2 block text-[17px] font-extrabold leading-tight tracking-[-0.02em]">{line.title(title)}</span>
-          <span className="mt-0.5 block text-[13px] font-semibold text-[#D4DBFA]">
-            Day {pact.day} of {pact.total_days} · watch your story
-          </span>
+        <span className="min-w-0 flex-1 truncate text-[14px] font-bold">
+          {line.title(title)} <span className="font-semibold text-[var(--muted)]">· {line.short} · watch</span>
         </span>
       </Link>
       <button
@@ -79,7 +76,7 @@ export default function StoryRecapCard() {
           }
           setClosed((c) => [...c, key(pact.id, kind)])
         }}
-        className="absolute right-1 top-1 flex size-11 items-center justify-center text-white/70"
+        className="absolute right-0.5 top-0.5 flex size-11 items-center justify-center text-[var(--muted)]"
       >
         <X className="size-4" strokeWidth={2.6} />
       </button>

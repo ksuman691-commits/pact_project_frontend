@@ -191,3 +191,73 @@ export function MomentsPanel({
     </div>
   )
 }
+
+/**
+ * Home's Moments as one light row of faces under the Today card (11 Dec 2026 redesign,
+ * canvas https://claude.ai/artifact/WJB3TneyAQRfbEvZyJfuhY, option B). You first: green
+ * when you've posted, dashed with a + when you haven't. Unwatched moments get a navy ring.
+ */
+export function MomentsRow({
+  data,
+  onViewOwn,
+  onPost,
+  onView,
+}: {
+  data: TodayMomentsData
+  onViewOwn: () => void
+  onPost: () => void
+  onView: (person: MomentPerson) => void
+}) {
+  return (
+    <section aria-label="Moments today" className="-mx-4">
+      <ul className="scrollbar-hide flex gap-3.5 overflow-x-auto px-4 pb-1 pt-1">
+        <li className="shrink-0">
+          <button
+            type="button"
+            onClick={data.postedToday && data.myStories.length > 0 ? onViewOwn : onPost}
+            className="flex w-[60px] flex-col items-center gap-1"
+            aria-label={data.postedToday ? 'Watch your moment' : "Post today's moment"}
+          >
+            <span className="relative">
+              <Face name={data.myName} imageUrl={data.myAvatar} size={56} ring={data.postedToday ? GREEN : 'var(--hairline)'} dashed={!data.postedToday} />
+              {!data.postedToday && (
+                <span className="absolute -bottom-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full border-2 border-[var(--paper)] bg-[var(--navy)]" aria-hidden="true">
+                  <Plus className="size-3 text-white" strokeWidth={3.4} />
+                </span>
+              )}
+            </span>
+            <span className="text-[12px] font-bold text-[var(--ink)]">You</span>
+          </button>
+        </li>
+        {data.loading
+          ? [0, 1, 2, 3].map((i) => (
+              <li key={i} className="flex w-[60px] shrink-0 flex-col items-center gap-1" aria-hidden="true">
+                <span className="pact-shimmer size-14 rounded-full" />
+                <span className="pact-shimmer h-3 w-10 rounded" />
+              </li>
+            ))
+          : data.people.map((person) => (
+              <li key={person.userId} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onView(person)}
+                  className="flex w-[60px] flex-col items-center gap-1"
+                  aria-label={`Watch ${firstName(person.name)}'s moment${person.stories.length > 1 ? 's' : ''}`}
+                >
+                  <Face name={person.name} imageUrl={person.avatarUrl} size={56} ring={person.hasUnseen ? 'var(--navy)' : 'var(--hairline)'} />
+                  <span className={`w-full truncate text-center text-[12px] ${person.hasUnseen ? 'font-bold text-[var(--ink)]' : 'font-semibold text-[var(--muted)]'}`}>{firstName(person.name)}</span>
+                </button>
+              </li>
+            ))}
+        {!data.loading && data.people.length > 0 && (
+          <li className="shrink-0">
+            <Link href="/moments" className="flex w-[60px] flex-col items-center gap-1" aria-label="See all moments">
+              <span className="flex size-14 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[12px] font-extrabold text-[var(--navy)]">All</span>
+              <span className="text-[12px] font-semibold text-[var(--muted)]">Moments</span>
+            </Link>
+          </li>
+        )}
+      </ul>
+    </section>
+  )
+}

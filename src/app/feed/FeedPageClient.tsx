@@ -141,8 +141,13 @@ export default function FeedPageClient() {
         {isInitialized && user && (
           <div className="max-w-md mx-auto px-4 pb-3 pt-3">
             <WrappedBanner />
-            <StoryRecapCard />
-            <TodayCheckInRow onCreatePact={handleCreatePact} peers={momentPeople.people} streak={currentStreak} circles={STORIES_ENABLED ? circles : []} />
+            <TodayCheckInRow
+              onCreatePact={handleCreatePact}
+              peers={momentPeople.people}
+              streak={currentStreak}
+              circles={STORIES_ENABLED ? circles : []}
+              between={<StoryRecapCard />}
+            />
           </div>
         )}
 
