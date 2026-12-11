@@ -19,7 +19,7 @@ export default function ScoreRing({ score, size = 84, stroke = 10, label = 'of 1
         <span className="font-extrabold leading-none tracking-[-0.04em]" style={{ fontSize: big ? 60 : size * 0.33, color: '#17181D' }}>
           {score == null ? '–' : value}
         </span>
-        <span className="font-bold" style={{ fontSize: big ? 13 : 10.5, marginTop: big ? 4 : 2, color: '#5A5C63' }}>{label}</span>
+        {label ? <span className="font-bold" style={{ fontSize: big ? 13 : 10.5, marginTop: big ? 4 : 2, color: '#5A5C63' }}>{label}</span> : null}
       </span>
     </span>
   )
