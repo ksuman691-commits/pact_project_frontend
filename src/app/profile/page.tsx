@@ -3,9 +3,8 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft, LogOut, Settings } from 'lucide-react';
+import { ChevronLeft, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuthStore } from '@/store/auth';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useProfilePacts } from '@/hooks/useFeedQueries';
 import { useMyDares } from '@/hooks/useDareQueries';
@@ -14,25 +13,18 @@ import { useMyMomentsToday } from '@/hooks/useMyMomentsToday';
 import { useFollowers, useFollowing } from '@/hooks/useFollows';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import StoryViewer from '@/components/stories/StoryViewer';
-import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet';
-import { STORIES_ENABLED } from '@/lib/stories';
 import { DaresTab } from '@/components/ProfileTabs';
 import CpScoreCard from '@/components/profile/CpScoreCard';
 import { ProfileEmpty } from '@/components/profile/ProfilePactCard';
-import FeedPactCard from '@/components/FeedPactCard';
+import { MomentsGrid, PrivatePills, ProfilePactList, SectionTabs } from '@/components/profile/ProfileSections';
 import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
-import SegmentTabs from '@/components/profile/SegmentTabs';
 import JourneysTab from '@/components/profile/JourneysTab';
 import PeopleSheet from '@/components/profile/PeopleSheet';
-import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
-import TipsEntryCard from '@/components/tips/TipsEntryCard';
-import RequestsEntryCard from '@/components/requests/RequestsEntryCard';
-import WrappedEntryCard from '@/components/wrapped/WrappedEntryCard';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
 
-type Tab = 'active' | 'completed' | 'journeys' | 'circles' | 'dares';
+type Tab = 'moments' | 'pacts' | 'journeys' | 'circles' | 'dares';
 
 // useSearchParams() must sit under its own Suspense boundary or `next build`
 // fails to prerender this page. It is only used for the ?tab=dares deep link.
@@ -49,15 +41,13 @@ function ProfileContent() {
   const searchParams = useSearchParams();
   const { user, isInitialized } = useRequireAuth();
   const smartBack = useSmartBack('/feed');
-  const logout = useAuthStore((state) => state.logout);
-  const [tab, setTab] = useState<Tab>('active');
+  const [tab, setTab] = useState<Tab>('moments');
   const [peopleSheet, setPeopleSheet] = useState<'followers' | 'following' | null>(null);
   const [viewingMoment, setViewingMoment] = useState(false);
-  const [capturePact, setCapturePact] = useState<any | null>(null);
 
   useEffect(() => {
     const wanted = searchParams.get('tab');
-    if (wanted === 'dares' || wanted === 'journeys') setTab(wanted);
+    if (wanted === 'dares' || wanted === 'journeys' || wanted === 'pacts' || wanted === 'circles') setTab(wanted);
   }, [searchParams]);
 
   const userId = user?.id;
@@ -106,25 +96,13 @@ function ProfileContent() {
 
   return (
     <main className="min-h-screen pb-36" style={{ background: 'var(--paper)', color: INK }}>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
+      <header className="sticky top-0 z-30 flex h-[52px] items-center gap-1 px-1.5" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={smartBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />
         </button>
-        <div className="min-w-0 flex-1 truncate text-[16px] font-bold" style={{ color: INK }}>@{user.username}</div>
+        <div className="min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>{user.username}</div>
         <button type="button" onClick={() => router.push('/profile/edit')} aria-label="Settings" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
-          <Settings className="size-5" />
-        </button>
-        <button
-          type="button"
-          onClick={async () => {
-            await logout();
-            router.push('/auth/login');
-          }}
-          aria-label="Log out"
-          className="flex size-11 items-center justify-center rounded-full"
-          style={{ color: MUTED }}
-        >
-          <LogOut className="size-5" />
+          <Settings className="size-[22px]" />
         </button>
       </header>
 
@@ -136,66 +114,64 @@ function ProfileContent() {
           bio={user.bio}
           followers={followers.length}
           following={following.length}
-          score={<div className="-mx-4"><CpScoreCard userId={user.id} username={user.username} isOwn /></div>}
+          activeCount={activePacts.length}
+          score={<CpScoreCard userId={user.id} username={user.username} isOwn />}
           hasMoment={postedToday}
           onViewMoment={() => setViewingMoment(true)}
           onFollowersClick={() => setPeopleSheet('followers')}
           onFollowingClick={() => setPeopleSheet('following')}
           actions={
             <>
-              <button type="button" onClick={() => void shareProfile()} className="h-11 flex-1 rounded-full text-[15px] font-extrabold transition active:scale-[0.98]" style={profileButton.primary}>
-                Share profile
-              </button>
-              <button type="button" onClick={() => router.push('/profile/edit')} className="h-11 flex-1 rounded-full text-[15px] font-extrabold transition active:scale-[0.98]" style={profileButton.ghost}>
+              <button type="button" onClick={() => router.push('/profile/edit')} className="h-[38px] flex-1 rounded-[12px] text-[14px] font-bold transition active:scale-[0.98]" style={profileButton.soft}>
                 Edit profile
+              </button>
+              <button type="button" onClick={() => void shareProfile()} className="h-[38px] flex-1 rounded-[12px] text-[14px] font-bold transition active:scale-[0.98]" style={profileButton.soft}>
+                Share profile
               </button>
             </>
           }
-          footer={<div className="flex flex-col gap-2"><WrappedEntryCard /><RequestsEntryCard /><TipsEntryCard /></div>}
+          footer={<PrivatePills />}
         />
 
-        <SegmentTabs
-          className="px-4 pb-3 pt-5"
+        <SectionTabs
           active={tab}
           onChange={(id) => setTab(id as Tab)}
           tabs={[
-            { id: 'active', label: 'Active', count: activePacts.length },
-            { id: 'completed', label: 'Ended', count: finishedPacts.length },
+            { id: 'moments', label: 'Moments' },
+            { id: 'pacts', label: 'Pacts' },
             { id: 'journeys', label: 'Journeys' },
-            { id: 'circles', label: 'Circles', count: myCircles.length },
-            ...(myDares.length > 0 ? [{ id: 'dares', label: 'Dares', count: myDares.length }] : []),
+            { id: 'circles', label: 'Circles' },
+            ...(myDares.length > 0 ? [{ id: 'dares', label: 'Dares' }] : []),
           ]}
         />
 
-        <div className="px-4">
-          {(tab === 'active' || tab === 'completed') && (
-            <div className="flex flex-col gap-3.5">
-              {(tab === 'active' ? activePacts : finishedPacts).length === 0 ? (
-                tab === 'active' ? (
-                  <ProfileEmpty
-                    title="Nothing live right now"
-                    text="Start a pact and shoot Day 1. It shows up here."
-                    action={
-                      <button type="button" onClick={() => router.push('/pacts/create')} className="h-11 rounded-full px-5 text-[14.5px] font-extrabold" style={profileButton.primary}>
-                        Start a pact
-                      </button>
-                    }
-                  />
-                ) : (
-                  <ProfileEmpty title="Nothing finished yet" text="Pacts you finish stay here." />
-                )
-              ) : (
-                (tab === 'active' ? activePacts : finishedPacts).map((pact: any) => (
-                  <div key={pact.id} className="-mx-4">
-                    <FeedPactCard
-                      pact={pact}
-                      onAddMoment={tab === 'active' ? () => (STORIES_ENABLED ? setCapturePact(pact) : router.push(`/pacts/${pact.id}`)) : undefined}
-                    />
-                  </div>
-                ))
-              )}
+        {tab === 'moments' && <MomentsGrid userId={Number(user.id)} emptyText="Your moments from every pact show here, newest first." />}
+        {tab === 'pacts' &&
+          (profilePactsQuery.isLoading ? (
+            <div className="flex flex-col gap-3 px-4 pt-4" aria-busy="true">
+              {[0, 1, 2].map((i) => <span key={i} className="pact-shimmer block h-[52px] rounded-[12px]" />)}
             </div>
-          )}
+          ) : (
+            <ProfilePactList
+              active={activePacts}
+              ended={finishedPacts}
+              ownerId={Number(user.id)}
+              emptyActive={
+                <ProfileEmpty
+                  title="Nothing live right now"
+                  text="Start a pact and shoot Day 1. It shows up here."
+                  action={
+                    <button type="button" onClick={() => router.push('/pacts/create')} className="h-11 rounded-full px-5 text-[14.5px] font-extrabold" style={profileButton.primary}>
+                      Start a pact
+                    </button>
+                  }
+                />
+              }
+              emptyEnded={<ProfileEmpty title="Nothing finished yet" text="Pacts you finish stay here." />}
+            />
+          ))}
+
+        <div className={tab === 'journeys' || tab === 'circles' || tab === 'dares' ? 'px-4 pt-4' : 'hidden'}>
           {tab === 'journeys' && user.username && <JourneysTab username={user.username} />}
           {tab === 'dares' && <DaresTab dares={myDares} />}
           {tab === 'circles' &&
@@ -233,9 +209,6 @@ function ProfileContent() {
         </div>
       </div>
 
-      {STORIES_ENABLED && capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
-      )}
       <StoryViewer open={viewingMoment} onClose={() => setViewingMoment(false)} stories={myStories} />
       <PeopleSheet open={peopleSheet === 'followers'} title="Followers" people={followers} emptyText="No followers yet." onClose={() => setPeopleSheet(null)} />
       <PeopleSheet open={peopleSheet === 'following'} title="Following" people={following} emptyText="You're not following anyone yet." onClose={() => setPeopleSheet(null)} />

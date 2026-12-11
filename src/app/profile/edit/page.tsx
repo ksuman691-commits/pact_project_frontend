@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Camera, ChevronLeft, ChevronRight, IndianRupee } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, IndianRupee, LogOut } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import api, { authService } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
@@ -20,6 +21,8 @@ const BIO_MAX = 160;
 export default function EditProfilePage() {
   const goBack = useSmartBack('/profile');
   const { user, setUser } = useAuthStore();
+  const logout = useAuthStore((state) => state.logout);
+  const router = useRouter();
   const [name, setName] = useState(user?.full_name || '');
   const [bio, setBio] = useState(user?.bio || '');
   const [saving, setSaving] = useState(false);
@@ -147,6 +150,22 @@ export default function EditProfilePage() {
         </Link>
 
         <PrivacyChoices />
+
+        {/* Log out lives here since the profile's top bar was simplified (12 Dec 2026). */}
+        <button
+          type="button"
+          onClick={async () => {
+            await logout();
+            router.push('/auth/login');
+          }}
+          className="mt-6 flex min-h-14 w-full items-center gap-3 rounded-[18px] px-4 text-left"
+          style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}
+        >
+          <span className="flex size-9 items-center justify-center rounded-full" style={{ background: 'var(--card-muted)', color: INK }}>
+            <LogOut className="size-4" strokeWidth={2.4} />
+          </span>
+          <span className="flex-1 text-[15px] font-bold" style={{ color: INK }}>Log out</span>
+        </button>
 
         <DeleteAccount />
 

@@ -17,6 +17,8 @@ export interface ProfileHeaderProps {
   bio?: string | null
   followers?: number
   following?: number
+  /** Live pacts, shown first in the numbers row. */
+  activeCount?: number
   /** The CP Score card, between the name and the buttons. */
   score?: ReactNode
   /** Navy ring around the photo when they posted a moment today. */
@@ -51,6 +53,7 @@ export default function ProfileHeader({
   bio,
   followers = 0,
   following = 0,
+  activeCount,
   score,
   hasMoment = false,
   onViewMoment,
@@ -61,17 +64,32 @@ export default function ProfileHeader({
   footer,
 }: ProfileHeaderProps) {
   const [avatarBroken, setAvatarBroken] = useState(false)
-  const ringStyle = hasMoment
-    ? { border: `3px solid ${NAVY}`, padding: 3 }
-    : { border: '3px solid transparent', padding: 3 }
+  // Navy ring with a paper gap when they posted today (12 Dec 2026 redesign).
+  const ringStyle = hasMoment ? { border: `3px solid ${NAVY}`, padding: 3 } : { border: '3px solid transparent', padding: 3 }
 
   const avatar = (
-    <span className="block size-[80px] shrink-0 rounded-full" style={{ ...ringStyle, boxSizing: 'border-box' }}>
-      <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[26px] font-extrabold" style={{ background: INK, color: '#FFFFFF' }}>
-        {avatarUrl && !avatarBroken ? <Image src={avatarUrl} alt="" fill sizes="80px" unoptimized onError={() => setAvatarBroken(true)} className="object-cover" /> : initials(name) || '?'}
+    <span className="block size-[88px] shrink-0 rounded-full" style={{ ...ringStyle, boxSizing: 'border-box' }}>
+      <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[28px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
+        {avatarUrl && !avatarBroken ? <Image src={avatarUrl} alt="" fill sizes="88px" unoptimized onError={() => setAvatarBroken(true)} className="object-cover" /> : initials(name) || '?'}
       </span>
     </span>
   )
+
+  const stat = (value: number, label: string, onClick?: () => void) => {
+    const body = (
+      <>
+        <span className="block text-[19px] font-extrabold leading-tight tabular-nums" style={{ color: INK }}>{value.toLocaleString('en-IN')}</span>
+        <span className="block text-[12.5px]" style={{ color: MUTED }}>{label}</span>
+      </>
+    )
+    return onClick ? (
+      <button type="button" onClick={onClick} className="min-w-0 text-center">
+        {body}
+      </button>
+    ) : (
+      <div className="min-w-0 text-center">{body}</div>
+    )
+  }
 
   return (
     <section className="px-4 pt-1">
@@ -83,30 +101,25 @@ export default function ProfileHeader({
         ) : (
           avatar
         )}
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[23px] font-extrabold leading-tight tracking-[-0.025em]" style={{ color: INK }}>{name}</div>
-          {bio ? (
-            <div className="mt-0.5 line-clamp-3 whitespace-pre-line text-[14px] leading-snug" style={{ color: MUTED }}>{bio}</div>
-          ) : isOwn ? (
-            <Link href="/profile/edit#bio" className="mt-0.5 inline-block text-[14px] font-bold" style={{ color: NAVY }}>
-              Add a bio
-            </Link>
-          ) : null}
-          <div className="mt-1.5 flex items-center gap-1 text-[13.5px]" style={{ color: MUTED }}>
-            <button type="button" onClick={onFollowersClick} className="hover:underline">
-              <span className="font-extrabold" style={{ color: INK }}>{followers.toLocaleString('en-IN')}</span> {followers === 1 ? 'follower' : 'followers'}
-            </button>
-            <span aria-hidden="true">·</span>
-            <button type="button" onClick={onFollowingClick} className="hover:underline">
-              <span className="font-extrabold" style={{ color: INK }}>{following.toLocaleString('en-IN')}</span> following
-            </button>
-          </div>
+        <div className="grid min-w-0 flex-1" style={{ gridTemplateColumns: `repeat(${activeCount != null ? 3 : 2}, minmax(0, 1fr))` }}>
+          {activeCount != null && stat(activeCount, 'Active')}
+          {stat(followers, followers === 1 ? 'Follower' : 'Followers', onFollowersClick)}
+          {stat(following, 'Following', onFollowingClick)}
         </div>
       </div>
 
+      <h1 className="mt-3 truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em]" style={{ color: INK }}>{name}</h1>
+      {bio ? (
+        <p className="mt-0.5 line-clamp-3 whitespace-pre-line text-[14px] leading-snug" style={{ color: INK }}>{bio}</p>
+      ) : isOwn ? (
+        <Link href="/profile/edit#bio" className="mt-0.5 inline-block text-[14px] font-semibold" style={{ color: NAVY }}>
+          Add a bio
+        </Link>
+      ) : null}
+
       {score}
-      {actions && <div className="mt-3.5 flex gap-2">{actions}</div>}
-      {footer && <div className="mt-3 flex flex-col gap-2">{footer}</div>}
+      {actions && <div className="mt-2.5 flex gap-2">{actions}</div>}
+      {footer && <div className="mt-2.5 flex flex-col gap-2">{footer}</div>}
     </section>
   )
 }
@@ -118,4 +131,6 @@ export const profileButton = {
   quiet: { background: CARD, color: INK, border: `1px solid ${LINE}` },
   /** Second action next to a navy button (Tip, Edit): navy outline on paper. */
   ghost: { background: 'transparent', color: NAVY, border: `1.5px solid ${NAVY}` },
+  /** Edit / Share on your own profile: calm, equal, sand-filled. */
+  soft: { background: '#E8E2D4', color: INK, border: 0 },
 } as const

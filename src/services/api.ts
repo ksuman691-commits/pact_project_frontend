@@ -773,6 +773,11 @@ export const shortsService = {
 // User Services
 export const userService = {
   getById: (id: number) => api.get(`/api/users/${id}`),
+  /** The profile's Moments grid: everything they posted, any pact, newest first (filtered for you). */
+  getMoments: async (userId: number, skip = 0, limit = 30) => {
+    const response = await api.get(`/api/users/${userId}/moments`, { params: { skip, limit } });
+    return response.data as { data: any[]; total: number };
+  },
   getByUsername: (username: string) => api.get(`/api/users/by-username/${username}`),
   update: (id: number, data: any) => api.put(`/api/users/${id}`, data),
   getFollowers: (userId: number) => api.get(`/api/users/${userId}/followers`),

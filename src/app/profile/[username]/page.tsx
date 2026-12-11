@@ -12,10 +12,9 @@ import { useQuery } from '@tanstack/react-query';
 import AddToCircleSheet from '@/components/AddToCircleSheet';
 import CpScoreCard from '@/components/profile/CpScoreCard';
 import { ProfileEmpty } from '@/components/profile/ProfilePactCard';
-import FeedPactCard from '@/components/FeedPactCard';
+import { MomentsGrid, ProfilePactList, SectionTabs } from '@/components/profile/ProfileSections';
 import FollowersOnlyTeaser from '@/components/profile/FollowersOnlyTeaser';
 import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
-import SegmentTabs from '@/components/profile/SegmentTabs';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import TipButton from '@/components/tips/TipButton';
 import { useAuthStore } from '@/store/auth';
@@ -37,7 +36,7 @@ import { useSupporters } from '@/hooks/useTips';
 const INK = '#17181D';
 const MUTED = '#5A5C63';
 
-type Tab = 'active' | 'completed' | 'circles';
+type Tab = 'moments' | 'pacts' | 'circles';
 
 export default function PublicProfilePage() {
   const router = useRouter();
@@ -54,7 +53,7 @@ export default function PublicProfilePage() {
     if (isOwnProfile) router.replace('/profile');
   }, [isOwnProfile, router]);
 
-  const [tab, setTab] = useState<Tab>('active');
+  const [tab, setTab] = useState<Tab>('moments');
   const [peopleSheet, setPeopleSheet] = useState<'followers' | 'following' | null>(null);
   const [showAddToCircle, setShowAddToCircle] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false)
@@ -172,10 +171,9 @@ export default function PublicProfilePage() {
   const followLabel =
     incomingStatus === 'pending' ? 'Accept' : outgoingStatus === 'accepted' ? 'Following' : outgoingStatus === 'pending' ? 'Requested' : 'Follow';
   const followStyle = followLabel === 'Following' || followLabel === 'Requested' ? profileButton.quiet : profileButton.primary;
-  const listed = tab === 'active' ? activePacts : completedPacts;
   const lockedCount = locked && !locked.unlocked ? locked.hidden : 0;
   const teaser =
-    tab === 'active' && lockedCount > 0 ? (
+    lockedCount > 0 ? (
       <FollowersOnlyTeaser
         count={lockedCount}
         categories={locked?.categories ?? []}
@@ -202,7 +200,8 @@ export default function PublicProfilePage() {
           bio={profileUser.bio}
           followers={followers.length}
           following={following.length}
-          score={<div className="-mx-4"><CpScoreCard userId={profileUser.id} username={profileUser.username} /></div>}
+          activeCount={activePacts.length}
+          score={<CpScoreCard userId={profileUser.id} username={profileUser.username} />}
           onFollowersClick={() => setPeopleSheet('followers')}
           onFollowingClick={() => setPeopleSheet('following')}
           actions={
@@ -294,20 +293,40 @@ export default function PublicProfilePage() {
           }
         />
 
-        <SegmentTabs
-          className="px-4 pb-3 pt-5"
+        <SectionTabs
           active={tab}
           onChange={(id) => setTab(id as Tab)}
           tabs={[
-            { id: 'active', label: 'Active', count: activePacts.length },
-            { id: 'completed', label: 'Ended', count: completedPacts.length },
-            { id: 'circles', label: 'Circles', count: profileCircles.length },
+            { id: 'moments', label: 'Moments' },
+            { id: 'pacts', label: 'Pacts' },
+            { id: 'circles', label: 'Circles' },
           ]}
         />
 
-        <div className="flex flex-col gap-3.5 px-4">
-          {tab === 'circles' ? (
-            profileCircles.length === 0 ? (
+        {tab === 'moments' && (
+          <>
+            {teaser && <div className="px-4 pt-3">{teaser}</div>}
+            <MomentsGrid userId={Number(profileUser.id)} emptyText={`Moments ${firstName} posts that you can see show here.`} />
+          </>
+        )}
+        {tab === 'pacts' &&
+          (profilePactsQuery.isLoading ? (
+            <div className="flex flex-col gap-3 px-4 pt-4" aria-busy="true">
+              {[0, 1, 2].map((i) => <span key={i} className="pact-shimmer block h-[52px] rounded-[12px]" />)}
+            </div>
+          ) : (
+            <ProfilePactList
+              active={activePacts}
+              ended={completedPacts}
+              ownerId={Number(profileUser.id)}
+              before={teaser ? <div className="pt-2">{teaser}</div> : null}
+              emptyActive={teaser ? null : <ProfileEmpty title="Nothing live right now" text={`When ${firstName} starts a pact you can see, it shows here.`} />}
+              emptyEnded={<ProfileEmpty title="Nothing finished yet" text={`Pacts ${firstName} finishes show here.`} />}
+            />
+          ))}
+        {tab === 'circles' && (
+          <div className="flex flex-col gap-3.5 px-4 pt-4">
+            {profileCircles.length === 0 ? (
               <ProfileEmpty title="No circles to show" text={`${firstName} isn't in any circles you can see yet.`} />
             ) : (
               profileCircles.map((circle: any) => (
@@ -329,22 +348,9 @@ export default function PublicProfilePage() {
                   </span>
                 </button>
               ))
-            )
-          ) : profilePactsQuery.isLoading ? (
-            <div className="pact-shimmer h-[220px] rounded-[22px]" aria-hidden="true" />
-          ) : listed.length === 0 ? (
-            teaser ?? <ProfileEmpty title={tab === 'active' ? 'Nothing live right now' : 'Nothing finished yet'} text={tab === 'active' ? `When ${firstName} starts a pact you can see, it shows here.` : `Pacts ${firstName} finishes show here.`} />
-          ) : (
-            <>
-              {teaser}
-              {listed.map((pact: any) => (
-                <div key={pact.id} className="-mx-4">
-                  <FeedPactCard pact={pact} />
-                </div>
-              ))}
-            </>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       <PeopleSheet open={peopleSheet === 'followers'} title="Followers" people={followers} emptyText={`No one follows ${firstName} yet.`} onClose={() => setPeopleSheet(null)} />

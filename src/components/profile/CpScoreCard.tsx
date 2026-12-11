@@ -8,21 +8,25 @@ import { useCpScore } from '@/hooks/useCpScore'
 const INK = '#17181D'
 const MUTED = '#5A5C63'
 const LINE = '#DCD3C1'
+const CARD = '#FBF8F1'
 
-/** The CP Score on a profile. Public: everyone who visits sees it. Taps through to how it's worked out. */
+const ROW = 'mt-3 flex min-h-[62px] items-center gap-3 rounded-[16px] px-3 py-2.5'
+const ROW_STYLE = { background: CARD, border: `1px solid ${LINE}`, color: INK }
+
+/**
+ * The CP Score on a profile, as one slim row (12 Dec 2026 redesign): a small ring, "CP Score ·
+ * Starting" and one line. Public: everyone who visits sees it. Taps through to how it's worked out.
+ */
 export default function CpScoreCard({ userId, username, isOwn = false }: { userId: number | null | undefined; username: string; isOwn?: boolean }) {
   const { data, isLoading, isError, refetch, isFetching } = useCpScore(userId)
   const href = `/profile/${encodeURIComponent(username)}/score`
 
   if (isError || data?.status === 'unavailable') {
     return (
-      <div className="mx-4 mt-4 flex items-center gap-4 rounded-[22px] p-4" style={{ background: '#FFFFFF', border: `1px solid ${LINE}`, color: INK }}>
-        <ScoreRing score={null} label="" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[12px] font-extrabold tracking-[0.08em]" style={{ color: MUTED }}>CP SCORE</span>
-          <span className="mt-1 block text-[15px] font-bold">Couldn&apos;t load {isOwn ? 'your' : 'this'} score</span>
-        </span>
-        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-10 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold disabled:opacity-60" style={{ background: '#1F3A93', color: '#FFFFFF' }}>
+      <div className={ROW} style={ROW_STYLE}>
+        <ScoreRing score={null} size={42} stroke={12} label="" />
+        <span className="min-w-0 flex-1 text-[14px] font-bold">Couldn&apos;t load {isOwn ? 'your' : 'this'} CP Score</span>
+        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 shrink-0 rounded-full px-4 text-[13.5px] font-bold text-white disabled:opacity-60" style={{ background: '#1F3A93' }}>
           {isFetching ? 'Loading…' : 'Try again'}
         </button>
       </div>
@@ -31,12 +35,11 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
 
   if (isLoading || !data) {
     return (
-      <div className="mx-4 mt-4 flex h-[118px] items-center gap-4 rounded-[22px] p-4" style={{ background: '#FFFFFF', border: `1px solid ${LINE}` }} role="status" aria-label="Loading CP Score">
-        <span className="pact-shimmer block size-[78px] shrink-0 rounded-full" />
-        <span className="flex min-w-0 flex-1 flex-col gap-2">
-          <span className="pact-shimmer block h-3 w-20 rounded-full" />
-          <span className="pact-shimmer block h-5 w-36 rounded-full" />
-          <span className="pact-shimmer block h-3 w-28 rounded-full" />
+      <div className={ROW} style={ROW_STYLE} role="status" aria-label="Loading CP Score">
+        <span className="pact-shimmer block size-[42px] shrink-0 rounded-full" />
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="pact-shimmer block h-4 w-36 rounded-full" />
+          <span className="pact-shimmer block h-3 w-24 rounded-full" />
         </span>
       </div>
     )
@@ -45,49 +48,41 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
   if (data.status === 'building') {
     const day = Math.max(0, Math.min(data.building_days ?? 7, data.building_day ?? 0))
     return (
-      <Link href={href} className="mx-4 mt-4 flex items-center gap-4 rounded-[22px] p-4" style={{ background: '#FFFFFF', border: `1px solid ${LINE}`, color: INK }}>
-        <ScoreRing score={null} label="building" />
+      <Link href={href} className={ROW} style={ROW_STYLE}>
+        <ScoreRing score={null} size={42} stroke={12} label="" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[12px] font-extrabold tracking-[0.08em]" style={{ color: MUTED }}>CP SCORE</span>
-          <span className="mt-1 block text-[18px] font-extrabold tracking-[-0.02em]">Building · Day {day} of {data.building_days ?? 7}</span>
-          <span className="mt-1 block text-[13px] leading-snug" style={{ color: MUTED }}>
-            {isOwn ? 'Post on your pacts this week and your score appears.' : 'Their score appears after their first week.'}
+          <span className="block text-[14.5px] font-bold">CP Score · building, day {day} of {data.building_days ?? 7}</span>
+          <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>
+            {isOwn ? 'Post on your pacts this week and it appears' : 'It appears after their first week'}
           </span>
         </span>
-        <ChevronRight className="size-5 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
+        <ChevronRight className="size-4 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
       </Link>
     )
   }
 
   const change = data.change_30d
   return (
-    <Link
-      href={href}
-      aria-label={`CP Score ${data.score} out of 100, ${data.band}. See how it's worked out`}
-      className="mx-4 mt-4 flex items-center gap-4 rounded-[22px] p-4"
-      style={{ background: '#FFFFFF', border: `1px solid ${LINE}`, color: INK, boxShadow: '0 1px 0 rgba(23,24,29,0.02), 0 10px 24px -18px rgba(23,24,29,0.25)' }}
-    >
-      <ScoreRing score={data.score} />
+    <Link href={href} aria-label={`CP Score ${data.score} out of 100, ${data.band}. See how it's worked out`} className={ROW} style={ROW_STYLE}>
+      <ScoreRing score={data.score} size={42} stroke={12} label="" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[12px] font-extrabold tracking-[0.08em]" style={{ color: MUTED }}>CP SCORE</span>
-        <span className="mt-1 flex flex-wrap items-center gap-2">
-          <span className="text-[20px] font-extrabold tracking-[-0.02em]">{data.band}</span>
-          {data.is_new && data.new_day != null && (
-            <span className="text-[13px] font-bold" style={{ color: MUTED }}>Day {Math.max(1, data.new_day)} of {data.new_days ?? 14}</span>
-          )}
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-[14.5px] font-bold">CP Score · {data.band}</span>
           {data.status === 'resting' && (
-            <span className="rounded-full px-2.5 py-0.5 text-[12px] font-extrabold" style={{ background: '#ECE6D8', color: MUTED }}>Resting</span>
+            <span className="shrink-0 rounded-full px-2 py-px text-[11.5px] font-bold" style={{ background: '#ECE6D8', color: MUTED }}>Resting</span>
           )}
           {change != null && change !== 0 && (
-            <span className="rounded-full px-2.5 py-0.5 text-[12px] font-extrabold" style={change > 0 ? { background: '#E6F2EA', color: '#22663F' } : { background: '#F8E3DF', color: '#A23B2A' }}>
+            <span className="shrink-0 rounded-full px-2 py-px text-[11.5px] font-extrabold" style={change > 0 ? { background: '#E6F2EA', color: '#22663F' } : { background: '#F8E3DF', color: '#A23B2A' }}>
               {change > 0 ? '+' : '−'}
-              {Math.abs(change)} this month
+              {Math.abs(change)}
             </span>
           )}
         </span>
-        {data.summary && <span className="mt-1 block text-[13px] leading-snug" style={{ color: MUTED }}>{data.summary}</span>}
+        <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>
+          {data.is_new && data.new_day != null ? `New · day ${Math.max(1, data.new_day)} of ${data.new_days ?? 14}` : data.summary}
+        </span>
       </span>
-      <ChevronRight className="size-5 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
+      <ChevronRight className="size-4 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
     </Link>
   )
 }
