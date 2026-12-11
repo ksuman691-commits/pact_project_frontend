@@ -14,8 +14,6 @@ interface AuthState {
   error: string | null;
   isInitialized: boolean;
 
-  register: (username: string, email: string, full_name: string, password: string, date_of_birth: string, consent: ConsentChoices) => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
   /** consent is needed only when the Google account is new; without it a new account gets 409 consent_required. */
   loginWithGoogle: (idToken: string, consent?: ConsentChoices) => Promise<void>;
   /** Existing accounts accepting the current Terms and Privacy Policy (/consent). */
@@ -32,53 +30,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoading: false,
   error: null,
   isInitialized: false,
-
-  register: async (username, email, full_name, password, date_of_birth, consent) => {
-    set({ isLoading: true, error: null });
-    try {
-      const response = await authService.register({
-        username,
-        email,
-        full_name,
-        password,
-        date_of_birth,
-        ...consentPayload(consent),
-      });
-      applySession(response.data);
-      const profile = await authService.getProfile();
-      set({ user: profile.data, token: response.data.access_token ?? null, isLoading: false });
-    } catch (err: any) {
-      set({
-        error: err.response?.data?.detail || 'Registration failed',
-        isLoading: false,
-      });
-      throw err;
-    }
-  },
-
-  login: async (email, password) => {
-    set({ isLoading: true, error: null });
-    try {
-      const waiting = { id: '' as string };
-      const response = await untilServerAnswers(
-        () => authService.login({ email, password }),
-        () => {
-          waiting.id = toast.loading('Connecting to CirclePact… this can take a minute or two');
-        },
-      ).finally(() => {
-        if (waiting.id) toast.dismiss(waiting.id);
-      });
-      applySession(response.data);
-      const profile = await authService.getProfile();
-      set({ user: profile.data, token: response.data.access_token ?? null, isLoading: false });
-    } catch (err: any) {
-      set({
-        error: isServerNotReady(err) ? UNREACHABLE : err.response?.data?.detail || 'Login failed',
-        isLoading: false,
-      });
-      throw err;
-    }
-  },
 
   loginWithGoogle: async (idToken, consent) => {
     set({ isLoading: true, error: null });

@@ -179,9 +179,7 @@ api.interceptors.response.use(
     const originalRequest = error.config || {};
     const requestUrl: string = error.config?.url || '';
     const isAuthEndpoint =
-      requestUrl.includes('/api/auth/login') ||
-      requestUrl.includes('/api/auth/register') ||
-      requestUrl.includes('/api/auth/token') ||
+      requestUrl.includes('/api/auth/google') ||
       requestUrl.includes('/api/auth/refresh');
 
     if (response && response.status === 401 && !isAuthEndpoint && !originalRequest._retry) {
@@ -403,8 +401,6 @@ async function refreshAccessTokenSilently(): Promise<string | null> {
 
 // Auth Services
 export const authService = {
-  register: (data: any) => api.post('/api/auth/register', data),
-  login: (data: any) => api.post('/api/auth/login', data),
   googleLogin: (data: { id_token: string } & Record<string, unknown>) => api.post('/api/auth/google', data),
   acceptConsent: (data: Record<string, unknown>) => api.post('/api/users/me/consent', data),
   refresh: (refresh_token: string) => api.post('/api/auth/refresh', { refresh_token }),
