@@ -287,7 +287,7 @@ export function PrivatePills() {
         {tipsOn ? (
           <Link href={tipsWaiting > 0 ? '/profile/tips/inbox' : '/profile/tips'} className={pill} style={{ borderColor: tipsWaiting > 0 ? NAVY : LINE, background: CARD, color: INK }}>
             <span style={{ color: NAVY }}>₹</span>
-            {tipsWaiting > 0 ? `${tipsWaiting} to confirm` : `${tipsTotal.toLocaleString('en-IN')} in tips`}
+            {tipsWaiting > 0 ? `${tipsWaiting} to confirm` : tipsTotal > 0 ? `${tipsTotal.toLocaleString('en-IN')} in tips` : 'Tips on'}
           </Link>
         ) : (
           <Link href="/profile/tips" className={pill} style={{ borderColor: LINE, background: CARD, color: INK }}>
