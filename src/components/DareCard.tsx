@@ -135,7 +135,8 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   const involved = role !== 'viewer';
   const reward = involved && dare.reward_amount ? dare.reward_amount : null;
   const canNavigate = variant === 'feed';
-  const shareable = Boolean(dare.shared_publicly) || dare.audience === 'public';
+  // The public page opens only for a dare its doer shared, never a CirclePact dare (audit CP-02).
+  const shareable = Boolean(dare.shared_publicly) && !dare.is_official;
   const otherName = role === 'creator' ? firstName(recipient?.name ?? 'them') : firstName(creator.name);
 
   const open = () => canNavigate && router.push(`/dares/${dare.id}`);
