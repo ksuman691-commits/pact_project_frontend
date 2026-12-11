@@ -262,6 +262,18 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   // Kept exactly as typed; the length shows on its own chip.
   const title = ready ? typedTitle(cleanText) : ''
   const circle = circles.find((c) => Number(c.id) === circleId)
+  // A launch circle (open, run by CirclePact): pacts started there default to
+  // Everyone and still sit on the circle's wall, so they also reach suggestions
+  // and topic pages. The creator can still pick the circle only or followers.
+  const startCircle = initialCircleId != null ? circles.find((c) => Number(c.id) === initialCircleId) : undefined
+  const launchCircle = startCircle?.is_official && startCircle.visibility !== 'private' ? startCircle : null
+  const launchDefaulted = useRef(false)
+  useEffect(() => {
+    if (!launchCircle || launchDefaulted.current) return
+    launchDefaulted.current = true
+    setAudience((current) => (current === 'circle' ? 'public' : current))
+  }, [launchCircle])
+  const inLaunchCircle = audience === 'public' && launchCircle != null && circleId === Number(launchCircle.id)
   const circleIsPrivate = audience === 'circle' && circle?.visibility === 'private'
   // Selling access needs somewhere for the money to go.
   const needsUpi = locked && Boolean(tips.data) && !tips.data?.enabled
@@ -284,7 +296,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       title,
       description: why.trim(),
       category: parsed.category,
-      circle_id: audience === 'circle' ? circleId : null,
+      circle_id: audience === 'circle' ? circleId : inLaunchCircle ? Number(launchCircle.id) : null,
       // 'private' on the backend means the creator's followers.
       visibility: audience === 'circle' ? 'circle_only' : audience === 'followers' ? 'private' : 'public',
       media_locked: locked,
@@ -295,7 +307,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       verification_method: 'video',
       proof_submission_frequency: frequency === 'Every week' ? 'weekly' : 'daily',
       is_milestone: false,
-      sprint: sprint && audience === 'circle',
+      sprint: sprint && (audience === 'circle' || inLaunchCircle),
       topics: [...new Set([...(occasion ? [occasion.topic] : []), ...topics, ...(cleanTopic(topicDraft) ? [cleanTopic(topicDraft) as string] : [])])].slice(0, 3),
     }
     setPosting('Starting your pact…')
@@ -729,7 +741,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                     icon: <Users className="size-5" />,
                   },
                   { id: 'followers' as Audience, name: 'My followers', desc: followerCount > 0 ? `${followerCount.toLocaleString('en-IN')} ${followerCount === 1 ? 'follower sees' : 'followers see'} it in their feed.` : 'Your profile and people who follow you.', icon: <Heart className="size-5" /> },
-                  { id: 'public' as Audience, name: 'Everyone', desc: 'Shows in Discover. Anyone can find it.', icon: <Globe className="size-5" /> },
+                  { id: 'public' as Audience, name: 'Everyone', desc: launchCircle && circleId === Number(launchCircle.id) ? `Shows in ${launchCircle.name} and in Discover. Anyone can find it.` : 'Shows in Discover. Anyone can find it.', icon: <Globe className="size-5" /> },
                 ]
               ).map((option) => {
                 const on = audience === option.id
