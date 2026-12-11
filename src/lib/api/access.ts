@@ -61,6 +61,8 @@ export interface CircleJoinAsk {
   circle_id: number
   circle_name: string
   user: AccessRow['user']
+  /** Set when a member invited them into your private circle. */
+  invited_by?: AccessRow['user'] | null
   created_at: string
 }
 

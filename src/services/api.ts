@@ -459,8 +459,10 @@ export const circleService = {
     const response = await api.get('/api/circles', { params: tz ? { tz } : undefined });
     return normalizeListResponse(response, mapCircle);
   },
-  getById: async (id: number) => {
-    const response = await api.get(`/api/circles/${id}`);
+  // key: a private circle's invite key (?k= on its invite link). Without membership,
+  // an invite or a request, a private circle is "not found" without it.
+  getById: async (id: number, key?: string | null) => {
+    const response = await api.get(`/api/circles/${id}`, { params: key ? { k: key } : undefined });
     return { ...response, data: mapCircle(response.data) };
   },
   listPublic: async (skip = 0, limit = 20) => {
@@ -486,8 +488,8 @@ export const circleService = {
 };
 
 export const circleJoinRequestService = {
-  sendRequest: (circleId: number, message?: string) =>
-    api.post(`/api/circles/${circleId}/join-request`, { message }),
+  sendRequest: (circleId: number, message?: string, key?: string | null) =>
+    api.post(`/api/circles/${circleId}/join-request`, { message }, { params: key ? { k: key } : undefined }),
 
   listPending: (circleId: number) =>
     api.get(`/api/circles/${circleId}/join-requests`),
