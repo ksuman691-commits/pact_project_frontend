@@ -7,7 +7,7 @@ import { ChevronLeft, LogOut, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/auth';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { useUserJoinedPacts, useUserPacts } from '@/hooks/useFeedQueries';
+import { useProfilePacts } from '@/hooks/useFeedQueries';
 import { useMyDares } from '@/hooks/useDareQueries';
 import { useCircles } from '@/hooks/useCircles';
 import { useMyMomentsToday } from '@/hooks/useMyMomentsToday';
@@ -61,23 +61,17 @@ function ProfileContent() {
   }, [searchParams]);
 
   const userId = user?.id;
-  const { data: createdPactsData } = useUserPacts(userId || 0);
-  const { data: joinedPactsData } = useUserJoinedPacts(userId || 0);
+  const profilePactsQuery = useProfilePacts(userId || 0);
   const myDaresQuery = useMyDares({ enabled: isInitialized && !!user });
-  const createdPacts = useMemo(() => (createdPactsData?.pages || []).flatMap((page: any) => page.data || []) as any[], [createdPactsData]);
-  const joinedPacts = useMemo(() => (joinedPactsData?.pages || []).flatMap((page: any) => page.data || []) as any[], [joinedPactsData]);
   const myDares = (myDaresQuery.data?.pages || []).flatMap((page: any) => page.data || []) as any[];
   const followers = (useFollowers(userId || 0).data?.data || []) as any[];
   const following = (useFollowing(userId || 0).data?.data || []) as any[];
   const myCircles = (useCircles().data || []) as any[];
   const { myStories, postedToday } = useMyMomentsToday(myCircles, user?.id);
 
-  // Pacts you started and pacts you joined, once each, newest first.
-  const allPacts = useMemo(() => {
-    const byId = new Map<number, any>();
-    [...createdPacts, ...joinedPacts].forEach((p: any) => p?.id != null && !byId.has(Number(p.id)) && byId.set(Number(p.id), p));
-    return [...byId.values()].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
-  }, [createdPacts, joinedPacts]);
+  // Pacts you started and joined, the one you last posted in first, even someone
+  // else's (the backend orders them: app/services/profile_pacts.py).
+  const allPacts = useMemo(() => (profilePactsQuery.data?.data || []) as any[], [profilePactsQuery.data]);
   // Same rule as the feed and the Pacts tab: live means active and not past its last day.
   const todayKey = new Date().toLocaleDateString('en-CA');
   const isLive = (p: any) => p.status === 'active' && (!p.end_date || String(p.end_date).slice(0, 10) > todayKey);

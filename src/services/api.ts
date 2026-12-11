@@ -952,6 +952,11 @@ export const pactAdvancedService = {
     const response = await api.get(`/api/pacts/user/${userId}/joined`, { params: { skip, limit } });
     return normalizeListResponse(response, mapPact);
   },
+  /** Your profile: started and joined pacts, the one you last posted in first (backend orders it). */
+  getProfilePacts: async (userId: number) => {
+    const response = await api.get(`/api/pacts/user/${userId}/profile`);
+    return { ...response, data: ((response.data?.data || []) as any[]).map((raw) => ({ ...mapPact(raw), last_active_at: raw.last_active_at ?? null })) };
+  },
   getVotedPactsByUser: async (userId: number, skip?: number, limit?: number) => {
     const response = await api.get(`/api/pacts/user/${userId}/voted`, { params: { skip, limit } });
     return normalizeListResponse(response, mapPact);
