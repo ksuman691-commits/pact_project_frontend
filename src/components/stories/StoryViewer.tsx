@@ -10,6 +10,7 @@ import ReportMomentSheet from './ReportMomentSheet'
 import { reactToStory, replyToStory, STORY_REACTIONS } from '@/lib/api/stories'
 import { useAuthStore } from '@/store/auth'
 import { useDeleteMoment, useMarkStorySeen, useStoryViewers } from '@/hooks/useStories'
+import { useFollowState, useRequestFollow } from '@/hooks/useFollows'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { isPhotoStory, monogram, postedAgo, STORIES_COMING_SOON, type PactStory } from '@/lib/stories'
 import { RingFace } from './StoryRing'
@@ -73,6 +74,14 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   const story = stories[index]
   const photo = !!story && isPhotoStory(story)
   const isOwn = !!story && user?.id != null && story.user_id === user.id
+  // Follow next to their name, like Instagram: shown until you follow them.
+  const followUserId = open && story && !isOwn ? story.user_id : undefined
+  const followState = useFollowState(followUserId)
+  const requestFollow = useRequestFollow(followUserId)
+  const outgoing = (followState.data?.data as any)?.outgoing_status as string | null | undefined
+  const [followTapped, setFollowTapped] = useState<number | null>(null)
+  const showFollow = followUserId != null && followState.isFetched && outgoing !== 'accepted'
+  const followRequested = outgoing === 'pending' || followTapped === followUserId
   const viewersQuery = useStoryViewers(story?.id ?? null, open && isOwn)
   const viewers = viewersQuery.data?.viewers ?? []
   const replies = viewersQuery.data?.replies ?? []
@@ -278,13 +287,30 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       <div className="relative z-10 flex items-center justify-between gap-2 py-2 pl-3 pr-1" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.45)' }}>
         {/* Their photo and name are one link to their profile. */}
         {story && story.username && !isOwn ? (
-          <Link href={`/profile/${encodeURIComponent(story.username)}`} onClick={goTo(`/profile/${encodeURIComponent(story.username)}`)} className="flex min-w-0 items-center gap-2.5">
-            <RingFace name={story.name} imageUrl={story.avatar_url} size={32} />
-            <span className="min-w-0">
-              <span className="block truncate text-[14px] font-bold text-white">{story.name || 'Member'}</span>
-              {postedAgo(story.created_at) && <span className="block text-[12px] text-white/80">{postedAgo(story.created_at)}</span>}
-            </span>
-          </Link>
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href={`/profile/${encodeURIComponent(story.username)}`} onClick={goTo(`/profile/${encodeURIComponent(story.username)}`)} className="flex min-w-0 items-center gap-2.5">
+              <RingFace name={story.name} imageUrl={story.avatar_url} size={32} />
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] font-bold text-white">{story.name || 'Member'}</span>
+                {postedAgo(story.created_at) && <span className="block text-[12px] text-white/80">{postedAgo(story.created_at)}</span>}
+              </span>
+            </Link>
+            {showFollow && (
+              <button
+                type="button"
+                disabled={followRequested || requestFollow.isPending}
+                onClick={() => {
+                  if (followUserId == null) return
+                  setFollowTapped(followUserId)
+                  requestFollow.mutate(followUserId, { onError: () => setFollowTapped(null) })
+                }}
+                className="flex h-8 shrink-0 items-center rounded-lg border border-white/80 px-3 text-[13px] font-bold text-white transition active:scale-95 disabled:border-white/40 disabled:text-white/70"
+                style={{ textShadow: 'none' }}
+              >
+                {followRequested ? 'Requested' : 'Follow'}
+              </button>
+            )}
+          </div>
         ) : story ? (
           <div className="flex min-w-0 items-center gap-2.5">
             <RingFace name={story.name} imageUrl={story.avatar_url} size={32} />
@@ -380,6 +406,10 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           {sent === '✓' ? (
             <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>
               {sentToChat ? 'Sent to the pact chat' : `Reply sent. Only ${(story.name || 'they').split(' ')[0]} sees it.`}
+            </div>
+          ) : sent ? (
+            <div className="text-[12px]" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              {sent} sent to {(story.name || 'them').split(' ')[0]}.
             </div>
           ) : (
             story.pact_visibility === 'public' && (
