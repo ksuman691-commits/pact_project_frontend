@@ -112,14 +112,15 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
         <p className="mt-4 text-[12.5px] font-extrabold uppercase tracking-[0.06em] text-[var(--muted)]">People · {page.people}</p>
         <ul className="mt-2 flex flex-col">
           {(people.data || []).map((p) => (
-            <li key={p.id} className="flex min-h-[60px] items-center gap-3 border-b border-[var(--line)] last:border-b-0">
+            // The creator's buttons go on their own line under the name: side by side they
+            // squeezed the name to "Ak…" and sat on top of the @handle.
+            <li key={p.id} className="flex min-h-[60px] items-start gap-3 border-b border-[var(--line)] py-2.5 last:border-b-0">
               <Avatar name={p.name} avatarUrl={p.avatar_url} size={38} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-bold">{p.name}</span>
-                <span className="block text-[12px] font-semibold text-[var(--muted)]">{p.is_creator ? 'Creator' : p.removed ? 'Removed from this chat' : p.username ? `@${p.username}` : ''}</span>
-              </span>
+                <span className="block truncate text-[12px] font-semibold text-[var(--muted)]">{p.is_creator ? 'Creator' : p.removed ? 'Removed from this chat' : p.username ? `@${p.username}` : ''}</span>
               {page.is_creator && !p.is_creator && (
-                <span className="flex flex-wrap justify-end gap-1.5">
+                <span className="mt-2 flex flex-wrap gap-1.5">
                   {p.removed ? (
                     <button type="button" disabled={busy} onClick={() => void run(() => chatService.restorePerson(pactId, room, p.id), `${p.name.split(' ')[0]} is back in`)} className={`${small} border border-[var(--line)] bg-white`}>
                       Let back in
@@ -136,6 +137,7 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
                   )}
                 </span>
               )}
+              </span>
             </li>
           ))}
         </ul>

@@ -105,9 +105,10 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
                     )}
                   </span>
                 </span>
-              <span className="flex min-w-0 flex-1 items-baseline gap-1">
+              <span className="flex flex-1 items-baseline gap-1">
+                {/* The number is never squeezed: on a narrow phone the corner picture gives way instead (it ran over "31"). */}
                 <span
-                  className="text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums"
+                  className="shrink-0 text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums"
                   style={{ color: (stat.selected || stat.quiet) ? undefined : stat.valueColor ?? (dare ? 'var(--dare)' : '#FFFFFF') }}
                 >
                   {stat.value == null ? '–' : typeof stat.value === 'number' ? <CountUp value={stat.value} ready={ready} delay={0.08 * i} /> : stat.value}
@@ -119,9 +120,10 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
                 )}
               </span>
                 {/* Every tile has the same chevron, so they all read as tappable; a picture sits before it. */}
-                <span className="flex shrink-0 items-center gap-0.5">
-                  {stat.visual}
-                  <ChevronRight className="h-3.5 w-3.5 opacity-50" strokeWidth={2.4} aria-hidden="true" />
+                <span className="flex min-w-0 items-center gap-0.5">
+                  {/* Clipped from the left when space is short, so a sparkline keeps its newest end. */}
+                  {stat.visual && <span className="flex min-w-0 justify-end overflow-hidden pr-[3px]">{stat.visual}</span>}
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" strokeWidth={2.4} aria-hidden="true" />
                 </span>
               </span>
               <span className="mt-1.5 block truncate text-[12.5px] font-bold leading-tight" style={{ color: (stat.selected || stat.quiet) ? undefined : '#FFFFFF' }}>
