@@ -80,7 +80,10 @@ export default function BottomNav() {
     // the QR code / social shares) — it must not show the members-only app
     // shell nav, which would overlap its own "Join CirclePact" CTA and tempt
     // logged-out visitors into auth-gated routes that just bounce them to login.
-    pathname?.endsWith('/wall')
+    pathname?.endsWith('/wall') ||
+    // A chat screen owns the bottom edge: its message box sits there, and the
+    // floating tab bar was drawn on top of it, so nobody could type.
+    /^\/pacts\/[^/]+\/chat(\/|$)/.test(pathname || '')
 
   // Shares the Dares page's "my dares" query; off on signed-out and hidden
   // routes (asking while signed out 401s and loops through sign-in).

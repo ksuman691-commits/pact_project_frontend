@@ -172,7 +172,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
 
         {messages.length === 0 && (
           <p className="mt-10 text-center text-[14px] text-[var(--muted)]">
-            {data.closed ? 'Nobody wrote here.' : asking ? `Ask ${creatorFirst} something. One question a day.` : 'Say the first thing. Only the people in this pact see it.'}
+            {data.closed ? 'Nobody wrote here.' : asking ? `Ask ${creatorFirst} something. One question a day.` : 'Say the first thing.'}
           </p>
         )}
 
