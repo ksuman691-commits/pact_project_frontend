@@ -5,7 +5,8 @@ import { Lock, X } from 'lucide-react'
 import PriceChooser from '@/components/private/PriceChooser'
 import BodyPortal from '@/components/BodyPortal'
 import toast from 'react-hot-toast'
-import { useBackToClose } from '@/hooks/useBackToClose'
+import { useRouter } from 'next/navigation'
+import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import { useResolveWatcher, useSetPactPrivate, useUpdateWatchSettings, useWatchers } from '@/hooks/usePactAccess'
 import type { AccessRow } from '@/lib/api/access'
 
@@ -44,6 +45,9 @@ function TipLine({ row }: { row: AccessRow }) {
  */
 export default function WatchersSheet({ open, onClose, pactId, mediaLocked, watchPrice = null, inCircle = false }: { open: boolean; onClose: () => void; pactId: number; mediaLocked: boolean; watchPrice?: number | null; watchAutoApprove?: boolean; inCircle?: boolean }) {
   useBackToClose(open, onClose)
+  const router = useRouter()
+  // Tapping a watcher (or someone asking) opens their profile, so you can see who they are first.
+  const openProfile = (row: AccessRow) => closeThenNavigate(onClose, () => router.push(`/profile/${encodeURIComponent(row.user.username)}`))
   const watchers = useWatchers(pactId, open)
   const resolve = useResolveWatcher(pactId)
   const setPrivate = useSetPactPrivate(pactId)
@@ -193,10 +197,14 @@ export default function WatchersSheet({ open, onClose, pactId, mediaLocked, watc
                 {pending.map((row) => (
                   <div key={row.user.id} className="rounded-[18px] p-3" style={{ background: '#FFFFFF', border: `1px solid ${LINE}` }}>
                     <div className="flex items-start gap-3">
-                      <Face row={row} />
+                      <button type="button" onClick={() => openProfile(row)} aria-label={`Open ${row.user.full_name || row.user.username}'s profile`} className="shrink-0 rounded-full">
+                        <Face row={row} />
+                      </button>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[15px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</div>
-                        <div className="truncate text-[12.5px]" style={{ color: MUTED }}>@{row.user.username}</div>
+                        <button type="button" onClick={() => openProfile(row)} className="block max-w-full text-left">
+                          <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</span>
+                          <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>@{row.user.username}</span>
+                        </button>
                         {row.note && <div className="mt-1 text-[13px]" style={{ color: INK }}>“{row.note}”</div>}
                         <TipLine row={row} />
                       </div>
@@ -222,9 +230,11 @@ export default function WatchersSheet({ open, onClose, pactId, mediaLocked, watc
               <div className="mt-2 flex flex-col">
                 {approved.map((row) => (
                   <div key={row.user.id} className="flex min-h-14 items-center gap-3 py-1">
-                    <Face row={row} />
+                    <button type="button" onClick={() => openProfile(row)} aria-label={`Open ${row.user.full_name || row.user.username}'s profile`} className="shrink-0 rounded-full">
+                      <Face row={row} />
+                    </button>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[14.5px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</div>
+                      <button type="button" onClick={() => openProfile(row)} className="block max-w-full truncate text-left text-[14.5px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</button>
                       <TipLine row={row} />
                     </div>
                     <button type="button" onClick={() => void act(row, 'revoke')} disabled={resolve.isPending} className="h-9 rounded-full px-3 text-[13px] font-bold disabled:opacity-60" style={{ color: MUTED, border: `1px solid ${LINE}` }}>

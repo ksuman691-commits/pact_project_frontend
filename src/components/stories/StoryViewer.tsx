@@ -488,11 +488,23 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               <ul className="flex flex-col overflow-y-auto">
                 {viewers.map((v) => (
                   <li key={v.user_id} className="flex min-h-[56px] items-center gap-3 border-b border-[var(--hairline)] last:border-b-0">
-                    <RingFace name={v.name} imageUrl={v.avatar_url} size={40} />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[15px] font-semibold">{v.name || v.username || 'Member'}</div>
-                      {v.username && <div className="truncate text-[12.5px] text-[var(--muted)]">@{v.username}</div>}
-                    </div>
+                    {/* A viewer opens their profile, like every other list of people. */}
+                    {v.username ? (
+                      <Link href={`/profile/${encodeURIComponent(v.username)}`} onClick={goTo(`/profile/${encodeURIComponent(v.username)}`)} className="flex min-w-0 flex-1 items-center gap-3">
+                        <RingFace name={v.name} imageUrl={v.avatar_url} size={40} />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-[15px] font-semibold">{v.name || v.username}</div>
+                          <div className="truncate text-[12.5px] text-[var(--muted)]">@{v.username}</div>
+                        </div>
+                      </Link>
+                    ) : (
+                      <>
+                        <RingFace name={v.name} imageUrl={v.avatar_url} size={40} />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-[15px] font-semibold">{v.name || 'Member'}</div>
+                        </div>
+                      </>
+                    )}
                     {v.reaction && <span className="shrink-0 text-[20px]" aria-label={`Reacted ${v.reaction}`}>{v.reaction}</span>}
                     <span className="shrink-0 text-[12px] text-[var(--muted)]">{postedAgo(v.viewed_at) || ''}</span>
                   </li>

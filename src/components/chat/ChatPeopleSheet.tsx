@@ -1,11 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import Avatar from '@/components/Avatar'
 import ConfirmModal from '@/components/ConfirmModal'
 import { chatService, type ChatPage, type ChatPerson } from '@/services/api'
+import { closeThenNavigate } from '@/hooks/useBackToClose'
 import ChatSheet from './ChatSheet'
 
 const MODES: { value: 'creator' | 'questions' | 'everyone'; title: string; note: string }[] = [
@@ -17,6 +19,7 @@ const MODES: { value: 'creator' | 'questions' | 'everyone'; title: string; note:
 /** Who's in the room; mute; for the creator: remove from chat, remove from pact, room settings. */
 export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { open: boolean; page: ChatPage; onClose: () => void; onChanged: () => void }) {
   const queryClient = useQueryClient()
+  const router = useRouter()
   const pactId = page.pact.id
   const room = page.room
   const people = useQuery({ queryKey: ['pact-chat-people', pactId, room], queryFn: () => chatService.people(pactId, room), enabled: open })
@@ -115,9 +118,12 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
             // The creator's buttons go on their own line under the name: side by side they
             // squeezed the name to "Ak…" and sat on top of the @handle.
             <li key={p.id} className="flex min-h-[60px] items-start gap-3 border-b border-[var(--line)] py-2.5 last:border-b-0">
-              <Avatar name={p.name} avatarUrl={p.avatar_url} size={38} />
+              {/* Photo and name open their profile. */}
+              <button type="button" disabled={!p.username} onClick={() => p.username && closeThenNavigate(onClose, () => router.push(`/profile/${encodeURIComponent(p.username!)}`))} aria-label={`Open ${p.name}'s profile`} className="shrink-0 rounded-full">
+                <Avatar name={p.name} avatarUrl={p.avatar_url} size={38} />
+              </button>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-bold">{p.name}</span>
+                <button type="button" disabled={!p.username} onClick={() => p.username && closeThenNavigate(onClose, () => router.push(`/profile/${encodeURIComponent(p.username!)}`))} className="block max-w-full truncate text-left text-[15px] font-bold">{p.name}</button>
                 <span className="block truncate text-[12px] font-semibold text-[var(--muted)]">{p.is_creator ? 'Creator' : p.removed ? 'Removed from this chat' : p.username ? `@${p.username}` : ''}</span>
               {page.is_creator && !p.is_creator && (
                 <span className="mt-2 flex flex-wrap gap-1.5">

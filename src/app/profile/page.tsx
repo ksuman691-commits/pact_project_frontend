@@ -120,6 +120,7 @@ function ProfileContent() {
           onViewMoment={() => setViewingMoment(true)}
           onFollowersClick={() => setPeopleSheet('followers')}
           onFollowingClick={() => setPeopleSheet('following')}
+          onActiveClick={() => router.push('/pacts?filter=Active')}
           actions={
             <>
               <button type="button" onClick={() => router.push('/profile/edit')} className="h-[38px] flex-1 rounded-[12px] text-[14px] font-bold transition active:scale-[0.98]" style={profileButton.soft}>

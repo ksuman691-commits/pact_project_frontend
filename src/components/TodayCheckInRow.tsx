@@ -13,7 +13,7 @@ import { Check, ChevronRight, X } from 'lucide-react'
 import StreakChip from '@/components/StreakChip'
 import { STORIES_ENABLED } from '@/lib/stories'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
-import { useBackToClose } from '@/hooks/useBackToClose'
+import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import { useNow } from '@/hooks/useNow'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import type { MomentPerson } from '@/hooks/useMomentPeople'
@@ -253,9 +253,13 @@ export default function TodayCheckInRow({
   const showFirst = setup.steps.includes('first')
 
   const capture = (pact: TodayPact) => {
-    setListOpen(false)
-    if (STORIES_ENABLED) setCapturePact(pact)
-    else router.push(`/pacts/${pact.id}`)
+    if (STORIES_ENABLED) {
+      setListOpen(false)
+      setCapturePact(pact)
+    } else {
+      // Wait for the sheet's Back step, or it cancels the push.
+      closeThenNavigate(() => setListOpen(false), () => router.push(`/pacts/${pact.id}`))
+    }
   }
 
   const setupRail =

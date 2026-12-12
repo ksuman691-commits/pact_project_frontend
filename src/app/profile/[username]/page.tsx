@@ -204,6 +204,11 @@ export default function PublicProfilePage() {
           score={<CpScoreCard userId={profileUser.id} username={profileUser.username} />}
           onFollowersClick={() => setPeopleSheet('followers')}
           onFollowingClick={() => setPeopleSheet('following')}
+          onActiveClick={() => {
+            setTab('pacts')
+            // Bring the tabs up so their live pacts are on screen, not below the fold.
+            window.requestAnimationFrame(() => document.getElementById('profile-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+          }}
           actions={
             <>
               <button type="button" onClick={() => void handleFollow()} disabled={isBusy} className="h-11 flex-1 rounded-full text-[15px] font-extrabold transition active:scale-[0.98] disabled:opacity-60" style={followStyle}>
@@ -284,7 +289,8 @@ export default function PublicProfilePage() {
                     {sharedCircles[0].photo_url ? <Image src={sharedCircles[0].photo_url} alt="" fill sizes="22px" className="object-cover" /> : sharedCircles[0].icon_emoji || sharedCircles[0].name?.charAt(0)}
                   </span>
                   <span>
-                    You&apos;re both in <span className="font-bold" style={{ color: INK }}>{String(sharedCircles[0].name || '')}</span>
+                    You&apos;re both in{' '}
+                    <Link href={`/circles/${sharedCircles[0].id}`} className="font-bold underline-offset-2 active:underline" style={{ color: INK }}>{String(sharedCircles[0].name || '')}</Link>
                     {sharedCircles.length > 1 ? ` and ${sharedCircles.length - 1} more` : ''}
                   </span>
                 </div>
@@ -293,6 +299,7 @@ export default function PublicProfilePage() {
           }
         />
 
+        <div id="profile-tabs" className="scroll-mt-14" />
         <SectionTabs
           active={tab}
           onChange={(id) => setTab(id as Tab)}

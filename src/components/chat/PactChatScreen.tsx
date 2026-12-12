@@ -187,9 +187,16 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                 {newDay && <p className="my-2 self-center text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[var(--muted)]">{dayLabel(m, data)}</p>}
                 <div className={`flex items-end gap-2 ${m.is_mine ? 'justify-end' : ''}`}>
                   {!m.is_mine && (
-                    <span className={showName ? '' : 'invisible'}>
-                      <Avatar name={m.user.name} avatarUrl={m.user.avatar_url} size={28} />
-                    </span>
+                    showName && m.user.username ? (
+                      // Their photo opens their profile.
+                      <Link href={`/profile/${encodeURIComponent(m.user.username)}`} aria-label={`Open ${m.user.name}'s profile`} className="shrink-0 rounded-full">
+                        <Avatar name={m.user.name} avatarUrl={m.user.avatar_url} size={28} />
+                      </Link>
+                    ) : (
+                      <span className={showName ? '' : 'invisible'}>
+                        <Avatar name={m.user.name} avatarUrl={m.user.avatar_url} size={28} />
+                      </span>
+                    )
                   )}
                   <div className={`flex max-w-[78%] flex-col ${m.is_mine ? 'items-end' : 'items-start'}`}>
                     {showName && (
