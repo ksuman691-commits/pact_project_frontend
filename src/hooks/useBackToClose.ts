@@ -38,6 +38,34 @@ function schedulePop() {
 }
 
 /**
+ * Close an overlay and then go somewhere else (a profile, a pact).
+ *
+ * Closing removes the overlay's history step with a Back, and that Back lands
+ * a tick later. A navigation started in the same tap is cancelled by it, so a
+ * row in a sheet looked like it did nothing (followers / following lists).
+ * This waits for the Back to land, then navigates. With no overlay step on
+ * top it navigates straight away.
+ */
+export function closeThenNavigate(close: () => void, navigate: () => void) {
+  if (typeof window === 'undefined' || !window.history.state?.__overlay) {
+    close()
+    navigate()
+    return
+  }
+  let done = false
+  const finish = () => {
+    if (done) return
+    done = true
+    window.removeEventListener('popstate', finish)
+    navigate()
+  }
+  window.addEventListener('popstate', finish)
+  // If the Back never comes (the overlay didn't own the step), still go.
+  window.setTimeout(finish, 700)
+  close()
+}
+
+/**
  * Makes the phone's back button (and the browser back gesture) close a
  * full-screen overlay instead of leaving the page underneath it.
  *

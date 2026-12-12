@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
-import { useBackToClose } from '@/hooks/useBackToClose'
+import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import BodyPortal from '@/components/BodyPortal'
 
 interface Person {
@@ -37,10 +37,9 @@ export default function PeopleSheet({ open, title, people, emptyText, onClose }:
                 <button
                   key={person.id}
                   type="button"
-                  onClick={() => {
-                    onClose()
-                    router.push(`/profile/${encodeURIComponent(person.username)}`)
-                  }}
+                  // Closing and pushing in the same tick let the sheet's Back cancel the push,
+                  // so tapping a person did nothing.
+                  onClick={() => closeThenNavigate(onClose, () => router.push(`/profile/${encodeURIComponent(person.username)}`))}
                   className="flex min-h-14 items-center gap-3 rounded-[14px] px-1 text-left"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[14px] font-extrabold" style={{ background: '#17181D', color: '#FFFFFF' }}>

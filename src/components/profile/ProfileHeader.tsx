@@ -26,6 +26,8 @@ export interface ProfileHeaderProps {
   onViewMoment?: () => void
   onFollowersClick?: () => void
   onFollowingClick?: () => void
+  /** Tapping the Active count: your own Pacts page, or their Pacts tab. */
+  onActiveClick?: () => void
   isOwn?: boolean
   /** Buttons row: Follow / Tip / Add to circle, or Edit / Share. */
   actions?: ReactNode
@@ -59,6 +61,7 @@ export default function ProfileHeader({
   onViewMoment,
   onFollowersClick,
   onFollowingClick,
+  onActiveClick,
   isOwn = false,
   actions,
   footer,
@@ -102,7 +105,7 @@ export default function ProfileHeader({
           avatar
         )}
         <div className="grid min-w-0 flex-1" style={{ gridTemplateColumns: `repeat(${activeCount != null ? 3 : 2}, minmax(0, 1fr))` }}>
-          {activeCount != null && stat(activeCount, 'Active')}
+          {activeCount != null && stat(activeCount, 'Active', onActiveClick)}
           {stat(followers, followers === 1 ? 'Follower' : 'Followers', onFollowersClick)}
           {stat(following, 'Following', onFollowingClick)}
         </div>
