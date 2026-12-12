@@ -933,7 +933,9 @@ export default function FeedPactCard({
     ? (finishedPact ? 1 : totalDays ? Math.min(1, finishDone / Math.max(1, finishNeeded)) : 0)
     : totalDays ? Math.min(1, Math.max(0.02, dayNo / totalDays)) : 0;
   const mediaCaption = (
-    <div className="pointer-events-none absolute bottom-4 left-4 right-[76px]" style={{ color: '#fff' }}>
+    // In the flow of the tile, under the header, so a long title makes the tile taller
+    // instead of pushing the time pill up into the "You · Public" header.
+    <div className="pointer-events-none relative mt-auto pb-4 pl-4 pr-[76px] pt-3" style={{ color: '#fff' }}>
       {(todayWatch || pactEnded || privateTag || watch || (showMomentum && !pactEnded)) && (
         <div className="cp-rise-1 flex flex-wrap items-center gap-1.5">
           {pactEnded && (
@@ -1375,14 +1377,16 @@ export default function FeedPactCard({
                 {kebab(false)}
               </div>
             ) : (
-              // No moments yet: the same dark tile as every card, half height so a
-              // list of new pacts isn't a wall of empty frames.
+              // No moments yet: the same dark tile as every card, about half height so a
+              // list of new pacts isn't a wall of empty frames. Header and caption stack
+              // in the flow (not pinned to the edges), so a two-line title grows the tile
+              // rather than sliding the time pill under the header.
               <div
-                className="relative aspect-[2/1] w-full overflow-hidden"
+                className="relative flex min-h-[200px] w-full flex-col overflow-hidden"
                 onClick={handleMediaTap}
                 style={{ ...transformStyle, background: 'radial-gradient(120% 90% at 25% 15%, #2E4DB3 0%, #1F3A93 55%, #142766 100%)' }}
               >
-                <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2.5 pl-3.5 pr-0.5 pt-2">
+                <div className="pointer-events-none flex items-center gap-2.5 pl-3.5 pr-0.5 pt-2">
                   {identity(true)}
                   {kebab(true)}
                 </div>
