@@ -2,16 +2,16 @@
 // src/components/legal/LegalText.tsx (## headings, - bullets, **bold**, [links](/path)).
 // Items in [square brackets] must be filled in before this goes live.
 
-export const TERMS_UPDATED = '22 November 2026';
+export const TERMS_UPDATED = '12 December 2026';
 // Sent with consent; must match TERMS_VERSION in the backend's app/core/legal.py.
-export const TERMS_VERSION = '2026-11-22';
+export const TERMS_VERSION = '2026-12-12';
 
 export const TERMS = `
 These terms are the agreement between you and [Company legal name] ("CirclePact", "we", "us") for using the CirclePact app and website. By creating an account or using CirclePact you agree to them. If you don't agree, please don't use CirclePact.
 
 **Please read them carefully.** Among other things, they give us a licence to use what you post (section 4), limit our responsibility (sections 15 to 18), and require most disputes to go to arbitration on an individual basis (section 20). None of this takes away your rights over your personal data under India's Digital Personal Data Protection Act, 2023, which our [Privacy Policy](/privacy) explains.
 
-The short version: be 18 or older, post only real moments that are yours, be decent to people, and remember that **real money is involved** in tips, paid pacts and dare rewards, and that taxes apply to it (section 8).
+The short version: be 18 or older, post only real moments that are yours, be decent to people, **post nothing sexual anywhere on CirclePact, including private circles and paid pacts** (section 6), and remember that **real money is involved** in tips, paid pacts and dare rewards, and that taxes apply to it (section 8).
 
 **Money is involved on CirclePact.** People can tip each other, pay to watch a creator's paid pact, and offer a reward for completing a dare. These are real payments in Indian rupees. **GST and other taxes apply to them as Indian law requires** (section 8). CirclePact pays the taxes it owes and follows India's tax laws on every payment it is part of. CirclePact is **not** betting, gambling or a money game: nobody ever pays or puts up money to take part in a pact or a dare, and nobody can win money from someone else's loss.
 
@@ -40,7 +40,7 @@ The short version: be 18 or older, post only real moments that are yours, be dec
 - This licence is about your content as creative work. How we handle the personal data in it is governed by the [Privacy Policy](/privacy) and India's Digital Personal Data Protection Act, 2023, and nothing in this licence reduces your rights under that law.
 - The licence ends when you or we delete the content, except: copies in backups (removed within 90 days), security records the law requires us to keep (see the [Privacy Policy](/privacy)), models already trained with your permission, content in a paid pact that buyers are still watching (see section 13), and anything other people have already saved or shared.
 - Only post content you have the right to post, and you're responsible for it. If others appear in your photo or video, make sure they're fine with it, and take it down if they ask. You confirm that our use of your content as these terms allow won't break anyone's rights.
-- We don't check content before it's posted and we don't endorse it, but we may review, move or remove anything at any time.
+- **Every photo and video is checked by an automated safety check before anyone else can see it** (section 6). We don't endorse what people post, and we may review, move or remove anything at any time.
 - Keep your own copies of anything that matters to you. We're not responsible for content that is lost or deleted.
 
 ## 5. Proof must be honest
@@ -71,6 +71,22 @@ You also must not:
 - use bots or automated tools on CirclePact, or copy, reverse-engineer or try to get our source code, unless the law allows it;
 - get around locks, limits or security features, test our systems for weaknesses without our written permission, or interfere with how CirclePact works.
 
+**No sexual content, anywhere on CirclePact**
+CirclePact is for showing up for your goals. It is not a place for sexual content, and **we do not allow, promote or encourage it in any form.**
+- **The rule is the same everywhere:** public pacts, followers-only and circle pacts, private circles, paid pacts, moments, stories, cheers, chats, comments, dares, profile and circle photos. Making something private, or charging for it, does not make it allowed.
+- **Not allowed:** nudity; sexual acts, or anything posed or edited to look sexual; sexualised photos or videos of anyone; sexual messages, comments or captions; links to, or offers of, sexual content or services anywhere else; and any pact, dare, paid pact, tip or request that is for sexual content or a cover for it.
+- **Paid pacts and tips are for following someone's real effort.** Using them to sell, buy or ask for sexual or intimate content is not allowed, and every account involved will be closed.
+- **What's fine:** fitness and progress photos in ordinary gym wear or swimwear, as long as they aren't sexualised. If you're not sure, don't post it.
+- **How we enforce it:** every photo and video is checked by an automated safety check before anyone else can see it, and one that fails is never posted. Our check is stricter than most: if it isn't sure, it says no. If several of your uploads are refused within a week, you won't be able to post photos or videos for 24 hours. People can report anything in the app, and our team reviews reports.
+- **What happens if you break this rule:** we remove the content and may suspend or permanently close your account, with or without warning. Serious or repeated cases are closed permanently.
+- **If our check gets it wrong,** ask us to look again through the grievance process in section 9.
+
+**Children: zero tolerance**
+- Anything that sexualises a child (anyone under 18), real, drawn or AI-made, is never allowed.
+- If our safety check flags an upload this way, it is blocked, **the account is suspended straight away** while a person on our team reviews it, and nothing is shown to anyone.
+- If it is confirmed, **we close the account permanently and report it to Indian law enforcement** (including through the National Cyber Crime Reporting Portal) and to other authorities as the law requires. We keep the records the investigation needs, for as long as the law requires.
+- If you see anything like this, report it in the app straight away, or at cybercrime.gov.in.
+
 ## 7. Dares, and what CirclePact does not promote
 - Dares are challenges people set each other. Nobody ever has to accept or do a dare, and you can say no without giving a reason.
 - Don't dare anyone to do anything risky to their health or safety, illegal, or humiliating.
@@ -97,13 +113,16 @@ You also must not:
 ## 9. Reporting and grievances
 - You can report content or a person from inside the app, or write to our Grievance Officer.
 - **Grievance Officer:** [Grievance Officer name], [Grievance Officer email], [Grievance Officer address]. They also handle questions and complaints about your personal data.
-- We'll acknowledge your complaint within 24 hours and resolve it within 15 days. If you ask us to remove content that exposes someone's private or intimate images, impersonates someone, or is otherwise listed in section 6, we'll act on it within 72 hours.
+- We'll acknowledge your complaint within 24 hours and resolve it within 15 days.
+- **If a photo or video shows you, or someone you act for, nude, partly nude, in a sexual act, or in a morphed or AI-made image of that kind, we'll remove it or block access to it within 24 hours** of your complaint. You don't have to prove anything to ask.
+- For other content listed in section 6, we'll act on a request to remove it within 72 hours.
 - If you're not happy with the Grievance Officer's decision about content, you may appeal to the Grievance Appellate Committee set up by the Government of India within 30 days.
 - If your complaint is about your personal data and you're not happy with our answer, you can complain to the Data Protection Board of India.
 
 ## 10. When we remove content or accounts
 - We may remove content, limit features, or suspend or close an account at our discretion, with or without notice, if we believe it breaks these terms or the law, puts people or CirclePact at risk, or exposes us to legal claims. We may also have to do so when the law or a court requires it.
 - Where we can, we'll tell you what we did and why, and you can ask us to look again through the grievance process in section 9.
+- Sexual content involving a child, and paid sexual content, lead to permanent closure. We may also tell the authorities.
 - To the extent the law allows, we're not liable to you for removing content or suspending or closing an account.
 - You can stop using CirclePact at any time.
 

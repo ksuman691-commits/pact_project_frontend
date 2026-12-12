@@ -3,9 +3,9 @@
 // Rendered by src/components/legal/LegalText.tsx.
 // Items in [square brackets] must be filled in before this goes live.
 
-export const PRIVACY_UPDATED = '22 November 2026';
+export const PRIVACY_UPDATED = '12 December 2026';
 // Sent with consent; must match PRIVACY_VERSION in the backend's app/core/legal.py.
-export const PRIVACY_VERSION = '2026-11-22';
+export const PRIVACY_VERSION = '2026-12-12';
 
 export const PRIVACY = `
 This Privacy Policy is our notice to you under India's Digital Personal Data Protection Act, 2023 (the "DPDP Act") and the Digital Personal Data Protection Rules, 2025. It explains what personal data CirclePact collects, why, who we share it with, how long we keep it, and how you can use your rights. [Company legal name] ("CirclePact", "we", "us") decides how and why your personal data is used, so under the DPDP Act we are the **Data Fiduciary** and we're responsible for it, including when companies we hire handle it for us.
@@ -49,6 +49,7 @@ We also use some data without asking, where the DPDP Act allows it (section 7 of
 - **Stories, comments, likes, cheers, nudges and dares:** to show them to the people they're for and notify them.
 - **Circles you make or join, and who you follow:** to run circles and your feed.
 - **Reports you make, and the IP address a report came from:** to review reports and stop abuse of reporting.
+- **Uploads our safety check refused:** a fingerprint of the file (a hash), where and when you tried to post it, and why it was refused, but **not the photo or video itself**. We use it to pause uploads after repeated refusals, to review possible child-safety cases, and to report them to the police where the law requires (sections 3 and 9).
 
 **Tips, paid pacts and dare rewards (optional; money is involved)**
 - **Your UPI ID and payee name:** shown only to people who choose to tip you, buy access to your paid pact or pay you a dare reward, so they can pay you.
@@ -72,7 +73,7 @@ We also use some data without asking, where the DPDP Act allows it (section 7 of
 
 ## 3. How we use your data
 - **To run CirclePact:** your account, pacts, moments, circles, streaks, leaderboards, CP Score, comments and notifications.
-- **To keep people safe:** automatically checking every photo moment for unsafe content, reviewing reports, and stopping fake accounts, fake proof, spam and fraud.
+- **To keep people safe:** automatically checking **every photo and video** (moments, stories, cheers, dare proof, profile and circle photos and Wrapped cards) for sexual, violent or other unsafe content before anyone else can see it, in public, private and paid pacts alike; pausing uploads for 24 hours after repeated refusals; suspending an account at once if an upload looks like sexual content involving a child, until a person reviews it; reviewing reports; and stopping fake accounts, fake proof, spam and fraud. If you think one of these automatic decisions is wrong, ask us to look again (section 15).
 - **To check your age.**
 - **To keep CirclePact secure and working:** detecting and investigating security incidents, fixing problems and understanding how features are used.
 - **To contact you** about your account, security and changes to these terms.
@@ -87,7 +88,7 @@ If you switch on **Use my posts to improve AI** in **Edit profile → Privacy ch
 - We, and companies working for us, may use your pacts, moments (photos and videos), stories, comments and activity to train, test and improve AI and machine-learning models, for example models that check whether a moment is real or unsafe, recommend pacts and people, or power new features.
 - You can switch it off at any time. We'll stop using your content for training within a reasonable time and remove it from our training data. We can't undo training on models already built.
 
-The safety check on every photo moment (section 3) is separate. It's part of running CirclePact and happens whatever you choose here.
+The safety check on every photo and video (section 3) is separate. It's part of running CirclePact and happens whatever you choose here.
 
 ## 5. Advertising (optional, off unless you switch it on)
 If you switch on **Share my data with advertising partners** in **Edit profile → Privacy choices**:
@@ -110,7 +111,7 @@ You can switch it off at any time. We'll stop sharing from then on and ask partn
 - **Render:** runs our servers and database.
 - **Vercel:** hosts our website.
 - **Amazon Web Services:** stores your photos and videos (in Mumbai, India) and delivers them.
-- **OpenAI:** checks photo moments for unsafe content.
+- **OpenAI:** checks photos, and still frames taken from videos, for unsafe content.
 - **Resend:** sends our emails.
 - **Google, Apple and Mozilla:** deliver notifications to your device.
 - **Google:** if you choose Sign in with Google.
@@ -122,7 +123,7 @@ We'll keep this list up to date and tell you about new kinds of companies before
 - **Our professional advisers** (lawyers, chartered accountants, auditors, including for GST and tax filings), under a duty of confidentiality.
 - **Tax authorities** (such as the GST and Income Tax departments): payment and tax records, when tax law requires it.
 - **Payment providers and app stores,** if we start taking payments through them: what they need to process your payment.
-- **Government, courts and law enforcement,** when the law requires it or to protect someone's safety.
+- **Government, courts and law enforcement,** when the law requires it or to protect someone's safety. We report confirmed sexual content involving a child to Indian law enforcement.
 - **A buyer or new owner,** if CirclePact is merged or sold. We'll tell you before your data moves, and you can delete your account first.
 
 We may share data that has been combined or stripped of identifiers so it no longer identifies anyone.
@@ -136,6 +137,7 @@ Your photos and videos are stored in India. Some companies in section 7, includi
 - **If you delete your account,** it's hidden straight away and fully deleted after 30 days, unless you sign in to cancel. Paid pacts that buyers are still watching stay until they end, without your name. Tip and payment records are kept without your name.
 - **If you don't use CirclePact for 3 years,** we'll treat your account as no longer needed and delete it. We'll email you at least 48 hours before, so you can sign in to keep it.
 - **Security records:** the DPDP Rules require us to keep technical logs and the records of processing linked to them for **one year** from when the processing happened, to detect and investigate security incidents and respond to lawful requests. This can include some details of a deleted account. We use these only for those purposes and delete them after one year, unless another law needs us to keep them longer.
+- **Records of refused uploads** (no photo or video, see section 2) are kept for **one year**. Records of possible child-safety cases are kept as long as the law and any investigation require. In that case only, if the upload was a video already in storage, it is kept locked away, never shown to anyone, so it can be reported.
 - **Consent and grievance records** are kept as long as we need them to show we followed the law.
 - **Payment and tax records** (tips, paid pacts, dare rewards, invoices and tax details) are kept for as long as GST, income tax and accounting laws require, even after you delete your account. After your account is deleted they no longer show your name in the app.
 - When we no longer need data, we delete it, and we tell the companies in section 7 to delete it too.
