@@ -21,7 +21,7 @@ The short version: be 18 or older, post only real moments that are yours, be dec
 - You can't use CirclePact if we've removed your account before for breaking these terms, or if the law doesn't allow you to.
 
 ## 2. Your account
-- Keep your password safe and don't share your account. You're responsible for everything that happens on your account.
+- You sign in with your Google account. Keep that Google account safe, and don't share your CirclePact account. You're responsible for everything that happens on your account.
 - Tell us straight away at [support email] if you think someone else has got into it.
 - Your username must not pretend to be someone else or a brand you don't represent. We may change or take back a username that does.
 
@@ -154,7 +154,7 @@ CirclePact isn't medical, fitness, mental-health, nutrition or financial advice.
 
 ## 16. Security of your information
 - We take reasonable security safeguards to protect your personal data, and we require the companies that handle it for us to do the same. We're responsible for your personal data when they handle it for us.
-- No system is completely secure. Keep your password private and your devices secure. To the extent the law allows, we're not responsible for loss or harm caused by your own device or network, or by you sharing your password.
+- No system is completely secure. Keep your Google account and your devices secure. To the extent the law allows, we're not responsible for loss or harm caused by your own device or network, or by you letting someone else into your account.
 - If a breach affects your personal data, we'll tell you without delay and report it to the Data Protection Board of India, as the [Privacy Policy](/privacy) explains.
 - Nothing in these terms limits our duties under the Digital Personal Data Protection Act, 2023.
 

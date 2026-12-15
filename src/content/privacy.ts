@@ -35,10 +35,10 @@ We also use some data without asking, where the DPDP Act allows it (section 7 of
 ## 2. The data we collect, item by item, and why
 **Account (needed)**
 - **Name and username:** to identify you to the people you share with.
-- **Email address:** to sign you in, reset your password, and send account and security messages, including breach notices.
-- **Password:** to sign you in. Stored only in scrambled (hashed) form; we can't read it.
+- **Email address:** to match your account to your Google sign-in, and to send account and security messages, including breach notices.
 - **Date of birth:** to check you're 18 or older. Never shown to anyone. We also work out an age range from it.
-- **If you sign in with Google:** your Google account ID, name, email and profile photo, to sign you in.
+- **From Google, when you sign in:** your Google account ID, name, email and profile photo, to sign you in. You sign in to CirclePact only with Google, and we don't ask you for a password.
+- **Accounts made with a password before we moved to Google sign-in:** the old password is kept only in scrambled (hashed) form, can't be used to sign in, and is deleted the first time you continue with Google.
 
 **Profile (you choose what to add)**
 - **Profile photo and bio:** shown on your profile.
@@ -94,7 +94,7 @@ The safety check on every photo and video (section 3) is separate. It's part of 
 If you switch on **Share my data with advertising partners** in **Edit profile → Privacy choices**:
 - We may share, and may sell, information about you to advertising partners (advertisers, ad networks and data partners) so they can show you more relevant ads on CirclePact and elsewhere and measure how ads perform.
 - **What we may share:** your age range, interests we've worked out, your time zone and general activity (such as which kinds of pacts you do and how often), and a scrambled (hashed) version of your email so partners can recognise you.
-- **What we never share with advertisers:** your password, exact date of birth, UPI ID, or your photos, videos and private moments.
+- **What we never share with advertisers:** your sign-in details, exact date of birth, UPI ID, or your photos, videos and private moments.
 - Advertising partners decide for themselves how they use this data, under their own privacy policies.
 
 You can switch it off at any time. We'll stop sharing from then on and ask partners we've shared with to stop using and delete it. We can't take back data already shared.
@@ -114,7 +114,7 @@ You can switch it off at any time. We'll stop sharing from then on and ask partn
 - **OpenAI:** checks photos, and still frames taken from videos, for unsafe content.
 - **Resend:** sends our emails.
 - **Google, Apple and Mozilla:** deliver notifications to your device.
-- **Google:** if you choose Sign in with Google.
+- **Google:** signs you in (Sign in with Google is the only way to sign in).
 
 We'll keep this list up to date and tell you about new kinds of companies before they start handling your data.
 
@@ -144,13 +144,13 @@ Your photos and videos are stored in India. Some companies in section 7, includi
 
 ## 10. Keeping your data safe
 We use reasonable security safeguards, including:
-- encrypted connections (HTTPS), and passwords and reset links stored only in hashed form;
+- encrypted connections (HTTPS), and sign-in through Google, so there's no CirclePact password to guess or steal;
 - photos and videos in private storage, shown only through links that expire;
 - access to personal data limited to people who need it, with access logs that we review;
 - backups so CirclePact can recover if data is lost;
 - contracts that require the companies in section 7 to protect your data.
 
-No system is completely secure. You can help by keeping your password private and your devices secure.
+No system is completely secure. You can help by keeping your Google account and your devices secure.
 
 **If there's a data breach** affecting your data, we'll tell you without delay in the app or by email. We'll explain what happened and when, what it might mean for you, what we're doing about it, what you can do to protect yourself, and who to contact. We'll also report it to the Data Protection Board of India as the law requires.
 
@@ -188,7 +188,7 @@ The Board can fine anyone who breaks these duties.
 ## 14. Cookies and storage on your device
 - We don't use advertising cookies, tracking pixels, analytics tools or session recording.
 - We keep your sign-in tokens and a few settings (for example, prompts you've dismissed) in your browser's storage. CirclePact can't work without them.
-- If you use **Sign in with Google,** Google's sign-in button loads on that page and Google may set its own cookies, under Google's privacy policy. Profile photos of people who signed up with Google load from Google's servers.
+- When you **sign in with Google,** Google's sign-in button loads on the sign-in page and Google may set its own cookies, under Google's privacy policy. Profile photos of people who signed up with Google load from Google's servers.
 - Our fonts are served by us, not by Google or other font services.
 - If we ever add optional cookies or analytics, we'll ask you first.
 

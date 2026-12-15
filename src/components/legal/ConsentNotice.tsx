@@ -30,7 +30,7 @@ export default function ConsentNotice({
 
       <p className="mb-1.5 mt-3 font-semibold text-[var(--ink)]">What we need, and why</p>
       <ul className="m-0 list-disc space-y-1 pl-4">
-        <li><b>Name, username, email, password and date of birth</b>: your account, signing in, and checking you&apos;re 18 or older.</li>
+        <li><b>Name, username, email and date of birth</b>: your account, signing in, and checking you&apos;re 18 or older.</li>
         <li><b>Pacts, photos, videos, comments and circles</b>: shown to the people you choose, and used for streaks and your CP Score. Photos are checked for unsafe content.</li>
         <li><b>Sign-in records, device and IP address</b>: to keep CirclePact secure. Kept for one year.</li>
         <li><b>UPI ID, only if you turn on tips</b>: so people can pay you.</li>
