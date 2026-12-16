@@ -8,6 +8,7 @@ import Avatar from '@/components/Avatar';
 import LogoMark from '@/components/LogoMark';
 import { useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import { copyText } from '@/lib/circleInvite';
+import { closeThenNavigate } from '@/hooks/useBackToClose';
 
 /** The dare is out: a full yellow screen, the dare as a ticket, and ways to tell them. */
 export default function SuccessStep({ onDone }: { onDone: () => void }) {
@@ -42,10 +43,8 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
   const copy = async () => {
     if (await copyText(`${message} ${origin}`)) toast.success('Copied. Paste it in your chat.');
   };
-  const seeSent = () => {
-    onDone();
-    router.push(`/dares?tab=sent${createdDare?.id ? `&created=${createdDare.id}` : ''}`);
-  };
+  // Closing the overlay removes its Back step a tick later, which would cancel a push made now.
+  const seeSent = () => closeThenNavigate(onDone, () => router.push(`/dares?tab=sent${createdDare?.id ? `&created=${createdDare.id}` : ''}`));
 
   return (
     <div className="pact-spring-pop fixed inset-0 z-10 flex flex-col overflow-y-auto bg-[var(--dare)] px-5 pb-8 pt-4 text-[var(--ink)]">
