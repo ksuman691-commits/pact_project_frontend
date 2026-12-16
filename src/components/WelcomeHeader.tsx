@@ -5,7 +5,7 @@ import { useState } from 'react'
 import LogoMark from '@/components/LogoMark'
 import CircleMark from '@/components/brand/CircleMark'
 import UserAvatarLink from '@/components/UserAvatarLink'
-import MemberSearchModal from '@/components/MemberSearchModal'
+import GlobalSearchSheet from '@/components/search/GlobalSearchSheet'
 
 interface WelcomeHeaderProps {
   userName?: string
@@ -86,7 +86,7 @@ export default function WelcomeHeader({
               onSearch?.()
             }}
             className={iconButton}
-            aria-label="Search"
+            aria-label="Search people, pacts and circles"
             data-testid="search-button"
           >
             <Search className="size-[22px]" strokeWidth={2} aria-hidden="true" />
@@ -107,7 +107,7 @@ export default function WelcomeHeader({
           <UserAvatarLink name={userName} avatarUrl={avatarUrl} href="/profile" size={38} className="ml-0.5 flex-shrink-0" streak={streak} atRisk={atRisk} />
         </div>
       </header>
-      <MemberSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <GlobalSearchSheet isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   )
 }
