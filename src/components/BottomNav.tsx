@@ -14,41 +14,46 @@ import { STORIES_ENABLED } from '@/lib/stories'
 // already cover "browse things you haven't joined yet" and a separate
 // bottom-nav entry for essentially the same purpose was redundant.
 /*
- * Each tab has its own solid, bright icon in its own colour (Home navy, Circles red,
- * Pacts blue, Dares yellow) instead of an outline with colour poured in, and it
- * springs up when its tab opens.
+ * Crisp outline icons, one shape each, drawn on a 24 px grid and shown at exactly
+ * 24 px (at 26 px every edge fell between screen pixels and looked soft). The
+ * open tab draws the same shape in its own colour with a light fill (Home navy,
+ * Circles red, Pacts blue, Dares yellow with an ink edge), so there are no
+ * overlapping fills to leave jagged seams.
  */
-function HomeIcon() {
+const ICON = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, shapeRendering: 'geometricPrecision' }
+const OFF = '#3D3F46'
+
+function HomeIcon({ on }: { on: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-[26px] w-[26px]" aria-hidden="true">
-      <path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.8 1.8 0 0 1-1.8 1.8H15v-5.6h-6v5.6H5.3A1.8 1.8 0 0 1 3.5 19z" fill="#1F3A93" />
-      <path d="M9 20.8v-5.6h6v5.6z" fill="#7FA0FF" />
+    <svg {...ICON} stroke={on ? '#1F3A93' : OFF}>
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill={on ? 'rgba(31,58,147,0.16)' : 'none'} />
     </svg>
   )
 }
-function CirclesIcon() {
+function CirclesIcon({ on }: { on: boolean }) {
+  const fill = on ? 'rgba(229,54,59,0.14)' : 'none'
   return (
-    <svg viewBox="0 0 24 24" className="h-[26px] w-[26px]" aria-hidden="true">
-      <circle cx="9" cy="12" r="6.5" fill="#E5363B" />
-      <circle cx="15" cy="12" r="6.5" fill="#FF7A6B" fillOpacity="0.9" />
-      <path d="M12 6.7a6.5 6.5 0 0 1 0 10.6 6.5 6.5 0 0 1 0-10.6z" fill="#B81F2A" />
+    <svg {...ICON} stroke={on ? '#E5363B' : OFF}>
+      <circle cx="9" cy="12" r="6" fill={fill} />
+      <circle cx="15" cy="12" r="6" fill={fill} />
     </svg>
   )
 }
-function PactsIcon() {
+function PactsIcon({ on }: { on: boolean }) {
+  const fill = on ? 'rgba(47,107,255,0.16)' : 'none'
   return (
-    <svg viewBox="0 0 24 24" className="h-[26px] w-[26px]" aria-hidden="true">
-      <circle cx="9" cy="8" r="3.6" fill="#2F6BFF" />
-      <path d="M2.5 19.5c0-3.6 2.9-6.3 6.5-6.3s6.5 2.7 6.5 6.3z" fill="#2F6BFF" />
-      <circle cx="16.5" cy="8.6" r="3" fill="#7FA8FF" />
-      <path d="M14.8 13.6c.6-.2 1.1-.3 1.7-.3 3 0 5.3 2.3 5.3 5.4v.8h-4.6c0-2.3-.9-4.4-2.4-5.9z" fill="#7FA8FF" />
+    <svg {...ICON} stroke={on ? '#2F6BFF' : OFF}>
+      <circle cx="9" cy="8" r="3.5" fill={fill} />
+      <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill={fill} />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M16.5 14c2.6.2 4.5 2.2 4.5 5" />
     </svg>
   )
 }
-function DaresIcon({ flicker }: { flicker: boolean }) {
+function DaresIcon({ on, flicker }: { on: boolean; flicker: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className={`h-[26px] w-[26px] ${flicker ? 'cp-zap' : ''}`} aria-hidden="true">
-      <path d="M13.8 2.5 4.6 13.4h6.1l-1.4 8.1 9.3-11.1h-6.2z" fill="#FFC814" stroke="#17181D" strokeWidth={1.4} strokeLinejoin="round" />
+    <svg {...ICON} stroke={on ? '#17181D' : OFF} className={flicker ? 'cp-zap' : undefined}>
+      <path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z" fill={on ? '#FFD23F' : 'none'} />
     </svg>
   )
 }
@@ -123,7 +128,7 @@ export default function BottomNav() {
             <span className="relative flex items-center justify-center">
               {/* Remounted when the tab opens, so the pop plays each time. */}
               <span key={active ? 'on' : 'off'} className={active ? 'cp-tab-pop flex' : 'flex'}>
-                {item.href === '/feed' ? <HomeIcon /> : item.href === '/circles' ? <CirclesIcon /> : item.href === '/pacts' ? <PactsIcon /> : <DaresIcon flicker={isDares && pendingForYouCount > 0} />}
+                {item.href === '/feed' ? <HomeIcon on={active} /> : item.href === '/circles' ? <CirclesIcon on={active} /> : item.href === '/pacts' ? <PactsIcon on={active} /> : <DaresIcon on={active} flicker={isDares && pendingForYouCount > 0} />}
               </span>
               {isDares && pendingForYouCount > 0 && (
                 <span
