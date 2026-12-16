@@ -11,6 +11,7 @@ import YourCirclesRail from '@/components/YourCirclesRail'
 import { useMomentPeople } from '@/hooks/useMomentPeople'
 import { STORIES_ENABLED } from '@/lib/stories'
 import CreatePactFlowModal from '@/components/create-pact-flow/CreatePactFlowModal'
+import CreateDareModal from '@/components/CreateDareModal'
 import PactFeed from '@/components/PactFeed'
 import SuggestedPacts from '@/components/home/SuggestedPacts'
 import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
@@ -39,6 +40,7 @@ export default function FeedPageClient() {
   const { featuredDare } = useFeaturedDare()
   const pendingDares = usePendingDareCount()
   const [pactModalOpen, setPactModalOpen] = useState(false)
+  const [dareModalOpen, setDareModalOpen] = useState(false)
   const [, setFeedBusy] = useState(false)
   const firstLoadRef = useRef(true)
   // PullToRefresh needs to wrap the *whole* scrollable page (header + nav +
@@ -126,9 +128,11 @@ export default function FeedPageClient() {
           onNotificationsClick={handleNotificationsClick}
           streak={currentStreak}
           atRisk={isAtRisk}
+          onCreatePact={user ? handleCreatePact : undefined}
+          onCreateDare={user ? () => setDareModalOpen(true) : undefined}
         />
 
-        {/* Header -> Moments -> Today -> feed. The "For you" chips are gone and
+        {/* Header (with + Pact and Dare) -> Moments -> Today -> story card -> feed. The "For you" chips are gone and
             the camera lives in the bottom nav. Moments hide themselves when
             nobody else has posted today. */}
         {isInitialized && user && (
@@ -211,6 +215,7 @@ export default function FeedPageClient() {
         </div>
 
         <CreatePactFlowModal isOpen={pactModalOpen} onClose={() => setPactModalOpen(false)} />
+        <CreateDareModal isOpen={dareModalOpen} onClose={() => setDareModalOpen(false)} />
       </div>
     </>
   )
