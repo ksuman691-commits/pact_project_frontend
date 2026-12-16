@@ -2,6 +2,7 @@
 
 import React from 'react';
 import CreateDareFlow from '@/components/create-dare-flow/CreateDareFlow';
+import { useBackToClose } from '@/hooks/useBackToClose';
 
 interface CreateDareModalProps {
   isOpen: boolean;
@@ -12,9 +13,11 @@ interface CreateDareModalProps {
 
 /**
  * Full-screen overlay for the dare flow: What → Who → Send, in the same
- * yellow top as the Dares page, then the "Dare sent." screen.
+ * yellow top as the Dares page, then the "Dare sent." screen. The phone's back
+ * button closes it (it used to leave the page, and from Home that closed the app).
  */
 export default function CreateDareModal({ isOpen, onClose, recipientId = null }: CreateDareModalProps) {
+  useBackToClose(isOpen, onClose);
   if (!isOpen) return null;
 
   return (

@@ -12,7 +12,7 @@ import { useCreatePact } from '@/hooks/usePactMutations'
 import { pactService, pushService } from '@/services/api'
 import { enablePushOnThisDevice, notificationPermission, PushNotReadyError, pushSupport } from '@/lib/push'
 import { useCircles } from '@/hooks/useCircles'
-import { useBackToClose } from '@/hooks/useBackToClose'
+import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import { useMyTipSettings } from '@/hooks/useTips'
 import { useFollowers } from '@/hooks/useFollows'
 import { useUser } from '@/hooks/useUserQueries'
@@ -370,8 +370,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const openPact = () => {
     if (!created) return onExit()
     const id = created.id
-    onExit()
-    router.push(`/pacts/${id}`)
+    // As an overlay, closing removes its Back step a tick later, which would cancel a push made now.
+    closeThenNavigate(onExit, () => router.push(`/pacts/${id}`))
   }
 
   const pactUrl = created && typeof window !== 'undefined' ? `${window.location.origin}/pacts/${created.id}` : ''
@@ -1012,10 +1012,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           onCopy={() => void share('copy')}
           onOpen={openPact}
           pactId={created.id}
-          onPickOther={(id) => {
-            onExit()
-            router.push(`/pacts/${id}`)
-          }}
+          onPickOther={(id) => closeThenNavigate(onExit, () => router.push(`/pacts/${id}`))}
         />
       )}
     </div>
