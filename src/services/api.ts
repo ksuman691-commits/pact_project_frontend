@@ -771,6 +771,27 @@ export const shortsService = {
 };
 
 // User Services
+export type SearchKind = 'all' | 'people' | 'pacts' | 'circles'
+export interface SearchPerson { id: number; username: string; full_name: string | null; avatar_url: string | null }
+export interface SearchPact {
+  id: number
+  title: string
+  status: 'active' | 'completed' | 'failed' | string
+  day: number | null
+  total_days: number | null
+  join_count: number
+  circle_name: string | null
+  creator: SearchPerson | null
+}
+export interface SearchCircle { id: number; name: string; icon_emoji: string | null; photo_url: string | null; member_count: number; is_official: boolean }
+export interface SearchResults { query: string; type: SearchKind; people: SearchPerson[]; pacts: SearchPact[]; circles: SearchCircle[] }
+
+/** One search for people, public pacts and public circles (GET /api/search). */
+export const searchService = {
+  search: (query: string, type: SearchKind = 'all', limit = 30, signal?: AbortSignal) =>
+    api.get<SearchResults>('/api/search', { params: { q: query, type, limit }, signal }),
+};
+
 export const userService = {
   getById: (id: number) => api.get(`/api/users/${id}`),
   /** The profile's Moments grid: everything they posted, any pact, newest first (filtered for you). */
