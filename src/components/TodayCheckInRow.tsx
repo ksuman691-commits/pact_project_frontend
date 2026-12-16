@@ -9,7 +9,7 @@ import { PostTodaySheet } from '@/components/stories/StoryCirclesRow'
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Check, ChevronRight, X } from 'lucide-react'
+import { Camera, Check, ChevronRight, X } from 'lucide-react'
 import StreakChip from '@/components/StreakChip'
 import { STORIES_ENABLED } from '@/lib/stories'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
@@ -18,6 +18,7 @@ import { useNow } from '@/hooks/useNow'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import type { MomentPerson } from '@/hooks/useMomentPeople'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
+import { cleanTitle } from '@/lib/titleCase'
 
 /** Hours left until the end of the pact's last day (local midnight after end_date). */
 function hoursLeft(pact: TodayPact): number | null {
@@ -77,50 +78,119 @@ function peersLineOf(pact: TodayPact, peers: MomentPerson[]) {
   return null
 }
 
+function Flame() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--dare)" aria-hidden="true">
+      <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" />
+    </svg>
+  )
+}
+
 /**
- * The one pact that closes next, as a single compact row: what it is and how long is
- * left on the left, one oval Check in on the right. No shine or breathing: urgency
- * comes from the time, in yellow (11 Dec 2026 redesign, option B).
+ * The pact that closes next (1c, https://claude.ai/artifact/N6URxVHQcBqTvVAaipAD2q#artboard-Main3):
+ * time left and "1 of N" on top, the whole title (two lines at most), how far along
+ * the pact is, and a big Check in. A darker strip underneath says how many are left
+ * today, the streak and who posted.
  */
-function NextCard({ pact, peers, onCapture }: { pact: TodayPact; peers: MomentPerson[]; onCapture: (pact: TodayPact) => void }) {
+function NextCard({
+  pact,
+  peers,
+  onCapture,
+  total,
+  left,
+  streak,
+  onSeeAll,
+}: {
+  pact: TodayPact
+  peers: MomentPerson[]
+  onCapture: (pact: TodayPact) => void
+  total: number
+  left: number
+  streak: number
+  onSeeAll: () => void
+}) {
   const w = useWindow(pact)
   const dayLabel = dayLabelOf(pact)
   const peersLine = peersLineOf(pact, peers)
-  const sub = [dayLabel, peersLine].filter(Boolean).join(' · ')
+  const title = cleanTitle(pact.title)
+  const progress = pact.day && pact.total_days ? Math.min(1, Math.max(0, Number(pact.day) / Number(pact.total_days))) : null
   return (
-    <div
-      className="flex items-center gap-3 rounded-[20px] bg-[var(--navy)] py-3 pl-4 pr-3 text-white shadow-[0_14px_30px_-22px_rgba(31,58,147,0.9)]"
-      aria-label={`Next up: ${pact.title}${w.left ? `, ${w.left} left` : ''}`}
+    <section
+      className="overflow-hidden rounded-[24px] bg-[var(--navy)] text-white shadow-[0_14px_30px_-22px_rgba(31,58,147,0.9)]"
+      aria-label={`Next up: ${title}${w.left ? `, ${w.left} left` : ''}`}
     >
-      <div className="min-w-0 flex-1">
-        <div className="text-[12.5px] font-bold text-[#C9D3F5]">
-          Next up
-          {(w.left || w.ends) && (
-            <>
-              {' · '}
-              <span className="tabular-nums text-[var(--dare)]">{w.left ? `${w.left} left` : w.ends}</span>
-            </>
+      <div className="px-4 pb-3.5 pt-4">
+        <div className="flex min-h-7 items-center justify-between gap-2">
+          <div className="min-w-0 truncate text-[13px] font-bold text-[#C9D3F5]">
+            Next up
+            {(w.left || w.ends) && (
+              <>
+                {' · '}
+                <span className="tabular-nums text-[var(--dare)]">{w.left ? `${w.left} left` : w.ends}</span>
+              </>
+            )}
+          </div>
+          {total > 1 && (
+            <button
+              type="button"
+              onClick={onSeeAll}
+              aria-label={`See all ${total} of today's pacts`}
+              className="cp-hit relative flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-white/[0.12] pl-2.5 pr-1.5 text-[12.5px] font-bold tabular-nums text-white"
+              style={{ ['--cp-hit' as string]: '8px' }}
+            >
+              1 of {total}
+              <ChevronRight className="size-3.5" strokeWidth={2.8} aria-hidden="true" />
+            </button>
           )}
         </div>
-        <Link href={`/pacts/${pact.id}`} className="mt-0.5 block truncate text-[16px] font-extrabold leading-[1.25] tracking-[-0.01em] text-white">
-          {pact.title}
-        </Link>
-        {pact.nudged_by?.count ? (
-          // Being nudged is the point: say who, where you check in.
-          <p key={pact.nudged_by.count} className="truncate text-[12.5px] font-bold text-[var(--dare)]">{pact.nudged_by.line}</p>
-        ) : sub ? (
-          <p className="truncate text-[12.5px] font-semibold text-[#C9D3F5]">{sub}</p>
-        ) : null}
+        <div className="mt-2 flex items-end gap-3">
+          <div className="min-w-0 flex-1">
+            <Link href={`/pacts/${pact.id}`} className="line-clamp-2 text-[19px] font-extrabold leading-[1.22] tracking-[-0.02em] text-white">
+              {title}
+            </Link>
+            {pact.nudged_by?.count ? (
+              // Being nudged is the point: say who, where you check in.
+              <p key={pact.nudged_by.count} className="mt-1 truncate text-[12.5px] font-bold text-[var(--dare)]">{pact.nudged_by.line}</p>
+            ) : null}
+            {progress != null ? (
+              <div className="mt-2.5 flex items-center gap-2">
+                <div className="h-1.5 flex-1 rounded-full bg-white/[0.18]" aria-hidden="true">
+                  <div className="h-1.5 rounded-full bg-[var(--dare)]" style={{ width: `${Math.round(progress * 100)}%` }} />
+                </div>
+                <span className="whitespace-nowrap text-[12.5px] font-bold text-[#C9D3F5]">{dayLabel}</span>
+              </div>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={() => onCapture(pact)}
+            aria-label={`Check in to ${title}`}
+            className="flex h-[52px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--dare)] px-[18px] text-[16px] font-extrabold text-[var(--ink)] transition active:scale-[0.97]"
+          >
+            <Camera className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
+            Check in
+          </button>
+        </div>
       </div>
-      <button
-        type="button"
-        onClick={() => onCapture(pact)}
-        aria-label={`Check in to ${pact.title}`}
-        className="flex h-10 shrink-0 items-center rounded-full bg-[var(--dare)] px-[18px] text-[15px] font-extrabold text-[var(--ink)] transition active:scale-[0.97]"
-      >
-        Check in
-      </button>
-    </div>
+      <div className="flex min-w-0 items-center gap-2 bg-black/[0.14] px-4 py-2.5 text-[13px] font-semibold text-[#DCE3F7]">
+        <span className="shrink-0 tabular-nums">{left === 1 ? '1 left today' : `${left} left today`}</span>
+        {streak > 0 && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="flex shrink-0 items-center gap-1">
+              <Flame />
+              {streak}-day streak
+            </span>
+          </>
+        )}
+        {peersLine && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="min-w-0 truncate">{peersLine}</span>
+          </>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -211,10 +281,10 @@ function TodaySheet({ pacts, onClose, onCapture }: { pacts: TodayPact[]; onClose
 }
 
 /**
- * Home's Today (11 Dec 2026 redesign, option B,
- * https://claude.ai/artifact/WJB3TneyAQRfbEvZyJfuhY): one line with how many are left,
- * See all and the streak; one compact navy card for the pact that closes next; then
- * `between` (the story card) and the Moments row of faces.
+ * Home's Today (16 Dec 2026, 1c, https://claude.ai/artifact/N6URxVHQcBqTvVAaipAD2q#artboard-Main3):
+ * the Moments row of faces first, then the navy card for the pact that closes next
+ * (with "1 of N", the count left and the streak inside it), then `between` (the
+ * story card).
  */
 export default function TodayCheckInRow({
   onCreatePact,
@@ -286,6 +356,7 @@ export default function TodayCheckInRow({
 
   return (
     <section aria-label="Today" className="mb-1 flex flex-col gap-2.5">
+      {momentsRow}
       {isLoading ? (
         <>
           <div className="pact-shimmer h-5 w-40 rounded" aria-hidden="true" />
@@ -317,8 +388,9 @@ export default function TodayCheckInRow({
         setupRail
       ) : (
         <>
+          <h2 className="sr-only">Today</h2>
+          {!next && (
           <div className="flex min-h-7 items-center gap-2 px-0.5">
-            <h2 className="sr-only">Today</h2>
             <span className="text-[15px] font-bold tabular-nums text-[var(--ink)]">
               {allDone ? (pacts.length === 1 ? 'Checked in today' : `All ${pacts.length} checked in`) : `${waiting.length} of ${pacts.length} left today`}
             </span>
@@ -331,8 +403,9 @@ export default function TodayCheckInRow({
             <span className="flex-1" />
             {streak > 0 && <StreakChip streak={streak} />}
           </div>
+          )}
           {next ? (
-            <NextCard pact={next} peers={peers} onCapture={capture} />
+            <NextCard pact={next} peers={peers} onCapture={capture} total={pacts.length} left={waiting.length} streak={streak} onSeeAll={() => setListOpen(true)} />
           ) : (
             <div className="flex items-center gap-3 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] py-3 pl-4 pr-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
@@ -356,7 +429,6 @@ export default function TodayCheckInRow({
       )}
 
       {between}
-      {momentsRow}
 
       {listOpen && <TodaySheet pacts={ordered} onClose={() => setListOpen(false)} onCapture={capture} />}
       {capturePact && (

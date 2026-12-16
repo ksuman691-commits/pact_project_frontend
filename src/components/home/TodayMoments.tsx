@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/auth'
 import { HOME_MOMENT_LIMIT, useMomentPeople, type MomentPerson } from '@/hooks/useMomentPeople'
 import { useMyMomentsToday } from '@/hooks/useMyMomentsToday'
 import type { PactStory } from '@/lib/stories'
+import { useNow } from '@/hooks/useNow'
 
 export interface MomentsCircle {
   id: number
@@ -66,8 +67,19 @@ function Face({ name, imageUrl, size, ring, dashed = false }: { name?: string | 
 
 const firstName = (name?: string | null) => (name || 'Someone').split(' ')[0]
 
+/** "now", "25m", "5h", "Yesterday": when someone's latest moment went up. */
+function agoLabel(at: number, now: number): string | null {
+  if (!at) return null
+  const minutes = Math.floor((now - at) / 60_000)
+  if (minutes < 1) return 'now'
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h`
+  return 'Yesterday'
+}
+
 /**
- * Home's Moments as one light row of faces under the Today card (11 Dec 2026 redesign,
+ * Home's Moments as one light row of faces above the Today card (11 Dec 2026 redesign,
  * canvas https://claude.ai/artifact/WJB3TneyAQRfbEvZyJfuhY, option B). You first: green
  * when you've posted, dashed with a + when you haven't. Unwatched moments get a navy ring.
  */
@@ -82,6 +94,8 @@ export function MomentsRow({
   onPost: () => void
   onView: (person: MomentPerson) => void
 }) {
+  // Ticks once a minute so "5h" stays true.
+  const now = useNow(60_000)
   return (
     <section aria-label="Moments today" className="-mx-4">
       <ul className="scrollbar-hide flex gap-3.5 overflow-x-auto px-4 pb-1 pt-1">
@@ -120,6 +134,7 @@ export function MomentsRow({
                 >
                   <Face name={person.name} imageUrl={person.avatarUrl} size={56} ring={person.hasUnseen ? 'var(--navy)' : 'var(--hairline)'} />
                   <span className={`w-full truncate text-center text-[12px] ${person.hasUnseen ? 'font-bold text-[var(--ink)]' : 'font-semibold text-[var(--muted)]'}`}>{firstName(person.name)}</span>
+                  {agoLabel(person.latestAt, now) && <span className="-mt-0.5 text-[11px] font-semibold leading-none text-[var(--muted)]">{agoLabel(person.latestAt, now)}</span>}
                 </button>
               </li>
             ))}
