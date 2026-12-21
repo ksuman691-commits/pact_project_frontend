@@ -39,6 +39,7 @@ import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import { finishLine } from '@/lib/finishLine';
+import { shareUrl } from '@/lib/siteUrl';
 
 // Support (the old swipe-right vote-support action) has been removed —
 // Cheer and Join now cover that ground, so "skip" is the only remaining
@@ -723,7 +724,7 @@ export default function FeedPactCard({
   };
 
   const handleCopyShareLink = async () => {
-    const url = `${window.location.origin}${resolvedDetailHref}`;
+    const url = shareUrl(resolvedDetailHref);
     // The goal and the ask go with the link, so the person opening it knows why they got it.
     const text = `${pactInviteMessage({ title: pact.title, mine: isOwnPact, day: dayNo || null, totalDays: totalDays || null, creatorName: pact.creator_full_name || pact.creator_username })} ${url}`;
 

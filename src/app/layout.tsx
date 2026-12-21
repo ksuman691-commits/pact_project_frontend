@@ -17,6 +17,7 @@ import CelebrationHost from '@/components/celebrations/CelebrationHost';
 import AppUpdater from '@/components/AppUpdater';
 import PactFinishedHost from '@/components/celebrations/PactFinishedHost';
 import AppSplash from '@/components/brand/AppSplash';
+import { SITE_URL } from '@/lib/siteUrl';
 
 // "Classic" redesign type system v2 — ONE family site-wide (Inter Tight),
 // used for every role (headings, body, buttons, nav, the wordmark logo).
@@ -38,10 +39,8 @@ export const metadata: Metadata = {
   // additive: prepares the site for an Android TWA wrapper and has no
   // effect on existing behavior in a normal browser tab.
   manifest: '/manifest.json',
-  // Absolute URLs for link previews. Vercel sets the production host; the fallback is the current one.
-  metadataBase: new URL(
-    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://pact-project-frontend.vercel.app',
-  ),
+  // Absolute URLs for link previews: always the public address (circlepact.com).
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     siteName: 'CirclePact',
     title: 'CirclePact - Accountability, together',

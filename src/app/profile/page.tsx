@@ -20,6 +20,8 @@ import { MomentsGrid, PrivatePills, ProfilePactList, SectionTabs } from '@/compo
 import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
 import JourneysTab from '@/components/profile/JourneysTab';
 import PeopleSheet from '@/components/profile/PeopleSheet';
+import { circleInitials } from '@/lib/circleInitials';
+import { shareUrl } from '@/lib/siteUrl';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
@@ -77,7 +79,7 @@ function ProfileContent() {
 
   const shareProfile = async () => {
     // The public page: readable without an account, with a link preview of your numbers.
-    const url = `${window.location.origin}/u/${encodeURIComponent(user.username)}`;
+    const url = shareUrl(`/u/${encodeURIComponent(user.username)}`);
     try {
       if (navigator.share) {
         await navigator.share({ title: `${name} on CirclePact`, url });
@@ -197,7 +199,7 @@ function ProfileContent() {
                     style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}
                   >
                     <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-full text-xl" style={{ background: 'var(--card-muted)' }}>
-                      {circle.photo_url ? <Image src={circle.photo_url} alt="" fill sizes="44px" className="object-cover" /> : circle.icon_emoji || circle.name?.charAt(0)}
+                      {circle.photo_url ? <Image src={circle.photo_url} alt="" fill sizes="44px" className="object-cover" /> : circle.icon_emoji || circleInitials(circle.name)}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{circle.name}</span>

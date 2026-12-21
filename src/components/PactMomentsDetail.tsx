@@ -44,6 +44,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { MARK_PATH, MARK_RED } from '@/lib/circleMark'
 import PactStoryPlayer from '@/components/story/PactStoryPlayer'
 import type { StoryInput } from '@/lib/storyBeats'
+import { shareUrl } from '@/lib/siteUrl'
 
 type Moment = ViewerMoment & { userId?: number | string }
 
@@ -546,7 +547,7 @@ export default function PactMomentsDetail({
   // Sharing a day: never for locked pacts; in circle pacts only your own moments (no one else's face leaves the circle).
   const mineOnScreen = current != null && viewerId != null && String(current.userId) === String(viewerId)
   const dayShareable = Boolean(current?.url) && current?.type !== 'video' && !pact?.media_locked && (pact?.visibility !== 'circle_only' || mineOnScreen)
-  const dayLink = typeof window !== 'undefined' ? `${window.location.origin}/pacts/${pact?.id}?day=${shownDay}` : ''
+  const dayLink = pact?.id != null ? shareUrl(`/pacts/${pact.id}?day=${shownDay}`) : ''
   const dayCard = dayShareable && current
     ? {
         photoUrl: current.url,
@@ -570,7 +571,7 @@ export default function PactMomentsDetail({
       : null
 
   const sharePact = async () => {
-    const url = typeof window !== 'undefined' ? `${window.location.origin}/pacts/${pact?.id}` : ''
+    const url = pact?.id != null ? shareUrl(`/pacts/${pact.id}`) : ''
     const title = cleanTitle(pact?.title)
     const message = pactInviteMessage({ title, mine: isCreatorView, day: currentDay, totalDays: total, creatorName })
     try {
@@ -603,7 +604,11 @@ export default function PactMomentsDetail({
     not_active: 'Joining is closed',
     full: 'This pact is full',
     request_required: 'This pact is private. The creator picks who joins.',
+    circle_join_required: 'Join the circle to do this pact with them.',
   }
+  // Someone outside an open circle sees its pacts but not their moments: send them to the circle.
+  const needsCircleJoin = joinBlockReason === 'circle_join_required' && pact?.circle_id != null
+  const circleName = String(pact?.circle_name || 'the circle')
 
   const creatorId = pact?.creator_id ?? null
   const isCreatorView = viewerId != null && creatorId != null && String(viewerId) === String(creatorId)
@@ -714,7 +719,7 @@ export default function PactMomentsDetail({
     () => finishLine({ needed: finishNeeded, done: completed, dayNo: currentDay, totalDays: total, postedToday }),
     [finishNeeded, completed, currentDay, total, postedToday],
   )
-  const storyLink = typeof window !== 'undefined' && pact?.id ? `${window.location.origin}/pacts/${pact.id}` : ''
+  const storyLink = pact?.id ? shareUrl(`/pacts/${pact.id}`) : ''
   const [watchersOpen, setWatchersOpen] = useState(false)
   const watchers = useWatchers(Number(pact?.id), isCreatorView && Boolean(pact?.media_locked))
   const pendingAsks = Array.isArray((watchers.data as any)?.pending) ? (watchers.data as any).pending.length : 0
@@ -1230,10 +1235,21 @@ export default function PactMomentsDetail({
 
           {!hasMoments && !isEnded && !isParticipant && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-white">
-              <div className="text-[20px] font-extrabold tracking-[-0.3px] text-white">Day 1 Is Coming</div>
-              <div className="mt-1 max-w-[260px] text-[14px] font-semibold text-white/80">
-                {String(pact?.creator_full_name || pact?.creator_username || 'They').split(' ')[0]} hasn&apos;t posted yet. Check back soon.
-              </div>
+              {needsCircleJoin ? (
+                <>
+                  <div className="text-[20px] font-extrabold tracking-[-0.3px] text-white">Moments stay in the circle</div>
+                  <div className="mt-1 max-w-[280px] text-[14px] font-semibold text-white/80">
+                    This pact is part of {circleName}. Join the circle to see its moments.
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-[20px] font-extrabold tracking-[-0.3px] text-white">Day 1 Is Coming</div>
+                  <div className="mt-1 max-w-[260px] text-[14px] font-semibold text-white/80">
+                    {String(pact?.creator_full_name || pact?.creator_username || 'They').split(' ')[0]} hasn&apos;t posted yet. Check back soon.
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -1362,6 +1378,13 @@ export default function PactMomentsDetail({
               <button type="button" onClick={onJoin} disabled={isJoining} className="h-12 w-full rounded-full bg-[var(--navy)] px-5 text-[15px] font-bold text-white disabled:opacity-60">
                 {isJoining ? 'Joining…' : 'Join this pact'}
               </button>
+            ) : needsCircleJoin ? (
+              <Link
+                href={`/circles/${pact.circle_id}`}
+                className="flex h-12 w-full items-center justify-center rounded-full bg-[var(--navy)] px-5 text-[15px] font-bold text-white"
+              >
+                Join {circleName.length > 28 ? 'the circle' : circleName}
+              </Link>
             ) : joinBlockReason === 'request_required' ? (
               <button type="button" onClick={() => void askToJoin()} disabled={joinAsked} className="h-12 w-full rounded-full bg-[var(--navy)] px-5 text-[15px] font-bold text-white disabled:opacity-60">
                 {joinAsked ? 'Asked to join' : 'Ask to join the pact'}

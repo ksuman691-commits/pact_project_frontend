@@ -1,3 +1,4 @@
+import { shareOrigin } from '@/lib/siteUrl'
 /** "Add to calendar" for a pact: a repeating event for the days left, with a link back.
  * Writing to someone's calendar needs no permission (we never read it). */
 
@@ -47,7 +48,7 @@ function escapeIcs(text: string) {
 }
 
 export function pactUrl(pact: CalendarPact) {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://circlepact.app'
+  const origin = shareOrigin()
   return `${origin}/pacts/${pact.id}`
 }
 

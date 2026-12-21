@@ -9,12 +9,13 @@ import toast from 'react-hot-toast'
 export type ShareKind = 'native' | 'whatsapp' | 'copy'
 
 export function circleLink(circleId: number | string): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://circlepact.com'
+  const origin = shareOrigin()
   return `${origin}/circles/${circleId}`
 }
 
 export { circleInviteMessage } from '@/lib/inviteMessages'
 import { circleInviteMessage } from '@/lib/inviteMessages'
+import { shareOrigin } from '@/lib/siteUrl'
 
 /** Copies text, with a fallback for browsers that block the clipboard API. */
 export async function copyText(text: string): Promise<boolean> {

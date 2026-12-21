@@ -9,6 +9,7 @@ import LogoMark from '@/components/LogoMark';
 import { useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import { copyText } from '@/lib/circleInvite';
 import { closeThenNavigate } from '@/hooks/useBackToClose';
+import { shareOrigin } from '@/lib/siteUrl';
 
 /** The dare is out: a full yellow screen, the dare as a ticket, and ways to tell them. */
 export default function SuccessStep({ onDone }: { onDone: () => void }) {
@@ -28,7 +29,7 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
   // They only know about the dare once they open the app, so make it one tap to tell them.
   const reward = draft.rewardAmount;
   const message = `I dared ${youOrCircle} on CirclePact: "${title}".${reward ? ` Do it and I'll pay you ₹${reward}.` : ''} You have ${hours} to say yes.`;
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const origin = shareOrigin();
   const tell = async () => {
     try {
       if (navigator.share) {

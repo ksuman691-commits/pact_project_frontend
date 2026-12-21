@@ -10,6 +10,7 @@ import ReportMomentSheet from '@/components/stories/ReportMomentSheet'
 import { useDeleteMoment } from '@/hooks/useStories'
 import { useAuthStore } from '@/store/auth'
 import LikeButton from '@/components/LikeButton'
+import { shareUrl } from '@/lib/siteUrl'
 
 export interface ViewerMoment {
   id: number | string
@@ -223,7 +224,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
   }
 
   const share = async () => {
-    const url = `${window.location.origin}/pacts/${pactId}`
+    const url = shareUrl(`/pacts/${pactId}`)
     try {
       if (navigator.share) await navigator.share({ url, title: title || 'CirclePact' })
       else {

@@ -12,6 +12,7 @@ import LogoSpinner from '@/components/LogoSpinner'
 import { DaysCard, IntroCard, PactsCard, PeopleCard, StreakCard, TONE_OF, cardsFor } from '@/components/wrapped/WrappedCards'
 import { buildWrappedCard, saveWrapped, shareToInstagramStory, shareWrapped, wrappedService, type Wrapped } from '@/lib/wrapped'
 import { storyKeys } from '@/hooks/useStories'
+import { shareOrigin, shareUrl } from '@/lib/siteUrl'
 
 const CARD_MS = 6000
 
@@ -155,7 +156,7 @@ export default function WrappedPage() {
   }, [go, close])
 
   const tone = TONE_OF[card ?? 'intro']
-  const link = user?.username && typeof window !== 'undefined' ? `${window.location.origin}/u/${user.username}` : typeof window !== 'undefined' ? window.location.origin : ''
+  const link = user?.username ? shareUrl(`/u/${user.username}`) : shareOrigin()
 
   if (isLoading || !user) {
     return (

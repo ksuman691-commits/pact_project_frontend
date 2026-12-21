@@ -13,6 +13,7 @@ import { circleService } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
 import LogoMark from '@/components/LogoMark';
 import LogoSpinner from '@/components/LogoSpinner';
+import { circleInitials } from '@/lib/circleInitials';
 
 /**
  * Public, no-login wall for a circle. Reachable by scanning the circle's QR
@@ -80,10 +81,16 @@ export default function CirclePublicWallPage() {
       ) : (
         <div className="mx-auto w-full max-w-md px-6 pb-24 pt-6">
           <WallHeader circle={circle} isMember={isMember} signedIn={!!user} />
-          {circle.proofs ? <ProofGallery proofs={circle.proofs} /> : <PublicPactList pacts={circle.pacts} />}
-          <p className="mt-10 text-[13px] text-[var(--muted)]">
-            Only proofs a member chose to make public appear here. Nothing is added automatically.
-          </p>
+          {hasPublicContent(circle) ? (
+            <>
+              {circle.proofs ? <ProofGallery proofs={circle.proofs} /> : <PublicPactList pacts={circle.pacts} />}
+              <p className="mt-10 text-[13px] text-[var(--muted)]">
+                Only photos a member chose to make public appear here. Nothing is added automatically.
+              </p>
+            </>
+          ) : (
+            <NothingPublicYet isPrivate={circle.is_private} />
+          )}
         </div>
       )}
     </main>
@@ -103,49 +110,63 @@ function TopBar({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-function monogram(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
+function hasPublicContent(circle: CirclePublicWallSummary) {
+  return circle.proofs ? circle.proofs.length > 0 : circle.pacts.length > 0;
 }
 
-function MiniRing({ name }: { name: string }) {
+/** One calm empty state instead of "No public proofs yet" plus a footer saying the same. */
+function NothingPublicYet({ isPrivate }: { isPrivate: boolean }) {
   return (
-    <div className="relative h-[72px] w-[72px] shrink-0" aria-hidden="true">
+    <section className="mt-10 rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-6">
+      <h2 className="text-[17px] font-bold tracking-[-0.02em]">Nothing shared publicly yet</h2>
+      <p className="mt-1.5 text-[14px] leading-snug text-[var(--muted)]">
+        Check-ins stay inside the circle unless a member makes one public.{' '}
+        {isPrivate ? 'Ask to join to see them.' : 'Join to see them and post your own.'}
+      </p>
+    </section>
+  );
+}
+
+function MiniRing({ circle }: { circle: CirclePublicWallSummary }) {
+  return (
+    <div className="relative h-[64px] w-[64px] shrink-0" aria-hidden="true">
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
         <circle cx="50" cy="50" r="40" fill="none" stroke="var(--hairline)" strokeWidth="1.6" />
       </svg>
-      <div className="absolute inset-[16%] flex items-center justify-center rounded-full bg-[var(--card)] text-[16px] font-bold text-[var(--navy)]">
-        {monogram(name)}
+      <div className="absolute inset-[16%] flex items-center justify-center overflow-hidden rounded-full bg-[var(--card)] text-[15px] font-bold text-[var(--navy)]">
+        {circle.photo_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={circle.photo_url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          circle.icon_emoji || circleInitials(circle.name)
+        )}
       </div>
     </div>
   );
 }
 
 function WallHeader({ circle, isMember, signedIn }: { circle: CirclePublicWallSummary; isMember: boolean; signedIn: boolean }) {
-  const subtitle = circle.member_count != null ? `${circle.member_count} ${circle.member_count === 1 ? 'member' : 'members'} · open to join` : null;
+  const access = circle.is_private ? 'private, join by request' : 'open to join';
+  const subtitle = circle.member_count != null ? `${circle.member_count} ${circle.member_count === 1 ? 'member' : 'members'} · ${access}` : access;
+  const action = isMember ? 'Open circle' : circle.is_private ? 'Ask to join' : signedIn ? 'Join circle' : 'Sign in to join';
   // Keep the invite key so a private circle's page opens for someone who isn't in it yet.
   const inviteKey = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('k') : null;
   const circlePath = inviteKey ? `/circles/${circle.id}?k=${encodeURIComponent(inviteKey)}` : `/circles/${circle.id}`;
   const joinHref = signedIn ? circlePath : `/auth/login?next=${encodeURIComponent(circlePath)}`;
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <MiniRing name={circle.name} />
-        <div className="min-w-0">
-          <h1 className="text-[30px] font-bold leading-[1.05] tracking-[-0.035em]">{circle.name}</h1>
-          {subtitle && <p className="mt-1 text-[13px] text-[var(--muted)]">{subtitle}</p>}
-        </div>
+      {/* Ring above the name: a long name gets the full width instead of a narrow column beside the ring. */}
+      <MiniRing circle={circle} />
+      <div className="min-w-0">
+        <h1 className="text-[28px] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">{circle.name}</h1>
+        <p className="mt-1.5 text-[13.5px] text-[var(--muted)]">{subtitle}</p>
       </div>
-      <p className="text-[15px] text-[var(--ink-soft)]">
-        {circle.description ? `${circle.description} ` : ''}These are proofs members chose to make public.
-      </p>
+      {circle.description && <p className="whitespace-pre-line text-[15px] leading-relaxed text-[var(--ink-soft)]">{circle.description}</p>}
       <Link
         href={joinHref}
         className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] px-6 text-[16px] font-semibold text-[var(--card)] transition-colors hover:bg-[var(--navy-hover)]"
       >
-        {isMember ? 'Open circle' : 'Ask to join'}
+        {action}
       </Link>
     </section>
   );

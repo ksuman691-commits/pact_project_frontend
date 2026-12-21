@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { circleInitials } from '@/lib/circleInitials'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -18,19 +19,7 @@ export interface OrbitMember {
   is_you?: boolean
 }
 
-// Initials from the first two words that start with a letter, so a name like
-// "21-day Wellness Challenge" reads "WC", not "2W" (which looks like a week count).
-function initials(name: string) {
-  const words = String(name || '')
-    .split(/\s+/)
-    .filter((part) => /^[\p{L}]/u.test(part))
-  return (
-    words
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join('') || '?'
-  )
-}
+const initials = (name: string) => circleInitials(name)
 
 function Face({ member, size, duration, compact = false }: { member: OrbitMember; size: number; duration: string; compact?: boolean }) {
   const [broken, setBroken] = useState(false)

@@ -19,6 +19,7 @@ import { isTransientError } from '@/lib/transient';
 import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import { usePendingMoments } from '@/lib/pendingMoments';
+import { shareUrl } from '@/lib/siteUrl';
 
 /** While the pact loads: the same full-screen dark frame the moment will fill, so nothing jumps. */
 function PactDetailSkeleton() {
@@ -69,12 +70,14 @@ export default function PactDetailPage() {
   const [joining, setJoining] = useState(false);
   const pactId = Number(params.id);
   const { data: pactData, isLoading, isError, error: pactError, failureCount, refetch: refetchPact } = usePact(pactId);
-  const { data: momentsData } = usePactProofs(pactId, 50);
+  const { data: momentsData, isError: momentsFailed } = usePactProofs(pactId, 50);
 
   const pact = pactData?.data;
   // Until the pact's own list of moments arrives, start from the ones the feed already
   // had (recent_proofs), so the page opens on the same picture instead of an empty card.
-  const momentsLoading = momentsData === undefined;
+  // If the moments can't load (someone outside the pact's circle isn't allowed them), stop
+  // waiting: the page shows the pact without them instead of an endless dark frame.
+  const momentsLoading = momentsData === undefined && !momentsFailed;
   const feedProofs = pact?.recent_proofs;
   // Your just-posted moment shows here at once too, until the server's list has it.
   const pendingMoments = usePendingMoments(pactId);
@@ -189,7 +192,7 @@ export default function PactDetailPage() {
 
   const handleInvite = async () => {
     if (!pact) return;
-    const url = `${window.location.origin}/pacts/${pact.id}`;
+    const url = shareUrl(`/pacts/${pact.id}`);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
@@ -215,7 +218,7 @@ export default function PactDetailPage() {
 
   const handleShareRecap = async () => {
     if (!pact) return;
-    const url = `${window.location.origin}/pacts/${pact.id}`;
+    const url = shareUrl(`/pacts/${pact.id}`);
     if (navigator.share) {
       try {
         await navigator.share({ title: `${pact.title} — CirclePact`, url });
