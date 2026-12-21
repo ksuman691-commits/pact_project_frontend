@@ -5,7 +5,7 @@ import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleInitials } from '@/lib/circleInitials'
 
 /**
- * The way into open circles from the Circles tab: red like the tab, with a slow shine and
+ * The way into open circles from the Circles tab: solid red like the tab, with a faint shine and
  * a peek at real circles to join ("Exam season, Getting fitter and 9 more").
  */
 export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
@@ -27,10 +27,10 @@ export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="cp-shine relative mt-1 flex w-full items-center gap-3.5 overflow-hidden rounded-[22px] px-4 py-4 text-left text-white shadow-[0_10px_24px_rgba(229,54,59,0.28)] transition active:scale-[0.99]"
-      style={{ background: 'linear-gradient(135deg, #F05A5E 0%, #E5363B 55%, #C42B30 100%)' }}
+      className="cp-shine cp-shine-soft relative mt-1 flex w-full items-center gap-3.5 overflow-hidden rounded-[22px] border px-4 py-4 text-left text-white transition active:scale-[0.99]"
+      // Solid red, edged by a thin deeper-red line and a faint outer ring so the curves read crisply.
+      style={{ background: '#E5363B', borderColor: '#B3242A', boxShadow: '0 0 0 1px rgba(229,54,59,0.18), 0 10px 24px rgba(229,54,59,0.28)' }}
     >
-      <span className="pointer-events-none absolute -right-10 -top-12 size-[140px] rounded-full border-[1.5px] border-white/25" aria-hidden="true" />
       <span className="relative z-[1] flex shrink-0 items-center" aria-hidden="true">
         {peek.length > 0 ? (
           peek.map((circle, index) => (

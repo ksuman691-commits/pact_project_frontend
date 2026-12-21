@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Check, ChevronRight, Plus, Search, Sparkles, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import BodyPortal from '@/components/BodyPortal'
-import { useBackToClose } from '@/hooks/useBackToClose'
+import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleInitials } from '@/lib/circleInitials'
 import { circleService, type DiscoverCircle } from '@/services/api'
@@ -18,6 +18,8 @@ const RED_TINT = '#FDECEC'
 const INK = '#17181D'
 const MUTED = '#5A5C63'
 const LINE = '#E7DFD0'
+/** A hairline a shade deeper than the red, so the curves read crisply. */
+const RED_EDGE = '#B3242A'
 
 const firstName = (name: string) => String(name || '').trim().split(/\s+/)[0] || 'Someone'
 
@@ -84,9 +86,11 @@ function CircleRow({ circle, joined, joining, showBadge, onJoin, onOpen }: { cir
   const line = socialLine(circle)
   const faces = circle.people_you_know_count > 0 ? circle.people_you_know : circle.members_preview || []
   return (
-    <li className="rounded-[22px] border bg-white p-3.5" style={{ borderColor: circle.is_official ? '#F5C6C8' : LINE }}>
+    // The whole card opens the circle: the name's button stretches over the card (after:inset-0),
+    // and Join / Open sit above it. Tapping the members line used to do nothing.
+    <li className="relative rounded-[22px] border bg-white p-3.5 transition active:scale-[0.99] has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-[#E5363B]" style={{ borderColor: circle.is_official ? '#F5C6C8' : LINE }}>
       <div className="flex items-start gap-3">
-        <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-start gap-3 text-left" aria-label={`Open ${circle.name}`}>
+        <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-start gap-3 text-left outline-none after:absolute after:inset-0 after:rounded-[22px] after:content-['']" aria-label={`Open ${circle.name}`}>
           <CircleTile circle={circle} />
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -104,7 +108,7 @@ function CircleRow({ circle, joined, joining, showBadge, onJoin, onOpen }: { cir
           </span>
         </button>
         {joined ? (
-          <button type="button" onClick={onOpen} className="inline-flex h-10 shrink-0 items-center gap-1 rounded-full border-[1.5px] px-3.5 text-[13.5px] font-extrabold" style={{ borderColor: '#16A34A', color: '#15803D' }}>
+          <button type="button" onClick={onOpen} className="relative z-[1] inline-flex h-10 shrink-0 items-center gap-1 rounded-full border-[1.5px] bg-white px-3.5 text-[13.5px] font-extrabold" style={{ borderColor: '#16A34A', color: '#15803D' }}>
             <Check className="size-4" strokeWidth={3} aria-hidden="true" />
             Open
           </button>
@@ -113,7 +117,7 @@ function CircleRow({ circle, joined, joining, showBadge, onJoin, onOpen }: { cir
             type="button"
             onClick={onJoin}
             disabled={joining}
-            className="h-10 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold text-white shadow-[0_4px_12px_rgba(229,54,59,0.28)] transition active:scale-95 disabled:opacity-60"
+            className="relative z-[1] h-10 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold text-white shadow-[0_4px_12px_rgba(229,54,59,0.28)] transition active:scale-95 disabled:opacity-60"
             style={{ background: RED }}
           >
             {joining ? 'Joining…' : 'Join'}
@@ -168,9 +172,10 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
   const others = circles.filter((circle) => !circle.is_official)
   const searching = debounced.trim().length > 0
 
+  // Closing the sheet takes its history step back a tick later, and that Back cancelled a
+  // push made in the same tap, so tapping a circle seemed to do nothing. Wait for it first.
   const openCircle = (id: number) => {
-    onClose()
-    router.push(`/circles/${id}`)
+    closeThenNavigate(onClose, () => router.push(`/circles/${id}`))
   }
 
   const join = async (circle: DiscoverCircle) => {
@@ -211,16 +216,16 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
     <BodyPortal>
       <div role="dialog" aria-modal="true" aria-label="Find your people" className="fixed inset-0 z-[90] flex items-end justify-center">
         <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
-        <div className="cp-sheet-rise relative flex max-h-[94vh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px]" style={{ background: '#F6F1E7' }}>
-          {/* Red top, in the Circles colour, with a slow light sweep across it. */}
-          <header className="cp-shine relative shrink-0 overflow-hidden px-5 pb-5 pt-5 text-white" style={{ background: 'linear-gradient(160deg, #F05A5E 0%, #E5363B 55%, #C42B30 100%)' }}>
-            <span className="pointer-events-none absolute -right-16 -top-20 size-[220px] rounded-full border-[1.5px] border-white/25" aria-hidden="true" />
-            <span className="pointer-events-none absolute -right-5 -top-8 size-[120px] rounded-full border border-white/20" aria-hidden="true" />
-            <span className="pointer-events-none absolute right-24 top-6 size-1.5 rounded-full bg-[#FFD23F]" aria-hidden="true" />
+        <div
+          className="cp-sheet-rise relative flex max-h-[94vh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] border border-b-0"
+          style={{ background: '#F6F1E7', borderColor: RED_EDGE, boxShadow: '0 0 0 1px rgba(244,167,169,0.55), 0 -10px 30px rgba(15,16,20,0.25)' }}
+        >
+          {/* Solid red top, in the Circles colour, edged by a thin deeper-red line round the curves. */}
+          <header className="relative shrink-0 overflow-hidden px-5 pb-5 pt-5 text-white" style={{ background: RED }}>
             <div className="relative flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-[27px] font-extrabold leading-[1.05] tracking-[-0.035em] text-white">Find your people</h2>
-                <p className="mt-1.5 max-w-[290px] text-[14px] font-semibold leading-snug text-white/85">
+                <p className="mt-1.5 max-w-[290px] text-[14px] font-semibold leading-snug text-white">
                   Open circles anyone can join. Pick one, post your first moment, and the circle keeps you going.
                 </p>
               </div>
