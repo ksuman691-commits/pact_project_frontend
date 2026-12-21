@@ -402,12 +402,13 @@ export default function CircleDetailPage() {
             <ul>{showedUp.map((m: any) => memberRow(m, false))}</ul>
           )}
       <section className="mx-4 mt-8">
-        <h2 className="px-1 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
+        {/* Same inset as the card titles above ("Showed up this week", "Not yet"), so the headings line up. */}
+        <h2 className="px-4 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
         <div className="mt-3 flex flex-col gap-3.5">
           {!isMember && (isPrivateCircle || pacts.length === 0) ? (
-            <p className="px-1 text-[14px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
+            <p className="px-4 text-[14px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
           ) : pacts.length === 0 ? (
-            <p className="px-1 text-[14px] text-[var(--muted)]">No pacts here yet. Start the first one.</p>
+            <p className="px-4 text-[14px] text-[var(--muted)]">No pacts here yet. Start the first one.</p>
           ) : (
             <>
               {livePacts.length === 0 && isMember && (

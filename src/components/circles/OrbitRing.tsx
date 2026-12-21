@@ -18,11 +18,14 @@ export interface OrbitMember {
   is_you?: boolean
 }
 
+// Initials from the first two words that start with a letter, so a name like
+// "21-day Wellness Challenge" reads "WC", not "2W" (which looks like a week count).
 function initials(name: string) {
+  const words = String(name || '')
+    .split(/\s+/)
+    .filter((part) => /^[\p{L}]/u.test(part))
   return (
-    String(name || '?')
-      .split(' ')
-      .filter(Boolean)
+    words
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join('') || '?'
