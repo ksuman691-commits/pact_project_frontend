@@ -63,9 +63,9 @@ export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
         )}
       </span>
       <span className="relative z-[1] min-w-0 flex-1">
-        <span className="block text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-white">Find your people</span>
-        <span className="mt-0.5 block truncate text-[13px] font-semibold text-white/85">
-          {known ? `${known.people_you_know[0]?.name?.split(/\s+/)[0] || 'Someone you follow'} is in ${known.name}` : line}
+        <span className="block text-[18px] font-extrabold leading-tight tracking-[-0.03em] text-white">Find your people!</span>
+        <span className="mt-0.5 block truncate text-[13.5px] font-semibold text-white">
+          {known ? `${known.people_you_know[0]?.name?.split(/\s+/)[0] || 'Someone you follow'} is in ${known.name}!` : line}
         </span>
       </span>
       <span className="relative z-[1] flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#E5363B]" aria-hidden="true">
