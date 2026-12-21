@@ -28,6 +28,9 @@
   --dare-deep: #F5B800;
   /* One colour per tab: Pacts bright blue, Circles red (Dares yellow above). */
   --pacts: #2F6BFF;
+  /* Home's round New pact and Dare buttons: stronger than the tab colours, with an ink edge. */
+  --pact-btn: #1747FF;
+  --dare-btn: #FFC400;
   --pacts-ink: #1F4FD1;
   --circles: #E5363B;
   --circles-deep: #C42A2F;
@@ -987,10 +990,10 @@ section + section {
 /* Home top bar (1c, https://claude.ai/artifact/N6URxVHQcBqTvVAaipAD2q#artboard-Main3):
    the Pact button sends out a soft blue pulse while its + turns a quarter, then the
    Dare bolt gives a short zap with a yellow glow. One 3.2 s loop, taking turns. */
-@keyframes cp-pact-pulse { 0%, 62%, 100% { box-shadow: 0 0 0 0 rgba(47, 107, 255, 0); } 70% { box-shadow: 0 0 0 0 rgba(47, 107, 255, 0.45); } 92% { box-shadow: 0 0 0 9px rgba(47, 107, 255, 0); } }
+@keyframes cp-pact-pulse { 0%, 62%, 100% { box-shadow: 0 0 0 0 rgba(23, 71, 255, 0); } 70% { box-shadow: 0 0 0 0 rgba(23, 71, 255, 0.45); } 92% { box-shadow: 0 0 0 9px rgba(23, 71, 255, 0); } }
 @keyframes cp-pact-turn { 0%, 62% { transform: rotate(0); } 80%, 100% { transform: rotate(90deg); } }
 @keyframes cp-dare-zap { 0%, 10%, 100% { transform: none; opacity: 1; } 3% { transform: translateY(-1px) rotate(-8deg); } 6% { opacity: 0.45; } 8% { transform: translateY(1px) rotate(6deg); opacity: 1; } }
-@keyframes cp-dare-glow { 0%, 12%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 63, 0); } 4% { box-shadow: 0 0 0 5px rgba(255, 210, 63, 0.55); } }
+@keyframes cp-dare-glow { 0%, 12%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0); } 4% { box-shadow: 0 0 0 5px rgba(255, 196, 0, 0.55); } }
 .cp-pact-pulse { animation: cp-pact-pulse 3.2s ease-out infinite; }
 .cp-pact-turn { animation: cp-pact-turn 3.2s cubic-bezier(0.3, 1.4, 0.5, 1) infinite; }
 .cp-dare-zap { animation: cp-dare-zap 3.2s ease-in-out 1.6s infinite; }
@@ -998,6 +1001,19 @@ section + section {
 @media (prefers-reduced-motion: reduce) {
   .cp-pact-pulse, .cp-pact-turn, .cp-dare-zap, .cp-dare-glow { animation: none; }
 }
+
+/* Home's frozen top (22 Dec 2026): anything scrolled to stops under the folded bar (60px plus
+   a small gap). On touch screens a pact card settles there when the scroll ends close to one;
+   "proximity" leaves longer scrolls and cards taller than the screen alone. The class sits on
+   <html> only while Home is open (FeedPageClient). */
+html.cp-home { scroll-padding-top: calc(64px + env(safe-area-inset-top)); }
+@media (pointer: coarse) {
+  html.cp-home { scroll-snap-type: y proximity; }
+  html.cp-home [data-home-snap] { scroll-snap-align: start; }
+}
+/* A feed photo is 4:5, but no taller than leaves room for the whole card between the folded
+   bar and the tabs (72px tabs, 64px bar, 194px header and caption), and never under a square. */
+.cp-feed-photo { max-height: max(min(100vw, 28rem), calc(100svh - 330px)); }
 
 /* Search (16 Dec 2026): while you type, a circle and a pact take turns popping in the
    box's icon slot. Reduced motion shows the plain magnifier instead. */
