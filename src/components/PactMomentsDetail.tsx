@@ -775,7 +775,7 @@ export default function PactMomentsDetail({
   const heroEl = immersive ? (
     <section
       aria-label={`${cleanTitle(pact?.title)}: moments`}
-      className="relative w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black text-white"
+      className="cp-inline-bottom relative w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black text-white [--cp-r:30px] [--cp-inline-z:15]"
       // About 60% of the screen: the photo leads, and what it's about sits right under it.
       style={{ height: 'min(calc(100dvh - 72px), max(360px, 60dvh))', WebkitTouchCallout: 'none' }}
       onClick={(event) => {
@@ -1124,7 +1124,7 @@ export default function PactMomentsDetail({
             if (Date.now() - lastSwipeAt.current < 450) return
             openViewer()
           }}
-          className={`relative -mx-1.5 ${!hasMoments && !isEnded && isParticipant ? 'min-h-[500px]' : 'min-h-[320px]'} flex-1 cursor-pointer overflow-hidden rounded-[22px] ${!hasMoments || presentationEnded ? 'bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)]' : 'bg-[var(--navy)]'}`}
+          className={`relative -mx-1.5 ${!hasMoments && !isEnded && isParticipant ? 'min-h-[500px]' : 'min-h-[320px]'} flex-1 cursor-pointer overflow-hidden rounded-[22px] bg-[var(--navy)] cp-inline [--cp-r:22px] [--cp-inline-z:25]`}
           aria-label="Moments"
         >
           {lockedForMe && (
@@ -1137,7 +1137,6 @@ export default function PactMomentsDetail({
               <div className="absolute left-[60px] top-0 size-[190px] rounded-full bg-white/[0.08]" />
               {/* The dark arc sits behind the post button; on the Post Day card it stays below the tiles. */}
               <div className={`absolute bottom-0 left-[-20px] right-[-20px] ${!isEnded && isParticipant ? 'h-[132px]' : 'h-[210px]'} rounded-[50%_50%_0_0] bg-[#142766]`} />
-              <div className="absolute inset-x-0 bottom-0 h-[190px] bg-[linear-gradient(180deg,rgba(20,39,102,0)_0%,rgba(14,26,70,0.6)_100%)]" />
             </>
           )}
           {hasMoments && <div className="absolute inset-x-0 bottom-0 h-[190px] bg-[linear-gradient(180deg,rgba(18,19,26,0)_0%,rgba(18,19,26,0.72)_100%)]" />}
@@ -1282,7 +1281,7 @@ export default function PactMomentsDetail({
                     Add
                   </button>
                 ) : (
-                  <button type="button" onClick={onAddMoment} className="flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3.5 text-[13px] font-extrabold text-white transition active:scale-95" style={{ boxShadow: '0 6px 14px -6px rgba(31,58,147,0.6)' }}>
+                  <button type="button" onClick={onAddMoment} className="cp-inline flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3.5 text-[13px] font-extrabold text-white transition active:scale-95 [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] [--cp-r:18px]" style={{ boxShadow: '0 6px 14px -6px rgba(31,58,147,0.6)' }}>
                     <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                     Post Day {currentDay}
                   </button>

@@ -12,6 +12,7 @@ import { useCircles } from '@/hooks/useCircles'
 import PendingCircleInvites from '@/components/PendingCircleInvites'
 import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
 import FindYourPeopleCard from '@/components/circles/FindYourPeopleCard'
+import PageSearch from '@/components/search/PageSearch'
 import FindYourPeopleSheet from '@/components/circles/FindYourPeopleSheet'
 import OrbitCircleCard from '@/components/circles/OrbitCircleCard'
 import { readCircleActivity } from '@/lib/circleActivity'
@@ -126,44 +127,49 @@ export default function CirclesPage() {
           <PendingCircleInvites key={invitesKey} />
         </div>
 
-        <div className="flex items-center gap-2 px-4 pt-1">
-          <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 text-[14px] text-[var(--muted)]">
-            <Search className="h-4 w-4 shrink-0" strokeWidth={1.7} />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name"
-              aria-label="Search circles"
-              className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ink)] outline-none placeholder:text-[var(--muted)]"
-            />
-          </label>
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setSortOpen((v) => !v)}
-              aria-label="Sort circles"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)]"
-            >
-              <SlidersHorizontal className="h-4 w-4" strokeWidth={1.7} />
-            </button>
-            {sortOpen && (
-              <div className="absolute right-0 top-12 z-10 w-48 rounded-[10px] border border-[var(--line)] bg-[var(--card)] py-1.5 shadow-[0_14px_28px_-16px_rgba(60,45,20,0.3)]">
-                {SORT_OPTIONS.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => {
-                      setSort(option)
-                      setSortOpen(false)
-                    }}
-                    className={`block w-full px-3.5 py-2.5 text-left text-[14px] ${sort === option ? 'font-semibold text-[var(--navy)]' : 'text-[var(--ink-soft)]'}`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+        <div className="px-4 pt-1">
+          <PageSearch
+            value={search}
+            onChange={setSearch}
+            tone="circle"
+            label="Search circles"
+            placeholder="Search your circles"
+            activePlaceholder="A circle's name…"
+            storageKey="cp:my-circle-search-recent"
+            picksTitle="Your circles"
+            picks={circles.map((circle: any) => String(circle.name || '').trim()).filter(Boolean)}
+            resultCount={visible.length}
+            noun={['circle', 'circles']}
+            trailing={
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setSortOpen((v) => !v)}
+                aria-label="Sort circles"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)]"
+              >
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.7} />
+              </button>
+              {sortOpen && (
+                <div className="absolute right-0 top-12 z-10 w-48 rounded-[10px] border border-[var(--line)] bg-[var(--card)] py-1.5 shadow-[0_14px_28px_-16px_rgba(60,45,20,0.3)]">
+                  {SORT_OPTIONS.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => {
+                        setSort(option)
+                        setSortOpen(false)
+                      }}
+                      className={`block w-full px-3.5 py-2.5 text-left text-[14px] ${sort === option ? 'font-semibold text-[var(--navy)]' : 'text-[var(--ink-soft)]'}`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            }
+          />
         </div>
 
         <nav className="flex gap-1.5 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Circle membership filters">

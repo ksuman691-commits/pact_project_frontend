@@ -1118,7 +1118,7 @@ export default function FeedPactCard({
         </span>
       )}
       {showPostButton ? (
-        <button type="button" onClick={openCamera} className="cp-btn-shine flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--pacts)] text-[15px] font-extrabold text-white transition active:scale-[0.98]" style={{ boxShadow: '0 10px 22px -12px rgba(47,107,255,0.9)' }}>
+        <button type="button" onClick={openCamera} className="cp-btn-shine cp-inline flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--pacts)] text-[15px] font-extrabold text-white transition active:scale-[0.98]" style={{ boxShadow: '0 10px 22px -12px rgba(47,107,255,0.9)', ['--cp-r' as string]: '24px' }}>
           <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
           Post Day {dayNo || 1}{todayWatch && !todayWatch.done ? ` · ${todayWatch.leftLabel} left` : ''}
         </button>
@@ -1237,7 +1237,7 @@ export default function FeedPactCard({
                 Add
               </span>
             ) : (
-              <span className="flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3.5 text-[13px] font-extrabold text-white transition group-hover:bg-[var(--navy-hover)] group-active:scale-95" style={{ boxShadow: '0 6px 14px -6px rgba(31,58,147,0.6)' }}>
+              <span className="cp-inline flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3.5 text-[13px] font-extrabold text-white transition group-hover:bg-[var(--navy-hover)] group-active:scale-95" style={{ boxShadow: '0 6px 14px -6px rgba(31,58,147,0.6)', ['--cp-r' as string]: '18px', ['--cp-inline-gap' as string]: '2.5px', ['--cp-inline-w' as string]: '1.25px' }}>
                 <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                 Post Day {dayNo || 1}
               </span>
@@ -1292,7 +1292,8 @@ export default function FeedPactCard({
             {identity(false)}
             {kebab(false)}
           </div>
-          <div className="relative w-full select-none" onClick={handleMediaTap} style={transformStyle}>
+          {/* The photo carries the inner line, framed like a print (see .cp-inline). */}
+          <div className={`${tiles.length > 0 ? 'cp-inline' : ''} relative w-full select-none`} onClick={handleMediaTap} style={{ ...transformStyle, ['--cp-r' as string]: '16px', ['--cp-inline-gap' as string]: '8px' }}>
             {tiles.length > 0 ? (
               <PactGallery
                 proofs={shownProofs}
@@ -1383,9 +1384,9 @@ export default function FeedPactCard({
               // in the flow (not pinned to the edges), so a two-line title grows the tile
               // rather than sliding the time pill under the header.
               <div
-                className="relative flex min-h-[200px] w-full flex-col overflow-hidden"
+                className="cp-inline-top relative flex min-h-[200px] w-full flex-col overflow-hidden"
                 onClick={handleMediaTap}
-                style={{ ...transformStyle, background: 'radial-gradient(120% 90% at 25% 15%, #2E4DB3 0%, #1F3A93 55%, #142766 100%)' }}
+                style={{ ...transformStyle, background: 'var(--navy)', ['--cp-r' as string]: '26px' }}
               >
                 <div className="pointer-events-none flex items-center gap-2.5 pl-3.5 pr-0.5 pt-2">
                   {identity(true)}
@@ -1454,7 +1455,7 @@ export default function FeedPactCard({
             onClick={() => setReportSheetOpen(false)}
           />
 
-          <div className="relative z-10 w-full max-w-md overflow-hidden rounded-t-[28px] border border-white/10 bg-[var(--ink)] text-white shadow-2xl">
+          <div className="cp-inline-top relative z-10 w-full max-w-md overflow-hidden rounded-t-[28px] bg-[var(--ink)] text-white shadow-2xl [--cp-r:28px]">
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-white/20" />
             <div className="px-5 pb-5 pt-4">
               <div className="mb-5 flex items-start justify-between gap-4">

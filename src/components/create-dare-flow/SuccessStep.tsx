@@ -68,7 +68,7 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
         {failedFor.length > 0 && <p className="mt-2 max-w-xs text-[14px] font-bold text-[#8E1B14]">Couldn&apos;t send to {failedFor.join(', ')}. Try them again.</p>}
       </div>
 
-      <section className="mt-6 rounded-[22px] bg-[var(--ink)] px-4 py-3.5 text-white" aria-label="The dare you sent">
+      <section className="cp-inline mt-6 rounded-[22px] bg-[var(--ink)] px-4 py-3.5 text-white [--cp-r:22px]" aria-label="The dare you sent">
         <p className="flex items-center justify-between text-[13px] font-bold text-[var(--dare)]">
           I dare you
           {reward ? <span className="rounded-full bg-[var(--dare)] px-2.5 py-0.5 text-[var(--ink)]">for ₹{reward}</span> : null}

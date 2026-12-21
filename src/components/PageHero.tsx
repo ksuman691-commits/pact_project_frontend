@@ -41,12 +41,7 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
     <section
       className={`cp-hero relative isolate overflow-hidden rounded-b-[26px] px-4 pb-3.5 pt-4 ${dare ? 'bg-[var(--dare)] text-[var(--ink)]' : circle ? 'bg-[var(--circles)] text-white' : 'bg-[var(--navy)] text-white'}`}
     >
-      {/* A flat, even tone: one quiet step lighter at the top. No blur. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20"
-        style={{ background: dare ? 'linear-gradient(180deg, #FFDA5C 0%, #FFD23F 55%)' : circle ? 'linear-gradient(180deg, #EC4A4F 0%, #E5363B 60%)' : 'linear-gradient(180deg, #2546A6 0%, #1F3A93 60%)' }}
-      />
+      {/* One solid colour per tab (21 Dec 2026): no lighter band at the top. */}
 
       {/* The mark, set into the colour: a tone of the background with a crisp 2px edge, and two orbit rings. */}
       <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={{ right: -46, top: -50 }}>

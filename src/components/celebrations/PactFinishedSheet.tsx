@@ -30,8 +30,8 @@ function Stat({ value, label, delay }: { value: number; label: string; delay: nu
   const reduce = useReducedMotion()
   return (
     <motion.div
-      className="flex flex-1 flex-col items-start rounded-[16px] px-3 py-2.5"
-      style={{ background: '#2A4AAC', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.22), 0 2px 0 rgba(10,20,70,0.55)' }}
+      className="cp-inline flex flex-1 flex-col items-start rounded-[16px] px-3 py-2.5 [--cp-r:16px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px]"
+      style={{ background: '#2A4AAC', boxShadow: '0 2px 0 rgba(10,20,70,0.55)' }}
       initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: reduce ? 0 : delay, ease: EASE }}
@@ -97,7 +97,7 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
       aria-label={data.kept ? `You kept ${data.title}` : `${data.title} ended`}
       data-celebration-open
       className="fixed inset-0 z-[96] flex flex-col overflow-hidden text-white"
-      style={{ background: 'linear-gradient(180deg, #2546A6 0%, #1F3A93 55%, #18307D 100%)' }}
+      style={{ background: 'var(--navy)' }}
     >
       <div className="flex justify-end px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.14)' }}>

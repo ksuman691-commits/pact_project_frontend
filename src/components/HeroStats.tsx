@@ -79,7 +79,7 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
   const dare = tone === 'dare'
   const on = ON_COLOUR[tone === 'circle' ? 'circle' : 'navy']
   const tileBase =
-    'cp-tile group relative flex min-h-[76px] flex-col overflow-hidden rounded-[14px] px-2.5 py-2 text-left transition active:scale-[0.97]'
+    'cp-tile cp-inline group relative flex min-h-[76px] flex-col overflow-hidden rounded-[14px] px-2.5 py-2 text-left transition active:scale-[0.97]'
   const actionClass =
     'cp-hero-cta relative flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-full text-[15px] font-bold transition active:scale-[0.98]'
 
@@ -89,8 +89,6 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
         {stats.map((stat, i) => {
           const body = (
             <>
-              {/* soft light on the top edge */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.05), transparent)' }} />
               {/* One row: small badge, the number, and the corner picture (or a chevron). */}
               <span className="flex items-center gap-1.5">
                 {/* Remounted when the numbers land, so the badge's own motion plays with the pop. */}
@@ -137,8 +135,15 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
               )}
             </>
           )
-          const style: React.CSSProperties = {
+          // The inner line (see .cp-inline): white on a coloured tile, the tab's colour on a
+          // selected (white or yellow) tile, none on a quiet tile, which has its own outline.
+          const line = stat.selected ? (dare ? 'var(--ink)' : on.strong) : stat.quiet ? 'transparent' : 'rgba(255,255,255,0.9)'
+          const style = {
             animationDelay: `${120 + i * 90}ms`,
+            '--cp-r': '14px',
+            '--cp-inline-gap': '2.5px',
+            '--cp-inline-w': '1.25px',
+            '--cp-inline-color': line,
             ...(stat.selected
               ? { background: dare ? 'var(--dare)' : '#FFFFFF', color: dare ? 'var(--ink)' : on.strong, boxShadow: '0 10px 24px -12px rgba(0,0,0,0.5)' }
               : stat.quiet
@@ -147,8 +152,8 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
                   : { background: 'transparent', color: '#FFFFFF', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.45)' }
               : dare
                 ? { background: 'var(--ink)', color: '#fff', boxShadow: '0 3px 0 rgba(23,24,29,0.35)' }
-                : { background: on.tile, color: '#fff', boxShadow: `inset 0 0 0 1px rgba(255,255,255,0.22), 0 2px 0 ${on.tileShadow}` }),
-          }
+                : { background: on.tile, color: '#fff', boxShadow: `0 2px 0 ${on.tileShadow}` }),
+          } as unknown as React.CSSProperties
           const aria = `${stat.label}${stat.hint ? ` (${stat.hint.toLowerCase()})` : ''}: ${stat.value ?? 'loading'}${stat.unit ? ` ${stat.unit}` : ''}`
           return stat.href ? (
             <Link key={stat.key} href={stat.href} className={tileBase} style={style} aria-label={aria} data-stat={stat.key}>
@@ -200,12 +205,15 @@ export function HeroSteps({ tone, steps }: { tone: 'dare' | 'navy' | 'circle'; s
       {steps.map((step, i) => (
         <li
           key={step.title}
-          className="cp-tile relative flex min-h-[84px] flex-col rounded-[14px] p-2.5"
+          className="cp-tile cp-inline relative flex min-h-[84px] flex-col rounded-[14px] p-2.5"
           style={{
             animationDelay: `${120 + i * 110}ms`,
+            ['--cp-r' as string]: '14px',
+            ['--cp-inline-gap' as string]: '2.5px',
+            ['--cp-inline-w' as string]: '1.25px',
             background: dare ? 'var(--ink)' : 'rgba(255,255,255,0.12)',
             color: '#fff',
-            boxShadow: dare ? '0 14px 28px -16px rgba(23,24,29,0.75)' : 'inset 0 0 0 1px rgba(255,255,255,0.16)',
+            boxShadow: dare ? '0 14px 28px -16px rgba(23,24,29,0.75)' : 'none',
           }}
         >
           <span className="flex items-center justify-between">

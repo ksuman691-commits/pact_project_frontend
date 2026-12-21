@@ -116,7 +116,8 @@ function NextCard({
   const progress = pact.day && pact.total_days ? Math.min(1, Math.max(0, Number(pact.day) / Number(pact.total_days))) : null
   return (
     <section
-      className="overflow-hidden rounded-[24px] bg-[var(--navy)] text-white shadow-[0_14px_30px_-22px_rgba(31,58,147,0.9)]"
+      className="cp-inline overflow-hidden rounded-[24px] bg-[var(--navy)] text-white shadow-[0_14px_30px_-22px_rgba(31,58,147,0.9)]"
+      style={{ ['--cp-r' as string]: '24px' }}
       aria-label={`Next up: ${title}${w.left ? `, ${w.left} left` : ''}`}
     >
       <div className="px-4 pb-3.5 pt-4">
