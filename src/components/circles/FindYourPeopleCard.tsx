@@ -4,8 +4,11 @@ import { ChevronRight, Sparkles } from 'lucide-react'
 import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleInitials } from '@/lib/circleInitials'
 
+/** The line round the curves. White; gold would be '#FFC72C'. */
+const EDGE = 'rgba(255,255,255,0.95)'
+
 /**
- * The way into open circles from the Circles tab: red like the tab, with a slow shine and
+ * The way into open circles from the Circles tab: solid red like the tab, with a faint shine and
  * a peek at real circles to join ("Exam season, Getting fitter and 9 more").
  */
 export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
@@ -27,10 +30,16 @@ export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="cp-shine relative mt-1 flex w-full items-center gap-3.5 overflow-hidden rounded-[22px] px-4 py-4 text-left text-white shadow-[0_10px_24px_rgba(229,54,59,0.28)] transition active:scale-[0.99]"
-      style={{ background: 'linear-gradient(135deg, #F05A5E 0%, #E5363B 55%, #C42B30 100%)' }}
+      className="cp-shine cp-shine-soft relative mt-1 flex w-full items-center gap-3.5 overflow-hidden rounded-[22px] border px-4 py-4 text-left text-white transition active:scale-[0.99]"
+      // Solid red with a thin white line set just inside the curve (a 3px red lip, then 1.5px white),
+      // the way Pinterest and Zomato pair their red with white only. Gold (#FFC72C) was the other
+      // option; white keeps yellow for Dares.
+      style={{
+        background: 'var(--circles)',
+        borderColor: 'var(--circles-deep)',
+        boxShadow: `inset 0 0 0 3px var(--circles), inset 0 0 0 4.5px ${EDGE}, 0 10px 24px rgba(229,54,59,0.28)`,
+      }}
     >
-      <span className="pointer-events-none absolute -right-10 -top-12 size-[140px] rounded-full border-[1.5px] border-white/25" aria-hidden="true" />
       <span className="relative z-[1] flex shrink-0 items-center" aria-hidden="true">
         {peek.length > 0 ? (
           peek.map((circle, index) => (
@@ -54,9 +63,9 @@ export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
         )}
       </span>
       <span className="relative z-[1] min-w-0 flex-1">
-        <span className="block text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-white">Find your people</span>
-        <span className="mt-0.5 block truncate text-[13px] font-semibold text-white/85">
-          {known ? `${known.people_you_know[0]?.name?.split(/\s+/)[0] || 'Someone you follow'} is in ${known.name}` : line}
+        <span className="block text-[18px] font-extrabold leading-tight tracking-[-0.03em] text-white">Find your people!</span>
+        <span className="mt-0.5 block truncate text-[13.5px] font-semibold text-white">
+          {known ? `${known.people_you_know[0]?.name?.split(/\s+/)[0] || 'Someone you follow'} is in ${known.name}!` : line}
         </span>
       </span>
       <span className="relative z-[1] flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#E5363B]" aria-hidden="true">
