@@ -21,6 +21,7 @@ import { useMyTipSettings } from '@/hooks/useTips'
 import { useSmartBack } from '@/hooks/useSmartBack'
 import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState'
 import { PactAudienceLine, PactAudienceSheet, useAudience } from '@/components/pacts/PactAudience'
+import PostDayCard from '@/components/pacts/PostDayCard'
 import PactOwnerMenu from '@/components/pacts/PactOwnerMenu'
 import MomentViewer from '@/components/MomentViewer'
 import { MarkProgress } from '@/components/brand/CircleMark'
@@ -1123,7 +1124,7 @@ export default function PactMomentsDetail({
             if (Date.now() - lastSwipeAt.current < 450) return
             openViewer()
           }}
-          className={`relative -mx-1.5 min-h-[320px] flex-1 cursor-pointer overflow-hidden rounded-[22px] ${!hasMoments || presentationEnded ? 'bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)]' : 'bg-[var(--navy)]'}`}
+          className={`relative -mx-1.5 ${!hasMoments && !isEnded && isParticipant ? 'min-h-[500px]' : 'min-h-[320px]'} flex-1 cursor-pointer overflow-hidden rounded-[22px] ${!hasMoments || presentationEnded ? 'bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)]' : 'bg-[var(--navy)]'}`}
           aria-label="Moments"
         >
           {lockedForMe && (
@@ -1134,7 +1135,8 @@ export default function PactMomentsDetail({
           {!hasMoments && (
             <>
               <div className="absolute left-[60px] top-0 size-[190px] rounded-full bg-white/[0.08]" />
-              <div className={`absolute bottom-0 left-[-20px] right-[-20px] h-[210px] rounded-[50%_50%_0_0] bg-[#142766]`} />
+              {/* The dark arc sits behind the post button; on the Post Day card it stays below the tiles. */}
+              <div className={`absolute bottom-0 left-[-20px] right-[-20px] ${!isEnded && isParticipant ? 'h-[132px]' : 'h-[210px]'} rounded-[50%_50%_0_0] bg-[#142766]`} />
               <div className="absolute inset-x-0 bottom-0 h-[190px] bg-[linear-gradient(180deg,rgba(20,39,102,0)_0%,rgba(14,26,70,0.6)_100%)]" />
             </>
           )}
@@ -1216,21 +1218,15 @@ export default function PactMomentsDetail({
           )}
 
           {!hasMoments && !isEnded && isParticipant && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center px-5 pb-5 text-center text-white">
-              <div className="flex flex-1 flex-col items-center justify-center gap-3">
-                <button type="button" aria-label={`Post Day ${currentDay}`} onClick={onAddMoment} className="flex size-[96px] items-center justify-center rounded-full border-0 bg-[var(--navy)] text-white shadow-[0_0_0_5px_#1F3A93,0_0_0_7.5px_#FFFFFF,0_10px_24px_rgba(0,0,0,0.3)] transition active:scale-95">
-                  <Camera className="size-10" strokeWidth={2} aria-hidden="true" />
-                </button>
-                <div className="mt-3 text-[26px] font-extrabold tracking-[-0.5px] text-white">Post Day {currentDay}</div>
-                <div className="-mt-1 max-w-[260px] text-[14px] font-semibold text-white/85">
-                  {currentDay === 1 ? 'A photo or a 15-second video starts your streak.' : 'Nothing here yet. Your first moment starts the streak.'}
-                </div>
-              </div>
-              <button type="button" onClick={onAddMoment} className="flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)]">
-                <Camera className="size-5" strokeWidth={2.2} aria-hidden="true" />
-                Post Day {currentDay}
-              </button>
-            </div>
+            <PostDayCard
+              day={currentDay}
+              totalDays={total}
+              daysRequired={isMoments75 ? requiredDays : total}
+              endDate={pact?.end_date}
+              why={pact?.description}
+              timeZone={pact?.timezone}
+              onPost={onAddMoment}
+            />
           )}
 
           {!hasMoments && !isEnded && !isParticipant && (

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, X } from 'lucide-react'
+import { Camera, CameraOff, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, X } from 'lucide-react'
 import LogoMark from '@/components/LogoMark'
 import { FEELINGS } from '@/lib/pactStory'
 import { cleanTitle } from '@/lib/titleCase'
@@ -833,53 +833,125 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        {step === 'idle' && (
-          <>
-            <p className="text-[15px] leading-relaxed text-[var(--ink)]">
-              {introText ?? "A photo or a video up to 15 seconds (pick 15 seconds from a longer one). It goes on today's day of your pact, for everyone who can watch it."}
-            </p>
-            {!introText && <p className="rounded-[6px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>}
-
-            {comingSoon ? (
-              <p className="rounded-[6px] border border-dashed border-[var(--seat-border)] px-4 py-4 text-[14px] text-[var(--muted)]">
+        {step === 'idle' && (() => {
+          // The camera was refused: lead with how to allow it, and make the library the main way on.
+          const blocked = notice === CAMERA_BLOCKED
+          const isIos = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)
+          const libraryButton = (primary: boolean) => (
+            <button
+              type="button"
+              onClick={() => cameraInputRef.current?.click()}
+              disabled={checking}
+              className={`flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-extrabold disabled:opacity-60 ${primary ? 'text-white' : 'border-[1.5px] border-[var(--navy)] text-[var(--navy)]'}`}
+              style={primary ? { background: 'var(--navy)' } : undefined}
+            >
+              <Images className="h-5 w-5" aria-hidden="true" />
+              Choose from library
+            </button>
+          )
+          if (comingSoon) {
+            return (
+              <p className="rounded-[16px] border border-dashed border-[var(--seat-border)] px-4 py-4 text-[14px] text-[var(--muted)]">
                 {STORIES_COMING_SOON}. Posting opens once it&apos;s ready.
               </p>
-            ) : (
-              <div className="flex flex-col items-center gap-4 pt-2">
+            )
+          }
+          if (blocked) {
+            return (
+              <>
+                <section role="alert" className="rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-5">
+                  <span className="flex size-12 items-center justify-center rounded-full" style={{ background: '#FDE8E6', color: '#B42318' }} aria-hidden="true">
+                    <CameraOff className="size-6" strokeWidth={2.2} />
+                  </span>
+                  <h2 className="mt-3 text-[20px] font-extrabold tracking-[-0.02em]">The camera is blocked</h2>
+                  <p className="mt-1 text-[14.5px] leading-snug text-[var(--muted)]">CirclePact needs your permission to use it. To allow it:</p>
+                  <ol className="mt-3 flex flex-col gap-2 text-[14.5px] leading-snug">
+                    {(isIos
+                      ? ['Open your iPhone Settings, then Safari (or your browser).', 'Tap Camera and choose Allow.', 'Come back here and tap Try the camera again.']
+                      : ['Tap the icon to the left of the web address.', 'Open Permissions, then turn on Camera.', 'Come back here and tap Try the camera again.']
+                    ).map((stepText, index) => (
+                      <li key={stepText} className="flex gap-2.5">
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold text-white" style={{ background: 'var(--navy)' }}>{index + 1}</span>
+                        <span className="pt-0.5">{stepText}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <div className="flex flex-col gap-2.5">
+                  {!liveOnly && libraryButton(true)}
+                  {inPageSupported && (
+                    <button
+                      type="button"
+                      onClick={() => { setNotice(null); void openLiveCamera() }}
+                      disabled={checking}
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-[var(--ink)] disabled:opacity-60"
+                    >
+                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                      Try the camera again
+                    </button>
+                  )}
+                </div>
+                <p className="text-center text-[12.5px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>
+              </>
+            )
+          }
+          // Any other reason the camera didn't open: say so first, and lead with the library.
+          if (notice && !liveOnly) {
+            return (
+              <>
+                <section role="alert" className="flex gap-3 rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#FDE8E6', color: '#B42318' }} aria-hidden="true">
+                    <CameraOff className="size-5" strokeWidth={2.2} />
+                  </span>
+                  <p className="pt-0.5 text-[14.5px] leading-snug text-[var(--ink)]">{notice}</p>
+                </section>
+                <div className="flex flex-col gap-2.5">
+                  {libraryButton(true)}
+                  {inPageSupported && (
+                    <button
+                      type="button"
+                      onClick={() => { setNotice(null); void openLiveCamera() }}
+                      disabled={checking}
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-[var(--ink)] disabled:opacity-60"
+                    >
+                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                      Try the camera again
+                    </button>
+                  )}
+                </div>
+                {!introText && <p className="text-center text-[12.5px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>}
+              </>
+            )
+          }
+          return (
+            <>
+              <p className="text-[15px] leading-relaxed text-[var(--ink)]">
+                {introText ?? "Take it now or pick one you already have. It goes on today's day of your pact."}
+              </p>
+              <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4">
                 {inPageSupported && (
                   <button
                     type="button"
                     onClick={() => void openLiveCamera()}
                     disabled={checking}
-                    className="flex h-[176px] w-[176px] flex-col items-center justify-center gap-2 rounded-full text-[17px] font-semibold disabled:opacity-60"
-                    style={{ background: 'var(--navy)', color: '#fff' }}
+                    className="flex h-[168px] w-[168px] flex-col items-center justify-center gap-2 rounded-full text-[17px] font-extrabold text-white shadow-[0_0_0_6px_var(--paper),0_0_0_8px_var(--navy),0_14px_30px_rgba(31,58,147,0.28)] transition active:scale-95 disabled:opacity-60"
+                    style={{ background: 'var(--navy)' }}
                   >
-                    <Circle className="h-7 w-7" strokeWidth={2} aria-hidden="true" />
+                    <Camera className="h-9 w-9" strokeWidth={2} aria-hidden="true" />
                     Open camera
                   </button>
                 )}
-                {!liveOnly && (
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => cameraInputRef.current?.click()}
-                    disabled={checking}
-                    className="flex h-11 items-center gap-2 rounded-full border-[1.5px] border-[var(--navy)] px-5 text-[14px] font-semibold text-[var(--navy)]"
-                  >
-                    <Images className="h-4 w-4" aria-hidden="true" />
-                    Choose from library
-                  </button>
-                </div>
-                )}
+                {!liveOnly && <div className="w-full max-w-[300px]">{libraryButton(!inPageSupported)}</div>}
               </div>
-            )}
-            {notice && (
-              <p role="alert" className="rounded-[6px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--ink)]">
-                {notice}
-              </p>
-            )}
-          </>
-        )}
+              {notice && (
+                <p role="alert" className="rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--ink)]">
+                  {notice}
+                </p>
+              )}
+              {!introText && <p className="text-center text-[12.5px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>}
+            </>
+          )
+        })()}
 
         {step === 'preview' && clip && (
           <div className="flex flex-col items-center gap-4">
