@@ -401,6 +401,25 @@ export default function CircleDetailPage() {
           ) : (
             <ul>{showedUp.map((m: any) => memberRow(m, false))}</ul>
           )}
+          <div className="mt-2 flex items-center justify-between border-t pt-4" style={{ borderColor: '#ECE6D8' }}>
+            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Not yet · {notYet.length}</h2>
+            {isMember && nudgeable.length > 1 && (
+              <button type="button" onClick={() => void nudgeAll()} className="h-10 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: '#FFD23F', color: '#17181D', boxShadow: 'inset 0 0 0 1.5px #17181D, 0 3px 0 #17181D' }}>
+                Nudge all {nudgeable.length}
+              </button>
+            )}
+          </div>
+          {notYet.length === 0 ? (
+            <p className="flex items-center gap-2 py-3 text-[13.5px]" style={{ color: '#22663F' }}>
+              <CircleMark size={20} animation="close" tick />
+              Everyone showed up this week.
+            </p>
+          ) : (
+            <ul>{notYet.map((m: any) => memberRow(m, true))}</ul>
+          )}
+        </section>
+      )}
+
       <section className="mx-4 mt-8">
         {/* Same inset as the card titles above ("Showed up this week", "Not yet"), so the headings line up. */}
         <h2 className="px-4 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
@@ -497,25 +516,6 @@ export default function CircleDetailPage() {
             <p className="border-t py-3 text-[13.5px]" style={{ borderColor: '#ECE6D8', color: '#5A5C63' }}>
               And {memberCount - members.length} {memberCount - members.length === 1 ? 'other' : 'others'}
             </p>
-          )}
-        </section>
-      )}
-
-          <div className="mt-2 flex items-center justify-between border-t pt-4" style={{ borderColor: '#ECE6D8' }}>
-            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Not yet · {notYet.length}</h2>
-            {isMember && nudgeable.length > 1 && (
-              <button type="button" onClick={() => void nudgeAll()} className="h-10 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: '#FFD23F', color: '#17181D', boxShadow: 'inset 0 0 0 1.5px #17181D, 0 3px 0 #17181D' }}>
-                Nudge all {nudgeable.length}
-              </button>
-            )}
-          </div>
-          {notYet.length === 0 ? (
-            <p className="flex items-center gap-2 py-3 text-[13.5px]" style={{ color: '#22663F' }}>
-              <CircleMark size={20} animation="close" tick />
-              Everyone showed up this week.
-            </p>
-          ) : (
-            <ul>{notYet.map((m: any) => memberRow(m, true))}</ul>
           )}
         </section>
       )}

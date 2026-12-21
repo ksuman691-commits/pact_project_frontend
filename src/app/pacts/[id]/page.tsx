@@ -69,12 +69,14 @@ export default function PactDetailPage() {
   const [joining, setJoining] = useState(false);
   const pactId = Number(params.id);
   const { data: pactData, isLoading, isError, error: pactError, failureCount, refetch: refetchPact } = usePact(pactId);
-  const { data: momentsData } = usePactProofs(pactId, 50);
+  const { data: momentsData, isError: momentsFailed } = usePactProofs(pactId, 50);
 
   const pact = pactData?.data;
   // Until the pact's own list of moments arrives, start from the ones the feed already
   // had (recent_proofs), so the page opens on the same picture instead of an empty card.
-  const momentsLoading = momentsData === undefined;
+  // If the moments can't load (someone outside the pact's circle isn't allowed them), stop
+  // waiting: the page shows the pact without them instead of an endless dark frame.
+  const momentsLoading = momentsData === undefined && !momentsFailed;
   const feedProofs = pact?.recent_proofs;
   // Your just-posted moment shows here at once too, until the server's list has it.
   const pendingMoments = usePendingMoments(pactId);

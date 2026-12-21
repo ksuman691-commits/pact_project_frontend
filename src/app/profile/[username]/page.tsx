@@ -32,6 +32,7 @@ import {
 import { useUserByUsername, useUserRelationship, useUserCircles } from '@/hooks/useUserQueries';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import { useSupporters } from '@/hooks/useTips';
+import { circleInitials } from '@/lib/circleInitials';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
@@ -286,7 +287,7 @@ export default function PublicProfilePage() {
               {sharedCircles.length > 0 && (
                 <div className="flex items-center gap-2 text-[13px]" style={{ color: MUTED }}>
                   <span className="relative flex size-[22px] items-center justify-center overflow-hidden rounded-full text-[11px]" style={{ background: 'var(--navy)', color: '#FFFFFF' }}>
-                    {sharedCircles[0].photo_url ? <Image src={sharedCircles[0].photo_url} alt="" fill sizes="22px" className="object-cover" /> : sharedCircles[0].icon_emoji || sharedCircles[0].name?.charAt(0)}
+                    {sharedCircles[0].photo_url ? <Image src={sharedCircles[0].photo_url} alt="" fill sizes="22px" className="object-cover" /> : sharedCircles[0].icon_emoji || circleInitials(sharedCircles[0].name, 1)}
                   </span>
                   <span>
                     You&apos;re both in{' '}
@@ -345,7 +346,7 @@ export default function PublicProfilePage() {
                   style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}
                 >
                   <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-full text-xl" style={{ background: 'var(--card-muted)' }}>
-                    {circle.photo_url ? <Image src={circle.photo_url} alt="" fill sizes="44px" className="object-cover" /> : circle.icon_emoji || circle.name?.charAt(0)}
+                    {circle.photo_url ? <Image src={circle.photo_url} alt="" fill sizes="44px" className="object-cover" /> : circle.icon_emoji || circleInitials(circle.name)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{circle.name}</span>
