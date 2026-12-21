@@ -119,7 +119,7 @@ export default function SetupSlide({
 
   return (
     <li
-      className="relative flex shrink-0 snap-start flex-col rounded-[20px] pb-3 pl-3.5 pr-2.5 pt-2.5 text-white"
+      className="cp-inline relative flex shrink-0 snap-start flex-col rounded-[20px] pb-3 pl-3.5 pr-2.5 pt-2.5 text-white [--cp-r:20px]"
       style={{ width: fullWidth ? '100%' : width, background: blue ? 'var(--navy)' : 'var(--ink)' }}
       aria-label={copy.title}
     >

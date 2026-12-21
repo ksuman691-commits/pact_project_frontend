@@ -16,6 +16,14 @@ import { useDareFeed, useMyDares } from '@/hooks/useDareQueries';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, timeLeft, type DareFace } from '@/lib/dareView';
 import type { Dare } from '@/types';
+import PageSearch from '@/components/search/PageSearch';
+
+/** Who and what a dare is about, for the search box: its title, who sent it and who got it. */
+const dareText = (d: Dare) =>
+  [d.title, d.creator_full_name, d.creator_username, d.circle_name, ...(d.recipients || []).map((r) => `${r.full_name || ''} ${r.username || ''}`)]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
 
 type Tab = 'for-you' | 'sent' | 'discover' | 'history';
 
@@ -48,6 +56,7 @@ function DaresPageInner() {
   const { user, isInitialized } = useRequireAuth();
   const [tab, setTab] = useState<Tab>('for-you');
   const [createOpen, setCreateOpen] = useState(false);
+  const [search, setSearch] = useState('');
 
   // Deep links: ?tab=for-you|sent|discover|history, plus the older
   // ?tab=expired and ?status=accepted|completed links still land somewhere sensible.
@@ -142,11 +151,13 @@ function DaresPageInner() {
     discover: null,
     history: null,
   };
-  const firstNotDone = tab === 'history' ? lists.history.findIndex((d) => dareState(d) !== 'completed') : -1;
 
   const daresPaused = usePaused('dares');
   const discoverPaused = usePaused('discover');
-  const shown = tab === 'for-you' ? lists.forYou : tab === 'sent' ? lists.sent : tab === 'history' ? lists.history : discover;
+  const listed = tab === 'for-you' ? lists.forYou : tab === 'sent' ? lists.sent : tab === 'history' ? lists.history : discover;
+  const term = search.trim().toLowerCase();
+  const shown = term ? listed.filter((d) => dareText(d).includes(term)) : listed;
+  const firstNotDone = tab === 'history' ? shown.findIndex((d) => dareState(d) !== 'completed') : -1;
   const query = tab === 'discover' ? feed : mine;
   const loading = tab === 'discover' ? feed.isLoading : mine.isLoading || !isInitialized;
   const moveTab: Tab = lists.forYou.some((d) => nextStep(d, 'doer')) || !lists.sent.some((d) => nextStep(d, 'creator')) ? 'for-you' : 'sent';
@@ -243,6 +254,24 @@ function DaresPageInner() {
         </PageHero>
 
         <div className="h-4" />
+
+        {(all.length > 4 || search) && (
+          <div className="px-4 pb-3">
+            <PageSearch
+              value={search}
+              onChange={setSearch}
+              tone="dare"
+              label="Search dares"
+              placeholder="Search dares or people"
+              activePlaceholder="A dare, or a friend's name…"
+              storageKey="cp:dare-search-recent"
+              picksTitle="People you dare with"
+              picks={[...new Set(all.flatMap((d) => [d.creator_full_name, ...(d.recipients || []).map((r) => r.full_name || r.username)]).filter((n): n is string => !!n && n !== user?.full_name).map((n) => n.split(' ')[0]))]}
+              resultCount={shown.length}
+              noun={['dare', 'dares']}
+            />
+          </div>
+        )}
 
         <nav className="flex gap-1.5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Dare lists">
           {TABS.map((item) => {

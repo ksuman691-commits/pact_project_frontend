@@ -1044,3 +1044,35 @@ section + section {
 
 /* The skip link focuses <main>; it needs no ring of its own. */
 main:focus { outline: none; }
+
+/* The inner line (21 Dec 2026, owner's pick "B"): every coloured card, tile and panel carries
+   a thin white line set just inside its curve, like the Circles tab's "Find your people!".
+     .cp-inline       a closed line all round (cards, tiles, buttons)
+     .cp-inline-top   open at the bottom, for a coloured top that runs into a plain part
+                      (a pact's photo or dare's clock above the card's actions, a sheet's top)
+     .cp-inline-bottom open at the top, for a photo that starts at the screen's top edge
+   Set --cp-r to the element's corner radius so the line stays parallel to the curve, and
+   --cp-inline-color for a coloured line on a white surface (a selected tile). It is drawn
+   above photos (z-index 3, or --cp-inline-z) and never catches a tap. */
+.cp-inline, .cp-inline-top, .cp-inline-bottom { position: relative; }
+.cp-inline::before, .cp-inline-top::before, .cp-inline-bottom::before {
+  content: '';
+  position: absolute;
+  inset: var(--cp-inline-gap, 3px);
+  border: var(--cp-inline-w, 1.5px) solid var(--cp-inline-color, rgba(255, 255, 255, 0.95));
+  border-radius: max(0px, calc(var(--cp-r, 22px) - var(--cp-inline-gap, 3px)));
+  pointer-events: none;
+  z-index: var(--cp-inline-z, 3);
+}
+.cp-inline-top::before {
+  bottom: 0;
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.cp-inline-bottom::before {
+  top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}

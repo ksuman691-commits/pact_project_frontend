@@ -119,7 +119,7 @@ export default function SuggestedPacts() {
                     type="button"
                     onClick={() => void join(item)}
                     disabled={joining === id}
-                    className="flex h-10 w-full items-center justify-center rounded-full bg-[var(--navy)] text-[14px] font-extrabold text-white disabled:opacity-60"
+                    className="cp-inline flex h-10 w-full items-center justify-center rounded-full bg-[var(--navy)] text-[14px] font-extrabold text-white disabled:opacity-60 [--cp-r:20px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px]"
                   >
                     {joining === id ? 'Joining…' : 'Do it with them'}
                   </button>

@@ -119,8 +119,8 @@ export default function PostDayCard({ day, totalDays, daysRequired, endDate, why
         {tiles.map((tile) => (
           <div
             key={tile.label}
-            className="flex flex-col gap-1.5 rounded-[16px] px-3 py-2.5 text-left"
-            style={tile.warn ? { background: '#FFD23F', color: '#3A2A00' } : { background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.14)' }}
+            className="cp-inline flex flex-col gap-1.5 rounded-[16px] px-3 py-2.5 text-left [--cp-r:16px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px]"
+            style={tile.warn ? { background: '#FFD23F', color: '#3A2A00', ['--cp-inline-color' as string]: 'rgba(58,42,0,0.55)' } : { background: '#2A4AAC' }}
           >
             <span className={tile.warn ? '' : 'text-white/75'} aria-hidden="true">{tile.icon}</span>
             <span className="block">

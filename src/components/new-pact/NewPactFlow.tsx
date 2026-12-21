@@ -994,7 +994,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
       {/* Starting: the same mark as the Pacts page, turning until it's live. */}
       {posting && (
-        <div role="status" aria-live="polite" className="fixed inset-0 z-[80] flex flex-col items-center justify-center px-8 text-center text-white" style={{ background: 'linear-gradient(180deg, #2546A6 0%, #1F3A93 60%)' }}>
+        <div role="status" aria-live="polite" className="fixed inset-0 z-[80] flex flex-col items-center justify-center px-8 text-center text-white" style={{ background: 'var(--navy)' }}>
           <HeroMark size={132} color="#2A4CB0" stroke="rgba(255,255,255,0.75)" ringColor="rgba(255,255,255,0.18)" busy />
           <p className="mt-10 text-[26px] font-bold tracking-[-0.03em]">{title}</p>
           <p className="mt-2 text-[15px] font-semibold tabular-nums" style={{ color: '#D4DBFA' }}>{posting}</p>

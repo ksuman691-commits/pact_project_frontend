@@ -12,7 +12,10 @@ import HeroMark from '@/components/brand/HeroMark'
 
 const INK = '#17181D'
 
-export function StepTrack({ tone, steps, current }: { tone: 'dare' | 'navy'; steps: string[]; current: number }) {
+/** Yellow for dares, navy for pacts, red for circles: each flow wears its tab's colour. */
+export type FlowTone = 'dare' | 'navy' | 'circle'
+
+export function StepTrack({ tone, steps, current }: { tone: FlowTone; steps: string[]; current: number }) {
   const dare = tone === 'dare'
   const onColour = dare ? INK : '#FFFFFF'
   const offColour = dare ? 'rgba(23,24,29,0.55)' : 'rgba(255,255,255,0.6)'
@@ -29,7 +32,7 @@ export function StepTrack({ tone, steps, current }: { tone: 'dare' | 'navy'; ste
               className="flex h-7 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-bold transition-colors"
               style={
                 now
-                  ? { background: dare ? INK : '#FFFFFF', color: dare ? 'var(--dare)' : 'var(--navy)', boxShadow: `0 0 0 1.5px ${INK}` }
+                  ? { background: dare ? INK : '#FFFFFF', color: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles-deep)' : 'var(--navy)', boxShadow: `0 0 0 1.5px ${INK}` }
                   : done
                     ? { color: onColour, boxShadow: `inset 0 0 0 1.5px ${dare ? INK : 'rgba(255,255,255,0.7)'}` }
                     : { color: offColour, boxShadow: `inset 0 0 0 1.5px ${dare ? 'rgba(23,24,29,0.25)' : 'rgba(255,255,255,0.3)'}` }
@@ -53,7 +56,7 @@ export default function FlowHero({
   onExit,
   children,
 }: {
-  tone: 'dare' | 'navy'
+  tone: FlowTone
   steps: string[]
   current: number
   /** Left out on the first step. */
@@ -70,13 +73,13 @@ export default function FlowHero({
   return (
     <section
       className={`relative isolate shrink-0 overflow-hidden rounded-b-[30px] px-4 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] ${dare ? 'text-[var(--ink)]' : 'text-white'}`}
-      style={{ background: dare ? 'linear-gradient(180deg, #FFDA5C 0%, #FFD23F 60%)' : 'linear-gradient(180deg, #2546A6 0%, #1F3A93 60%)' }}
+      style={{ background: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--navy)' }}
     >
       <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={{ right: -70, top: -78 }}>
         <span className="cp-hero-float block">
           <HeroMark
             size={200}
-            color={dare ? '#FFC414' : '#2A4CB0'}
+            color={dare ? '#FFC414' : tone === 'circle' ? '#EF5256' : '#2A4CB0'}
             stroke={dare ? INK : 'rgba(255,255,255,0.55)'}
             ringColor={dare ? 'rgba(23,24,29,0.16)' : 'rgba(255,255,255,0.16)'}
           />
@@ -122,7 +125,7 @@ export function Segmented<T extends string | number>({
   onChange,
   label,
 }: {
-  tone: 'dare' | 'navy'
+  tone: FlowTone
   value: T | null
   options: { value: T; label: string }[]
   onChange: (value: T) => void
@@ -141,7 +144,7 @@ export function Segmented<T extends string | number>({
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className="h-10 flex-1 rounded-full px-2 text-[14px] font-bold transition active:scale-[0.97]"
-            style={on ? { background: dare ? INK : 'var(--navy)', color: dare ? 'var(--dare)' : '#FFFFFF' } : { color: 'var(--ink)' }}
+            style={on ? { background: dare ? INK : tone === 'circle' ? 'var(--circles)' : 'var(--navy)', color: dare ? 'var(--dare)' : '#FFFFFF' } : { color: 'var(--ink)' }}
           >
             {o.label}
           </button>

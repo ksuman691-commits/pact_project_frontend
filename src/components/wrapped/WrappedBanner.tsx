@@ -28,7 +28,7 @@ export default function WrappedBanner() {
 
   return (
     <div className="relative mb-3">
-      <Link href="/wrapped" className="block overflow-hidden rounded-[24px] bg-[#17181D] p-[18px] text-white" aria-label={`Your ${data.year} on CirclePact is ready. Watch it`}>
+      <Link href="/wrapped" className="cp-inline block overflow-hidden rounded-[24px] bg-[#17181D] p-[18px] text-white [--cp-r:24px]" aria-label={`Your ${data.year} on CirclePact is ready. Watch it`}>
         <div className="absolute right-14 top-5 grid w-[120px] grid-cols-[repeat(14,minmax(0,1fr))] gap-1 opacity-90" aria-hidden="true">
           {Array.from((data.calendar || '').slice(-42)).map((c, i) => (
             <i key={i} className="block h-[7px] rounded-[4px]" style={{ background: c === 'p' ? '#FFD23F' : c === 'r' ? '#E5363B' : '#3A3B42' }} />

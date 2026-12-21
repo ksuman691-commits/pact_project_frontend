@@ -252,7 +252,8 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   );
 
   // Dare actions are yellow on ink; navy stays for pacts.
-  const primary = 'flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[14px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50';
+  // The main action carries the inner line, like every coloured shape (see .cp-inline).
+  const primary = 'cp-inline [--cp-r:22px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[14px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50';
   const secondary = 'flex h-11 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-4 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95 disabled:opacity-50';
   const note = 'min-w-0 flex-1 text-[13px] leading-[1.35] text-[var(--muted)]';
 
@@ -399,7 +400,8 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
         aria-label={canNavigate ? `${dare.title}, ${STATE_LABEL[state]}` : undefined}
         className={`pact-card relative mx-1.5 overflow-visible rounded-[22px] sm:mx-0 ${canNavigate ? 'cursor-pointer' : ''}`}
       >
-        <div className="relative w-full overflow-hidden rounded-t-[22px]">
+        {/* The dark top (or the proof photo) carries the inner line, open where it meets the actions. */}
+        <div className="cp-inline-top relative w-full overflow-hidden rounded-t-[22px]" style={{ ['--cp-r' as string]: '22px' }}>
           {showMedia ? (
             <div className="relative aspect-[4/5] w-full bg-[var(--ink)]">
               {isVideo ? (
@@ -420,9 +422,8 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
             <div
               className={`relative w-full ${inactive ? 'aspect-[16/10]' : 'aspect-[4/5]'}`}
               style={{
-                background: inactive
-                  ? 'radial-gradient(120% 90% at 30% 20%, #3A3C44 0%, #1E1F24 60%, #141519 100%)'
-                  : 'radial-gradient(120% 90% at 75% 18%, #3B3C45 0%, #1D1E24 52%, #0C0D11 100%)',
+                // One solid colour (21 Dec 2026): ink while it's live, a calm grey once it's over.
+                background: inactive ? '#2A2B31' : 'var(--ink)',
               }}
             >
               {!inactive && (ringTime || state === 'completed') && (

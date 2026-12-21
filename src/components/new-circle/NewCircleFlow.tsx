@@ -18,7 +18,8 @@ import { haptic } from '@/lib/motion'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
+// Circles are red (the Circles tab's colour), like Find your people! (21 Dec 2026).
+const NAVY = '#E5363B'
 const LINE = '#DCD3C1'
 const CARD = '#FBF8F1'
 const PAPER = '#F4EFE4'
@@ -40,7 +41,7 @@ function listOf(data: any): any[] {
 
 /**
  * New circle in two screens: name it, choose who's in, and it's live with a
- * way to bring people in. Same look as New pact and Send a dare: the navy top
+ * way to bring people in. Same look as New pact and Send a dare, in the Circles red: the coloured top
  * holds a live card of the circle (ring, name, purpose, open or private,
  * who's invited), so nothing is repeated on the screens below.
  */
@@ -199,7 +200,7 @@ export default function NewCircleFlow({
         <p className={`line-clamp-2 text-[22px] font-bold leading-[1.1] tracking-[-0.03em] ${displayName ? '' : 'opacity-35'}`}>{displayName || 'Morning Runners'}</p>
         {about.trim() && <p className="mt-1 line-clamp-2 text-[13px] leading-snug" style={{ color: MUTED }}>{about.trim()}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <span key={String(isPrivate)} className="cp-pop-in flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>
+          <span key={String(isPrivate)} className="cp-pop-in flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#FDECEC', color: NAVY }}>
             {isPrivate ? <Lock className="size-3" strokeWidth={2.6} /> : <Globe className="size-3" strokeWidth={2.6} />}
             {isPrivate ? 'Private' : 'Open'}
           </span>
@@ -217,7 +218,7 @@ export default function NewCircleFlow({
   return (
     <div className="fixed inset-0 z-[70] flex flex-col overflow-y-auto" style={{ background: PAPER, color: INK }}>
       {(step === 'name' || step === 'who') && (
-        <FlowHero tone="navy" steps={['Name it', "Who's in"]} current={step === 'name' ? 0 : 1} onBack={step === 'who' ? () => setStep('name') : undefined} onExit={onExit}>
+        <FlowHero tone="circle" steps={['Name it', "Who's in"]} current={step === 'name' ? 0 : 1} onBack={step === 'who' ? () => setStep('name') : undefined} onExit={onExit}>
           {card}
         </FlowHero>
       )}
@@ -235,7 +236,7 @@ export default function NewCircleFlow({
                 placeholder="Morning Runners"
                 enterKeyHint="next"
                 onKeyDown={(e) => { if (e.key === 'Enter' && ready) setStep('who') }}
-                className="mt-4 h-14 w-full rounded-[18px] bg-[var(--card)] px-4 text-[20px] font-semibold shadow-[inset_0_0_0_1.5px_#DCD3C1] outline-none placeholder:font-medium placeholder:text-[#A39C8C] focus:shadow-[inset_0_0_0_2px_#1F3A93] focus-visible:outline-none"
+                className="mt-4 h-14 w-full rounded-[18px] bg-[var(--card)] px-4 text-[20px] font-semibold shadow-[inset_0_0_0_1.5px_#DCD3C1] outline-none placeholder:font-medium placeholder:text-[#A39C8C] focus:shadow-[inset_0_0_0_2px_#E5363B] focus-visible:outline-none"
                 style={{ color: INK }}
               />
             </label>
@@ -249,7 +250,7 @@ export default function NewCircleFlow({
                 value={about}
                 onChange={(e) => setAbout(e.target.value.slice(0, 140))}
                 placeholder="5 km before 7 am on weekdays"
-                className="h-12 w-full rounded-[14px] bg-[var(--card)] px-3.5 text-[15px] font-medium shadow-[inset_0_0_0_1px_#DCD3C1] outline-none placeholder:text-[#A39C8C] focus:shadow-[inset_0_0_0_2px_#1F3A93] focus-visible:outline-none"
+                className="h-12 w-full rounded-[14px] bg-[var(--card)] px-3.5 text-[15px] font-medium shadow-[inset_0_0_0_1px_#DCD3C1] outline-none placeholder:text-[#A39C8C] focus:shadow-[inset_0_0_0_2px_#E5363B] focus-visible:outline-none"
                 style={{ color: INK }}
               />
             </label>
@@ -274,7 +275,7 @@ export default function NewCircleFlow({
                 disabled={!ready}
                 onClick={() => setStep('who')}
                 className={primary}
-                style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' } : { background: '#E1DACB', color: '#7A7B80' }}
+                style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #9E2226' } : { background: '#E1DACB', color: '#7A7B80' }}
               >
                 Next: who&apos;s in
               </button>
@@ -290,7 +291,7 @@ export default function NewCircleFlow({
 
             <div className="mb-2 mt-4 text-[14px] font-bold">Who can join</div>
             <Segmented
-              tone="navy"
+              tone="circle"
               label="Who can join"
               value={isPrivate ? 'private' : 'open'}
               options={[
@@ -378,7 +379,7 @@ export default function NewCircleFlow({
           </div>
           <FlowFooter>
             <div className="mx-auto max-w-md">
-              <button type="button" onClick={() => void create()} disabled={creating} className={primary} style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766', opacity: creating ? 0.7 : 1 }}>
+              <button type="button" onClick={() => void create()} disabled={creating} className={primary} style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #9E2226', opacity: creating ? 0.7 : 1 }}>
                 {creating ? 'Starting your circle…' : invited.length > 0 ? `Start the circle and invite ${invited.length}` : 'Start the circle'}
               </button>
             </div>
@@ -386,11 +387,11 @@ export default function NewCircleFlow({
         </>
       )}
 
-      {/* Live: the navy register of "Your pact is live" and "Dare sent.", with the ring assembling. */}
+      {/* Live: the red of the Circles tab, like "Your pact is live" in navy and "Dare sent." in yellow. */}
       {step === 'live' && created && (
-        <div className="relative isolate flex min-h-full flex-1 flex-col overflow-hidden text-white" style={{ background: 'linear-gradient(180deg, #2546A6 0%, #1F3A93 60%)' }}>
+        <div className="relative isolate flex min-h-full flex-1 flex-col overflow-hidden text-white" style={{ background: 'var(--circles)' }}>
           <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={{ right: -90, top: -90 }}>
-            <HeroMark size={240} color="#2A4CB0" stroke="rgba(255,255,255,0.55)" ringColor="rgba(255,255,255,0.16)" />
+            <HeroMark size={240} color="#EF5256" stroke="rgba(255,255,255,0.55)" ringColor="rgba(255,255,255,0.16)" />
           </span>
           <div className="flex justify-end px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
             <button type="button" onClick={() => router.push(`/circles/${created.id}`)} aria-label="Close" className="flex size-10 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.45)' }}>

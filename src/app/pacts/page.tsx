@@ -30,6 +30,10 @@ import { usePactsStoriesToday } from '@/hooks/useStories'
 import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 import { TAGLINE } from '@/lib/brand';
+import PageSearch from '@/components/search/PageSearch';
+
+/** A pact's title for the search tray: its name, without a trailing day count. */
+const cleanTitleForSearch = (title: string) => String(title || '').trim()
 
 // All = Watching + Active + Ended. Watching is pacts the viewer paid to watch and
 // the creator accepted (plus open asks); once one ends it moves to Ended.
@@ -374,16 +378,19 @@ function PactsPageInner() {
 
         {(pacts.length + watchingAll.length > 4 || search) && (
           <div className="px-4 pb-3">
-            <label className="flex h-11 min-w-0 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 text-[var(--muted)]">
-              <Search className="h-4 w-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search pacts"
-                aria-label="Search pacts"
-                className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ink)] outline-none placeholder:text-[var(--muted)]"
-              />
-            </label>
+            <PageSearch
+              value={search}
+              onChange={setSearch}
+              tone="navy"
+              label="Search pacts"
+              placeholder="Search your pacts"
+              activePlaceholder="Run, read, sugar…"
+              storageKey="cp:pact-search-recent"
+              picksTitle="Your pacts"
+              picks={[...new Set([...pacts, ...watchingAll].map((p: any) => cleanTitleForSearch(p.title)).filter(Boolean))]}
+              resultCount={active.length + doneAll.length + watchingLive.length}
+              noun={['pact', 'pacts']}
+            />
           </div>
         )}
 
