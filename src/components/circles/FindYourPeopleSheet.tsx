@@ -1,10 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowUpLeft, Check, ChevronRight, Clock3, Loader2, Plus, Search, Sparkles, X } from 'lucide-react'
+import { ArrowUpLeft, Check, Clock3, Loader2, Plus, Search, Sparkles, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import BodyPortal from '@/components/BodyPortal'
 import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
@@ -493,21 +492,21 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
               </div>
             )}
 
-            <Link
-              href="/circles/create"
-              onClick={onClose}
-              className="mt-6 flex items-center gap-3 rounded-[22px] border border-dashed bg-white/60 px-4 py-3.5"
-              style={{ borderColor: '#E9B9BB' }}
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: RED_TINT, color: RED_DEEP }} aria-hidden="true">
-                <Plus className="size-5" strokeWidth={2.6} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15.5px] font-extrabold tracking-[-0.015em]" style={{ color: INK }}>Don&apos;t see yours?</span>
-                <span className="block text-[13.5px]" style={{ color: MUTED }}>Start a circle and bring your people!</span>
-              </span>
-              <ChevronRight className="size-4 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
-            </Link>
+            {/* "Don't see yours?" used to be a link card that closed the sheet in the same tap, so
+                the sheet's own Back cancelled the trip and you landed on Circles again. Now one
+                button, which waits for the sheet to close and then opens New circle. */}
+            <div className="mt-7 flex flex-col items-center gap-2.5 pb-2">
+              <p className="text-[13.5px] font-semibold" style={{ color: MUTED }}>Don&apos;t see yours?</p>
+              <button
+                type="button"
+                onClick={() => closeThenNavigate(onClose, () => router.push('/circles/create'))}
+                className="cp-inline flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-extrabold text-white transition active:scale-[0.97] [--cp-r:24px]"
+                style={{ background: RED, boxShadow: '0 8px 20px -10px rgba(229,54,59,0.7)' }}
+              >
+                <Plus className="size-[18px]" strokeWidth={2.8} aria-hidden="true" />
+                Create a circle
+              </button>
+            </div>
           </div>
         </div>
       </div>
