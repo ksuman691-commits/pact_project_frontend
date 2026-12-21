@@ -7,6 +7,7 @@ import { MARK_RED, piePath, MARK_SWEEP } from '@/lib/circleMark'
 import toast from 'react-hot-toast'
 import { pactService } from '@/services/api'
 import { shareUrl } from '@/lib/siteUrl'
+import { PROMISE } from '@/lib/brand'
 
 export type DayMark = 'posted' | 'rest' | 'missed'
 
@@ -227,7 +228,7 @@ export function buildPactCard(input: PactCardInput): Promise<Blob> {
   ctx.fillStyle = 'rgba(255,255,255,0.75)'
   ctx.font = `600 38px ${family}`
   ctx.textAlign = 'center'
-  ctx.fillText('Say it. Do it. Let people see.', W / 2, H - 70)
+  ctx.fillText(PROMISE, W / 2, H - 70)
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not save the picture'))), 'image/png')

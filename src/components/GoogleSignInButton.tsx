@@ -1,7 +1,7 @@
 'use client';
 
 import { pausedFrom, rememberPaused } from '@/lib/paused';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -26,6 +26,14 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
   const isLoading = useAuthStore((state) => state.isLoading);
   const [pendingCredential, setPendingCredential] = useState<string | null>(null);
   const [choices, setChoices] = useState<ConsentChoices>(EMPTY_CONSENT);
+  // Google draws its button at a fixed width (at most 400 px): match the space we have,
+  // so it never spills out on a small phone or looks lost on a wide card.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const w = boxRef.current?.clientWidth || 0;
+    setWidth(Math.max(200, Math.min(400, Math.floor(w))));
+  }, []);
 
   const finish = async (credential: string, given?: ConsentChoices) => {
     try {
@@ -81,7 +89,8 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
 
   return (
     <>
-      <div className={`flex justify-center ${isLoading ? 'pointer-events-none opacity-60' : ''}`}>
+      <div ref={boxRef} className={`flex min-h-[44px] w-full justify-center ${isLoading ? 'pointer-events-none opacity-60' : ''}`}>
+        {width > 0 && (
         <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
           <GoogleLogin
             onSuccess={handleSuccess}
@@ -91,9 +100,10 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
             size="large"
             text="continue_with"
             shape="pill"
-            width="340"
+            width={String(width)}
           />
         </GoogleOAuthProvider>
+        )}
       </div>
 
       {pendingCredential && (
@@ -110,11 +120,17 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
             <button
               type="button"
               disabled={!choices.accepted || isLoading}
+              aria-describedby={choices.accepted ? undefined : 'google-consent-hint'}
               onClick={() => finish(pendingCredential, choices)}
               className={`${authPrimaryButtonClass} mt-4`}
             >
               {isLoading ? 'Creating account…' : 'Agree and continue'}
             </button>
+            {!choices.accepted && (
+              <p id="google-consent-hint" className="m-0 mt-2 text-center text-[13px] text-[var(--muted)]">
+                Tick &ldquo;I&apos;ve read this and agree&rdquo; above to continue.
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setPendingCredential(null)}

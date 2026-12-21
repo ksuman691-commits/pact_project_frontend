@@ -1039,3 +1039,6 @@ section + section {
 @media (prefers-reduced-motion: reduce) {
   .cp-shine::after { animation: none; opacity: 0; }
 }
+
+/* The skip link focuses <main>; it needs no ring of its own. */
+main:focus { outline: none; }

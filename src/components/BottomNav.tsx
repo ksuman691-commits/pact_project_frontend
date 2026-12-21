@@ -79,6 +79,7 @@ export default function BottomNav() {
     pathname?.startsWith('/u/') ||
     pathname === '/terms' ||
     pathname === '/privacy' ||
+    pathname === '/about' ||
     pathname?.startsWith('/pacts/create') ||
     pathname?.startsWith('/circles/create') ||
     // The circle wall is a public, unauthenticated share surface (linked from
@@ -94,7 +95,9 @@ export default function BottomNav() {
   // routes (asking while signed out 401s and loops through sign-in).
   const pendingForYouCount = usePendingDareCount(!isHiddenRoute)
 
-  if (isHiddenRoute) {
+  // Nobody signed in: no app tabs (they only lead to sign-in). The 404 page showed them
+  // to signed-out visitors (site review item 10).
+  if (isHiddenRoute || (isInitialized && !user)) {
     return null
   }
 

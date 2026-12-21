@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og'
 import { MARK_RED, MARK_SWEEP, piePath } from '@/lib/circleMark'
 import { fetchPublicProfile, publicName } from '@/lib/publicProfile'
 import { loadBoldFont, ogImage, OG_SIZE } from '@/lib/ogImage'
+import { PROMISE } from '@/lib/brand'
 
 export const size = OG_SIZE
 export const contentType = 'image/png'
@@ -12,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
   // Next 15+: route params arrive as a Promise.
   const username = decodeURIComponent((await params).username)
   const p = await fetchPublicProfile(username)
-  if (!p) return ogImage('CirclePact', 'Say it. Do it. Let people see.')
+  if (!p) return ogImage('CirclePact', PROMISE)
   const name = publicName(p)
   const bold = await loadBoldFont()
   const stats: [string, string][] = [

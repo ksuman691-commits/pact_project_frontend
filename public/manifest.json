@@ -1,7 +1,7 @@
 {
   "name": "CirclePact",
   "short_name": "CirclePact",
-  "description": "Say it. Do it. Let people see.",
+  "description": "Say it. Show it. Your circle keeps you honest.",
   "start_url": "/feed",
   "display": "standalone",
   "background_color": "#F4EFE4",

@@ -18,6 +18,8 @@ import AppUpdater from '@/components/AppUpdater';
 import PactFinishedHost from '@/components/celebrations/PactFinishedHost';
 import AppSplash from '@/components/brand/AppSplash';
 import { SITE_URL } from '@/lib/siteUrl';
+import { DESCRIPTION, HOME_TITLE, PROMISE } from '@/lib/brand';
+import SkipLink from '@/components/SkipLink';
 
 // "Classic" redesign type system v2 — ONE family site-wide (Inter Tight),
 // used for every role (headings, body, buttons, nav, the wordmark logo).
@@ -31,23 +33,25 @@ const interTight = Inter_Tight({
 });
 
 export const metadata: Metadata = {
-  title: 'CirclePact - Accountability, together',
-  description: 'Join circles, make pacts, track goals, and build streaks with followers who keep you accountable.',
-  // Renders <link rel="manifest" href="/manifest.json"> in <head> — this is
-  // the Next.js Metadata API's idiomatic way to add it (same mechanism as
-  // title/description above), rather than hand-writing the tag. Purely
-  // additive: prepares the site for an Android TWA wrapper and has no
-  // effect on existing behavior in a normal browser tab.
+  // Each page names itself ("Sign in · CirclePact"); pages without a title of their own
+  // fall back to the home title. Signed-in screens set their own titles too, so tabs and
+  // history read well (site review, 21 Dec 2026).
+  title: { default: HOME_TITLE, template: '%s · CirclePact' },
+  description: DESCRIPTION,
+  applicationName: 'CirclePact',
+  // Renders <link rel="manifest" href="/manifest.json"> in <head>.
   manifest: '/manifest.json',
-  // Absolute URLs for link previews: always the public address (circlepact.com).
+  // Absolute URLs for link previews and canonical links: always the public address (circlepact.com).
   metadataBase: new URL(SITE_URL),
   openGraph: {
     siteName: 'CirclePact',
-    title: 'CirclePact - Accountability, together',
-    description: 'Say it. Show it. Your circle keeps you honest.',
+    title: HOME_TITLE,
+    description: PROMISE,
     type: 'website',
+    locale: 'en_IN',
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', title: HOME_TITLE, description: PROMISE },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -66,6 +70,7 @@ export default function RootLayout({
       <body
         className={`${interTight.variable} font-sans bg-paper text-ink antialiased`}
       >
+        <SkipLink />
         <QueryProvider>
           <InAppNavigationTracker />
           <AppOnly>

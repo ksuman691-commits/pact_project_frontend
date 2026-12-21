@@ -20,10 +20,8 @@ export default function Login() {
   }, []);
 
   return (
-    <AuthShell heading="Welcome back">
-      <div className="overflow-hidden rounded-full border border-[var(--hairline)] bg-[var(--card)] [&>*]:w-full">
-        <GoogleSignInButton />
-      </div>
+    <AuthShell heading="Welcome back" subheading="Sign in to see today's pacts and your circles.">
+      <GoogleSignInButton />
 
       <p className="mt-4 text-center text-[13px] leading-snug text-[var(--muted)]">
         Signed up with an email and password before? Continue with Google using that same email address. Your pacts and circles are all there.

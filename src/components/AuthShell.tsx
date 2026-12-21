@@ -1,9 +1,11 @@
-import CircleMark from '@/components/brand/CircleMark';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+import LogoMark from '@/components/LogoMark';
+import { TAGLINE } from '@/lib/brand';
 
 interface AuthShellProps {
   heading: string;
-  subheading?: string;
+  subheading?: ReactNode;
   children: ReactNode;
 }
 
@@ -16,22 +18,24 @@ export const authPrimaryButtonClass =
   'h-[52px] w-full rounded-full bg-[var(--navy)] text-[16px] font-semibold text-[var(--card)] transition hover:bg-[var(--navy-hover)] disabled:cursor-not-allowed disabled:opacity-60';
 
 /**
- * Shared cover for /auth/login and /auth/register: a paper page with the
- * wordmark centred in the top half and a card panel holding the form.
- * Presentation only; auth logic stays in the page components.
+ * Shared cover for /auth/login and /auth/register: the logo and tagline, then a card
+ * holding the form. On a phone the card fills the lower part of the screen; on a wider
+ * screen it's a centred card. The logo block is kept small so the form sits well above
+ * the fold on a laptop (site review item 9).
  */
 export default function AuthShell({ heading, subheading, children }: AuthShellProps) {
   return (
-    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[var(--paper)]">
-      <header className="flex min-h-[320px] flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-        <CircleMark size={64} variant="disc" animation="draw" className="mb-2" />
-        <h1 className="m-0 text-[66px] font-bold leading-none tracking-[-0.045em] text-[var(--ink)]">CirclePact</h1>
-        <p className="m-0 text-[17px] text-[var(--muted)]">Say it. Do it. Let people see.</p>
+    <main id="main" className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col bg-[var(--paper)] md:justify-center md:py-10">
+      <header className="flex flex-col items-center gap-2 px-6 pb-7 pt-[max(2.75rem,calc(env(safe-area-inset-top)+1.5rem))] text-center md:pt-0">
+        <Link href="/" aria-label="CirclePact home" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navy)]">
+          <LogoMark size={30} animate />
+        </Link>
+        <p className="m-0 text-[15px] text-[var(--muted)]">{TAGLINE}</p>
       </header>
 
-      <section className="rounded-t-[6px] bg-[var(--card)] px-6 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-7 text-[var(--ink)]">
-        <h2 className="mb-1.5 text-[24px] font-bold tracking-[-0.03em]">{heading}</h2>
-        {subheading ? <p className="mb-5 text-[14px] text-[var(--muted)]">{subheading}</p> : null}
+      <section className="flex-1 rounded-t-[22px] bg-[var(--card)] px-6 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-7 text-[var(--ink)] md:flex-none md:rounded-[22px] md:border md:border-[var(--hairline)] md:pb-8 md:shadow-[0_14px_40px_rgba(23,24,29,0.08)]">
+        <h1 className="m-0 mb-1.5 text-[24px] font-bold tracking-[-0.03em]">{heading}</h1>
+        {subheading ? <p className="m-0 mb-5 text-[14px] leading-snug text-[var(--muted)]">{subheading}</p> : <div className="mb-4" />}
         {children}
       </section>
     </main>
