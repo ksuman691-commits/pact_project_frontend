@@ -6,6 +6,7 @@
 import { MARK_RED, piePath, MARK_SWEEP } from '@/lib/circleMark'
 import toast from 'react-hot-toast'
 import { pactService } from '@/services/api'
+import { shareUrl } from '@/lib/siteUrl'
 
 export type DayMark = 'posted' | 'rest' | 'missed'
 
@@ -262,7 +263,7 @@ export async function sharePactCard(input: PactCardInput & { pactId: number }): 
   }
   const blob = await buildPactCard({ ...input, days })
   const file = new File([blob], 'circlepact-pact.png', { type: 'image/png' })
-  const url = `${window.location.origin}/pacts/${input.pactId}`
+  const url = shareUrl(`/pacts/${input.pactId}`)
   const text = input.kept ? `I kept my pact: ${input.title}` : `${input.daysPosted} days of ${input.title}. Going again.`
   if (navigator.canShare?.({ files: [file] })) {
     await navigator.share({ files: [file], text: `${text} ${url}` })

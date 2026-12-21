@@ -44,6 +44,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { MARK_PATH, MARK_RED } from '@/lib/circleMark'
 import PactStoryPlayer from '@/components/story/PactStoryPlayer'
 import type { StoryInput } from '@/lib/storyBeats'
+import { shareUrl } from '@/lib/siteUrl'
 
 type Moment = ViewerMoment & { userId?: number | string }
 
@@ -546,7 +547,7 @@ export default function PactMomentsDetail({
   // Sharing a day: never for locked pacts; in circle pacts only your own moments (no one else's face leaves the circle).
   const mineOnScreen = current != null && viewerId != null && String(current.userId) === String(viewerId)
   const dayShareable = Boolean(current?.url) && current?.type !== 'video' && !pact?.media_locked && (pact?.visibility !== 'circle_only' || mineOnScreen)
-  const dayLink = typeof window !== 'undefined' ? `${window.location.origin}/pacts/${pact?.id}?day=${shownDay}` : ''
+  const dayLink = pact?.id != null ? shareUrl(`/pacts/${pact.id}?day=${shownDay}`) : ''
   const dayCard = dayShareable && current
     ? {
         photoUrl: current.url,
@@ -570,7 +571,7 @@ export default function PactMomentsDetail({
       : null
 
   const sharePact = async () => {
-    const url = typeof window !== 'undefined' ? `${window.location.origin}/pacts/${pact?.id}` : ''
+    const url = pact?.id != null ? shareUrl(`/pacts/${pact.id}`) : ''
     const title = cleanTitle(pact?.title)
     const message = pactInviteMessage({ title, mine: isCreatorView, day: currentDay, totalDays: total, creatorName })
     try {
@@ -718,7 +719,7 @@ export default function PactMomentsDetail({
     () => finishLine({ needed: finishNeeded, done: completed, dayNo: currentDay, totalDays: total, postedToday }),
     [finishNeeded, completed, currentDay, total, postedToday],
   )
-  const storyLink = typeof window !== 'undefined' && pact?.id ? `${window.location.origin}/pacts/${pact.id}` : ''
+  const storyLink = pact?.id ? shareUrl(`/pacts/${pact.id}`) : ''
   const [watchersOpen, setWatchersOpen] = useState(false)
   const watchers = useWatchers(Number(pact?.id), isCreatorView && Boolean(pact?.media_locked))
   const pendingAsks = Array.isArray((watchers.data as any)?.pending) ? (watchers.data as any).pending.length : 0

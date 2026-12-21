@@ -1,4 +1,5 @@
 import { publicApi } from './publicApi';
+import { shareOrigin } from '@/lib/siteUrl';
 
 export type DarePublicShare = {
   id: number;
@@ -54,6 +55,6 @@ export const darePublicShareService = {
  * sensitive once a dare's proof is shareable at all (matches the Circle
  * Wall link's non-tokenized convention). */
 export function dareShareUrl(dareId: number): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const origin = shareOrigin();
   return `${origin}/dares/${dareId}/public`;
 }

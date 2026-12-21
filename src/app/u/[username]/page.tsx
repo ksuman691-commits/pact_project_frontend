@@ -13,6 +13,7 @@ import api from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { MARK_PATH } from '@/lib/circleMark'
 import { publicName, type PublicProfile } from '@/lib/publicProfile'
+import { shareUrl } from '@/lib/siteUrl'
 
 const SOFT = '#D4DBFA'
 const TILE: React.CSSProperties = { background: '#2A4AAC', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.22), 0 2px 0 rgba(10,20,70,0.55)' }
@@ -56,7 +57,7 @@ export default function PublicProfilePage() {
   const first = name.split(' ')[0]
 
   const share = async () => {
-    const url = `${window.location.origin}/u/${encodeURIComponent(p?.username ?? username)}`
+    const url = shareUrl(`/u/${encodeURIComponent(p?.username ?? username)}`)
     try {
       if (navigator.share) {
         await navigator.share({ title: `${name} on CirclePact`, url })

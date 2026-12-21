@@ -19,6 +19,7 @@ import { isTransientError } from '@/lib/transient';
 import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import { usePendingMoments } from '@/lib/pendingMoments';
+import { shareUrl } from '@/lib/siteUrl';
 
 /** While the pact loads: the same full-screen dark frame the moment will fill, so nothing jumps. */
 function PactDetailSkeleton() {
@@ -191,7 +192,7 @@ export default function PactDetailPage() {
 
   const handleInvite = async () => {
     if (!pact) return;
-    const url = `${window.location.origin}/pacts/${pact.id}`;
+    const url = shareUrl(`/pacts/${pact.id}`);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
@@ -217,7 +218,7 @@ export default function PactDetailPage() {
 
   const handleShareRecap = async () => {
     if (!pact) return;
-    const url = `${window.location.origin}/pacts/${pact.id}`;
+    const url = shareUrl(`/pacts/${pact.id}`);
     if (navigator.share) {
       try {
         await navigator.share({ title: `${pact.title} — CirclePact`, url });

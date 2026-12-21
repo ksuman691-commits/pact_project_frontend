@@ -29,6 +29,7 @@ import FlowHero, { FlowFooter } from '@/components/flow/FlowHero'
 import HeroMark from '@/components/brand/HeroMark'
 import CircleMark from '@/components/brand/CircleMark'
 import { pactInviteMessage } from '@/lib/inviteMessages'
+import { shareUrl } from '@/lib/siteUrl'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -374,7 +375,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     closeThenNavigate(onExit, () => router.push(`/pacts/${id}`))
   }
 
-  const pactUrl = created && typeof window !== 'undefined' ? `${window.location.origin}/pacts/${created.id}` : ''
+  const pactUrl = created ? shareUrl(`/pacts/${created.id}`) : ''
   const share = async (kind: 'native' | 'copy') => {
     if (!created) return
     const message = pactInviteMessage({ title: created.title, mine: true })

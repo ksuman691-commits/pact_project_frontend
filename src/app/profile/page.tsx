@@ -21,6 +21,7 @@ import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader
 import JourneysTab from '@/components/profile/JourneysTab';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import { circleInitials } from '@/lib/circleInitials';
+import { shareUrl } from '@/lib/siteUrl';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
@@ -78,7 +79,7 @@ function ProfileContent() {
 
   const shareProfile = async () => {
     // The public page: readable without an account, with a link preview of your numbers.
-    const url = `${window.location.origin}/u/${encodeURIComponent(user.username)}`;
+    const url = shareUrl(`/u/${encodeURIComponent(user.username)}`);
     try {
       if (navigator.share) {
         await navigator.share({ title: `${name} on CirclePact`, url });

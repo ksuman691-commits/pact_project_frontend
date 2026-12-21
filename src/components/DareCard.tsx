@@ -36,6 +36,7 @@ import {
   type DareFace,
   type DareRole,
 } from '@/lib/dareView';
+import { shareUrl } from '@/lib/siteUrl';
 
 interface DareCardProps {
   dare: Dare;
@@ -162,7 +163,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
       label: 'Copy link',
       icon: <Link2 className="size-4" aria-hidden="true" />,
       onSelect: async () => {
-        if (await copyText(`${window.location.origin}/dares/${dare.id}/public`)) toast.success('Link copied');
+        if (await copyText(shareUrl(`/dares/${dare.id}/public`))) toast.success('Link copied');
       },
     });
   }

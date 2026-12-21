@@ -8,6 +8,8 @@ import toast from 'react-hot-toast';
 import { Copy } from 'lucide-react';
 import { copyText } from '@/lib/circleInvite';
 import { useBackToClose } from '@/hooks/useBackToClose';
+import { shareOrigin } from '@/lib/siteUrl';
+import { circleInitials } from '@/lib/circleInitials';
 
 /**
  * Circle invite QR sheet. Deliberately self-contained: it has its own QR
@@ -26,7 +28,7 @@ type CircleLike = { id: number; name: string; icon_emoji?: string | null; member
 
 /** A private circle's wall opens only with its invite key (members get it from the API), so the link carries it. */
 export const circleWallUrl = (id: number, key?: string | null) => {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://circlepact.com';
+  const origin = shareOrigin();
   return `${origin}/circles/${id}/wall${key ? `?k=${encodeURIComponent(key)}` : ''}`;
 };
 
@@ -44,9 +46,7 @@ function buildMatrix(url: string): Matrix {
 
 function monogram(circle: CircleLike): string {
   if (circle.icon_emoji) return circle.icon_emoji;
-  const words = circle.name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '?').slice(0, 2);
-  return letters.toUpperCase();
+  return circleInitials(circle.name);
 }
 
 function fileName(circle: CircleLike) {
