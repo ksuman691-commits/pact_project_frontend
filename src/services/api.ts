@@ -1,5 +1,22 @@
 import axios, { AxiosInstance, AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
 
+/** An open circle from /api/circles/discover. */
+export type DiscoverCircle = {
+  id: number;
+  name: string;
+  description: string;
+  icon_emoji: string | null;
+  photo_url: string | null;
+  member_count: number;
+  is_official: boolean;
+  is_member: boolean;
+  members_preview: { user_id: number; name: string; avatar_url?: string | null }[];
+  people_you_know: { user_id: number; name: string; username?: string | null; avatar_url?: string | null }[];
+  people_you_know_count: number;
+  active_this_week: number;
+  live_pact_count?: number | null;
+};
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://pact-project-backend-v2.onrender.com';
 
 /**
@@ -468,6 +485,12 @@ export const circleService = {
   listPublic: async (skip = 0, limit = 20) => {
     const response = await api.get('/api/circles/public', { params: { skip, limit } });
     return normalizeListResponse(response, mapCircle);
+  },
+  /** Open circles the viewer could join, best first (launch circles, people you know, active, big). */
+  discover: async (q?: string, limit = 30) => {
+    const tz = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
+    const response = await api.get('/api/circles/discover', { params: { q: q?.trim() || undefined, limit, tz } });
+    return response.data as DiscoverCircle[];
   },
   join: (id: number) => api.post(`/api/circles/${id}/join`),
   leave: (id: number) => api.post(`/api/circles/${id}/leave`),

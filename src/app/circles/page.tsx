@@ -11,7 +11,8 @@ import CircleMark from '@/components/brand/CircleMark'
 import { useCircles } from '@/hooks/useCircles'
 import PendingCircleInvites from '@/components/PendingCircleInvites'
 import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
-import ConnectSimilarFolksModal from '@/components/ConnectSimilarFolksModal'
+import FindYourPeopleCard from '@/components/circles/FindYourPeopleCard'
+import FindYourPeopleSheet from '@/components/circles/FindYourPeopleSheet'
 import OrbitCircleCard from '@/components/circles/OrbitCircleCard'
 import { readCircleActivity } from '@/lib/circleActivity'
 import { parseApiDate } from '@/lib/dareCountdown'
@@ -214,7 +215,7 @@ export default function CirclesPage() {
                     Start a circle
                   </Link>
                   <button type="button" onClick={() => setConnectModalOpen(true)} className="mt-3 block w-full text-[14px] font-bold text-[var(--navy)] underline underline-offset-4">
-                    Find people instead
+                    Or join an open circle
                   </button>
                 </>
               ) : (
@@ -231,20 +232,13 @@ export default function CirclesPage() {
               {visible.map(({ circle, activity }, index) => (
                 <OrbitCircleCard key={circle.id} circle={circle} activity={activity} index={index} />
               ))}
-              {/* A quiet way out for anyone who wants more people, kept off the top of the page. */}
-              <button type="button" onClick={() => setConnectModalOpen(true)} className="mt-1 flex min-h-[56px] items-center gap-3 rounded-[18px] border border-dashed border-[var(--line)] px-4 text-left">
-                <Users className="h-5 w-5 shrink-0 text-[var(--navy)]" strokeWidth={2} aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14.5px] font-bold">Looking for more people?</span>
-                  <span className="block text-[12.5px] text-[var(--muted)]">Find people working on the same thing</span>
-                </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
-              </button>
+              {/* Open circles to join: the launch circles first, then circles with people you know. */}
+              <FindYourPeopleCard onOpen={() => setConnectModalOpen(true)} />
             </div>
           )}
         </section>
       </div>
-      <ConnectSimilarFolksModal isOpen={connectModalOpen} onClose={() => setConnectModalOpen(false)} />
+      <FindYourPeopleSheet open={connectModalOpen} onClose={() => setConnectModalOpen(false)} />
     </main>
   )
 }

@@ -1015,3 +1015,27 @@ section + section {
   .cp-search-pop { display: none; }
   .cp-search-still { display: block; }
 }
+
+/* A slow diagonal light sweep across a coloured card ("Find your people"): one pass, then a
+   rest, so it catches the eye without flickering. Transform only, and off for reduced motion. */
+.cp-shine {
+  isolation: isolate;
+}
+.cp-shine::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.28) 45%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.28) 55%, transparent 100%);
+  transform: translateX(0) skewX(-18deg);
+  animation: cp-shine-sweep 4.8s ease-in-out 0.6s infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes cp-shine-sweep {
+  0% { transform: translateX(0) skewX(-18deg); }
+  38%, 100% { transform: translateX(420%) skewX(-18deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-shine::after { animation: none; opacity: 0; }
+}
