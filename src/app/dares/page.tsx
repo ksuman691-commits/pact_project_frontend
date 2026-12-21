@@ -186,13 +186,11 @@ function DaresPageInner() {
       value: mine.isSuccess ? lists.inPlay : null,
       sub: faces.length ? `With ${firstName(faces[0].name)}${faces.length > 1 ? ` +${faces.length - 1}` : ''}` : 'Nothing running',
       icon: <HourglassBadge />,
-      visual: faces.length ? (
-        <span className="flex -space-x-1.5">
-          {faces.slice(0, 2).map((f) => (
-            <TinyFace key={f.name} name={f.name} avatarUrl={f.avatarUrl} ring="var(--ink)" />
-          ))}
-        </span>
-      ) : undefined,
+      // One face only: the tile's own number already shrinks the tightest of
+      // the three, so a second overlapping face had no room left and its
+      // wrapper's overflow-hidden was cutting it in half rather than hiding
+      // it whole. "+1" in the line below still says someone else is there.
+      visual: faces.length ? <TinyFace name={faces[0].name} avatarUrl={faces[0].avatarUrl} ring="var(--ink)" /> : undefined,
       hint: 'Running dares waiting on someone else',
       onSelect: () => setTab(playTab),
     },

@@ -119,8 +119,17 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
               </span>
                 {/* Every tile has the same chevron, so they all read as tappable; a picture sits before it. */}
                 <span className="flex min-w-0 items-center gap-0.5">
-                  {/* Clipped from the left when space is short, so a sparkline keeps its newest end. */}
-                  {stat.visual && <span className="flex min-w-0 justify-end overflow-hidden pr-[3px]">{stat.visual}</span>}
+                  {/* Clipped from the left when space is short, so a sparkline keeps its newest end.
+                      The fade (not a hard edge) means a shape that doesn't fit softens away
+                      instead of being sliced in half, like the second face of an avatar stack was. */}
+                  {stat.visual && (
+                    <span
+                      className="flex min-w-0 justify-end overflow-hidden pr-[3px]"
+                      style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, #000 10px)', maskImage: 'linear-gradient(to right, transparent, #000 10px)' }}
+                    >
+                      {stat.visual}
+                    </span>
+                  )}
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" strokeWidth={2.4} aria-hidden="true" />
                 </span>
               </span>
