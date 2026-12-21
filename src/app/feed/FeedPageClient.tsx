@@ -42,7 +42,7 @@ export default function FeedPageClient() {
   const [pactModalOpen, setPactModalOpen] = useState(false)
   const [dareModalOpen, setDareModalOpen] = useState(false)
   const [, setFeedBusy] = useState(false)
-  const firstLoadRef = useRef(true)
+  const prevFeedParamsRef = useRef<{ category: string; paidOnly: boolean } | null>(null)
   // PullToRefresh needs to wrap the *whole* scrollable page (header + nav +
   // feed) so a pull starting anywhere on screen while scrolled to the top is
   // caught — not just one starting inside PactFeed's own markup, which sits
@@ -94,10 +94,19 @@ export default function FeedPageClient() {
   }, [highlightPactId, router, searchParams])
 
   useEffect(() => {
-    // Landing here from Browse The Feed should open on the list, not on Home's header.
-    if (firstLoadRef.current) {
-      firstLoadRef.current = false
+    // Landing here from Browse The Feed should open on the list, not on Home's
+    // header. Compares against the previous real value (not an effect-run
+    // count) so a Strict Mode double-invoke of this same mount can never be
+    // mistaken for the person changing the category — that false positive is
+    // exactly what used to scroll Home's header and the new Today strip out
+    // of view the instant anyone landed here.
+    const prev = prevFeedParamsRef.current
+    prevFeedParamsRef.current = { category, paidOnly }
+    const isFirstRun = prev === null
+    if (isFirstRun) {
       if (!paidOnly) return
+    } else if (prev.category === category && prev.paidOnly === paidOnly) {
+      return
     }
 
     const feedAnchor = document.getElementById('pact-feed-list')
