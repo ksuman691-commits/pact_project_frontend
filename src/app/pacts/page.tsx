@@ -29,6 +29,7 @@ import FeedPactCard from '@/components/FeedPactCard'
 import { usePactsStoriesToday } from '@/hooks/useStories'
 import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
+import { TAGLINE } from '@/lib/brand';
 
 // All = Watching + Active + Ended. Watching is pacts the viewer paid to watch and
 // the creator accepted (plus open asks); once one ends it moves to Ended.
@@ -466,7 +467,7 @@ function PactsPageInner() {
               </span>
               {pacts.length === 0 && watchingAll.length === 0 ? (
                 <>
-                  <h2 className="mt-4 text-[22px] font-bold tracking-[-0.03em]">Say it. Do it. Let people see.</h2>
+                  <h2 className="mt-4 text-[22px] font-bold tracking-[-0.03em]">{TAGLINE}</h2>
                   <p className="mt-2 text-[14px] leading-[1.5] text-[var(--muted)]">A pact is one thing you&apos;ll do for a set number of days, with a photo each day to show for it.</p>
                   <Link href="/pacts/create" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[14px] font-bold text-white">
                     <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
