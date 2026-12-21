@@ -18,8 +18,8 @@ const RED_TINT = '#FDECEC'
 const INK = '#17181D'
 const MUTED = '#5A5C63'
 const LINE = '#E7DFD0'
-/** A hairline a shade deeper than the red, so the curves read crisply. */
-const RED_EDGE = '#B3242A'
+/** A thin white line round the sheet's curved top, crisp against the dimmed page. Gold would be '#FFC72C'. */
+const EDGE = '#FFFFFF'
 
 const firstName = (name: string) => String(name || '').trim().split(/\s+/)[0] || 'Someone'
 
@@ -217,10 +217,10 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
       <div role="dialog" aria-modal="true" aria-label="Find your people" className="fixed inset-0 z-[90] flex items-end justify-center">
         <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
         <div
-          className="cp-sheet-rise relative flex max-h-[94vh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] border border-b-0"
-          style={{ background: '#F6F1E7', borderColor: RED_EDGE, boxShadow: '0 0 0 1px rgba(244,167,169,0.55), 0 -10px 30px rgba(15,16,20,0.25)' }}
+          className="cp-sheet-rise relative flex max-h-[94vh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] border-[1.5px] border-b-0"
+          style={{ background: '#F6F1E7', borderColor: EDGE, boxShadow: '0 -10px 30px rgba(15,16,20,0.25)' }}
         >
-          {/* Solid red top, in the Circles colour, edged by a thin deeper-red line round the curves. */}
+          {/* Solid red top, in the Circles colour, edged by a thin white line round the curves. */}
           <header className="relative shrink-0 overflow-hidden px-5 pb-5 pt-5 text-white" style={{ background: RED }}>
             <div className="relative flex items-start justify-between gap-3">
               <div className="min-w-0">
