@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Camera, Check, ChevronRight, Clock, Globe, Heart, Lock, UserPlus, Users, X } from 'lucide-react'
+import { Camera, Check, ChevronRight, Clock, Flag, Globe, Heart, Lock, UserPlus, Users, X } from 'lucide-react'
 import PageHero from '@/components/PageHero'
 import BodyPortal from '@/components/BodyPortal'
 import OrbitRing from '@/components/circles/OrbitRing'
@@ -371,49 +371,89 @@ export function PactAudienceSheet({
           </div>
 
           <Section>{ended ? 'In this pact' : 'Who’s posted today'}</Section>
-          {people.map((person) => {
-            const at = timeOf(person.moment?.uploadedAt)
-            const didPost = Boolean(person.moment)
-            return (
-              <div key={person.id} className="flex items-center gap-3 px-5 py-2">
-                <span className="relative inline-flex shrink-0" style={{ width: 46, height: 46 }}>
-                  <span className="absolute inset-0 rounded-full" style={{ border: ended || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #16A34A' : '2px dashed #C9A227' }} aria-hidden="true" />
-                  <span className="absolute" style={{ inset: 5 }}>
-                    <PersonFace person={person} size={36} />
+          {(() => {
+            // The person who started it leads, on a card of its own; everyone who joined
+            // follows under a labelled divider, so it's clear who set the pact up.
+            const starter = people.find((person) => person.isCreator) ?? null
+            const joiners = people.filter((person) => person !== starter)
+            const row = (person: Person, lead = false) => {
+              const at = timeOf(person.moment?.uploadedAt)
+              const didPost = Boolean(person.moment)
+              return (
+                <div key={person.id} className={`flex items-center gap-3 ${lead ? 'px-3.5 py-3' : 'px-5 py-2'}`}>
+                  <span className="relative inline-flex shrink-0" style={{ width: 46, height: 46 }}>
+                    <span className="absolute inset-0 rounded-full" style={{ border: ended || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #16A34A' : '2px dashed #C9A227' }} aria-hidden="true" />
+                    <span className="absolute" style={{ inset: 5 }}>
+                      <PersonFace person={person} size={36} />
+                    </span>
+                    {lead && (
+                      <span className="absolute -bottom-0.5 -right-0.5 flex size-[20px] items-center justify-center rounded-full border-2" style={{ background: NAVY, borderColor: '#EEF1FA' }} aria-hidden="true">
+                        <Flag className="size-2.5 text-white" strokeWidth={3} />
+                      </span>
+                    )}
                   </span>
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[15px] font-extrabold">
-                    {person.name}
-                    {person.isCreator && <span className="ml-1.5 text-[12px] font-bold" style={{ color: MUTED }}>Started it</span>}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span className="truncate text-[15px] font-extrabold">{person.name}</span>
+                      {lead && (
+                        <span className="shrink-0 rounded-full px-2 py-[3px] text-[10.5px] font-extrabold uppercase tracking-[0.06em]" style={{ background: NAVY, color: '#FFFFFF' }}>
+                          Started it
+                        </span>
+                      )}
+                    </div>
+                    {ended || !canViewMoments ? (
+                      <div className="text-[13px]" style={{ color: MUTED }}>{lead ? 'Set up this pact' : 'In the pact'}</div>
+                    ) : didPost ? (
+                      <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E6F4EA', color: '#15803D' }}>
+                        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                        Posted{at ? ` · ${at}` : ' today'}
+                      </span>
+                    ) : (
+                      <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#FFF1C2', color: '#6B4E00' }}>
+                        <Clock className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
+                        Not yet
+                      </span>
+                    )}
                   </div>
-                  {ended || !canViewMoments ? (
-                    <div className="text-[13px]" style={{ color: MUTED }}>In the pact</div>
-                  ) : didPost ? (
-                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E6F4EA', color: '#15803D' }}>
-                      <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
-                      Posted{at ? ` · ${at}` : ' today'}
-                    </span>
-                  ) : (
-                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#FFF1C2', color: '#6B4E00' }}>
-                      <Clock className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
-                      Not yet
-                    </span>
+                  {didPost && canViewMoments && !ended && (
+                    <button type="button" onClick={() => onWatch(person.moment!.id)} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ border: `1.5px solid ${INK}`, color: INK }}>
+                      See it
+                    </button>
+                  )}
+                  {person.isYou && !didPost && isParticipant && !ended && (
+                    <button type="button" onClick={onPost} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                      Post Day {currentDay}
+                    </button>
                   )}
                 </div>
-                {didPost && canViewMoments && !ended && (
-                  <button type="button" onClick={() => onWatch(person.moment!.id)} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ border: `1.5px solid ${INK}`, color: INK }}>
-                    See it
-                  </button>
+              )
+            }
+            return (
+              <>
+                {starter && (
+                  <div className="mx-3.5 mt-1.5 rounded-[20px] border" style={{ background: '#EEF1FA', borderColor: '#D5DCF0' }}>
+                    {row(starter, true)}
+                  </div>
                 )}
-                {person.isYou && !didPost && isParticipant && !ended && (
-                  <button type="button" onClick={onPost} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: NAVY, color: '#FFFFFF' }}>
-                    Post Day {currentDay}
-                  </button>
+                {starter && (
+                  <div className="flex items-center gap-2.5 px-5 pb-1 pt-4" role="separator" aria-label={`Joined, ${joiners.length}`}>
+                    <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, rgba(220,211,193,0) 0%, ${LINE} 100%)` }} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em]" style={{ borderColor: LINE, background: CARD, color: MUTED }}>
+                      <UserPlus className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
+                      Joined · {joiners.length}
+                    </span>
+                    <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${LINE} 0%, rgba(220,211,193,0) 100%)` }} aria-hidden="true" />
+                  </div>
                 )}
-              </div>
+                {joiners.map((person) => row(person))}
+                {starter && joiners.length === 0 && (
+                  <p className="px-5 py-2 text-[13.5px]" style={{ color: MUTED }}>
+                    {isCreatorView ? 'No one has joined yet. Share the pact to do it together.' : 'No one has joined yet.'}
+                  </p>
+                )}
+              </>
             )
-          })}
+          })()}
 
           <Section>Who can see the moments</Section>
           {canSee.map((row) => {
