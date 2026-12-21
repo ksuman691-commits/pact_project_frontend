@@ -65,7 +65,7 @@ const firstName = (value: string) => String(value || '').trim().split(/\s+/)[0] 
 function CommentText({ text }: { text: string }) {
   const match = text.match(/^(@\S+)(\s[\s\S]*)?$/);
   return (
-    <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-[1.4]" style={{ color: INK }}>
+    <p className="mt-px whitespace-pre-wrap break-words text-[14.5px] leading-[1.38]" style={{ color: INK }}>
       {match ? (
         <>
           <span className="font-extrabold" style={{ color: NAVY }}>{match[1]}</span>
@@ -136,27 +136,27 @@ function CommentRow({
   return (
     <div
       id={`comment-${comment.id}`}
-      className="flex items-start gap-3 rounded-[14px] px-2 py-2 transition-colors duration-700"
+      className="flex items-start gap-2.5 rounded-[14px] px-2 py-1.5 transition-colors duration-700"
       style={{ background: highlighted ? '#E8ECF7' : 'transparent' }}
     >
       <div className="shrink-0 pt-0.5">
-        <UserAvatarLink name={nameOf(comment)} avatarUrl={comment.avatar_url} username={comment.username} size={small ? 28 : 36} />
+        <UserAvatarLink name={nameOf(comment)} avatarUrl={comment.avatar_url} username={comment.username} size={small ? 24 : 32} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2">
-          <span className="text-[14px] font-extrabold" style={{ color: INK }}>{name}</span>
+        <div className="flex flex-wrap items-baseline gap-x-1.5">
+          <span className="text-[13.5px] font-extrabold" style={{ color: INK }}>{name}</span>
           {comment.is_creator && (
             <span className="rounded-[6px] px-1.5 py-px text-[10.5px] font-extrabold tracking-[0.04em]" style={{ background: '#E8ECF7', color: NAVY }}>CREATOR</span>
           )}
-          <span className="text-[13px]" style={{ color: MUTED }}>
+          <span className="text-[12.5px]" style={{ color: MUTED }}>
             {comment.answer_label ? `voted ${comment.answer_label} · ` : ''}
             {comment.day_number != null ? `Day ${comment.day_number} · ` : ''}
             {shortAgo(comment.created_at)}
           </span>
         </div>
         <CommentText text={comment.text} />
-        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <button type="button" onClick={() => onReply(comment)} className="-my-2 min-h-11 py-2 text-[13px] font-extrabold" style={{ color: MUTED }}>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <button type="button" onClick={() => onReply(comment)} className="-my-3 min-h-11 py-3 text-[12.5px] font-bold" style={{ color: MUTED }}>
             Reply
           </button>
           {own && (
@@ -166,10 +166,10 @@ function CommentRow({
               onClick={() => void remove()}
               disabled={deleting}
               aria-label={confirmDelete ? 'Tap again to delete this comment' : 'Delete comment'}
-              className="-my-2 flex min-h-11 items-center gap-1 py-2 text-[13px] font-extrabold disabled:opacity-50"
+              className="-my-3 flex min-h-11 items-center gap-1 py-3 text-[12.5px] font-bold disabled:opacity-50"
               style={{ color: confirmDelete ? '#B3261E' : MUTED }}
             >
-              <Trash2 className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+              <Trash2 className="size-[15px]" strokeWidth={2} aria-hidden="true" />
               {confirmDelete && <span>{(comment.reply_count ?? 0) > 0 ? 'Delete with replies?' : 'Delete?'}</span>}
             </button>
           )}
@@ -178,14 +178,14 @@ function CommentRow({
               type="button"
               onClick={() => setReportOpen(true)}
               disabled={reportLocked}
-              className="-my-2 min-h-11 py-2 text-[13px] font-extrabold disabled:opacity-60"
+              className="-my-3 min-h-11 py-3 text-[12.5px] font-bold disabled:opacity-60"
               style={{ color: reportLocked ? MUTED : '#B3261E' }}
             >
               {reportLocked ? 'Reported' : 'Report'}
             </button>
           )}
           {likedBy && (
-            <span className="flex items-center gap-1.5 text-[13px]" style={{ color: MUTED }}>
+            <span className="flex items-center gap-1.5 text-[12.5px]" style={{ color: MUTED }}>
               <UserAvatarLink name={nameOf(likedBy)} avatarUrl={likedBy.avatar_url} username={likedBy.username} size={16} />
               {firstName(nameOf(likedBy))} liked this
             </span>
@@ -197,10 +197,10 @@ function CommentRow({
         onClick={() => onLike(comment, !liked)}
         aria-label={liked ? `Unlike, ${count}` : `Like, ${count}`}
         aria-pressed={liked}
-        className="-mr-1 flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 transition active:scale-90"
+        className="-my-1.5 -mr-1 flex min-h-11 min-w-10 shrink-0 flex-col items-center justify-center gap-0.5 transition active:scale-90"
       >
-        <Heart className="size-[18px]" strokeWidth={2} fill={liked ? LIKE_RED : 'none'} style={{ color: liked ? LIKE_RED : MUTED }} />
-        {count > 0 && <span className="text-[12px] font-extrabold" style={{ color: liked ? LIKE_RED : MUTED }}>{count}</span>}
+        <Heart className="size-[15px]" strokeWidth={2} fill={liked ? LIKE_RED : 'none'} style={{ color: liked ? LIKE_RED : MUTED }} />
+        {count > 0 && <span className="text-[11px] font-bold" style={{ color: liked ? LIKE_RED : MUTED }}>{count}</span>}
       </button>
       {reportOpen && (
         <WatcherReportSheet
@@ -242,16 +242,16 @@ function Replies({
     queryFn: () => socialService.getReplies(pactId, parentId),
     staleTime: 1000 * 20,
   });
-  if (replies.isLoading) return <p className="py-2 pl-14 text-[13px]" style={{ color: MUTED }}>Loading replies…</p>;
+  if (replies.isLoading) return <p className="py-2 pl-[52px] text-[12.5px]" style={{ color: MUTED }}>Loading replies…</p>;
   if (replies.isError) {
     return (
-      <button type="button" onClick={() => void replies.refetch()} className="py-2 pl-14 text-[13px] font-extrabold" style={{ color: NAVY }}>
+      <button type="button" onClick={() => void replies.refetch()} className="py-2 pl-[52px] text-[12.5px] font-bold" style={{ color: NAVY }}>
         Couldn&apos;t load replies. Try again
       </button>
     );
   }
   return (
-    <div className="ml-11 border-l pl-1" style={{ borderColor: LINE }}>
+    <div className="ml-[42px]">
       {(replies.data?.rows ?? []).map((reply: PactComment) => (
         <CommentRow
           key={reply.id}
@@ -470,13 +470,13 @@ export default function CommentSection({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center px-5 pb-1.5 pt-1">
-        <span className="text-[13px] font-semibold" style={{ color: MUTED }}>
+      <div className="flex shrink-0 items-center px-5 pb-0.5 pt-2">
+        <span className="text-[12px] font-semibold" style={{ color: MUTED }}>
           {Math.max(0, startCount.current + net.current)} {Math.max(0, startCount.current + net.current) === 1 ? 'comment' : 'comments'} · {day != null && dayCount > 0 ? `Day ${day} first` : 'newest first'}
         </span>
       </div>
 
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-2">
         {question && (
           <div className="px-2 pb-1 pt-1.5">
             <MomentQuestionCard
@@ -499,7 +499,10 @@ export default function CommentSection({
             </button>
           </div>
         ) : comments.length === 0 ? (
-          <p className="py-10 text-center text-[14px]" style={{ color: MUTED }}>No comments yet. Say something kind.</p>
+          <div className="px-6 py-8 text-center">
+            <p className="text-[17px] font-extrabold" style={{ color: INK }}>No comments yet</p>
+            <p className="mt-1 text-[13.5px]" style={{ color: MUTED }}>Be the first to cheer them on!</p>
+          </div>
         ) : (
           <>
             {comments.map((comment) => {
@@ -522,7 +525,7 @@ export default function CommentSection({
                     <button
                       type="button"
                       onClick={() => setExpanded((prev) => ({ ...prev, [comment.id]: !open }))}
-                      className="ml-[60px] flex min-h-11 items-center gap-2 text-[13px] font-extrabold"
+                      className="-my-1 ml-[50px] flex min-h-10 items-center gap-2 text-[12.5px] font-bold"
                       style={{ color: MUTED }}
                     >
                       <span className="h-px w-6" style={{ background: LINE }} aria-hidden="true" />
@@ -560,20 +563,20 @@ export default function CommentSection({
         )}
       </div>
 
-      <div className="shrink-0 border-t" style={{ borderColor: LINE, background: '#FBF8F1' }}>
+      <div className="shrink-0 border-t" style={{ borderColor: '#E4DCCB', background: '#FBF8F1' }}>
         {replyTo && (
-          <div className="flex items-center gap-3 px-5 pt-2.5">
-            <div className="min-w-0 flex-1">
-              <div className="text-[11.5px] font-extrabold tracking-[0.08em]" style={{ color: MUTED }}>REPLYING TO {replyTo.name.toUpperCase()}</div>
-              <div className="truncate text-[13.5px]" style={{ color: INK }}>{replyTo.text}</div>
+          <div className="flex items-center gap-2 py-1 pl-4 pr-1" style={{ background: '#F1EBDF' }}>
+            <div className="min-w-0 flex-1 truncate text-[12.5px]" style={{ color: MUTED }}>
+              Replying to <b style={{ color: INK }}>{replyTo.name}</b>
+              <span className="opacity-80"> · {replyTo.text}</span>
             </div>
-            <button type="button" onClick={() => { setReplyTo(null); setText(''); }} aria-label="Cancel reply" className="flex size-11 shrink-0 items-center justify-center" style={{ color: MUTED }}>
-              <X className="size-[18px]" />
+            <button type="button" onClick={() => { setReplyTo(null); setText(''); }} aria-label="Cancel reply" className="flex size-9 shrink-0 items-center justify-center" style={{ color: MUTED }}>
+              <X className="size-4" />
             </button>
           </div>
         )}
         {!replyTo && !text && (
-          <div className="flex gap-2 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none]">
+          <div className="flex gap-1.5 overflow-x-auto px-3 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {quickReplies.map((line) => (
               <button
                 key={line}
@@ -582,16 +585,16 @@ export default function CommentSection({
                   setText(`${line} `);
                   window.setTimeout(() => inputRef.current?.focus(), 30);
                 }}
-                className="h-[34px] shrink-0 rounded-full px-3 text-[13px] font-bold"
-                style={{ background: '#FFFFFF', border: `1px solid ${LINE}`, color: INK }}
+                className="h-8 shrink-0 rounded-full px-3 text-[12.5px] font-semibold transition active:scale-95"
+                style={{ background: '#EFE8DA', color: INK }}
               >
                 {line}
               </button>
             ))}
           </div>
         )}
-        <form onSubmit={submit} className="flex items-center gap-3 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5">
-          <UserAvatarLink name={user?.full_name || user?.username} avatarUrl={user?.avatar_url} size={34} />
+        <form onSubmit={submit} className="flex items-center gap-2.5 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2">
+          <UserAvatarLink name={user?.full_name || user?.username} avatarUrl={user?.avatar_url} size={30} />
           <input
             ref={inputRef}
             type="text"
@@ -600,14 +603,15 @@ export default function CommentSection({
             placeholder={replyTo ? 'Add a reply' : 'Add a comment'}
             aria-label={replyTo ? 'Add a reply' : 'Add a comment'}
             maxLength={1000}
-            className="h-11 min-w-0 flex-1 rounded-full px-4 text-[15px] focus:outline-none"
-            style={{ background: '#FFFFFF', border: `1px solid ${LINE}`, color: INK }}
+            enterKeyHint="send"
+            className="h-10 min-w-0 flex-1 rounded-full px-4 text-[16px] placeholder:text-[#8A8C93] focus:outline-none focus-visible:outline-none"
+            style={{ background: '#FFFFFF', border: '1px solid #E4DCCB', color: INK }}
             disabled={posting}
           />
           <button
             type="submit"
             disabled={posting || !text.trim() || Boolean(replyTo && /^@\S+$/.test(text.trim()))}
-            className="flex min-h-11 min-w-11 items-center justify-center text-[15px] font-extrabold disabled:opacity-40"
+            className="flex min-h-10 min-w-11 items-center justify-center text-[15px] font-extrabold disabled:opacity-35"
             style={{ color: NAVY }}
           >
             {posting ? <Loader className="size-4 animate-spin" /> : 'Post'}

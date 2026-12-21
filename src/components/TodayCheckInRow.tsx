@@ -6,7 +6,7 @@ import SetupSlide, { useSetupSteps } from '@/components/home/SetupSlide'
 import { MomentsRow, useTodayMoments, type MomentsCircle } from '@/components/home/TodayMoments'
 import StoryViewer from '@/components/stories/StoryViewer'
 import { PostTodaySheet } from '@/components/stories/StoryCirclesRow'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Camera, Check, ChevronRight, X } from 'lucide-react'
@@ -19,6 +19,10 @@ import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import type { MomentPerson } from '@/hooks/useMomentPeople'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 import { cleanTitle } from '@/lib/titleCase'
+import { useQueryClient } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
+import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
+import { circleService, type DiscoverCircle } from '@/services/api'
 
 /** Hours left until the end of the pact's last day (local midnight after end_date). */
 function hoursLeft(pact: TodayPact): number | null {
@@ -86,112 +90,212 @@ function Flame() {
   )
 }
 
-/**
- * The pact that closes next (1c, https://claude.ai/artifact/N6URxVHQcBqTvVAaipAD2q#artboard-Main3):
- * time left and "1 of N" on top, the whole title (two lines at most), how far along
- * the pact is, and a big Check in. A darker strip underneath says how many are left
- * today, the streak and who posted.
- */
-function NextCard({
-  pact,
-  peers,
-  onCapture,
-  total,
-  left,
-  streak,
-  onSeeAll,
-}: {
-  pact: TodayPact
-  peers: MomentPerson[]
-  onCapture: (pact: TodayPact) => void
-  total: number
-  left: number
-  streak: number
-  onSeeAll: () => void
-}) {
+/** A check-in slide: the pact, the time left today, and a small Check in. */
+function CheckInSlide({ pact, onCapture }: { pact: TodayPact; onCapture: (pact: TodayPact) => void }) {
   const w = useWindow(pact)
-  const dayLabel = dayLabelOf(pact)
-  const peersLine = peersLineOf(pact, peers)
   const title = cleanTitle(pact.title)
-  const progress = pact.day && pact.total_days ? Math.min(1, Math.max(0, Number(pact.day) / Number(pact.total_days))) : null
+  const dayLabel = dayLabelOf(pact)
   return (
-    <section
-      className="cp-inline overflow-hidden rounded-[24px] bg-[var(--navy)] text-white shadow-[0_14px_30px_-22px_rgba(31,58,147,0.9)]"
-      style={{ ['--cp-r' as string]: '24px' }}
-      aria-label={`Next up: ${title}${w.left ? `, ${w.left} left` : ''}`}
+    <div
+      className="cp-inline flex h-[68px] items-center gap-3 rounded-[20px] bg-[var(--navy)] pl-3 pr-2.5 text-white [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] [--cp-r:20px]"
+      aria-label={`Check in: ${title}${w.left ? `, ${w.left} left today` : ''}`}
     >
-      <div className="px-4 pb-3.5 pt-4">
-        <div className="flex min-h-7 items-center justify-between gap-2">
-          <div className="min-w-0 truncate text-[13px] font-bold text-[#C9D3F5]">
-            Next up
-            {(w.left || w.ends) && (
+      {w.ms != null ? (
+        <CircleWatch size={38} elapsed={1 - Math.min(1, w.ms / 86_400_000)} endsAt={w.endsAt} state="running" title={`${w.left} left to check in today`} />
+      ) : (
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-white/15">
+          <CircleMark size={22} />
+        </span>
+      )}
+      <Link href={`/pacts/${pact.id}`} className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-extrabold leading-tight tracking-[-0.015em]">{title}</span>
+        <span className="mt-0.5 block truncate text-[12px] font-semibold text-[#C9D3F5]">
+          {pact.nudged_by?.count ? (
+            <span className="text-[var(--dare)]">{pact.nudged_by.line}</span>
+          ) : (
+            <>
+              {(w.left || w.ends) && <span className={`tabular-nums ${w.lastHours ? 'text-[#FFB4AE]' : 'text-[var(--dare)]'}`}>{w.left ? `${w.left} left` : w.ends}</span>}
+              {(w.left || w.ends) && dayLabel ? ' · ' : ''}
+              {dayLabel}
+            </>
+          )}
+        </span>
+      </Link>
+      <button
+        type="button"
+        onClick={() => onCapture(pact)}
+        aria-label={`Check in to ${title}`}
+        className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--dare)] px-3.5 text-[13.5px] font-extrabold text-[var(--ink)] transition active:scale-[0.96]"
+      >
+        <Camera className="size-4" strokeWidth={2.3} aria-hidden="true" />
+        Check in
+      </button>
+    </div>
+  )
+}
+
+/** Everything's in for today: a calm green slide with Add. */
+function DoneSlide({ count, onAdd }: { count: number; onAdd: () => void }) {
+  return (
+    <div className="flex h-[68px] items-center gap-3 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] pl-3 pr-2.5">
+      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
+        <Check className="size-5 text-white" strokeWidth={3} aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[15px] font-extrabold text-[var(--ink)]">{count === 1 ? 'Checked in today!' : `All ${count} checked in!`}</div>
+        <p className="truncate text-[12px] text-[var(--muted)]">Add another moment any time.</p>
+      </div>
+      <button type="button" onClick={onAdd} className="flex h-9 shrink-0 items-center rounded-full border-[1.5px] border-[var(--hairline)] px-3.5 text-[13.5px] font-bold text-[var(--ink)] transition active:scale-[0.96]">
+        Add
+      </button>
+    </div>
+  )
+}
+
+/** A circle run by CirclePact, suggested in the strip: red like the Circles tab, one tap to join. */
+function CircleSlide({ circle }: { circle: DiscoverCircle }) {
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const [state, setState] = useState<'idle' | 'joining' | 'in'>(circle.is_member ? 'in' : 'idle')
+  const join = async () => {
+    if (state !== 'idle') return
+    setState('joining')
+    try {
+      await circleService.join(circle.id)
+      setState('in')
+      toast.success(`You're in ${circle.name}!`)
+      void queryClient.invalidateQueries({ queryKey: ['circles'] })
+    } catch (error: any) {
+      setState('idle')
+      toast.error(error?.response?.data?.detail || "Couldn't join. Try again?")
+    }
+  }
+  const members = circle.member_count >= 10 ? `${circle.member_count.toLocaleString('en-IN')} members` : 'Open to join'
+  return (
+    <div className="cp-inline flex h-[68px] items-center gap-3 rounded-[20px] bg-[var(--circles)] pl-3 pr-2.5 text-white [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] [--cp-r:20px]">
+      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-white text-[20px]" aria-hidden="true">
+        {circle.icon_emoji || circle.name.charAt(0)}
+      </span>
+      <Link href={`/circles/${circle.id}`} className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-extrabold leading-tight tracking-[-0.015em]">{circle.name}</span>
+        <span className="mt-0.5 block truncate text-[12px] font-semibold text-[#FFD9D6]">
+          {circle.active_this_week > 0 ? `${circle.active_this_week} showed up this week` : members} · join them?
+        </span>
+      </Link>
+      {state === 'in' ? (
+        <button type="button" onClick={() => router.push(`/circles/${circle.id}`)} className="flex h-9 shrink-0 items-center rounded-full bg-white px-3.5 text-[13.5px] font-extrabold text-[var(--circles-deep)]">
+          Open
+        </button>
+      ) : (
+        <button type="button" onClick={() => void join()} disabled={state === 'joining'} className="flex h-9 shrink-0 items-center rounded-full bg-white px-3.5 text-[13.5px] font-extrabold text-[var(--circles-deep)] transition active:scale-[0.96] disabled:opacity-70">
+          {state === 'joining' ? 'Joining…' : 'Join'}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Home's slim Today strip (21 Dec 2026): one 68px slide at a time, swiped sideways, with
+ * the next slide peeking in. First the pacts still waiting for today's check-in (closing
+ * soonest first), or one "all checked in" slide, then open circles run by CirclePact to
+ * join. Under it, one quiet line: how many are left today and the streak (tap for the
+ * full list), dots, and a small arrow to the next slide.
+ */
+function TodayStrip({
+  waiting,
+  total,
+  streak,
+  suggestions,
+  onCapture,
+  onSeeAll,
+  onAddMoment,
+}: {
+  waiting: TodayPact[]
+  total: number
+  streak: number
+  suggestions: DiscoverCircle[]
+  onCapture: (pact: TodayPact) => void
+  onSeeAll: () => void
+  onAddMoment: () => void
+}) {
+  const railRef = useRef<HTMLUListElement>(null)
+  const [index, setIndex] = useState(0)
+  const slides: { key: string; node: ReactNode }[] = [
+    ...(waiting.length > 0
+      ? waiting.map((pact) => ({ key: `p${pact.id}`, node: <CheckInSlide pact={pact} onCapture={onCapture} /> }))
+      : [{ key: 'done', node: <DoneSlide count={total} onAdd={onAddMoment} /> }]),
+    ...suggestions.map((circle) => ({ key: `c${circle.id}`, node: <CircleSlide circle={circle} /> })),
+  ]
+  const many = slides.length > 1
+
+  const go = (next: number) => {
+    const rail = railRef.current
+    const item = rail?.children[next] as HTMLElement | undefined
+    if (!rail || !item) return
+    rail.scrollTo({ left: item.offsetLeft - rail.offsetLeft - 16, behavior: 'smooth' })
+  }
+
+  return (
+    <div>
+      <ul
+        ref={railRef}
+        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4"
+        aria-label="Today: check-ins and circles to join"
+        onScroll={(event) => {
+          const rail = event.currentTarget
+          const first = rail.children[0] as HTMLElement | undefined
+          if (!first) return
+          const step = first.offsetWidth + 8
+          setIndex(Math.max(0, Math.min(slides.length - 1, Math.round(rail.scrollLeft / step))))
+        }}
+      >
+        {slides.map((slide) => (
+          <li key={slide.key} className="shrink-0 snap-start" style={{ width: many ? 'calc(100% - 30px)' : '100%' }}>
+            {slide.node}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-1.5 flex min-h-6 items-center gap-2 px-1">
+        {total > 0 && (
+          <button type="button" onClick={onSeeAll} className="cp-hit relative flex min-w-0 items-center gap-1.5 truncate text-[12.5px] font-bold text-[var(--muted)]" style={{ ['--cp-hit' as string]: '8px' }}>
+            <span className="tabular-nums">{waiting.length === 0 ? 'All in today' : `${waiting.length} left today`}</span>
+            {streak > 0 && (
               <>
-                {' · '}
-                <span className="tabular-nums text-[var(--dare)]">{w.left ? `${w.left} left` : w.ends}</span>
+                <span aria-hidden="true">·</span>
+                <span className="flex items-center gap-0.5">
+                  <Flame />
+                  {streak}-day streak
+                </span>
               </>
             )}
-          </div>
-          {total > 1 && (
+          </button>
+        )}
+        <span className="flex-1" />
+        {many && (
+          <>
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {slides.map((slide, i) => (
+                <span
+                  key={slide.key}
+                  className="h-1.5 rounded-full transition-all"
+                  style={{ width: i === index ? 14 : 6, background: i === index ? (slide.key.startsWith('c') ? 'var(--circles)' : 'var(--navy)') : '#D4CBB8' }}
+                />
+              ))}
+            </span>
             <button
               type="button"
-              onClick={onSeeAll}
-              aria-label={`See all ${total} of today's pacts`}
-              className="cp-hit relative flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-white/[0.12] pl-2.5 pr-1.5 text-[12.5px] font-bold tabular-nums text-white"
-              style={{ ['--cp-hit' as string]: '8px' }}
+              onClick={() => go(index + 1 >= slides.length ? 0 : index + 1)}
+              aria-label={index + 1 >= slides.length ? 'Back to the first' : 'Next'}
+              className="cp-hit relative flex size-6 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[var(--ink)]"
+              style={{ ['--cp-hit' as string]: '10px' }}
             >
-              1 of {total}
-              <ChevronRight className="size-3.5" strokeWidth={2.8} aria-hidden="true" />
+              <ChevronRight className={`size-3.5 transition-transform ${index + 1 >= slides.length ? 'rotate-180' : ''}`} strokeWidth={2.8} />
             </button>
-          )}
-        </div>
-        <div className="mt-2 flex items-end gap-3">
-          <div className="min-w-0 flex-1">
-            <Link href={`/pacts/${pact.id}`} className="line-clamp-2 text-[19px] font-extrabold leading-[1.22] tracking-[-0.02em] text-white">
-              {title}
-            </Link>
-            {pact.nudged_by?.count ? (
-              // Being nudged is the point: say who, where you check in.
-              <p key={pact.nudged_by.count} className="mt-1 truncate text-[12.5px] font-bold text-[var(--dare)]">{pact.nudged_by.line}</p>
-            ) : null}
-            {progress != null ? (
-              <div className="mt-2.5 flex items-center gap-2">
-                <div className="h-1.5 flex-1 rounded-full bg-white/[0.18]" aria-hidden="true">
-                  <div className="h-1.5 rounded-full bg-[var(--dare)]" style={{ width: `${Math.round(progress * 100)}%` }} />
-                </div>
-                <span className="whitespace-nowrap text-[12.5px] font-bold text-[#C9D3F5]">{dayLabel}</span>
-              </div>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={() => onCapture(pact)}
-            aria-label={`Check in to ${title}`}
-            className="flex h-[52px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--dare)] px-[18px] text-[16px] font-extrabold text-[var(--ink)] transition active:scale-[0.97]"
-          >
-            <Camera className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
-            Check in
-          </button>
-        </div>
-      </div>
-      <div className="flex min-w-0 items-center gap-2 bg-black/[0.14] px-4 py-2.5 text-[13px] font-semibold text-[#DCE3F7]">
-        <span className="shrink-0 tabular-nums">{left === 1 ? '1 left today' : `${left} left today`}</span>
-        {streak > 0 && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span className="flex shrink-0 items-center gap-1">
-              <Flame />
-              {streak}-day streak
-            </span>
-          </>
-        )}
-        {peersLine && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span className="min-w-0 truncate">{peersLine}</span>
           </>
         )}
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -310,6 +414,9 @@ export default function TodayCheckInRow({
   const [viewing, setViewing] = useState<MomentPerson | null>(null)
   const [viewingOwn, setViewingOwn] = useState(false)
   const moments = useTodayMoments(circles)
+  // Open circles run by CirclePact that the viewer isn't in: suggested after the check-ins.
+  const discover = useDiscoverCircles('')
+  const suggestions = (discover.data || []).filter((circle) => circle.is_official && !circle.is_member).slice(0, 3)
 
   // Waiting pacts first, the one whose day closes soonest at the front.
   const closesAt = (p: TodayPact) => (p.day_ends_at ? Date.parse(p.day_ends_at) : NaN)
@@ -318,7 +425,6 @@ export default function TodayCheckInRow({
     .sort((a, b) => (Number.isFinite(closesAt(a)) ? closesAt(a) : Infinity) - (Number.isFinite(closesAt(b)) ? closesAt(b) : Infinity))
   const done = pacts.filter((p) => p.posted_today)
   const ordered = [...waiting, ...done]
-  const next = waiting[0]
   // Setup steps (first pact, photo, circle) sit under the card.
   const setup = useSetupSteps(pacts.length)
   const showFirst = setup.steps.includes('first')
@@ -390,41 +496,15 @@ export default function TodayCheckInRow({
       ) : (
         <>
           <h2 className="sr-only">Today</h2>
-          {!next && (
-          <div className="flex min-h-7 items-center gap-2 px-0.5">
-            <span className="text-[15px] font-bold tabular-nums text-[var(--ink)]">
-              {allDone ? (pacts.length === 1 ? 'Checked in today' : `All ${pacts.length} checked in`) : `${waiting.length} of ${pacts.length} left today`}
-            </span>
-            {pacts.length > 1 && (
-              <button type="button" onClick={() => setListOpen(true)} className="cp-hit relative flex items-center text-[14px] font-bold text-[var(--navy)]" style={{ ['--cp-hit' as string]: '10px' }}>
-                See all
-                <ChevronRight className="size-4" strokeWidth={2.6} aria-hidden="true" />
-              </button>
-            )}
-            <span className="flex-1" />
-            {streak > 0 && <StreakChip streak={streak} />}
-          </div>
-          )}
-          {next ? (
-            <NextCard pact={next} peers={peers} onCapture={capture} total={pacts.length} left={waiting.length} streak={streak} onSeeAll={() => setListOpen(true)} />
-          ) : (
-            <div className="flex items-center gap-3 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] py-3 pl-4 pr-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
-                <Check className="size-5 text-white" strokeWidth={3} aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-bold text-[var(--ink)]">You showed up for everything today</div>
-                <p className="text-[12.5px] text-[var(--muted)]">Add another moment any time.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => (ordered.length === 1 ? capture(ordered[0]) : setListOpen(true))}
-                className="flex h-9 shrink-0 items-center rounded-full border-[1.5px] border-[var(--hairline)] bg-[var(--card)] px-4 text-[14px] font-bold text-[var(--ink)] transition active:scale-[0.97]"
-              >
-                Add
-              </button>
-            </div>
-          )}
+          <TodayStrip
+            waiting={waiting}
+            total={pacts.length}
+            streak={streak}
+            suggestions={suggestions}
+            onCapture={capture}
+            onSeeAll={() => setListOpen(true)}
+            onAddMoment={() => (ordered.length === 1 ? capture(ordered[0]) : setListOpen(true))}
+          />
           {setupRail}
         </>
       )}
