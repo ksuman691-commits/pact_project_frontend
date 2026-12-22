@@ -227,24 +227,21 @@ function DaresPageInner() {
             ? <><b>{lists.doneByYou} done.</b> Who&apos;s next?</>
             : 'Dare one person to do one thing, soon.';
 
-  const sendAction = daresPaused ? undefined : { label: nothingYet ? 'Send your first dare' : 'Send a dare', onClick: () => setCreateOpen(true), icon: <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" /> };
+  const sendAction = daresPaused ? undefined : { label: 'Send a dare', onClick: () => setCreateOpen(true), icon: <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" /> };
 
   return (
     <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
       <div className="mx-auto max-w-2xl">
-        <PageHero tone="dare" title="Dares" tagline="Proof or it didn't happen" line={heroLine} busy={mine.isFetching} action={nothingYet ? undefined : sendAction}>
+        <PageHero tone="dare" title="Dares" tagline="Proof or it didn't happen" line={heroLine} busy={mine.isFetching} action={sendAction}>
           {nothingYet ? (
-            <>
-              <HeroSteps
-                tone="dare"
-                steps={[
-                  { icon: <Zap className="size-4" strokeWidth={0} fill="currentColor" />, title: 'Dare a friend', body: 'One thing, a clock on it' },
-                  { icon: <Camera className="size-4" strokeWidth={2.4} />, title: 'They post proof', body: 'Photo or video, in time' },
-                  { icon: <Check className="size-4" strokeWidth={3} />, title: 'Mark it done', body: 'Add a reward from ₹9' },
-                ]}
-              />
-              <HeroStats tone="dare" label="Start" stats={[]} action={sendAction} />
-            </>
+            <HeroSteps
+              tone="dare"
+              steps={[
+                { icon: <Zap className="size-4" strokeWidth={0} fill="currentColor" />, title: 'Dare a friend', body: 'One thing, a clock on it' },
+                { icon: <Camera className="size-4" strokeWidth={2.4} />, title: 'They post proof', body: 'Photo or video, in time' },
+                { icon: <Check className="size-4" strokeWidth={3} />, title: 'Mark it done', body: 'Add a reward from ₹9' },
+              ]}
+            />
           ) : (
             <HeroStats tone="dare" label="Your dares at a glance" stats={heroStats} ready={mine.isSuccess} />
           )}
