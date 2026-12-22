@@ -5,7 +5,8 @@ import ConfirmModal from '@/components/ConfirmModal';
 import { closeThenNavigate } from '@/hooks/useBackToClose';
 import { CreateDareFlowProvider, useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import FlowHero from '@/components/flow/FlowHero';
-import TaggedParticipantBanner from '@/components/create-pact-flow/TaggedParticipantBanner';
+import WithPeople from '@/components/flow/WithPeople';
+import { useUser } from '@/hooks/useUserQueries';
 import { DARE_STEP_LABEL } from '@/lib/createDareFlow/steps';
 import DarePreviewTile from './DarePreviewTile';
 import TitleStep from './TitleStep';
@@ -26,6 +27,13 @@ function StepRouter({ onExit }: { onExit: () => void }) {
   const typedSomething =
     currentStep !== 'success' &&
     Boolean(draft.title?.trim() || draft.description?.trim() || (!draft.recipientPreset && draft.recipients?.length));
+  // From someone's profile they're picked from the start; otherwise they show once you've chosen them.
+  const showPeople = draft.recipients.length > 0 && (draft.recipientPreset || currentStep === 'terms');
+  // From a profile only the id is known at first.
+  const presetId = draft.recipientPreset ? draft.recipients[0]?.id ?? 0 : 0;
+  const preset = useUser(presetId);
+  const presetUser = preset.data?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined;
+  const people = !presetId ? draft.recipients : presetUser ? [{ ...presetUser, id: presetId }] : preset.isError ? draft.recipients : null;
   const requestExit = () => (typedSomething ? setConfirmExit(true) : onExit());
 
   return (
@@ -40,14 +48,10 @@ function StepRouter({ onExit }: { onExit: () => void }) {
           current={stepIndex}
           onBack={canGoBack ? goBack : undefined}
           onExit={requestExit}
+          people={showPeople && <WithPeople tone="dare" title={(names) => `You dare ${names}`} sub={draft.recipients.length > 1 ? 'They each get it when you send it.' : 'They get it when you send it.'} people={people} />}
         >
-          <DarePreviewTile draft={draft} />
+          <DarePreviewTile draft={draft} named={!showPeople} />
         </FlowHero>
-        {draft.recipientPreset && draft.recipients[0] && (
-          <div className="px-5 pt-4">
-            <TaggedParticipantBanner userId={draft.recipients[0].id} label="Daring" />
-          </div>
-        )}
         <div key={currentStep} className="mx-auto flex w-full max-w-md flex-1 flex-col">
           {currentStep === 'title' && <TitleStep />}
           {currentStep === 'recipients' && <RecipientsStep />}

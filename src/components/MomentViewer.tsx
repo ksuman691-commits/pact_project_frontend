@@ -1,5 +1,6 @@
 'use client'
 
+import { lockScroll } from '@/lib/scrollLock'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -166,8 +167,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
 
   // One history entry for the viewer's lifetime, so the phone's back button closes it.
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     window.history.pushState({ ...(window.history.state || {}), momentViewer: true }, '')
     historyOwned.current = true
     const onPopState = () => {
@@ -180,7 +180,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
     window.addEventListener('popstate', onPopState)
     window.addEventListener('keydown', onKeyDown)
     return () => {
-      document.body.style.overflow = previousOverflow
+      unlock()
       window.removeEventListener('popstate', onPopState)
       window.removeEventListener('keydown', onKeyDown)
     }

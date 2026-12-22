@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Camera, Check, Globe, Link2, Lock, MessageCircle, Plus, Search, UserPlus, X } from 'lucide-react'
+import WithPeople from '@/components/flow/WithPeople'
+import { useUser } from '@/hooks/useUserQueries'
 import FlowHero, { FlowFooter, Segmented } from '@/components/flow/FlowHero'
 import HeroMark from '@/components/brand/HeroMark'
 import toast from 'react-hot-toast'
@@ -112,6 +114,17 @@ export default function NewCircleFlow({
     return [...list].sort((a, b) => Number(invited.includes(b.id)) - Number(invited.includes(a.id)))
   }, [following, query, invited])
 
+  // Opened for someone (Add to a circle → New circle with them): they're on the top from the start.
+  const invitedAtStart = initialInviteUserIds.filter((id) => invited.includes(id))
+  const firstInvite = useUser(invitedAtStart[0] ?? 0)
+  const firstPerson = (firstInvite.data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined
+  const startedWith =
+    invitedAtStart.length === 0 || firstInvite.isError
+      ? undefined
+      : firstPerson
+        ? invitedAtStart.map((id, i) => (i === 0 ? { ...firstPerson, id } : { ...(following.find((p) => p.id === id) ?? {}), id }))
+        : null
+
   const toggle = (id: number) => setInvited((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   const pickPhoto = (file: File | undefined) => {
@@ -204,7 +217,7 @@ export default function NewCircleFlow({
             {isPrivate ? <Lock className="size-3" strokeWidth={2.6} /> : <Globe className="size-3" strokeWidth={2.6} />}
             {isPrivate ? 'Private' : 'Open'}
           </span>
-          {invited.length > 0 && (
+          {invited.length > 0 && !(startedWith && invited.length === startedWith.length) && (
             <span key={invited.length} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold text-white" style={{ background: NAVY }}>
               {invited.length} invited
             </span>
@@ -218,7 +231,14 @@ export default function NewCircleFlow({
   return (
     <div className="fixed inset-0 z-[70] flex flex-col overflow-y-auto" style={{ background: PAPER, color: INK }}>
       {(step === 'name' || step === 'who') && (
-        <FlowHero tone="circle" steps={['Name it', "Who's in"]} current={step === 'name' ? 0 : 1} onBack={step === 'who' ? () => setStep('name') : undefined} onExit={onExit}>
+        <FlowHero
+          tone="circle"
+          steps={['Name it', "Who's in"]}
+          current={step === 'name' ? 0 : 1}
+          onBack={step === 'who' ? () => setStep('name') : undefined}
+          onExit={onExit}
+          people={startedWith !== undefined && <WithPeople tone="circle" title={(names) => `You and ${names}`} sub={invitedAtStart.length > 1 ? 'They get an invite when you start it.' : 'Gets an invite when you start it.'} people={startedWith} />}
+        >
           {card}
         </FlowHero>
       )}

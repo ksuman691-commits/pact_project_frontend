@@ -20,16 +20,16 @@ export function StepTrack({ tone, steps, current }: { tone: FlowTone; steps: str
   const onColour = dare ? INK : '#FFFFFF'
   const offColour = dare ? 'rgba(23,24,29,0.55)' : 'rgba(255,255,255,0.6)'
   return (
-    <ol className="flex items-center justify-center gap-1.5" aria-label={`Step ${current + 1} of ${steps.length}`}>
+    <ol className="flex items-center justify-center gap-1.5 max-[359px]:gap-1" aria-label={`Step ${current + 1} of ${steps.length}`}>
       {steps.map((label, i) => {
         const done = i < current
         const now = i === current
         return (
           <li key={label} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden="true" className="h-[2px] w-3 rounded-full" style={{ background: done || now ? onColour : offColour, opacity: done || now ? 0.9 : 0.5 }} />}
+            {i > 0 && <span aria-hidden="true" className="h-[2px] w-3 rounded-full max-[359px]:w-1.5" style={{ background: done || now ? onColour : offColour, opacity: done || now ? 0.9 : 0.5 }} />}
             <span
               aria-current={now ? 'step' : undefined}
-              className="flex h-7 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-bold transition-colors"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-bold transition-colors max-[359px]:px-2"
               style={
                 now
                   ? { background: dare ? INK : '#FFFFFF', color: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles-deep)' : 'var(--navy)', boxShadow: `0 0 0 1.5px ${INK}` }
@@ -54,6 +54,7 @@ export default function FlowHero({
   current,
   onBack,
   onExit,
+  people,
   children,
 }: {
   tone: FlowTone
@@ -62,6 +63,8 @@ export default function FlowHero({
   /** Left out on the first step. */
   onBack?: () => void
   onExit: () => void
+  /** Who it's with (WithPeople), above the card. The big mark shrinks so its lines stay off the names. */
+  people?: React.ReactNode
   /** The live card. */
   children: React.ReactNode
 }) {
@@ -75,10 +78,10 @@ export default function FlowHero({
       className={`relative isolate shrink-0 overflow-hidden rounded-b-[30px] px-4 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] ${dare ? 'text-[var(--ink)]' : 'text-white'}`}
       style={{ background: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--navy)' }}
     >
-      <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={{ right: -70, top: -78 }}>
+      <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={people ? { right: -58, top: -66 } : { right: -70, top: -78 }}>
         <span className="cp-hero-float block">
           <HeroMark
-            size={200}
+            size={people ? 132 : 200}
             color={dare ? '#FFC414' : tone === 'circle' ? '#EF5256' : '#2A4CB0'}
             stroke={dare ? INK : 'rgba(255,255,255,0.55)'}
             ringColor={dare ? 'rgba(23,24,29,0.16)' : 'rgba(255,255,255,0.16)'}
@@ -102,7 +105,8 @@ export default function FlowHero({
         </button>
       </div>
 
-      <div className="mt-4">{children}</div>
+      {people && <div className="mt-3.5">{people}</div>}
+      <div className={people ? 'mt-3.5' : 'mt-4'}>{children}</div>
     </section>
   )
 }

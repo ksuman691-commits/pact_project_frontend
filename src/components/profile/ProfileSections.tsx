@@ -7,9 +7,10 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { Lock, Play } from 'lucide-react'
+import { IndianRupee, Lock, Play } from 'lucide-react'
 import { userService } from '@/services/api'
 import { postedAgo } from '@/lib/stories'
+import { profileAction, profileButton } from '@/components/profile/ProfileHeader'
 import { useMyTipSettings, useTipInbox } from '@/hooks/useTips'
 import { useRequestCount } from '@/components/requests/RequestsEntryCard'
 
@@ -267,45 +268,48 @@ export function ProfilePactList({
   )
 }
 
-/** Your own profile: small pills for tips, people waiting on you and your year. Only you see them. */
-export function PrivatePills() {
+/** Your tips, as the third button on your own profile. The number is how many wait for you to confirm. */
+export function TipsAction() {
   const { data } = useMyTipSettings()
-  const tipsOn = Boolean(data?.enabled && data?.upi_id)
-  const inbox = useTipInbox(tipsOn)
-  const waitingList = (inbox.data as any)?.waiting
-  const tipsWaiting = Array.isArray(waitingList) ? waitingList.length : 0
-  const tipsTotal = Number(inbox.data?.confirmed_total ?? 0)
+  const on = Boolean(data?.enabled && data?.upi_id)
+  const inbox = useTipInbox(on)
+  const waiting = Array.isArray(inbox.data?.waiting) ? inbox.data!.waiting.length : 0
+  return (
+    <Link
+      href={waiting > 0 ? '/profile/tips/inbox' : '/profile/tips'}
+      aria-label={waiting > 0 ? `${waiting} ${waiting === 1 ? 'tip' : 'tips'} to confirm` : on ? 'Tips are on' : 'Turn on tips'}
+      className={profileAction}
+      style={profileButton.soft}
+    >
+      <IndianRupee strokeWidth={2.5} aria-hidden="true" />
+      Tips
+      {waiting > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B42318] px-1.5 text-[12.5px] font-bold tabular-nums text-white">{waiting}</span>}
+    </Link>
+  )
+}
+
+/** Your own profile: people waiting on you, and your year while it's out. Nothing when there's neither. */
+export function PrivatePills() {
   const requests = useRequestCount()
   const now = new Date()
   const wrappedOpen = (now.getMonth() === 11 && now.getDate() >= 28) || now.getMonth() === 0
   const wrappedYear = now.getMonth() === 11 ? now.getFullYear() : now.getFullYear() - 1
+  if (requests === 0 && !wrappedOpen) return null
 
-  const pill = 'flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold'
+  const pill = 'flex h-11 shrink-0 items-center rounded-full border px-4 text-[14px] font-bold'
   return (
-    <div>
-      <div className="scrollbar-hide -mx-4 flex gap-2 overflow-x-auto px-4">
-        {tipsOn ? (
-          <Link href={tipsWaiting > 0 ? '/profile/tips/inbox' : '/profile/tips'} className={pill} style={{ borderColor: tipsWaiting > 0 ? NAVY : LINE, background: CARD, color: INK }}>
-            <span style={{ color: NAVY }}>₹</span>
-            {tipsWaiting > 0 ? `${tipsWaiting} to confirm` : tipsTotal > 0 ? `${tipsTotal.toLocaleString('en-IN')} in tips` : 'Tips on'}
-          </Link>
-        ) : (
-          <Link href="/profile/tips" className={pill} style={{ borderColor: LINE, background: CARD, color: INK }}>
-            <span style={{ color: NAVY }}>₹</span>Turn on tips
-          </Link>
-        )}
-        {requests > 0 && (
-          <Link href="/requests" className={pill} style={{ borderColor: NAVY, background: CARD, color: INK }}>
-            {requests} {requests === 1 ? 'request' : 'requests'}
-          </Link>
-        )}
-        {wrappedOpen && (
-          <Link href="/wrapped" className={pill} style={{ borderColor: INK, background: INK, color: '#FFD23F' }}>
-            Your {wrappedYear}
-          </Link>
-        )}
-      </div>
-      <p className="mt-1 text-[11.5px]" style={{ color: MUTED }}>Only you see these</p>
+    <div className="flex items-center gap-2">
+      {requests > 0 && (
+        <Link href="/requests" className={pill} style={{ borderColor: NAVY, background: CARD, color: INK }}>
+          {requests} {requests === 1 ? 'request' : 'requests'}
+        </Link>
+      )}
+      {wrappedOpen && (
+        <Link href="/wrapped" className={pill} style={{ borderColor: INK, background: INK, color: '#FFD23F' }}>
+          Your {wrappedYear}
+        </Link>
+      )}
+      <span className="min-w-0 truncate text-[13px]" style={{ color: MUTED }}>Only you see {requests > 0 && wrappedOpen ? 'these' : 'this'}</span>
     </div>
   )
 }

@@ -16,7 +16,6 @@ import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import { useMyTipSettings } from '@/hooks/useTips'
 import { useFollowers } from '@/hooks/useFollows'
 import { useUser } from '@/hooks/useUserQueries'
-import Avatar from '@/components/Avatar'
 import { useAuthStore } from '@/store/auth'
 import { createStory, putStoryVideo, requestStoryUploadUrl } from '@/lib/api/stories'
 import { IDEAS, PLACEHOLDERS, deadlineIn, hashtagsIn, parseSentence, typedTitle, withLength, type Frequency } from '@/lib/pactSentence'
@@ -26,6 +25,7 @@ import { metricUnit } from '@/lib/pactStory'
 import { STORY_MAX_SECONDS } from '@/lib/stories'
 import PactLiveBeat from '@/components/celebrations/PactLiveBeat'
 import FlowHero, { FlowFooter } from '@/components/flow/FlowHero'
+import WithPeople from '@/components/flow/WithPeople'
 import HeroMark from '@/components/brand/HeroMark'
 import CircleMark from '@/components/brand/CircleMark'
 import { pactInviteMessage } from '@/lib/inviteMessages'
@@ -121,7 +121,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const tips = useMyTipSettings()
   const me = useAuthStore((state) => state.user)
   const followerCount = (((useFollowers(me?.id).data as any)?.data || []) as any[]).length
-  const withUser = (useUser(withUserId ?? 0).data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined
+  const withQuery = useUser(withUserId ?? 0)
+  const withUser = (withQuery.data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined
   const withName = withUser ? (withUser.full_name || withUser.username || '').split(' ')[0] : null
 
   const [step, setStep] = useState<Step>('say')
@@ -442,12 +443,6 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         {topics.map((t) => (
           <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: NAVY }}>#{t}</span>
         ))}
-        {withUser && (
-          <span className="flex h-6 items-center gap-1 rounded-full py-0.5 pl-0.5 pr-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: INK }}>
-            <Avatar name={withUser.full_name || withUser.username || ''} avatarUrl={withUser.avatar_url} size={20} />
-            With {withName}
-          </span>
-        )}
         {audienceLabel && (
           <span key={audienceLabel} className="cp-pop-in flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold text-white" style={{ background: NAVY }}>
             {audience === 'circle' ? <Users className="size-3" strokeWidth={2.6} /> : audience === 'followers' ? <Heart className="size-3" strokeWidth={2.6} /> : <Globe className="size-3" strokeWidth={2.6} />}
@@ -470,6 +465,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           current={step === 'say' ? 0 : 1}
           onBack={step === 'who' ? () => setStep('say') : undefined}
           onExit={onExit}
+          people={withUserId != null && !withQuery.isError && <WithPeople tone="navy" title={(names) => `You and ${names}`} sub="You can tell them once it's live." people={withUser ? [{ ...withUser, id: withUserId }] : null} />}
         >
           {card}
         </FlowHero>
@@ -485,7 +481,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
             )}
             <label className="block">
               <span className="block text-[26px] font-bold leading-[1.1] tracking-[-0.03em]">{first ? 'What do you want to show up for?' : 'Say it out loud'}</span>
-              <span className="mt-1.5 block text-[14.5px]" style={{ color: MUTED }}>{first ? 'Anything at all, in your own words. Your people will hold you to it.' : 'Finish the sentence. Your circle will hold you to it.'}</span>
+              <span className="mt-1.5 block text-[14.5px]" style={{ color: MUTED }}>{first ? 'Anything at all, in your own words. Your people will hold you to it.' : `Finish the sentence. ${withName || 'Your circle'} will hold you to it.`}</span>
               <span className="mt-4 flex items-center gap-2 rounded-[18px] bg-[var(--card)] px-4 shadow-[inset_0_0_0_1.5px_#DCD3C1] focus-within:shadow-[inset_0_0_0_2px_#1F3A93]">
                 <span className="text-[20px] font-bold" style={{ color: NAVY }}>I will</span>
                 <input

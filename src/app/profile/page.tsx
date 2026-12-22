@@ -2,8 +2,9 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft, Settings } from 'lucide-react';
+import { ChevronLeft, Pencil, Settings, Share } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useProfilePacts } from '@/hooks/useFeedQueries';
@@ -16,8 +17,8 @@ import StoryViewer from '@/components/stories/StoryViewer';
 import { DaresTab } from '@/components/ProfileTabs';
 import CpScoreCard from '@/components/profile/CpScoreCard';
 import { ProfileEmpty } from '@/components/profile/ProfilePactCard';
-import { MomentsGrid, PrivatePills, ProfilePactList, SectionTabs } from '@/components/profile/ProfileSections';
-import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
+import { MomentsGrid, PrivatePills, ProfilePactList, SectionTabs, TipsAction } from '@/components/profile/ProfileSections';
+import ProfileHeader, { profileAction, profileActionRow, profileButton } from '@/components/profile/ProfileHeader';
 import JourneysTab from '@/components/profile/JourneysTab';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import { circleInitials } from '@/lib/circleInitials';
@@ -98,7 +99,7 @@ function ProfileContent() {
 
   return (
     <main className="min-h-screen pb-36" style={{ background: 'var(--paper)', color: INK }}>
-      <header className="sticky top-0 z-30 flex h-[52px] items-center gap-1 px-1.5" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={smartBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />
         </button>
@@ -125,14 +126,18 @@ function ProfileContent() {
           onFollowingClick={() => setPeopleSheet('following')}
           onActiveClick={() => router.push('/pacts?filter=Active')}
           actions={
-            <>
-              <button type="button" onClick={() => router.push('/profile/edit')} className="h-[38px] flex-1 rounded-[12px] text-[14px] font-bold transition active:scale-[0.98]" style={profileButton.soft}>
-                Edit profile
+            // The same three pills as on anyone else's profile.
+            <div className={profileActionRow}>
+              <Link href="/profile/edit" aria-label="Edit profile" className={profileAction} style={profileButton.primary}>
+                <Pencil strokeWidth={2.3} aria-hidden="true" />
+                Edit
+              </Link>
+              <button type="button" onClick={() => void shareProfile()} aria-label="Share profile" className={profileAction} style={profileButton.yellow}>
+                <Share strokeWidth={2.3} aria-hidden="true" />
+                Share
               </button>
-              <button type="button" onClick={() => void shareProfile()} className="h-[38px] flex-1 rounded-[12px] text-[14px] font-bold transition active:scale-[0.98]" style={profileButton.soft}>
-                Share profile
-              </button>
-            </>
+              <TipsAction />
+            </div>
           }
           footer={<PrivatePills />}
         />

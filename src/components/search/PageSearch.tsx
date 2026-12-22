@@ -6,6 +6,7 @@
  * it: what you'd most likely want first, then results as you type. Nothing found always offers
  * the next step. The bottom tabs stay. (22 Dec 2026, artifact SJtpTF16eBApZa9gLeUu3E board 6)
  */
+import { lockScroll } from '@/lib/scrollLock'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search } from 'lucide-react'
@@ -98,10 +99,9 @@ function Open({ tone, placeholder, label, storageKey, items, suggested, empty, o
   useBackToClose(true, onClose)
 
   useEffect(() => {
-    const before = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     return () => {
-      document.body.style.overflow = before
+      unlock()
     }
   }, [])
 

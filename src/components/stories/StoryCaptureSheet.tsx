@@ -1,5 +1,6 @@
 'use client'
 
+import { lockScroll } from '@/lib/scrollLock'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, Video, X } from 'lucide-react'
 import LogoMark from '@/components/LogoMark'
@@ -230,10 +231,9 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
 
   useEffect(() => {
     if (!isOpen) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     return () => {
-      document.body.style.overflow = previous
+      unlock()
     }
   }, [isOpen])
 
