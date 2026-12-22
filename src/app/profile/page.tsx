@@ -112,6 +112,7 @@ function ProfileContent() {
         <ProfileHeader
           isOwn
           name={name}
+          username={user.username}
           avatarUrl={user.avatar_url}
           bio={user.bio}
           followers={followers.length}
