@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, CameraOff, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, X } from 'lucide-react'
+import { Camera, CameraOff, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, Video, X } from 'lucide-react'
 import LogoMark from '@/components/LogoMark'
 import { FEELINGS } from '@/lib/pactStory'
 import { cleanTitle } from '@/lib/titleCase'
@@ -9,6 +9,7 @@ import { CAMERA_FILTERS } from '@/lib/cameraFilters'
 import { useCameraPipeline } from '@/lib/camera/useCameraPipeline'
 import CameraEffectsBar from '@/components/stories/CameraEffectsBar'
 import TrimSheet from '@/components/stories/TrimSheet'
+import { allowCameraSteps, cameraAllowed, cameraBlock, hasPhoneCamera, openCameraStream, type CameraBlock } from '@/lib/camera/openCamera'
 import { canTrimVideo, TRIM_MAX_BYTES, TRIM_MAX_SECONDS } from '@/lib/camera/trimVideo'
 import type { FaceEffectId } from '@/lib/camera/faceEffects'
 import { useAuthStore } from '@/store/auth'
@@ -79,7 +80,6 @@ interface StoryCaptureSheetProps {
 
 type Step = 'idle' | 'live' | 'preview'
 
-const CAMERA_BLOCKED = 'Camera is blocked. Allow camera access in your browser settings, or choose a photo or video from your library.'
 const RECORDER_TYPES = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm']
 const VIDEO_BITS_PER_SECOND = 2_500_000
 const AUDIO_BITS_PER_SECOND = 64_000
@@ -104,6 +104,12 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const [metric, setMetric] = useState('')
   const metricValue = metric.trim() ? Number(metric.replace(',', '.')) : null
   const [notice, setNotice] = useState<string | null>(null)
+  // Why the in-app camera didn't open, and who refused it when someone did. Kept apart from
+  // `notice`, so a problem with a picked file doesn't replace it.
+  const [cameraFail, setCameraFail] = useState<string | null>(null)
+  const [blocked, setBlocked] = useState<CameraBlock | null>(null)
+  // The camera is open without the microphone (blocked, or busy in a call).
+  const [silent, setSilent] = useState(false)
   const [checking, setChecking] = useState(false)
   const [recording, setRecording] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -135,6 +141,15 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const streak = Number(useUserStats(user?.id || 0).data?.data?.current_streak ?? 0)
 
   const cameraInputRef = useRef<HTMLInputElement>(null)
+  // The phone's own camera app: works even when this site may not use the camera.
+  const phonePhotoRef = useRef<HTMLInputElement>(null)
+  const phoneVideoRef = useRef<HTMLInputElement>(null)
+  // Coming back from the phone's camera or library isn't coming back from Settings.
+  const pickingRef = useRef(false)
+  const pickFrom = (input: React.RefObject<HTMLInputElement | null>) => {
+    pickingRef.current = true
+    input.current?.click()
+  }
   const liveVideoRef = useRef<HTMLVideoElement>(null)
   // Looks and face effects are drawn into one canvas: what's on screen is what gets posted.
   const pipeline = useCameraPipeline({
@@ -196,6 +211,8 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     stopStream()
     replaceClip(null)
     setNotice(null)
+    setCameraFail(null)
+    setBlocked(null)
     setStep('idle')
     setNote('')
     setFeeling(null)
@@ -267,6 +284,11 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       return
     }
     if (blob.size > STORY_MAX_BYTES) {
+      // A phone's own camera makes big files: the same step that cuts a video also makes it smaller.
+      if (canTrimVideo()) {
+        setTrimSource({ blob, duration })
+        return
+      }
       setNotice(`That video is ${formatMb(blob.size)}. The limit is 30 MB.`)
       return
     }
@@ -302,15 +324,14 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
 
   // Back camera first. `ideal` (not `exact`) so devices without one, like a laptop, still open.
   const requestStream = (mode: 'environment' | 'user') =>
-    navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
-      audio: true,
-    })
+    openCameraStream({ facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } })
 
   const openLiveCamera = async () => {
     setNotice(null)
+    setCameraFail(null)
+    setBlocked(null)
     try {
-      const stream = await requestStream('environment')
+      const { stream, silent: noSound } = await requestStream('environment')
       // Closed while the camera was starting: switch it straight back off.
       if (!openRef.current) {
         stream.getTracks().forEach((track) => track.stop())
@@ -318,10 +339,14 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       }
       const actual = stream.getVideoTracks()[0]?.getSettings().facingMode
       setFacing(actual === 'user' ? 'user' : 'environment')
+      setSilent(noSound)
       setStep('live')
       attachStream(stream)
     } catch (err: any) {
-      setNotice(err?.name === 'NotAllowedError' ? (liveOnly ? CAMERA_BLOCKED.replace(', or choose a photo or video from your library', '') : CAMERA_BLOCKED) : liveOnly ? "Couldn't open the camera here. Check that this site is allowed to use it, then try again." : "Couldn't open the camera here. Choose a photo or video from your library instead.")
+      const block = await cameraBlock(err)
+      if (!openRef.current) return
+      setBlocked(block)
+      setCameraFail(block ? "CirclePact can't open the camera" : err?.name === 'NotReadableError' ? 'Another app is using the camera. Close it, then try again.' : "The camera didn't open here.")
     }
   }
 
@@ -330,13 +355,13 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     const next = facing === 'environment' ? 'user' : 'environment'
     streamRef.current?.getTracks().forEach((track) => track.stop())
     try {
-      attachStream(await requestStream(next))
+      attachStream((await requestStream(next)).stream)
       setFacing(next)
     } catch {
       try {
-        attachStream(await requestStream(facing))
+        attachStream((await requestStream(facing)).stream)
       } catch {
-        setNotice("Couldn't switch cameras.")
+        setCameraFail("Couldn't switch cameras.")
         setStep('idle')
       }
     }
@@ -354,7 +379,26 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, autoStart, inPageSupported, step])
 
-  const waitingForCamera = isOpen && autoStart && step === 'idle' && !notice && !comingSoon && inPageSupported !== false
+  // Allowed it in Settings and came back: open the camera without another tap.
+  const reopenRef = useRef(openLiveCamera)
+  useEffect(() => {
+    reopenRef.current = openLiveCamera
+  })
+  useEffect(() => {
+    if (!isOpen || step !== 'idle' || !blocked) return
+    const onReturn = async () => {
+      if (document.visibilityState !== 'visible') return
+      if (pickingRef.current) {
+        pickingRef.current = false
+        return
+      }
+      if ((await cameraAllowed()) && openRef.current) void reopenRef.current()
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+  }, [isOpen, step, blocked])
+
+  const waitingForCamera = isOpen && autoStart && step === 'idle' && !notice && !cameraFail && !comingSoon && inPageSupported !== false
   useEffect(() => {
     setSlowOpen(false)
     if (!waitingForCamera) return
@@ -477,9 +521,16 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const ringRadius = 46
   const ringLength = 2 * Math.PI * ringRadius
 
+  const phoneInputs = (
+    <>
+      <input ref={phonePhotoRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
+      <input ref={phoneVideoRef} type="file" accept="video/*" capture="environment" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
+    </>
+  )
+
   // Opening straight on the camera: show a dark "opening" screen, not the start
   // screen, until the camera is up or it fails (then the start screen explains why).
-  const opening = autoStart && step === 'idle' && !notice && !comingSoon && inPageSupported !== false
+  const opening = autoStart && step === 'idle' && !notice && !cameraFail && !comingSoon && inPageSupported !== false
   if (opening) {
     return (
       <div role="dialog" aria-modal="true" aria-label="Opening camera" className="fixed inset-0 z-[80] flex flex-col bg-black text-white">
@@ -494,7 +545,12 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           </p>
           {slowOpen && (
             <div className="flex w-full max-w-[260px] flex-col gap-2.5">
-              <button type="button" onClick={() => cameraInputRef.current?.click()} className="h-12 rounded-full bg-white text-[15px] font-semibold text-[var(--ink)]">
+              {hasPhoneCamera() && (
+                <button type="button" onClick={() => pickFrom(lockMode === 'video' ? phoneVideoRef : phonePhotoRef)} className="h-12 rounded-full bg-white text-[15px] font-extrabold text-[var(--ink)]">
+                  Use your phone&apos;s camera
+                </button>
+              )}
+              <button type="button" onClick={() => pickFrom(cameraInputRef)} className="h-12 rounded-full bg-white text-[15px] font-semibold text-[var(--ink)]">
                 Choose from gallery
               </button>
               <button type="button" onClick={() => { setSlowOpen(false); void openLiveCamera() }} className="h-12 rounded-full text-[15px] font-semibold text-white" style={{ border: '1px solid rgba(255,255,255,0.4)' }}>
@@ -504,6 +560,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           )}
         </div>
         <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
+        {phoneInputs}
       </div>
     )
   }
@@ -593,7 +650,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             />
           )}
           <p className="text-[14px] font-semibold tabular-nums" aria-live="polite" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
-            {recording ? `${Math.ceil(STORY_MAX_SECONDS - elapsed)} s left` : notice ? notice : effectId !== 'none' && pipeline.effectStatus === 'loading' ? 'Loading effects… first time only.' : effectId !== 'none' && pipeline.effectStatus === 'error' ? "Effects couldn't load here. Looks still work." : effectId !== 'none' && pipeline.effectStatus === 'ready' && !pipeline.faceFound ? 'Point the camera at a face.' : mode === 'photo' ? 'Tap to take a photo.' : `Tap to record. Stops at ${STORY_MAX_SECONDS} seconds.`}
+            {recording ? `${Math.ceil(STORY_MAX_SECONDS - elapsed)} s left` : notice ? notice : effectId !== 'none' && pipeline.effectStatus === 'loading' ? 'Loading effects… first time only.' : effectId !== 'none' && pipeline.effectStatus === 'error' ? "Effects couldn't load here. Looks still work." : effectId !== 'none' && pipeline.effectStatus === 'ready' && !pipeline.faceFound ? 'Point the camera at a face.' : mode === 'photo' ? 'Tap to take a photo.' : silent && !recording ? 'No sound: CirclePact can\'t use the microphone.' : `Tap to record. Stops at ${STORY_MAX_SECONDS} seconds.`}
           </p>
           <div className="flex w-full items-center justify-between px-9">
           {liveOnly ? (
@@ -601,7 +658,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           ) : (
           <button
             type="button"
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={() => pickFrom(cameraInputRef)}
             disabled={recording}
             aria-label="Choose a photo or video from your library"
             className="flex size-[52px] items-center justify-center rounded-[14px] disabled:opacity-0"
@@ -831,16 +888,14 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       </header>
 
       <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
+      {phoneInputs}
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {step === 'idle' && (() => {
-          // The camera was refused: lead with how to allow it, and make the library the main way on.
-          const blocked = notice === CAMERA_BLOCKED
-          const isIos = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)
           const libraryButton = (primary: boolean) => (
             <button
               type="button"
-              onClick={() => cameraInputRef.current?.click()}
+              onClick={() => pickFrom(cameraInputRef)}
               disabled={checking}
               className={`flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-extrabold disabled:opacity-60 ${primary ? 'text-white' : 'border-[1.5px] border-[var(--navy)] text-[var(--navy)]'}`}
               style={primary ? { background: 'var(--navy)' } : undefined}
@@ -856,69 +911,72 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               </p>
             )
           }
-          if (blocked) {
-            return (
-              <>
-                <section role="alert" className="rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-5">
-                  <span className="flex size-12 items-center justify-center rounded-full" style={{ background: '#FDE8E6', color: '#B42318' }} aria-hidden="true">
-                    <CameraOff className="size-6" strokeWidth={2.2} />
-                  </span>
-                  <h2 className="mt-3 text-[20px] font-extrabold tracking-[-0.02em]">The camera is blocked</h2>
-                  <p className="mt-1 text-[14.5px] leading-snug text-[var(--muted)]">CirclePact needs your permission to use it. To allow it:</p>
-                  <ol className="mt-3 flex flex-col gap-2 text-[14.5px] leading-snug">
-                    {(isIos
-                      ? ['Open your iPhone Settings, then Safari (or your browser).', 'Tap Camera and choose Allow.', 'Come back here and tap Try the camera again.']
-                      : ['Tap the icon to the left of the web address.', 'Open Permissions, then turn on Camera.', 'Come back here and tap Try the camera again.']
-                    ).map((stepText, index) => (
-                      <li key={stepText} className="flex gap-2.5">
-                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold text-white" style={{ background: 'var(--navy)' }}>{index + 1}</span>
-                        <span className="pt-0.5">{stepText}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-                <div className="flex flex-col gap-2.5">
-                  {!liveOnly && libraryButton(true)}
-                  {inPageSupported && (
-                    <button
-                      type="button"
-                      onClick={() => { setNotice(null); void openLiveCamera() }}
-                      disabled={checking}
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-[var(--ink)] disabled:opacity-60"
-                    >
-                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                      Try the camera again
-                    </button>
-                  )}
-                </div>
-                <p className="text-center text-[12.5px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>
-              </>
+          // The camera didn't open. Posting comes first: the phone's own camera still works, then
+          // the library. How to allow the in-app camera sits below.
+          if (cameraFail) {
+            const phone = hasPhoneCamera()
+            const steps = blocked ? allowCameraSteps(blocked) : []
+            const outline = 'flex h-14 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--navy)] text-[16px] font-extrabold text-[var(--navy)] disabled:opacity-60'
+            const solid = 'flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[16px] font-extrabold text-white disabled:opacity-60'
+            const retry = inPageSupported && (
+              <button
+                type="button"
+                onClick={() => void openLiveCamera()}
+                disabled={checking}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-[var(--ink)] disabled:opacity-60"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                Try the camera again
+              </button>
             )
-          }
-          // Any other reason the camera didn't open: say so first, and lead with the library.
-          if (notice && !liveOnly) {
             return (
               <>
                 <section role="alert" className="flex gap-3 rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-4">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#FDE8E6', color: '#B42318' }} aria-hidden="true">
                     <CameraOff className="size-5" strokeWidth={2.2} />
                   </span>
-                  <p className="pt-0.5 text-[14.5px] leading-snug text-[var(--ink)]">{notice}</p>
+                  <div className="min-w-0">
+                    <h2 className="text-[17px] font-extrabold leading-snug tracking-[-0.015em]">
+                      {blocked === 'dismissed' ? 'CirclePact needs your OK to use the camera' : cameraFail}
+                    </h2>
+                    <p className="mt-0.5 text-[14px] leading-snug text-[var(--muted)]">
+                      {blocked === 'dismissed' ? 'Tap Try the camera again, then choose Allow.' : phone ? "You can still post with your phone's own camera." : liveOnly ? 'Allow it below, then try again.' : 'You can still post from your library.'}
+                    </p>
+                  </div>
                 </section>
+                {notice && (
+                  <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{notice}</p>
+                )}
                 <div className="flex flex-col gap-2.5">
-                  {libraryButton(true)}
-                  {inPageSupported && (
-                    <button
-                      type="button"
-                      onClick={() => { setNotice(null); void openLiveCamera() }}
-                      disabled={checking}
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-[var(--ink)] disabled:opacity-60"
-                    >
-                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                      Try the camera again
+                  {phone && lockMode !== 'video' && (
+                    <button type="button" onClick={() => pickFrom(phonePhotoRef)} disabled={checking} className={solid}>
+                      <Camera className="h-5 w-5" aria-hidden="true" />
+                      {checking ? 'Getting it ready…' : 'Take a photo'}
                     </button>
                   )}
+                  {phone && lockMode !== 'photo' && (
+                    <button type="button" onClick={() => pickFrom(phoneVideoRef)} disabled={checking} className={lockMode === 'video' ? solid : outline}>
+                      <Video className="h-5 w-5" aria-hidden="true" />
+                      Record a video
+                    </button>
+                  )}
+                  {!liveOnly && libraryButton(!phone)}
+                  {steps.length === 0 && retry}
                 </div>
+                {steps.length > 0 && (
+                  <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-4 pb-2">
+                    <h3 className="text-[15px] font-extrabold">To allow the camera in CirclePact</h3>
+                    <ol className="mt-2.5 flex flex-col gap-2 text-[14px] leading-snug">
+                      {steps.map((stepText, index) => (
+                        <li key={stepText} className="flex gap-2.5">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold text-white" style={{ background: 'var(--navy)' }}>{index + 1}</span>
+                          <span className="min-w-0 break-words pt-0.5">{stepText}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="mt-1.5">{retry}</div>
+                  </section>
+                )}
                 {!introText && <p className="text-center text-[12.5px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>}
               </>
             )
