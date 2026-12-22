@@ -25,7 +25,7 @@ export interface FinishLine {
   reachable: boolean
   /** Short line for the feed card: "17 more to finish", "6 of 23 days posted", "Finish line reached". */
   short: string
-  /** Line for the pact page: "6 of 23 days to finish", "6 of 23 days posted", "Finish line reached". */
+  /** Line for the card and the pact page: "Post 23 days to finish", "6 of 23 days posted", "Finish line reached". */
   long: string
 }
 
@@ -36,9 +36,9 @@ export function finishLine({ needed, done, dayNo, totalDays, postedToday }: Fini
   if (left === 0) return { left, reachable: true, short: 'Finish line reached', long: 'Finish line reached' }
   // Days still open: the ones after today, plus today if it isn't posted yet.
   const open = Math.max(0, totalDays - Math.max(1, dayNo)) + (postedToday ? 0 : 1)
+  const posted = `${counted} of ${needed} days posted`
   if (left > open) {
-    const posted = `${counted} of ${needed} days posted`
     return { left, reachable: false, short: posted, long: posted }
   }
-  return { left, reachable: true, short: `${left} more to finish`, long: `${counted} of ${needed} days to finish` }
+  return { left, reachable: true, short: `${left} more to finish`, long: counted ? posted : `Post ${needed} days to finish` }
 }

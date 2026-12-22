@@ -50,15 +50,17 @@ export function hasPhoneCamera() {
   return isIos() || (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent))
 }
 
-/** How to allow the camera, for the way the app is open right now. An installed app has no address bar. */
-export function allowCameraSteps(block: CameraBlock): string[] {
-  const last = 'Come back here. The camera opens by itself, or tap Try the camera again.'
-  if (block === 'dismissed') return []
-  if (isIos()) return ['Open your iPhone Settings, then Safari (or your browser).', 'Tap Camera and choose Allow.', last]
-  if (!hasPhoneCamera()) return ['Click the icon to the left of the web address.', 'Open Site settings and allow Camera.', last]
-  if (block === 'phone') return ['Open your phone’s Settings, then Apps, then Chrome (or your browser).', 'Tap Permissions, then Camera, and choose Allow.', last]
-  const installed = window.matchMedia('(display-mode: standalone)').matches
-  return installed
-    ? ['Open Chrome. Tap ⋮, then Settings, then Site settings, then Camera.', `Under Blocked, tap ${window.location.hostname} and choose Allow.`, last]
-    : ['Tap the icon to the left of the web address.', 'Open Permissions, then turn on Camera.', last]
+/** What to tap to allow the camera, for the way the app is open right now. An installed app has no address bar. */
+export type CameraStep = { text: string; tap?: string }
+
+export function allowCameraSteps(block: CameraBlock): CameraStep[] {
+  if (block === 'dismissed') return [] // Trying again brings the question back.
+  const allow: CameraStep = { text: 'Camera', tap: 'Allow' }
+  if (isIos()) return [{ text: 'iPhone Settings, then Safari', tap: 'Camera' }, allow]
+  if (!hasPhoneCamera()) return [{ text: 'Click the icon before the web address' }, { text: 'Site settings', tap: 'Camera' }, allow]
+  if (block === 'phone') return [{ text: 'Phone Settings, then Apps', tap: 'Chrome' }, { text: 'Permissions', tap: 'Camera' }, allow]
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    return [{ text: 'Open Chrome, then tap', tap: '⋮' }, { text: 'Settings, then Site settings', tap: 'Camera' }, { text: window.location.hostname, tap: 'Allow' }]
+  }
+  return [{ text: 'Tap the icon before the web address' }, { text: 'Permissions', tap: 'Camera' }, allow]
 }

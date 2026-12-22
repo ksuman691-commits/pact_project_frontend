@@ -17,7 +17,7 @@ import ChatsList from '@/components/chat/ChatsList'
 import { useMyChats } from '@/hooks/usePactChat'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { Camera, Check, Eye, Megaphone, Plus, Search } from 'lucide-react'
+import { Camera, Check, Eye, Megaphone, Plus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getMyWatching, withdrawAsk, type WatchRequest } from '@/lib/api/access'
 import { DarePactCard } from '@/components/classic/PactCard'
@@ -30,10 +30,11 @@ import { usePactsStoriesToday } from '@/hooks/useStories'
 import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 import { TAGLINE } from '@/lib/brand';
-import PageSearch from '@/components/search/PageSearch';
+import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch'
+import { SearchThumb } from '@/components/search/SearchParts'
+import { pactCover } from '@/lib/pactCover'
+import { cleanTitle } from '@/lib/titleCase'
 
-/** A pact's title for the search tray: its name, without a trailing day count. */
-const cleanTitleForSearch = (title: string) => String(title || '').trim()
 
 // All = Watching + Active + Ended. Watching is pacts the viewer paid to watch and
 // the creator accepted (plus open asks); once one ends it moves to Ended.
@@ -100,7 +101,6 @@ function PactsPageInner() {
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
   const [filter, setFilter] = useState<(typeof filters)[number]>('All')
-  const [search, setSearch] = useState('')
   const [pactLimit, setPactLimit] = useState(30)
   const [scoreOpen, setScoreOpen] = useState(false)
   const chatsQuery = useMyChats()
@@ -172,7 +172,6 @@ function PactsPageInner() {
     [allDares, user?.id],
   )
 
-  const matchesSearch = (title: string) => (title || '').toLowerCase().includes(search.toLowerCase())
   const isBroken = (p: any) => p.status === 'failed' || p.status === 'cancelled'
   // Live means active and its last day hasn't passed; anything past its end goes to Ended.
   const todayIso = new Date().toLocaleDateString('en-CA')
@@ -183,23 +182,22 @@ function PactsPageInner() {
       // Pacts you still have to check in on today come first, so the ones whose watch is filling up are on top.
       const waiting = new Set(today.pacts.filter((t) => !t.posted_today).map((t) => t.id))
       return pacts
-        .filter((p) => isActive(p) && matchesSearch(p.title))
+        .filter((p) => isActive(p))
         .sort((a, b) => Number(waiting.has(Number(b.id))) - Number(waiting.has(Number(a.id))) || lastActivityOf(b) - lastActivityOf(a))
     },
-    [pacts, search, today.pacts], // eslint-disable-line react-hooks/exhaustive-deps
+    [pacts, today.pacts], // eslint-disable-line react-hooks/exhaustive-deps
   )
-  const broken = useMemo(() => pacts.filter((p) => isBroken(p) && matchesSearch(p.title)), [pacts, search]) // eslint-disable-line react-hooks/exhaustive-deps
+  const broken = useMemo(() => pacts.filter((p) => isBroken(p)), [pacts]) // eslint-disable-line react-hooks/exhaustive-deps
   const finished = useMemo(
-    () => pacts.filter((p) => !isActive(p) && !isBroken(p) && matchesSearch(p.title)),
-    [pacts, search], // eslint-disable-line react-hooks/exhaustive-deps
+    () => pacts.filter((p) => !isActive(p) && !isBroken(p)),
+    [pacts], // eslint-disable-line react-hooks/exhaustive-deps
   )
 
   // Paid pacts: running ones are Watching, ended ones are Ended (they keep their Watching chip).
-  const watchingLive = useMemo(() => watchingAll.filter((p) => isActive(p) && matchesSearch(p.title)), [watchingAll, search]) // eslint-disable-line react-hooks/exhaustive-deps
-  const watchingEnded = useMemo(() => watchingAll.filter((p) => !isActive(p) && matchesSearch(p.title)), [watchingAll, search]) // eslint-disable-line react-hooks/exhaustive-deps
+  const watchingLive = useMemo(() => watchingAll.filter((p) => isActive(p)), [watchingAll]) // eslint-disable-line react-hooks/exhaustive-deps
+  const watchingEnded = useMemo(() => watchingAll.filter((p) => !isActive(p)), [watchingAll]) // eslint-disable-line react-hooks/exhaustive-deps
   const doneAll = useMemo(() => [...finished, ...broken, ...watchingEnded], [finished, broken, watchingEnded])
 
-  // Tab counts ignore the search box.
   const counts = {
     Active: pacts.filter((p) => isActive(p) && p.is_joined_by_me !== false).length,
     Watching: watchingAll.filter(isActive).length,
@@ -208,6 +206,26 @@ function PactsPageInner() {
   }
   const countAll = counts.Active + counts.Watching + counts.Ended
   const watchingHasNew = watchingAll.some((p) => isActive(p) && Number(p.watch?.new_moments ?? 0) > 0)
+
+  // What the search box looks through: yours first, running before ended, then the ones you watch.
+  const searchItem = (p: any): PageSearchItem => {
+    const live = isActive(p)
+    const day = Number(p.current_day ?? 0)
+    const total = Number(p.duration_days || 0)
+    const watching = watchingAll.includes(p)
+    const when = !live ? 'Ended' : day > 0 ? (total ? `Day ${day} of ${total}` : `Day ${day}`) : 'Starts soon'
+    return {
+      id: `${watching ? 'w' : 'p'}${p.id}`,
+      title: cleanTitle(p.title),
+      sub: [when, watching ? 'Watching' : p.circle_name || p.circle].filter(Boolean).join(' · '),
+      href: `/pacts/${p.id}`,
+      lead: <SearchThumb url={pactCover(p)} text={live && day > 0 ? `D${day}` : cleanTitle(p.title).charAt(0).toUpperCase()} />,
+      words: [p.creator_full_name, p.creator_username, p.circle_name, ...(Array.isArray(p.topics) ? p.topics : [])].filter(Boolean).join(' '),
+    }
+  }
+  const searchItems = [...active, ...finished, ...broken, ...watchingLive, ...watchingEnded].map(searchItem)
+  const waitingIds = new Set(today.pacts.filter((t) => !t.posted_today).map((t) => Number(t.id)))
+  const waitingItems = active.filter((p) => waitingIds.has(Number(p.id))).map(searchItem)
 
   const showActive = filter === 'All' || filter === 'Active'
   const showWatching = filter === 'All' || filter === 'Watching'
@@ -376,20 +394,21 @@ function PactsPageInner() {
 
         <div className="h-4" />
 
-        {(pacts.length + watchingAll.length > 4 || search) && (
+        {searchItems.length > 4 && (
           <div className="px-4 pb-3">
             <PageSearch
-              value={search}
-              onChange={setSearch}
               tone="navy"
-              label="Search pacts"
+              label="Search your pacts"
               placeholder="Search your pacts"
-              activePlaceholder="Run, read, sugar…"
               storageKey="cp:pact-search-recent"
-              picksTitle="Your pacts"
-              picks={[...new Set([...pacts, ...watchingAll].map((p: any) => cleanTitleForSearch(p.title)).filter(Boolean))]}
-              resultCount={active.length + doneAll.length + watchingLive.length}
-              noun={['pact', 'pacts']}
+              items={searchItems}
+              suggested={{ title: waitingItems.length ? 'Not posted today' : 'Your pacts', items: (waitingItems.length ? waitingItems : searchItems).slice(0, 5) }}
+              empty={(q) => ({
+                title: `You have no pact called “${q}”`,
+                body: 'Start one, or see who else is doing it.',
+                primary: { label: q.length <= 18 ? `Start a “${q}” pact` : 'Start this pact', run: () => router.push(`/pacts/create?note=${encodeURIComponent(q)}`) },
+                everywhere: { label: "Search everyone's pacts", kind: 'pacts' },
+              })}
             />
           </div>
         )}
@@ -451,7 +470,7 @@ function PactsPageInner() {
               </div>
             ))}
           </div>
-        ) : nothingToShow && !query.isError && filter === 'Watching' && search.trim() === '' ? (
+        ) : nothingToShow && !query.isError && filter === 'Watching' ? (
           <div className="px-4 pt-2">
             <div className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-6 py-8 text-center">
               <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-[var(--navy)]/10 text-[var(--navy)]">
@@ -483,8 +502,8 @@ function PactsPageInner() {
                 </>
               ) : (
                 <>
-                  <h2 className="mt-4 text-[20px] font-bold tracking-[-0.03em]">{search.trim() ? 'No pacts match that' : filter === 'Ended' ? 'No ended pacts yet' : filter === 'Active' ? 'No active pacts right now' : 'Nothing here right now'}</h2>
-                  <button type="button" onClick={() => { setSearch(''); setFilter('All') }} className="mt-4 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-6 text-[14px] font-bold text-[var(--navy)]">
+                  <h2 className="mt-4 text-[20px] font-bold tracking-[-0.03em]">{filter === 'Ended' ? 'No ended pacts yet' : filter === 'Active' ? 'No active pacts right now' : 'Nothing here right now'}</h2>
+                  <button type="button" onClick={() => setFilter('All')} className="mt-4 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-6 text-[14px] font-bold text-[var(--navy)]">
                     Show all pacts
                   </button>
                 </>

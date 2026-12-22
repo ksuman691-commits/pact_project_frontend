@@ -56,7 +56,7 @@ export function DayLine({
         </span>
       )}
       {felt && (
-        <span className="rounded-[8px] px-2 py-[3px]" style={{ background: felt.color, textShadow: 'none' }}>
+        <span className="rounded-[8px] px-2 py-[3px]" style={{ background: felt.color, color: '#FFFFFF', textShadow: 'none' }}>
           Felt {felt.label.toLowerCase()}
         </span>
       )}

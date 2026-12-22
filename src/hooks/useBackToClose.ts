@@ -16,6 +16,10 @@ let pendingTimer: number | null = null
 let ownPops = 0
 let watching = false
 
+// Open overlays, oldest first. Back closes only the one on top: a question over a sheet goes
+// back to the sheet, instead of both closing at once.
+const open: symbol[] = []
+
 function watchOwnPops() {
   if (watching) return
   watching = true
@@ -74,13 +78,15 @@ export function closeThenNavigate(close: () => void, navigate: () => void) {
  * overlay any other way (X button, swipe, finishing the last story) removes
  * the entry again so the history never gains stray steps.
  */
-export function useBackToClose(open: boolean, onClose: () => void) {
+export function useBackToClose(isOpen: boolean, onClose: () => void) {
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
   useEffect(() => {
-    if (!open || typeof window === 'undefined') return
+    if (!isOpen || typeof window === 'undefined') return
     watchOwnPops()
+    const me = Symbol('overlay')
+    open.push(me)
     let owned = true
     if (pendingSteps > 0 && window.history.state?.__overlay) {
       pendingSteps -= 1
@@ -90,7 +96,7 @@ export function useBackToClose(open: boolean, onClose: () => void) {
 
     const onPop = () => {
       // Our own clean-up step, not the person pressing Back.
-      if (ownPops > 0) return
+      if (ownPops > 0 || open[open.length - 1] !== me) return
       owned = false
       closeRef.current()
     }
@@ -98,9 +104,10 @@ export function useBackToClose(open: boolean, onClose: () => void) {
 
     return () => {
       window.removeEventListener('popstate', onPop)
+      open.splice(open.indexOf(me), 1)
       if (!owned || !window.history.state?.__overlay) return
       pendingSteps += 1
       schedulePop()
     }
-  }, [open])
+  }, [isOpen])
 }

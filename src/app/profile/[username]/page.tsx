@@ -3,23 +3,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
-import { Bell, BellOff, ChevronLeft, Plus, UserPlus, Zap } from 'lucide-react';
+import { Ban, Bell, ChevronLeft, IndianRupee, MoreHorizontal, Plus, UserPlus, Zap } from 'lucide-react';
 import Link from 'next/link';
 import CreateDareModal from '@/components/CreateDareModal';
 import { usePaused } from '@/lib/appStatus';
 import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import AddToCircleSheet from '@/components/AddToCircleSheet';
-import CpScoreCard from '@/components/profile/CpScoreCard';
+import { CpScoreLine } from '@/components/profile/CpScoreCard';
+import ProfilePhoto from '@/components/profile/ProfilePhoto';
+import { SettingsButton, SettingsSwitch } from '@/components/profile/SettingsGroup';
+import Sheet, { SheetGroup } from '@/components/ui/Sheet';
 import { ProfileEmpty } from '@/components/profile/ProfilePactCard';
 import { MomentsGrid, ProfilePactList, SectionTabs } from '@/components/profile/ProfileSections';
 import FollowersOnlyTeaser from '@/components/profile/FollowersOnlyTeaser';
 import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
 import PeopleSheet from '@/components/profile/PeopleSheet';
-import TipButton from '@/components/tips/TipButton';
+import TipSheet from '@/components/tips/TipSheet';
 import { useAuthStore } from '@/store/auth';
 import { blockService, followService, userService } from '@/services/api';
 import ConfirmModal from '@/components/ConfirmModal';
+import { closeThenNavigate } from '@/hooks/useBackToClose';
 import {
   useAcceptFollow,
   useFollowers,
@@ -31,11 +35,13 @@ import {
 } from '@/hooks/useFollows';
 import { useUserByUsername, useUserRelationship, useUserCircles } from '@/hooks/useUserQueries';
 import { useSmartBack } from '@/hooks/useSmartBack';
-import { useSupporters } from '@/hooks/useTips';
+import { useSupporters, useUserTipInfo } from '@/hooks/useTips';
 import { circleInitials } from '@/lib/circleInitials';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
+
+const ACTION = 'flex h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-60';
 
 type Tab = 'moments' | 'pacts' | 'circles';
 
@@ -58,6 +64,9 @@ export default function PublicProfilePage() {
   const [peopleSheet, setPeopleSheet] = useState<'followers' | 'following' | null>(null);
   const [showAddToCircle, setShowAddToCircle] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false)
+  const [confirmUnfollow, setConfirmUnfollow] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [tipOpen, setTipOpen] = useState(false)
   const [daring, setDaring] = useState(false);
   const daresPaused = usePaused('dares');
 
@@ -94,6 +103,7 @@ export default function PublicProfilePage() {
   }, [pacts]);
   const completedPacts = useMemo(() => pacts.filter((p) => !activePacts.includes(p) && p.status !== 'cancelled'), [pacts, activePacts]);
 
+  const tipInfo = useUserTipInfo(profileUserId).data;
   const supportersQuery = useSupporters(profileUserId);
   const supporters = supportersQuery.data;
   const followersQuery = useFollowers(profileUserId);
@@ -171,7 +181,7 @@ export default function PublicProfilePage() {
   const firstName = name.split(' ')[0];
   const followLabel =
     incomingStatus === 'pending' ? 'Accept' : outgoingStatus === 'accepted' ? 'Following' : outgoingStatus === 'pending' ? 'Requested' : 'Follow';
-  const followStyle = followLabel === 'Following' || followLabel === 'Requested' ? profileButton.quiet : profileButton.primary;
+  const followStyle = followLabel === 'Following' || followLabel === 'Requested' ? profileButton.soft : profileButton.primary;
   const lockedCount = locked && !locked.unlocked ? locked.hidden : 0;
   const teaser =
     lockedCount > 0 ? (
@@ -191,7 +201,10 @@ export default function PublicProfilePage() {
         <button type="button" onClick={goBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />
         </button>
-        <div className="min-w-0 flex-1 truncate text-[16px] font-bold" style={{ color: INK }}>@{profileUser.username}</div>
+        <div className="min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>{profileUser.username}</div>
+        <button type="button" onClick={() => setMenuOpen(true)} aria-label={`More about ${firstName}`} className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
+          <MoreHorizontal className="size-[22px]" />
+        </button>
       </header>
 
       <div className="mx-auto max-w-md">
@@ -203,7 +216,21 @@ export default function PublicProfilePage() {
           followers={followers.length}
           following={following.length}
           activeCount={activePacts.length}
-          score={<CpScoreCard userId={profileUser.id} username={profileUser.username} />}
+          score={
+            <CpScoreLine
+              userId={profileUser.id}
+              username={profileUser.username}
+              after={
+                sharedCircles.length > 0 ? (
+                  <>
+                    both in{' '}
+                    <Link href={`/circles/${sharedCircles[0].id}`} className="relative font-bold text-[var(--ink)] after:absolute after:-inset-x-1 after:-inset-y-3">{String(sharedCircles[0].name || '')}</Link>
+                    {sharedCircles.length > 1 ? ` and ${sharedCircles.length - 1} more` : ''}
+                  </>
+                ) : null
+              }
+            />
+          }
           onFollowersClick={() => setPeopleSheet('followers')}
           onFollowingClick={() => setPeopleSheet('following')}
           onActiveClick={() => {
@@ -212,60 +239,30 @@ export default function PublicProfilePage() {
             window.requestAnimationFrame(() => document.getElementById('profile-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
           }}
           actions={
-            <>
-              <button type="button" onClick={() => void handleFollow()} disabled={isBusy} className="h-11 flex-1 rounded-full text-[15px] font-extrabold transition active:scale-[0.98] disabled:opacity-60" style={followStyle}>
+            // Three equal actions: follow them, or do something together. The rest is under the dots.
+            <div className="grid w-full gap-2" style={{ gridTemplateColumns: daresPaused ? '1fr 1fr' : '1.15fr 1fr 1fr' }}>
+              <button type="button" onClick={() => (outgoingStatus === 'accepted' && incomingStatus !== 'pending' ? setConfirmUnfollow(true) : void handleFollow())} disabled={isBusy} className={ACTION} style={followStyle}>
                 {followLabel}
               </button>
-              <TipButton variant="outline" creatorId={profileUser.id} creatorName={name} creatorAvatarUrl={profileUser.avatar_url} />
-              {outgoingStatus === 'accepted' && (
-                <button
-                  type="button"
-                  onClick={() => void toggleAnnouncements()}
-                  aria-pressed={!announcementsMuted}
-                  aria-label={announcementsMuted ? `Get ${firstName}'s new circles` : `Mute ${firstName}'s new circles`}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full"
-                  style={profileButton.quiet}
-                >
-                  {announcementsMuted ? <BellOff className="size-5" /> : <Bell className="size-5" />}
+              <Link href={`/pacts/create?participantId=${profileUser.id}`} aria-label={`Start a pact with ${firstName}`} className={ACTION} style={followLabel === 'Following' || followLabel === 'Requested' ? profileButton.primary : profileButton.outline}>
+                <Plus className="size-[17px]" strokeWidth={2.6} aria-hidden="true" />
+                Pact
+              </Link>
+              {!daresPaused && (
+                <button type="button" onClick={() => setDaring(true)} aria-label={`Dare ${firstName}`} className={ACTION} style={{ background: 'var(--dare)', color: INK }}>
+                  <Zap className="size-[17px]" strokeWidth={0} fill="currentColor" aria-hidden="true" />
+                  Dare
                 </button>
               )}
-              <button type="button" onClick={() => setShowAddToCircle(true)} aria-label={`Add ${firstName} to a circle`} className="flex size-11 shrink-0 items-center justify-center rounded-full" style={profileButton.quiet}>
-                <UserPlus className="size-5" />
-              </button>
-            </>
+            </div>
           }
           footer={
             <>
-              {/* Do something together: the dare and pact flows start with this person already in. */}
-              <div className="flex gap-2">
-                {!daresPaused && (
-                  <button
-                    type="button"
-                    onClick={() => setDaring(true)}
-                    className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[15px] font-extrabold transition active:scale-[0.98]"
-                    style={{ background: 'var(--dare)', color: INK, boxShadow: `inset 0 0 0 1.5px ${INK}` }}
-                  >
-                    <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
-                    Dare {firstName}
-                  </button>
-                )}
-                <Link
-                  href={`/pacts/create?participantId=${profileUser.id}`}
-                  className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[15px] font-extrabold transition active:scale-[0.98]"
-                  style={profileButton.outline}
-                >
-                  <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
-                  Pact with {firstName}
-                </Link>
-              </div>
               {incomingStatus === 'pending' && incomingFollowId && (
                 <button type="button" onClick={() => rejectFollow.mutate(incomingFollowId)} disabled={isBusy} className="h-10 rounded-full text-[14px] font-bold" style={profileButton.quiet}>
                   Decline follow request
                 </button>
               )}
-              <button type="button" onClick={() => setConfirmBlock(true)} className="h-10 self-center px-3 text-[13px] font-bold text-[#B42318]">
-                Block {firstName}
-              </button>
               {supporters && supporters.count > 0 && (
                 <div className="flex items-center gap-2.5 px-1">
                   <span className="flex shrink-0">
@@ -282,18 +279,6 @@ export default function PublicProfilePage() {
                   </span>
                   <span className="text-[13px] leading-snug" style={{ color: MUTED }}>
                     <span className="font-extrabold" style={{ color: INK }}>Tipped by {supporters.count} {supporters.count === 1 ? 'person' : 'people'}</span> · confirmed by {firstName}
-                  </span>
-                </div>
-              )}
-              {sharedCircles.length > 0 && (
-                <div className="flex items-center gap-2 text-[13px]" style={{ color: MUTED }}>
-                  <span className="relative flex size-[22px] items-center justify-center overflow-hidden rounded-full text-[11px]" style={{ background: 'var(--navy)', color: '#FFFFFF' }}>
-                    {sharedCircles[0].photo_url ? <Image src={sharedCircles[0].photo_url} alt="" fill sizes="22px" className="object-cover" /> : sharedCircles[0].icon_emoji || circleInitials(sharedCircles[0].name, 1)}
-                  </span>
-                  <span>
-                    You&apos;re both in{' '}
-                    <Link href={`/circles/${sharedCircles[0].id}`} className="font-bold underline-offset-2 active:underline" style={{ color: INK }}>{String(sharedCircles[0].name || '')}</Link>
-                    {sharedCircles.length > 1 ? ` and ${sharedCircles.length - 1} more` : ''}
                   </span>
                 </div>
               )}
@@ -372,15 +357,48 @@ export default function PublicProfilePage() {
           try {
             await blockService.block(Number(profileUser.id))
             toast.success(`${firstName} is blocked`)
-            setConfirmBlock(false)
-            router.push('/feed')
+            closeThenNavigate(() => setConfirmBlock(false), () => router.push('/feed'))
           } catch {
             toast.error("Couldn't block. Try again.")
           }
         }}
         title={`Block ${firstName}?`}
-        description="They won't be told. You won't see each other's moments, comments, replies or chat messages, and you stop following each other. They can't follow you, dare you, invite you or join your pacts. Unblock any time in Edit profile."
+        description={`You won't see each other anywhere on CirclePact, and you stop following each other. ${firstName} isn't told. You can unblock in Edit profile.`}
         confirmLabel="Block"
+        destructive
+      />
+      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label={`More about ${firstName}`}>
+        <div className="flex items-center gap-3 px-1">
+          <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[15px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
+            <ProfilePhoto name={name} url={profileUser.avatar_url} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[17px] font-extrabold leading-snug tracking-[-0.01em]">{name}</span>
+            <span className="block truncate text-[13.5px] text-[var(--muted)]">@{profileUser.username}</span>
+          </span>
+        </div>
+        <SheetGroup>
+          {tipInfo && <SettingsButton icon={<IndianRupee />} title="Send a tip" arrow onClick={() => { setMenuOpen(false); setTipOpen(true); }} />}
+          <SettingsButton icon={<UserPlus />} title="Add to a circle" arrow onClick={() => { setMenuOpen(false); setShowAddToCircle(true); }} />
+          {outgoingStatus === 'accepted' && (
+            <SettingsSwitch icon={<Bell />} title="Tell me about new circles" on={!announcementsMuted} onToggle={() => void toggleAnnouncements()} />
+          )}
+        </SheetGroup>
+        <SheetGroup>
+          <SettingsButton icon={<Ban />} title={`Block ${firstName}`} danger onClick={() => { setMenuOpen(false); setConfirmBlock(true); }} />
+        </SheetGroup>
+      </Sheet>
+      {tipInfo && <TipSheet open={tipOpen} onClose={() => setTipOpen(false)} tip={tipInfo} creatorName={name} creatorAvatarUrl={profileUser.avatar_url} />}
+      <ConfirmModal
+        isOpen={confirmUnfollow}
+        onClose={() => setConfirmUnfollow(false)}
+        onConfirm={() => {
+          setConfirmUnfollow(false);
+          void handleFollow();
+        }}
+        title={`Unfollow ${firstName}?`}
+        description="You won't see their followers-only pacts any more."
+        confirmLabel="Unfollow"
         destructive
       />
       <AddToCircleSheet isOpen={showAddToCircle} onClose={() => setShowAddToCircle(false)} targetUserId={profileUser.id} targetName={name} />

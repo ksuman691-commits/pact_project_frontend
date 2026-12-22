@@ -63,7 +63,7 @@ export default function CommentsBottomSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className={`fixed inset-0 ${aboveViewer ? 'z-[110]' : 'z-[60]'} cursor-default bg-black/60`}
+            className={`fixed inset-0 ${aboveViewer ? 'z-[110]' : 'z-[60]'} cursor-default bg-[rgba(15,16,20,0.55)]`}
           />
           <motion.div
             initial={{ y: '100%' }}
@@ -73,9 +73,9 @@ export default function CommentsBottomSheet({
             // As tall as its comments (at least 44% of the screen, at most 78%), like Instagram's
             // sheet: one comment no longer sits above a screen of empty space. While typing it
             // sits on the keyboard and fits the space above it, so the comments stay in view.
-            className={`fixed inset-x-0 ${aboveViewer ? 'z-[111]' : 'z-[61]'} mx-auto flex max-w-md flex-col overflow-hidden rounded-t-[22px] ${keyboard.height ? '' : 'max-h-[78dvh] min-h-[44dvh]'}`}
+            className={`fixed inset-x-0 ${aboveViewer ? 'z-[111]' : 'z-[61]'} mx-auto flex max-w-md flex-col overflow-hidden rounded-t-[28px] ${keyboard.height ? '' : 'max-h-[78dvh] min-h-[44dvh]'}`}
             style={{
-              background: '#F4EFE4',
+              background: 'var(--card)',
               color: '#17181D',
               bottom: keyboard.inset,
               ...(keyboard.height ? { height: Math.max(220, keyboard.height - 16) } : null),
@@ -84,11 +84,11 @@ export default function CommentsBottomSheet({
             role="dialog"
             aria-label="Comments"
           >
-            <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full" style={{ background: '#D9D2C2' }} />
+            <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full" style={{ background: '#D9D2C2' }} />
             <div className="relative flex shrink-0 items-center justify-center px-12 pb-2 pt-1.5">
               <div className="min-w-0 text-center">
-                <div className="text-[15.5px] font-extrabold tracking-[-0.01em]">Comments</div>
-                {pactTitle && <div className="truncate text-[12px] font-medium" style={{ color: '#5A5C63' }}>{cleanTitle(pactTitle)}</div>}
+                <div className="text-[17px] font-extrabold tracking-[-0.01em]">Comments</div>
+                {pactTitle && <div className="truncate text-[13px] font-medium" style={{ color: '#5A5C63' }}>{cleanTitle(pactTitle)}</div>}
               </div>
               <button type="button" onClick={onClose} aria-label="Close comments" className="absolute right-1.5 top-0 flex size-11 items-center justify-center">
                 <X className="size-5" strokeWidth={2.2} />

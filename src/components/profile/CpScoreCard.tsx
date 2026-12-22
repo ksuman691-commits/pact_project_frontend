@@ -86,3 +86,30 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
     </Link>
   )
 }
+
+/** Someone else's CP Score in one quiet line under their bio. Taps through to how it's worked out. */
+export function CpScoreLine({ userId, username, after }: { userId: number | null | undefined; username: string; after?: React.ReactNode }) {
+  const { data } = useCpScore(userId)
+  const strong = 'font-bold text-[var(--ink)]'
+  const score =
+    !data || data.status === 'unavailable' ? null : data.status === 'building' ? (
+      <>CP Score starts after their first week</>
+    ) : (
+      <>
+        CP Score <span className={`${strong} tabular-nums`}>{data.score}</span>
+        {data.status === 'resting' ? ', resting' : ''}
+      </>
+    )
+  if (!score && !after) return <div className="mt-1.5 h-5" />
+  return (
+    <p className="mt-1.5 text-[14px] leading-5 text-[var(--muted)]">
+      {score && (
+        <Link href={`/profile/${encodeURIComponent(username)}/score`} className="relative after:absolute after:-inset-x-1 after:-inset-y-3">
+          {score}
+        </Link>
+      )}
+      {score && after ? ' · ' : ''}
+      {after}
+    </p>
+  )
+}

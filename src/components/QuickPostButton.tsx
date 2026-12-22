@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
-import { Camera, Check, X } from 'lucide-react'
+import { Camera } from 'lucide-react'
+import WhichPactSheet from '@/components/pacts/WhichPactSheet'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
-import { useBackToClose } from '@/hooks/useBackToClose'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 
@@ -23,10 +23,8 @@ export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () =>
   useEffect(() => setMounted(true), [])
   const [picking, setPicking] = useState(false)
   const [capture, setCapture] = useState<TodayPact | null>(null)
-  useBackToClose(picking, () => setPicking(false))
 
   const waiting = pacts.filter((p) => !p.posted_today)
-  const ordered = [...waiting, ...pacts.filter((p) => p.posted_today)]
 
   // A reminder tap lands on /feed?checkin=<pact id> (or =pick): open the camera on
   // that pact, or the picker, once today's list has loaded. Read once per page load.
@@ -72,52 +70,14 @@ export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () =>
         </button>
       </span>
 
-      {mounted && picking && createPortal(
-        <div role="dialog" aria-modal="true" aria-label="Post to which pact" className="fixed inset-0 z-[85] flex items-end justify-center">
-          <button type="button" aria-label="Close" onClick={() => setPicking(false)} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
-          {/* Capped at 80% of the screen: with many pacts the list scrolls and the header stays put. */}
-          <div className="relative flex max-h-[80dvh] w-full max-w-md flex-col rounded-t-[28px] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3" style={{ background: '#FBF8F1', color: '#17181D' }}>
-            <div className="mx-auto mb-2 h-[5px] w-10 rounded-full" style={{ background: '#D9D2C2' }} />
-            <div className="flex items-center justify-between">
-              <div className="text-[19px] font-extrabold" style={{ color: '#17181D' }}>Post today&apos;s moment</div>
-              <button type="button" onClick={() => setPicking(false)} aria-label="Close" className="-mr-2 flex size-11 items-center justify-center" style={{ color: '#17181D' }}>
-                <X className="size-5" />
-              </button>
-            </div>
-            <div className="-mx-1 mt-2 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-1 pb-1">
-              {ordered.map((pact) => (
-                <button
-                  key={pact.id}
-                  type="button"
-                  onClick={() => {
-                    setPicking(false)
-                    setCapture(pact)
-                  }}
-                  className="flex min-h-[60px] items-center gap-3 rounded-[18px] px-3.5 py-2.5 text-left"
-                  style={{ background: '#FFFFFF', border: pact.posted_today ? '1px solid #E6E1D6' : '1.5px solid #1F3A93' }}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-bold" style={{ color: '#17181D' }}>{pact.title}</span>
-                    <span className="block truncate text-[12.5px]" style={{ color: pact.posted_today ? '#2E7D4F' : '#1F3A93' }}>
-                      {pact.posted_today ? 'Posted today' : 'Waiting for today'}{pact.circle_name ? ` · ${pact.circle_name}` : ''}
-                    </span>
-                  </span>
-                  {pact.posted_today ? (
-                    <span className="flex size-8 items-center justify-center rounded-full" style={{ background: '#2E7D4F', color: '#FFFFFF' }}>
-                      <Check className="size-4" strokeWidth={3} />
-                    </span>
-                  ) : (
-                    <span className="flex size-9 items-center justify-center rounded-full" style={{ background: '#1F3A93', color: '#FFFFFF' }}>
-                      <Camera className="size-[18px]" />
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
+      <WhichPactSheet
+        open={picking}
+        onClose={() => setPicking(false)}
+        onPick={(pact) => {
+          setPicking(false)
+          setCapture(pact)
+        }}
+      />
 
       {mounted && capture && createPortal(<StoryCaptureSheet isOpen onClose={() => setCapture(null)} pactId={Number(capture.id)} pactTitle={capture.title} notePrompt={dayNotePromptFor(capture)} metricUnit={metricUnit(capture?.title)} />, document.body)}
     </>

@@ -113,6 +113,49 @@ function postedLine(posted: Person[]) {
   return `${names[0]}, ${names[1]} and ${names.length - 2} more posted today`
 }
 
+/** "Akshay, you and Priya" */
+function namesLine(people: Person[]) {
+  const names = [...people].sort((a, b) => Number(b.isCreator) - Number(a.isCreator)).map((person, i) => (person.isYou ? (i === 0 ? 'You' : 'you') : firstName(person.name)))
+  if (names.length === 1) return people[0].isYou ? 'Only you so far' : names[0]
+  if (names.length === 2) return `${names[0]} and ${names[1]}`
+  if (names.length === 3) return `${names[0]}, ${names[1]} and ${names[2]}`
+  return `${names[0]}, ${names[1]} and ${names.length - 2} more`
+}
+
+/** Under the title before anyone has posted: whose pact it is and who can see it, in one line. */
+export function PactPeopleLine({ pact, audience, pendingAsks, onOpen }: { pact: any; audience: Audience; pendingAsks: number; onOpen: () => void }) {
+  const { people, kind, circle } = audience
+  const faces = [...people].sort((a, b) => Number(b.isCreator) - Number(a.isCreator)).slice(0, 3)
+  const seen =
+    kind === 'circle'
+      ? { icon: <Users className="size-[15px]" />, text: pact?.circle_name || circle?.name || 'Circle' }
+      : kind === 'paid'
+        ? { icon: <Lock className="size-[15px]" />, text: 'Private' }
+        : kind === 'followers'
+          ? { icon: <Heart className="size-[15px]" />, text: 'Followers' }
+          : { icon: <Globe className="size-[15px]" />, text: 'Everyone' }
+  return (
+    <button type="button" onClick={onOpen} aria-label={`${namesLine(people)}. ${seen.text} can see it. More`} className="flex min-h-11 w-full items-center gap-2.5 text-left">
+      <span className="flex shrink-0">
+        {faces.map((person, i) => (
+          <span key={person.id} className="rounded-full border-2 border-[var(--paper)]" style={{ marginLeft: i ? -10 : 0 }}>
+            <PersonFace person={person} size={30} />
+          </span>
+        ))}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{namesLine(people)}</span>
+      {pendingAsks > 0 ? (
+        <span className="shrink-0 rounded-full bg-[var(--navy)] px-2.5 py-1 text-[13px] font-bold text-white">{pendingAsks} asking to watch</span>
+      ) : (
+        <span className="flex min-w-0 max-w-[45%] shrink-0 items-center gap-1 text-[14px] text-[var(--muted)]">
+          {seen.icon}
+          <span className="truncate">{seen.text}</span>
+        </span>
+      )}
+    </button>
+  )
+}
+
 /** The one slim line under the day strip: who is in, who posted today, and who can see. */
 export function PactAudienceLine({
   pact,
@@ -396,7 +439,7 @@ export function PactAudienceSheet({
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span className="truncate text-[15px] font-extrabold">{person.name}</span>
                       {lead && (
-                        <span className="shrink-0 rounded-full px-2 py-[3px] text-[10.5px] font-extrabold uppercase tracking-[0.06em]" style={{ background: NAVY, color: '#FFFFFF' }}>
+                        <span className="shrink-0 rounded-full px-2 py-[3px] text-[13px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
                           Started it
                         </span>
                       )}
@@ -438,7 +481,7 @@ export function PactAudienceSheet({
                 {starter && (
                   <div className="flex items-center gap-2.5 px-5 pb-1 pt-4" role="separator" aria-label={`Joined, ${joiners.length}`}>
                     <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, rgba(220,211,193,0) 0%, ${LINE} 100%)` }} aria-hidden="true" />
-                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em]" style={{ borderColor: LINE, background: CARD, color: MUTED }}>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-bold" style={{ borderColor: LINE, background: CARD, color: MUTED }}>
                       <UserPlus className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
                       Joined · {joiners.length}
                     </span>

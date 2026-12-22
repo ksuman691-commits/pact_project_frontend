@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, CameraOff, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, Video, X } from 'lucide-react'
+import { Camera, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, Video, X } from 'lucide-react'
 import LogoMark from '@/components/LogoMark'
 import { FEELINGS } from '@/lib/pactStory'
 import { cleanTitle } from '@/lib/titleCase'
@@ -23,11 +23,13 @@ import {
   readVideoDuration,
   resolveVideoType,
   STORIES_COMING_SOON,
-  STORY_LIMITS_TEXT,
   STORY_MAX_BYTES,
   STORY_MAX_SECONDS,
 } from '@/lib/stories'
 import { useBackToClose } from '@/hooks/useBackToClose'
+import { useTodayStatus } from '@/hooks/useTodayStatus'
+import { leftUntil } from '@/lib/timeLeft'
+import Sheet, { PactTicket, SheetButton, SheetGroup, SheetTiles, SheetTitle, type SheetTile } from '@/components/ui/Sheet'
 
 interface Clip {
   blob: Blob
@@ -108,6 +110,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   // `notice`, so a problem with a picked file doesn't replace it.
   const [cameraFail, setCameraFail] = useState<string | null>(null)
   const [blocked, setBlocked] = useState<CameraBlock | null>(null)
+  const [showSteps, setShowSteps] = useState(false)
   // The camera is open without the microphone (blocked, or busy in a call).
   const [silent, setSilent] = useState(false)
   const [checking, setChecking] = useState(false)
@@ -168,6 +171,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const stopTimerRef = useRef<number | null>(null)
 
   const today = usePactStoriesToday(pactId, isOpen)
+  const todayPact = useTodayStatus().pacts.find((p) => Number(p.id) === pactId)
   const { phase, progress, error, retryable, unavailable: postUnavailable, post, reset, proofId } = usePostStory(pactId)
   const comingSoon = !onCaptured && (today.unavailable || postUnavailable)
   const autoStarted = useRef(false)
@@ -212,6 +216,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     replaceClip(null)
     setNotice(null)
     setCameraFail(null)
+    setShowSteps(false)
     setBlocked(null)
     setStep('idle')
     setNote('')
@@ -329,6 +334,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const openLiveCamera = async () => {
     setNotice(null)
     setCameraFail(null)
+    setShowSteps(false)
     setBlocked(null)
     try {
       const { stream, silent: noSound } = await requestStream('environment')
@@ -346,7 +352,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       const block = await cameraBlock(err)
       if (!openRef.current) return
       setBlocked(block)
-      setCameraFail(block ? "CirclePact can't open the camera" : err?.name === 'NotReadableError' ? 'Another app is using the camera. Close it, then try again.' : "The camera didn't open here.")
+      setCameraFail(block ? 'Camera is off for CirclePact' : err?.name === 'NotReadableError' ? 'Another app is using the camera. Close it, then try again.' : "The camera didn't open here.")
     }
   }
 
@@ -750,7 +756,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             <X className="size-5" />
           </button>
           <div className="min-w-0" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
-            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/75">{phase === 'done' ? 'Posted to' : 'Posting to'}</p>
+            <p className="text-[12px] font-bold text-white/75">{phase === 'done' ? 'Posted to' : 'Posting to'}</p>
             <p className="truncate text-[17px] font-extrabold tracking-[-0.02em]">{pactTitle || 'Your pact'}</p>
           </div>
           <span className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums text-white/90" style={glass}>
@@ -869,228 +875,62 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     )
   }
 
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Post a moment" className="fixed inset-0 z-[80] flex flex-col bg-[var(--paper)] text-[var(--ink)]">
-      <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
-        <div className="min-w-0">
-          <p className="text-[17px] font-bold tracking-[-0.02em]">Post a moment</p>
-          {pactTitle && <p className="truncate text-[13px] text-[var(--muted)]">{pactTitle}</p>}
-        </div>
-        <button
-          type="button"
-          onClick={closeSheet}
-          disabled={busy}
-          aria-label="Close"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline)] text-[var(--ink)] disabled:opacity-40"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </header>
-
-      <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
-      {phoneInputs}
-
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        {step === 'idle' && (() => {
-          const libraryButton = (primary: boolean) => (
-            <button
-              type="button"
-              onClick={() => pickFrom(cameraInputRef)}
-              disabled={checking}
-              className={`flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-extrabold disabled:opacity-60 ${primary ? 'text-white' : 'border-[1.5px] border-[var(--navy)] text-[var(--navy)]'}`}
-              style={primary ? { background: 'var(--navy)' } : undefined}
-            >
-              <Images className="h-5 w-5" aria-hidden="true" />
-              Choose from library
-            </button>
-          )
-          if (comingSoon) {
-            return (
-              <p className="rounded-[16px] border border-dashed border-[var(--seat-border)] px-4 py-4 text-[14px] text-[var(--muted)]">
-                {STORIES_COMING_SOON}. Posting opens once it&apos;s ready.
-              </p>
-            )
-          }
-          // The camera didn't open. Posting comes first: the phone's own camera still works, then
-          // the library. How to allow the in-app camera sits below.
-          if (cameraFail) {
-            const phone = hasPhoneCamera()
-            const steps = blocked ? allowCameraSteps(blocked) : []
-            const outline = 'flex h-14 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--navy)] text-[16px] font-extrabold text-[var(--navy)] disabled:opacity-60'
-            const solid = 'flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[16px] font-extrabold text-white disabled:opacity-60'
-            const retry = inPageSupported && (
-              <button
-                type="button"
-                onClick={() => void openLiveCamera()}
-                disabled={checking}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-[var(--ink)] disabled:opacity-60"
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                Try the camera again
-              </button>
-            )
-            return (
-              <>
-                <section role="alert" className="flex gap-3 rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#FDE8E6', color: '#B42318' }} aria-hidden="true">
-                    <CameraOff className="size-5" strokeWidth={2.2} />
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="text-[17px] font-extrabold leading-snug tracking-[-0.015em]">
-                      {blocked === 'dismissed' ? 'CirclePact needs your OK to use the camera' : cameraFail}
-                    </h2>
-                    <p className="mt-0.5 text-[14px] leading-snug text-[var(--muted)]">
-                      {blocked === 'dismissed' ? 'Tap Try the camera again, then choose Allow.' : phone ? "You can still post with your phone's own camera." : liveOnly ? 'Allow it below, then try again.' : 'You can still post from your library.'}
-                    </p>
-                  </div>
-                </section>
-                {notice && (
-                  <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{notice}</p>
-                )}
-                <div className="flex flex-col gap-2.5">
-                  {phone && lockMode !== 'video' && (
-                    <button type="button" onClick={() => pickFrom(phonePhotoRef)} disabled={checking} className={solid}>
-                      <Camera className="h-5 w-5" aria-hidden="true" />
-                      {checking ? 'Getting it ready…' : 'Take a photo'}
-                    </button>
-                  )}
-                  {phone && lockMode !== 'photo' && (
-                    <button type="button" onClick={() => pickFrom(phoneVideoRef)} disabled={checking} className={lockMode === 'video' ? solid : outline}>
-                      <Video className="h-5 w-5" aria-hidden="true" />
-                      Record a video
-                    </button>
-                  )}
-                  {!liveOnly && libraryButton(!phone)}
-                  {steps.length === 0 && retry}
+  // No in-app camera (blocked, busy, or a browser without one): a small sheet that still gets the
+  // moment posted, with the phone's own camera or the library.
+  if (step === 'idle' && !comingSoon) {
+    const phone = hasPhoneCamera()
+    const steps = blocked ? allowCameraSteps(blocked) : []
+    const tiles: SheetTile[] = [
+      ...(phone && lockMode !== 'video' ? [{ icon: <Camera strokeWidth={2} />, label: 'Photo', onClick: () => pickFrom(phonePhotoRef), disabled: checking }] : []),
+      ...(phone && lockMode !== 'photo' ? [{ icon: <Video strokeWidth={2} />, label: 'Video', onClick: () => pickFrom(phoneVideoRef), disabled: checking }] : []),
+      ...(!liveOnly ? [{ icon: <Images strokeWidth={2} />, label: 'Library', onClick: () => pickFrom(cameraInputRef), disabled: checking }] : []),
+    ].map((tile, i) => ({ ...tile, solid: i === 0 }))
+    const day = todayPact?.day && todayPact.total_days ? `Day ${Math.min(todayPact.day, todayPact.total_days)} of ${todayPact.total_days}` : null
+    return (
+      <Sheet open onClose={closeSheet} label={showSteps ? 'Turn on the camera' : 'Post a moment'}>
+        <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
+        {phoneInputs}
+        {showSteps && steps.length > 0 ? (
+          <>
+            <SheetTitle right={<button type="button" onClick={() => setShowSteps(false)} className="-my-2.5 h-11 shrink-0 px-1 text-[15px] font-bold text-[var(--navy)]">Back</button>}>Turn on the camera</SheetTitle>
+            <SheetGroup>
+              {steps.map((item) => (
+                <div key={item.text} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 text-[15px] font-semibold">
+                  <span className="min-w-0 break-words">{item.text}</span>
+                  {item.tap && <span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#E8ECF7] px-2.5 text-[14px] font-bold text-[var(--navy)]">{item.tap}</span>}
                 </div>
-                {steps.length > 0 && (
-                  <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-4 pb-2">
-                    <h3 className="text-[15px] font-extrabold">To allow the camera in CirclePact</h3>
-                    <ol className="mt-2.5 flex flex-col gap-2 text-[14px] leading-snug">
-                      {steps.map((stepText, index) => (
-                        <li key={stepText} className="flex gap-2.5">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-extrabold text-white" style={{ background: 'var(--navy)' }}>{index + 1}</span>
-                          <span className="min-w-0 break-words pt-0.5">{stepText}</span>
-                        </li>
-                      ))}
-                    </ol>
-                    <div className="mt-1.5">{retry}</div>
-                  </section>
-                )}
-                {!introText && <p className="text-center text-[12.5px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>}
-              </>
-            )
-          }
-          return (
-            <>
-              <p className="text-[15px] leading-relaxed text-[var(--ink)]">
-                {introText ?? "Take it now or pick one you already have. It goes on today's day of your pact."}
-              </p>
-              <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4">
-                {inPageSupported && (
-                  <button
-                    type="button"
-                    onClick={() => void openLiveCamera()}
-                    disabled={checking}
-                    className="flex h-[168px] w-[168px] flex-col items-center justify-center gap-2 rounded-full text-[17px] font-extrabold text-white shadow-[0_0_0_6px_var(--paper),0_0_0_8px_var(--navy),0_14px_30px_rgba(31,58,147,0.28)] transition active:scale-95 disabled:opacity-60"
-                    style={{ background: 'var(--navy)' }}
-                  >
-                    <Camera className="h-9 w-9" strokeWidth={2} aria-hidden="true" />
-                    Open camera
-                  </button>
-                )}
-                {!liveOnly && <div className="w-full max-w-[300px]">{libraryButton(!inPageSupported)}</div>}
-              </div>
-              {notice && (
-                <p role="alert" className="rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--ink)]">
-                  {notice}
-                </p>
-              )}
-              {!introText && <p className="text-center text-[12.5px] text-[var(--muted)]">{STORY_LIMITS_TEXT}</p>}
-            </>
-          )
-        })()}
-
-        {step === 'preview' && clip && (
-          <div className="flex flex-col items-center gap-4">
-            {isPhotoClip(clip) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={clip.url} alt="Your photo" className="max-h-[56vh] w-full max-w-[300px] rounded-[6px] bg-[var(--ink)] object-contain" />
-            ) : (
-              <video src={clip.url} autoPlay loop muted playsInline className="aspect-[9/16] w-full max-w-[300px] rounded-[6px] bg-[var(--ink)] object-cover" />
+              ))}
+            </SheetGroup>
+            <SheetButton onClick={() => void openLiveCamera()}>Done, open the camera</SheetButton>
+          </>
+        ) : (
+          <>
+            <PactTicket title={pactTitle || 'Your moment'} left={day} right={todayPact && !todayPact.posted_today ? leftUntil(todayPact.day_ends_at) : null} />
+            {notice && (
+              <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{notice}</p>
             )}
-            <p className="text-[13px] tabular-nums text-[var(--muted)]">
-              {isPhotoClip(clip) ? 'Photo' : `${clip.duration.toFixed(1)} s`} · {formatMb(clip.blob.size)}
-            </p>
-
-            {phase === 'done' ? (
-              <div className="flex w-full flex-col items-center gap-3 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full" style={{ border: '3px solid var(--navy)', color: 'var(--navy)' }}>
-                  <Check className="h-6 w-6" strokeWidth={2.5} aria-hidden="true" />
-                </span>
-                <p className="text-[16px] font-semibold">Moment posted.</p>
-                {proofId && <AskCirclePanel pactId={pactId} proofId={proofId} />}
-                <button type="button" onClick={closeSheet} className="h-12 w-full rounded-full text-[15px] font-semibold" style={{ background: 'var(--navy)', color: '#fff' }}>
-                  Done
+            <SheetTiles tiles={tiles} tall />
+            <div className="flex min-h-11 items-center justify-between gap-3 px-1 text-[14px]">
+              <span className="text-[var(--muted)]" aria-live="polite">{checking ? 'Getting it ready…' : cameraFail ?? ''}</span>
+              {inPageSupported && !checking && (
+                <button type="button" onClick={() => (steps.length > 0 ? setShowSteps(true) : void openLiveCamera())} className="-my-1 h-11 shrink-0 font-bold text-[var(--navy)]">
+                  {blocked ? 'Turn it on' : cameraFail ? 'Try again' : 'Open the camera'}
                 </button>
-              </div>
-            ) : busy ? (
-              <div className="flex w-full flex-col gap-2" aria-live="polite">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--hairline)]">
-                  <div className="h-full rounded-full bg-[var(--navy)] transition-[width]" style={{ width: `${Math.round((phase === 'saving' ? 1 : progress) * 100)}%` }} />
-                </div>
-                <p className="text-[14px] text-[var(--muted)]">
-                  {phase === 'requesting' ? 'Getting ready to upload…' : phase === 'uploading' ? `Uploading ${Math.round(progress * 100)}%` : 'Saving your moment…'}
-                </p>
-              </div>
-            ) : (
-              <>
-                {phase === 'error' && error && isParticipantPermissionError(error) ? (
-                  <div role="alert" className="w-full rounded-[6px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--ink)]">
-                    <p>Join this pact to post a moment</p>
-                    <div className="mt-3 flex gap-3">
-                      {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null }) }} className="h-10 flex-1 rounded-full bg-[var(--navy)] text-sm font-semibold text-white">Join this pact</button>}
-                      <button type="button" onClick={closeSheet} className="h-10 flex-1 rounded-full border border-[var(--hairline)] text-sm font-semibold">Close</button>
-                    </div>
-                  </div>
-                ) : phase === 'error' && error && (
-                  <p role="alert" className="w-full rounded-[6px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[14px] text-[var(--ink)]">
-                    {error}
-                  </p>
-                )}
-                {phase === 'error' && error && !isParticipantPermissionError(error) && !retryable ? (
-                  <button type="button" onClick={closeSheet} className="h-12 w-full rounded-full border border-[var(--hairline)] text-[15px] font-semibold">Close</button>
-                ) : !(phase === 'error' && error && isParticipantPermissionError(error)) && <div className="flex w-full gap-3">
-                  <button
-                    type="button"
-                    onClick={retake}
-                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--navy)] text-[15px] font-semibold text-[var(--navy)]"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Retake
-                  </button>
-                  <button
-                    type="button"
-                    disabled={comingSoon}
-                    onClick={() => {
-                      if (onCaptured) {
-                        onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration, note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
-                        return
-                      }
-                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
-                    }}
-                    className="h-12 flex-1 rounded-full text-[15px] font-semibold disabled:bg-[var(--card-muted)] disabled:text-[var(--muted)]"
-                    style={comingSoon ? undefined : { background: 'var(--navy)', color: '#fff' }}
-                  >
-                    {comingSoon ? STORIES_COMING_SOON : onCaptured ? 'Use this' : phase === 'error' ? 'Try again' : 'Post'}
-                  </button>
-                </div>}
-              </>
-            )}
-          </div>
+              )}
+            </div>
+            {onSkip && <SheetButton tone="quiet" onClick={onSkip}>Start without Day 1</SheetButton>}
+          </>
         )}
-      </div>
-    </div>
+      </Sheet>
+    )
+  }
+
+  // Posting isn't switched on yet on this server.
+  return (
+    <Sheet open onClose={closeSheet} label="Post a moment">
+      <SheetTitle sub="Posting opens once it's ready.">{STORIES_COMING_SOON}</SheetTitle>
+      <SheetButton tone="quiet" onClick={closeSheet}>Close</SheetButton>
+    </Sheet>
   )
 }
 

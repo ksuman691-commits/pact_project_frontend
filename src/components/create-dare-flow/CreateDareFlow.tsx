@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import ConfirmModal from '@/components/ConfirmModal';
+import { closeThenNavigate } from '@/hooks/useBackToClose';
 import { CreateDareFlowProvider, useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import FlowHero from '@/components/flow/FlowHero';
 import TaggedParticipantBanner from '@/components/create-pact-flow/TaggedParticipantBanner';
@@ -58,8 +59,7 @@ function StepRouter({ onExit }: { onExit: () => void }) {
       isOpen={confirmExit}
       onClose={() => setConfirmExit(false)}
       onConfirm={() => {
-        setConfirmExit(false);
-        onExit();
+        closeThenNavigate(() => setConfirmExit(false), onExit);
       }}
       title="Discard this dare?"
       description="What you've typed will be lost."

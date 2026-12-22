@@ -516,7 +516,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
             {!ready && !occasion && starter && (
               <div className="mt-5 rounded-[20px] p-4 text-white" style={{ background: NAVY }}>
-                <div className="text-[12px] font-bold uppercase tracking-[0.12em] opacity-75">{starter.title}</div>
+                <div className="text-[12px] font-bold opacity-75">{starter.title}</div>
                 <div className="mt-1 text-[20px] font-bold leading-[1.15] tracking-[-0.02em]">{starter.prompt}</div>
                 {starter.examples.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">

@@ -62,7 +62,7 @@ function Group({ label, people, onOpen, navy, now }: { label: string; people: Mo
   if (people.length === 0) return null
   return (
     <section aria-label={label}>
-      <h2 className={`px-0.5 pb-2 text-[12px] font-extrabold uppercase tracking-[0.07em] ${navy ? 'text-[var(--navy)]' : 'text-[var(--ink)]'}`}>
+      <h2 className={`px-0.5 pb-2 text-[13px] font-bold ${navy ? 'text-[var(--navy)]' : 'text-[var(--ink)]'}`}>
         {label} <span className="font-bold text-[var(--muted)]">{people.length}</span>
       </h2>
       <ul className="overflow-hidden rounded-[16px] border border-[var(--hairline)] bg-[var(--card)]">

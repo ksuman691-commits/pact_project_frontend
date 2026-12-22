@@ -89,17 +89,25 @@ export default function RootLayout({
             <AppSplash />
             <ReminderPrompt />
           </AppOnly>
+          {/* Short messages: a pill above the bottom tabs, so it never covers a page's title or Save.
+              While a sheet is open they show at the top instead (globals.css, .cp-toasts). */}
           <Toaster
-            position="top-center"
+            position="bottom-center"
+            containerClassName="cp-toasts"
             toastOptions={{
               style: {
                 background: 'var(--ink)',
-                color: 'var(--card)',
-                border: '1px solid var(--ink)',
-                borderRadius: '6px',
+                color: '#FFFFFF',
+                borderRadius: '24px',
+                padding: '8px 16px',
+                minHeight: '48px',
                 fontFamily: 'var(--font-pact-display), sans-serif',
-                fontSize: '14px',
+                fontSize: '15px',
+                fontWeight: 600,
+                boxShadow: '0 8px 24px rgba(15,16,20,0.28)',
               },
+              success: { iconTheme: { primary: '#4ADE80', secondary: '#17181D' } },
+              error: { iconTheme: { primary: '#FF8A80', secondary: '#17181D' } },
             }}
           />
         </QueryProvider>

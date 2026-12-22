@@ -85,7 +85,7 @@ export default function MomentQuestionCard({
         className={`block w-full rounded-[16px] text-left transition active:scale-[0.99] ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`}
         style={{ background: '#E8ECF8' }}
       >
-        <span className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-[0.04em]" style={{ color: NAVY }}>
+        <span className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: NAVY }}>
           <HelpCircle className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
           {askerName} asks
         </span>
@@ -100,7 +100,7 @@ export default function MomentQuestionCard({
 
   return (
     <div className={`rounded-[16px] ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`} style={{ background: '#E8ECF8' }} onClick={(event) => event.stopPropagation()}>
-      <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-[0.04em]" style={{ color: NAVY }}>
+      <div className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: NAVY }}>
         <HelpCircle className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
         {askerName} asks
       </div>

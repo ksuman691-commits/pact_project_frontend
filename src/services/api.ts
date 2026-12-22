@@ -805,6 +805,10 @@ export interface SearchPact {
   join_count: number
   circle_name: string | null
   creator: SearchPerson | null
+  /** Newest photo, and whether you're in it or can join. Missing from an older server. */
+  cover_url?: string | null
+  is_mine?: boolean
+  can_join?: boolean
 }
 export interface SearchCircle { id: number; name: string; icon_emoji: string | null; photo_url: string | null; member_count: number; is_official: boolean }
 export interface SearchResults { query: string; type: SearchKind; people: SearchPerson[]; pacts: SearchPact[]; circles: SearchCircle[] }
