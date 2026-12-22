@@ -7,6 +7,8 @@ import toast from 'react-hot-toast';
 import api, { clearToken } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
 import { useBackToClose } from '@/hooks/useBackToClose';
+import BodyPortal from '@/components/BodyPortal';
+import { SettingsButton } from '@/components/profile/SettingsGroup';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
@@ -44,19 +46,10 @@ export default function DeleteAccount() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="mt-3 flex min-h-14 w-full items-center gap-3 rounded-[18px] px-4 text-left"
-        style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}
-      >
-        <span className="flex size-9 items-center justify-center rounded-full" style={{ background: '#FDECEA', color: RED }}>
-          <Trash2 className="size-4" strokeWidth={2.4} />
-        </span>
-        <span className="flex-1 text-[15px] font-bold" style={{ color: RED }}>Delete account</span>
-      </button>
+      <SettingsButton icon={<Trash2 />} title="Delete account" danger onClick={() => setOpen(true)} />
 
       {open && (
+        <BodyPortal>
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="delete-title">
           <button type="button" aria-label="Close" className="absolute inset-0 bg-black/40" onClick={() => !busy && setOpen(false)} />
           <div className="relative w-full max-w-md rounded-t-[24px] p-5 pb-8 sm:rounded-[24px]" style={{ background: 'var(--paper)', color: INK }}>
@@ -88,6 +81,7 @@ export default function DeleteAccount() {
             </div>
           </div>
         </div>
+        </BodyPortal>
       )}
     </>
   );

@@ -3,23 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Ban, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { blockService, suggestionService } from '@/services/api';
-
-const INK = '#17181D';
-const MUTED = '#5A5C63';
-const LINE = '#DCD3C1';
-const NAVY = '#1F3A93';
+import ProfilePhoto from '@/components/profile/ProfilePhoto';
+import { SettingsButton, SettingsGroup, SettingsInfo, SettingsSwitch } from '@/components/profile/SettingsGroup';
 
 type Choices = { ads_sharing: boolean; ai_training: boolean };
-
-function Switch({ on }: { on: boolean }) {
-  return (
-    <span className="relative h-7 w-12 shrink-0 rounded-full transition-colors" style={{ background: on ? NAVY : '#CFC7B6' }}>
-      <span className="absolute top-0.5 size-6 rounded-full bg-white shadow transition-[left]" style={{ left: on ? 22 : 2 }} />
-    </span>
-  );
-}
 
 /** Edit profile → Privacy choices. Both are opt-in and off by default. */
 export default function PrivacyChoices() {
@@ -58,39 +48,25 @@ export default function PrivacyChoices() {
   ];
 
   return (
-    <section className="mt-6">
-      <h2 className="mb-2 px-1 text-[13px] font-bold uppercase tracking-wide" style={{ color: MUTED }}>Privacy choices</h2>
-      <div className="overflow-hidden rounded-[18px]" style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}>
-        {rows.map((row, i) => {
+    <>
+      <SettingsGroup title="Privacy choices" note={<>Details in our <Link href="/privacy" className="font-semibold underline">Privacy Policy</Link>.</>}>
+        {rows.map((row) => {
           const value = data?.[row.key];
           return (
-            <button
+            <SettingsSwitch
               key={row.key}
-              type="button"
-              role="switch"
-              aria-checked={!!value}
-              disabled={value === undefined || save.isPending}
-              onClick={() => save.mutate({ [row.key]: !value })}
-              className="flex w-full items-center gap-3 px-4 py-3.5 text-left disabled:opacity-60"
-              style={i ? { borderTop: `1px solid ${LINE}` } : undefined}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold" style={{ color: INK }}>{row.title}</span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug" style={{ color: MUTED }}>
-                  {value === undefined ? ' ' : value ? row.on : row.off}
-                </span>
-              </span>
-              <Switch on={!!value} />
-            </button>
+              title={row.title}
+              sub={value === undefined ? '' : value ? row.on : row.off}
+              on={value}
+              busy={save.isPending}
+              onToggle={() => save.mutate({ [row.key]: !value })}
+            />
           );
         })}
-      </div>
-      <p className="mt-2 px-1 text-[12px]" style={{ color: MUTED }}>
-        Details in our <Link href="/privacy" className="font-semibold underline">Privacy Policy</Link>.
-      </p>
+      </SettingsGroup>
       <SuggestionChoices />
       <BlockedPeople />
-    </section>
+    </>
   );
 }
 
@@ -113,54 +89,45 @@ function SuggestionChoices() {
   const personal = data?.personalised_suggestions;
   const goalValue = goal ?? data?.show_up_goal ?? '';
 
+  const goalChanged = goal !== null && goal.trim() !== (data?.show_up_goal ?? '');
+
   return (
-    <div className="mt-6">
-      <h2 className="mb-2 px-1 text-[13px] font-bold uppercase tracking-wide" style={{ color: MUTED }}>Suggestions</h2>
-      <div className="overflow-hidden rounded-[18px]" style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={!!personal}
-          disabled={personal === undefined || save.isPending}
-          onClick={() => data && save.mutate({ show_up_goal: data.show_up_goal, personalised_suggestions: !personal })}
-          className="flex w-full items-center gap-3 px-4 py-3.5 text-left disabled:opacity-60"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold" style={{ color: INK }}>Personalised suggestions</span>
-            <span className="mt-0.5 block text-[12.5px] leading-snug" style={{ color: MUTED }}>
-              {personal === undefined ? ' ' : personal
-                ? 'On: pacts are suggested from the people you follow and what you do on CirclePact.'
-                : 'Off: suggestions use topics and occasions only, not the people you know.'}
-            </span>
-          </span>
-          <Switch on={!!personal} />
-        </button>
-        <form
-          className="px-4 py-3.5"
-          style={{ borderTop: `1px solid ${LINE}` }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (data) save.mutate({ show_up_goal: goalValue.trim() || null, personalised_suggestions: data.personalised_suggestions });
-          }}
-        >
-          <label htmlFor="show-up-goal" className="block text-[15px] font-bold" style={{ color: INK }}>What you want to show up for</label>
-          <span className="mt-0.5 block text-[12.5px] leading-snug" style={{ color: MUTED }}>Private. Only used to suggest pacts to you.</span>
-          <div className="mt-2 flex gap-2">
-            <input
-              id="show-up-goal"
-              value={goalValue}
-              onChange={(e) => setGoal(e.target.value.slice(0, 160))}
-              placeholder="Finish my thesis, learn Tamil, ship my app…"
-              className="h-11 min-w-0 flex-1 rounded-2xl border bg-white px-3.5 text-[15px]"
-              style={{ borderColor: LINE }}
-            />
-            <button type="submit" disabled={!data || save.isPending} className="h-11 shrink-0 rounded-full px-4 text-[14px] font-bold text-white disabled:opacity-60" style={{ background: NAVY }}>
-              Save
+    <SettingsGroup title="Suggestions">
+      <SettingsSwitch
+        title="Personalised suggestions"
+        sub={personal === undefined ? '' : personal
+          ? 'On: pacts are suggested from the people you follow and what you do on CirclePact.'
+          : 'Off: suggestions use topics and occasions only, not the people you know.'}
+        on={personal}
+        busy={save.isPending}
+        onToggle={() => data && save.mutate({ show_up_goal: data.show_up_goal, personalised_suggestions: !personal })}
+      />
+      <form
+        className="px-4 py-3.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (data && goalChanged) save.mutate({ show_up_goal: goalValue.trim() || null, personalised_suggestions: data.personalised_suggestions }, { onSuccess: () => setGoal(null) });
+        }}
+      >
+        <label htmlFor="show-up-goal" className="block text-[15px] font-bold leading-snug text-[var(--ink)]">What you want to show up for</label>
+        <span className="mt-0.5 block text-[13px] leading-snug text-[var(--muted)]">Private. Only used to suggest pacts to you.</span>
+        <div className="mt-2.5 flex h-12 items-center rounded-[14px] bg-white pr-1 focus-within:shadow-[inset_0_0_0_2px_var(--navy)]" style={{ border: '1px solid var(--hairline)' }}>
+          <input
+            id="show-up-goal"
+            value={goalValue}
+            onChange={(e) => setGoal(e.target.value.slice(0, 160))}
+            placeholder="Finish my thesis, learn Tamil"
+            enterKeyHint="done"
+            className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-[16px] text-[var(--ink)] !outline-none placeholder:text-[#7A7C83]"
+          />
+          {goalChanged && (
+            <button type="submit" disabled={!data || save.isPending} className="h-10 shrink-0 rounded-[11px] bg-[var(--navy)] px-4 text-[14px] font-bold text-white disabled:opacity-60">
+              {save.isPending ? 'Saving…' : 'Save'}
             </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          )}
+        </div>
+      </form>
+    </SettingsGroup>
   );
 }
 
@@ -177,27 +144,40 @@ function BlockedPeople() {
     },
     onError: () => toast.error('Could not unblock. Try again.'),
   });
+  const [open, setOpen] = React.useState(false);
   const people = data || [];
   return (
-    <div className="mt-6">
-      <h2 className="mb-2 px-1 text-[13px] font-bold uppercase tracking-wide" style={{ color: MUTED }}>Blocked people</h2>
-      <div className="overflow-hidden rounded-[18px]" style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}>
-        {people.length === 0 ? (
-          <p className="px-4 py-3.5 text-[13.5px]" style={{ color: MUTED }}>Nobody. Block someone from their profile or from a chat message.</p>
-        ) : (
-          people.map((p, i) => (
-            <div key={p.id} className="flex min-h-[56px] items-center gap-3 px-4" style={i ? { borderTop: `1px solid ${LINE}` } : undefined}>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{p.name}</span>
-                {p.username && <span className="block text-[12.5px]" style={{ color: MUTED }}>@{p.username}</span>}
-              </span>
-              <button type="button" disabled={unblock.isPending} onClick={() => unblock.mutate(p.id)} className="h-9 rounded-full px-3.5 text-[13px] font-bold disabled:opacity-60" style={{ border: `1px solid ${LINE}`, color: INK }}>
-                Unblock
-              </button>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
+    <SettingsGroup>
+      {people.length === 0 ? (
+        <SettingsInfo icon={<Ban />} title="Blocked people" sub="Block someone from their profile or a chat message." value={data ? 'None' : undefined} />
+      ) : (
+        <SettingsButton
+          icon={<Ban />}
+          title="Blocked people"
+          expanded={open}
+          onClick={() => setOpen(!open)}
+          value={
+            <span className="flex items-center gap-1.5">
+              {people.length}
+              <ChevronDown className="-mr-1 size-5" style={{ transform: open ? 'rotate(180deg)' : undefined }} aria-hidden="true" />
+            </span>
+          }
+        />
+      )}
+      {open && people.map((p) => (
+        <div key={p.id} className="flex min-h-[62px] items-center gap-3 px-4 py-2.5">
+          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
+            <ProfilePhoto name={p.name} url={p.avatar_url} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-bold leading-snug text-[var(--ink)]">{p.name}</span>
+            {p.username && <span className="block truncate text-[13px] leading-snug text-[var(--muted)]">@{p.username}</span>}
+          </span>
+          <button type="button" disabled={unblock.isPending} onClick={() => unblock.mutate(p.id)} aria-label={`Unblock ${p.name}`} className="h-10 shrink-0 rounded-full border border-[var(--hairline)] px-4 text-[13.5px] font-bold text-[var(--ink)] disabled:opacity-60">
+            Unblock
+          </button>
+        </div>
+      ))}
+    </SettingsGroup>
   );
 }

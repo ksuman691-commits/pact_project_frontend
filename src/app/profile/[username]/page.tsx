@@ -197,6 +197,7 @@ export default function PublicProfilePage() {
       <div className="mx-auto max-w-md">
         <ProfileHeader
           name={name}
+          username={profileUser.username}
           avatarUrl={profileUser.avatar_url}
           bio={profileUser.bio}
           followers={followers.length}

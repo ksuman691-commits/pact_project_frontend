@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { useState, type ReactNode } from 'react'
+import PhotoViewer from '@/components/profile/PhotoViewer'
+import ProfilePhoto from '@/components/profile/ProfilePhoto'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -35,15 +36,6 @@ export interface ProfileHeaderProps {
   footer?: ReactNode
 }
 
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('')
-}
-
 /**
  * The top of every profile, own or someone else's: photo, name, bio, the
  * follow counts, the CP Score card and the buttons. Nothing else.
@@ -66,14 +58,14 @@ export default function ProfileHeader({
   actions,
   footer,
 }: ProfileHeaderProps) {
-  const [avatarBroken, setAvatarBroken] = useState(false)
+  const [viewingPhoto, setViewingPhoto] = useState(false)
   // Navy ring with a paper gap when they posted today (12 Dec 2026 redesign).
   const ringStyle = hasMoment ? { border: `3px solid ${NAVY}`, padding: 3 } : { border: '3px solid transparent', padding: 3 }
 
   const avatar = (
     <span className="block size-[88px] shrink-0 rounded-full" style={{ ...ringStyle, boxSizing: 'border-box' }}>
       <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[28px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
-        {avatarUrl && !avatarBroken ? <Image src={avatarUrl} alt="" fill sizes="88px" unoptimized onError={() => setAvatarBroken(true)} className="object-cover" /> : initials(name) || '?'}
+        <ProfilePhoto name={name} url={avatarUrl} />
       </span>
     </span>
   )
@@ -101,6 +93,10 @@ export default function ProfileHeader({
           <button type="button" onClick={onViewMoment} aria-label={`Watch ${isOwn ? 'your' : `${name}'s`} moment`} className="rounded-full">
             {avatar}
           </button>
+        ) : avatarUrl ? (
+          <button type="button" onClick={() => setViewingPhoto(true)} aria-label={`View ${isOwn ? 'your' : `${name}'s`} photo`} className="rounded-full transition active:scale-95">
+            {avatar}
+          </button>
         ) : (
           avatar
         )}
@@ -123,6 +119,7 @@ export default function ProfileHeader({
       {score}
       {actions && <div className="mt-2.5 flex gap-2">{actions}</div>}
       {footer && <div className="mt-2.5 flex flex-col gap-2">{footer}</div>}
+      <PhotoViewer open={viewingPhoto} url={avatarUrl} name={name} username={username} onClose={() => setViewingPhoto(false)} />
     </section>
   )
 }

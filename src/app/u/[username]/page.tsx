@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -7,6 +8,7 @@ import JourneysTab from '@/components/profile/JourneysTab'
 import toast from 'react-hot-toast'
 import { Lock, Share2 } from 'lucide-react'
 import Avatar from '@/components/Avatar'
+import PhotoViewer from '@/components/profile/PhotoViewer'
 import CircleMark from '@/components/brand/CircleMark'
 import { CheckBadge, CpClockBadge, FlameBadge } from '@/components/hero/HeroBadges'
 import api from '@/services/api'
@@ -44,6 +46,7 @@ export default function PublicProfilePage() {
   const params = useParams<{ username: string }>()
   const username = decodeURIComponent(String(params?.username ?? ''))
   const { user, isInitialized } = useAuthStore()
+  const [viewingPhoto, setViewingPhoto] = useState(false)
   const query = useQuery({
     queryKey: ['public-profile', username.toLowerCase()],
     queryFn: async () => (await api.get<PublicProfile>(`/api/public/profiles/${encodeURIComponent(username)}`)).data,
@@ -129,9 +132,17 @@ export default function PublicProfilePage() {
           ) : (
             <>
               <div className="mt-7 flex items-center gap-4">
-                <span className="shrink-0 rounded-full bg-white p-[3px]" style={{ boxShadow: '0 0 0 2px #17181D' }}>
+                <button
+                  type="button"
+                  disabled={!p.avatar_url}
+                  onClick={() => setViewingPhoto(true)}
+                  aria-label={`View ${name}'s photo`}
+                  className="shrink-0 rounded-full bg-white p-[3px]"
+                  style={{ boxShadow: '0 0 0 2px #17181D' }}
+                >
                   <Avatar name={name} avatarUrl={p.avatar_url} size={78} />
-                </span>
+                </button>
+                <PhotoViewer open={viewingPhoto} url={p.avatar_url} name={name} username={p.username} onClose={() => setViewingPhoto(false)} />
                 <div className="min-w-0">
                   <h1 className="truncate text-[30px] font-extrabold leading-[1.05] tracking-[-0.03em]" style={{ color: '#FFFFFF' }}>{name}</h1>
                   <p className="mt-1 truncate text-[13.5px] font-semibold" style={{ color: SOFT }}>
