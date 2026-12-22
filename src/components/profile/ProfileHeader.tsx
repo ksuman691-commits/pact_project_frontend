@@ -118,11 +118,15 @@ export default function ProfileHeader({
 
       {score}
       {actions && <div className="mt-2.5 flex gap-2">{actions}</div>}
-      {footer && <div className="mt-2.5 flex flex-col gap-2">{footer}</div>}
+      {footer && <div className="mt-2.5 flex flex-col gap-2 empty:hidden">{footer}</div>}
       <PhotoViewer open={viewingPhoto} url={avatarUrl} name={name} username={username} onClose={() => setViewingPhoto(false)} />
     </section>
   )
 }
+
+/** Every button in the row under a name, yours or someone else's: three equal pills. */
+export const profileActionRow = 'grid w-full auto-cols-fr grid-flow-col gap-2'
+export const profileAction = 'relative flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-60 [&>svg]:size-[17px] [&>svg]:shrink-0'
 
 /** Primary (navy), outline (navy border) and quiet (card) buttons used in the actions row. */
 export const profileButton = {
@@ -131,6 +135,8 @@ export const profileButton = {
   quiet: { background: CARD, color: INK, border: `1px solid ${LINE}` },
   /** Second action next to a navy button (Tip, Edit): navy outline on paper. */
   ghost: { background: 'transparent', color: NAVY, border: `1.5px solid ${NAVY}` },
-  /** Edit / Share on your own profile: calm, equal, sand-filled. */
+  /** The quiet one of the row: Following, Tips. */
   soft: { background: '#E8E2D4', color: INK, border: 0 },
+  /** Yellow: the second colour of the row. */
+  yellow: { background: '#FFD23F', color: INK, border: 0 },
 } as const

@@ -1,5 +1,6 @@
 'use client'
 
+import { lockScroll } from '@/lib/scrollLock'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { motion, useDragControls, useReducedMotion } from 'framer-motion'
 import BodyPortal from '@/components/BodyPortal'
@@ -61,8 +62,7 @@ function Panel({ onClose, label, children, footer, layer = 'normal' }: Omit<Shee
     const root = document.documentElement
     root.dataset.sheet = 'open' // Toasts move to the top while a sheet's buttons are at the bottom.
     const before = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     const el = panel.current
     if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true })
 
@@ -91,7 +91,7 @@ function Panel({ onClose, label, children, footer, layer = 'normal' }: Omit<Shee
       document.removeEventListener('keydown', onKey)
       stack.splice(stack.indexOf(me), 1)
       if (stack.length === 0) delete root.dataset.sheet
-      document.body.style.overflow = overflow
+      unlock()
       before?.focus?.({ preventScroll: true })
     }
   }, [])

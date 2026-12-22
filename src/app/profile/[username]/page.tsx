@@ -17,7 +17,7 @@ import Sheet, { SheetGroup } from '@/components/ui/Sheet';
 import { ProfileEmpty } from '@/components/profile/ProfilePactCard';
 import { MomentsGrid, ProfilePactList, SectionTabs } from '@/components/profile/ProfileSections';
 import FollowersOnlyTeaser from '@/components/profile/FollowersOnlyTeaser';
-import ProfileHeader, { profileButton } from '@/components/profile/ProfileHeader';
+import ProfileHeader, { profileAction, profileActionRow, profileButton } from '@/components/profile/ProfileHeader';
 import PeopleSheet from '@/components/profile/PeopleSheet';
 import TipSheet from '@/components/tips/TipSheet';
 import { useAuthStore } from '@/store/auth';
@@ -40,8 +40,6 @@ import { circleInitials } from '@/lib/circleInitials';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
-
-const ACTION = 'flex h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-60';
 
 type Tab = 'moments' | 'pacts' | 'circles';
 
@@ -240,17 +238,17 @@ export default function PublicProfilePage() {
           }}
           actions={
             // Three equal actions: follow them, or do something together. The rest is under the dots.
-            <div className="grid w-full gap-2" style={{ gridTemplateColumns: daresPaused ? '1fr 1fr' : '1.15fr 1fr 1fr' }}>
-              <button type="button" onClick={() => (outgoingStatus === 'accepted' && incomingStatus !== 'pending' ? setConfirmUnfollow(true) : void handleFollow())} disabled={isBusy} className={ACTION} style={followStyle}>
+            <div className={profileActionRow}>
+              <button type="button" onClick={() => (outgoingStatus === 'accepted' && incomingStatus !== 'pending' ? setConfirmUnfollow(true) : void handleFollow())} disabled={isBusy} className={profileAction} style={followStyle}>
                 {followLabel}
               </button>
-              <Link href={`/pacts/create?participantId=${profileUser.id}`} aria-label={`Start a pact with ${firstName}`} className={ACTION} style={followLabel === 'Following' || followLabel === 'Requested' ? profileButton.primary : profileButton.outline}>
-                <Plus className="size-[17px]" strokeWidth={2.6} aria-hidden="true" />
+              <Link href={`/pacts/create?participantId=${profileUser.id}`} aria-label={`Start a pact with ${firstName}`} className={profileAction} style={followLabel === 'Following' || followLabel === 'Requested' ? profileButton.primary : profileButton.outline}>
+                <Plus strokeWidth={2.6} aria-hidden="true" />
                 Pact
               </Link>
               {!daresPaused && (
-                <button type="button" onClick={() => setDaring(true)} aria-label={`Dare ${firstName}`} className={ACTION} style={{ background: 'var(--dare)', color: INK }}>
-                  <Zap className="size-[17px]" strokeWidth={0} fill="currentColor" aria-hidden="true" />
+                <button type="button" onClick={() => setDaring(true)} aria-label={`Dare ${firstName}`} className={profileAction} style={profileButton.yellow}>
+                  <Zap strokeWidth={0} fill="currentColor" aria-hidden="true" />
                   Dare
                 </button>
               )}
@@ -259,7 +257,7 @@ export default function PublicProfilePage() {
           footer={
             <>
               {incomingStatus === 'pending' && incomingFollowId && (
-                <button type="button" onClick={() => rejectFollow.mutate(incomingFollowId)} disabled={isBusy} className="h-10 rounded-full text-[14px] font-bold" style={profileButton.quiet}>
+                <button type="button" onClick={() => rejectFollow.mutate(incomingFollowId)} disabled={isBusy} className="h-11 rounded-full text-[15px] font-bold" style={profileButton.quiet}>
                   Decline follow request
                 </button>
               )}

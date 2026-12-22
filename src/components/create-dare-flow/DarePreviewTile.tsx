@@ -10,7 +10,7 @@ import type { DareDraft } from '@/types/createDareFlow';
  * The dare as a ticket, the same ink card as the "Dare sent." screen. It
  * fills in as you answer, so there's nothing left to review at the end.
  */
-export default function DarePreviewTile({ draft }: { draft: DareDraft }) {
+export default function DarePreviewTile({ draft, named = true }: { draft: DareDraft; /** false when the top already says who it's for. */ named?: boolean }) {
   const { user } = useAuthStore();
   const names = draft.recipients.map((r) => (r.full_name || r.username).split(' ')[0]);
   const to = draft.circle ? draft.circle.name : names.length === 0 ? null : names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names[0]} and ${names.length - 1} others`;
@@ -25,7 +25,7 @@ export default function DarePreviewTile({ draft }: { draft: DareDraft }) {
     >
       <p className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--dare)]">
         <Zap className="cp-zap h-3.5 w-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-        <span key={to ?? ''} className="cp-pop-in truncate">{to ? `I dare you, ${to}` : 'I dare you'}</span>
+        <span key={to ?? ''} className="cp-pop-in truncate">{to && named ? `I dare you, ${to}` : 'I dare you'}</span>
         {draft.rewardAmount ? (
           <span key={draft.rewardAmount} className="cp-pop-in ml-auto shrink-0 rounded-full bg-[var(--dare)] px-2.5 py-0.5 text-[13px] font-bold text-[var(--ink)]">for ₹{draft.rewardAmount}</span>
         ) : null}

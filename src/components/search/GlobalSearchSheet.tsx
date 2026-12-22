@@ -10,6 +10,7 @@
  * a list per kind, updated 180 ms after the last key; the part that matched is in navy, and
  * Follow or Join works right there.
  */
+import { lockScroll } from '@/lib/scrollLock'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Clock, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -113,10 +114,9 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
 
   // Lock the page behind the sheet.
   useEffect(() => {
-    const before = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     return () => {
-      document.body.style.overflow = before
+      unlock()
     }
   }, [])
 

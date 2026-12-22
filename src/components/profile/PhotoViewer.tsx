@@ -1,5 +1,6 @@
 'use client'
 
+import { lockScroll } from '@/lib/scrollLock'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Camera, X } from 'lucide-react'
@@ -42,8 +43,7 @@ function Viewer({ url, name, username, onClose, onChange }: PhotoViewerProps & {
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     closeButton.current?.focus({ preventScroll: true })
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCloseRef.current()
@@ -51,7 +51,7 @@ function Viewer({ url, name, username, onClose, onChange }: PhotoViewerProps & {
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = overflow
+      unlock()
       before?.focus?.({ preventScroll: true })
     }
   }, [])
