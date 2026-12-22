@@ -114,6 +114,12 @@ export default function FeedPageClient() {
   }, [category, paidOnly])
 
 
+  // Home's frozen top: scrolls stop under the folded bar, and cards settle there (globals.css).
+  useEffect(() => {
+    document.documentElement.classList.add('cp-home')
+    return () => document.documentElement.classList.remove('cp-home')
+  }, [])
+
   const handleCreatePact = () => {
     if (!user) {
       toast.error('Please login to create a pact')
@@ -130,6 +136,8 @@ export default function FeedPageClient() {
   return (
     <>
       <div className="pact-flow pact-page-enter min-h-screen">
+        {/* The page's own resting place, so the first card never pulls the top out of view. */}
+        <div data-home-snap aria-hidden="true" className="h-0" />
         <WelcomeHeader
           userName={user?.full_name || user?.username || ''}
           avatarUrl={user?.avatar_url || null}
@@ -152,10 +160,13 @@ export default function FeedPageClient() {
         )}
 
         {isInitialized && user && (
-          <div className="max-w-md mx-auto px-4 pb-3 pt-3">
+          <div className="max-w-md mx-auto px-4 pb-3">
             <WrappedBanner />
             <TodayCheckInRow
               onCreatePact={handleCreatePact}
+              onCreateDare={() => setDareModalOpen(true)}
+              notificationCount={unreadCount}
+              onNotificationsClick={handleNotificationsClick}
               peers={momentPeople.people}
               streak={currentStreak}
               circles={STORIES_ENABLED ? circles : []}

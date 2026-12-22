@@ -67,7 +67,7 @@ function Face({ name, imageUrl, size, ring, dashed = false }: { name?: string | 
 
 const firstName = (name?: string | null) => (name || 'Someone').split(' ')[0]
 
-/** "now", "25m", "5h", "Yesterday": when someone's latest moment went up. */
+/** "now", "25m", "5h", "Yesterday": when someone's latest moment went up (read out, not drawn). */
 function agoLabel(at: number, now: number): string | null {
   if (!at) return null
   const minutes = Math.floor((now - at) / 60_000)
@@ -82,6 +82,8 @@ function agoLabel(at: number, now: number): string | null {
  * Home's Moments as one light row of faces above the Today card (11 Dec 2026 redesign,
  * canvas https://claude.ai/artifact/WJB3TneyAQRfbEvZyJfuhY, option B). You first: green
  * when you've posted, dashed with a + when you haven't. Unwatched moments get a navy ring.
+ * Small faces with just a name (22 Dec 2026), so the check-in sits right under them. `mb-0`
+ * undoes the 24px that globals.css puts under every <section>.
  */
 export function MomentsRow({
   data,
@@ -97,30 +99,30 @@ export function MomentsRow({
   // Ticks once a minute so "5h" stays true.
   const now = useNow(60_000)
   return (
-    <section aria-label="Moments today" className="-mx-4">
-      <ul className="scrollbar-hide flex gap-3.5 overflow-x-auto px-4 pb-1 pt-1">
+    <section aria-label="Moments today" className="-mx-4 mb-0">
+      <ul className="scrollbar-hide flex gap-2 overflow-x-auto px-4 pb-0.5 pt-0.5">
         <li className="shrink-0">
           <button
             type="button"
             onClick={data.postedToday && data.myStories.length > 0 ? onViewOwn : onPost}
-            className="flex w-[60px] flex-col items-center gap-1"
+            className="flex w-[56px] flex-col items-center gap-[3px]"
             aria-label={data.postedToday ? 'Watch your moment' : "Post today's moment"}
           >
-            <span className="relative">
-              <Face name={data.myName} imageUrl={data.myAvatar} size={56} ring={data.postedToday ? GREEN : 'var(--hairline)'} dashed={!data.postedToday} />
+            <span className="relative flex">
+              <Face name={data.myName} imageUrl={data.myAvatar} size={46} ring={data.postedToday ? GREEN : 'var(--hairline)'} dashed={!data.postedToday} />
               {!data.postedToday && (
                 <span className="absolute -bottom-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full border-2 border-[var(--paper)] bg-[var(--navy)]" aria-hidden="true">
                   <Plus className="size-3 text-white" strokeWidth={3.4} />
                 </span>
               )}
             </span>
-            <span className="text-[12px] font-bold text-[var(--ink)]">You</span>
+            <span className="text-[12px] font-bold leading-[15px] text-[var(--ink)]">You</span>
           </button>
         </li>
         {data.loading
           ? [0, 1, 2, 3].map((i) => (
-              <li key={i} className="flex w-[60px] shrink-0 flex-col items-center gap-1" aria-hidden="true">
-                <span className="pact-shimmer size-14 rounded-full" />
+              <li key={i} className="flex w-[56px] shrink-0 flex-col items-center gap-[3px]" aria-hidden="true">
+                <span className="pact-shimmer size-[46px] rounded-full" />
                 <span className="pact-shimmer h-3 w-10 rounded" />
               </li>
             ))
@@ -129,20 +131,19 @@ export function MomentsRow({
                 <button
                   type="button"
                   onClick={() => onView(person)}
-                  className="flex w-[60px] flex-col items-center gap-1"
-                  aria-label={`Watch ${firstName(person.name)}'s moment${person.stories.length > 1 ? 's' : ''}`}
+                  className="flex w-[56px] flex-col items-center gap-[3px]"
+                  aria-label={`Watch ${firstName(person.name)}'s moment${person.stories.length > 1 ? 's' : ''}${agoLabel(person.latestAt, now) ? `, ${agoLabel(person.latestAt, now)}` : ''}`}
                 >
-                  <Face name={person.name} imageUrl={person.avatarUrl} size={56} ring={person.hasUnseen ? 'var(--navy)' : 'var(--hairline)'} />
-                  <span className={`w-full truncate text-center text-[12px] ${person.hasUnseen ? 'font-bold text-[var(--ink)]' : 'font-semibold text-[var(--muted)]'}`}>{firstName(person.name)}</span>
-                  {agoLabel(person.latestAt, now) && <span className="-mt-0.5 text-[11px] font-semibold leading-none text-[var(--muted)]">{agoLabel(person.latestAt, now)}</span>}
+                  <Face name={person.name} imageUrl={person.avatarUrl} size={46} ring={person.hasUnseen ? 'var(--navy)' : 'var(--hairline)'} />
+                  <span className={`w-full truncate text-center text-[12px] leading-[15px] ${person.hasUnseen ? 'font-bold text-[var(--ink)]' : 'font-semibold text-[var(--muted)]'}`}>{firstName(person.name)}</span>
                 </button>
               </li>
             ))}
         {!data.loading && data.people.length > 0 && (
           <li className="shrink-0">
-            <Link href="/moments" className="flex w-[60px] flex-col items-center gap-1" aria-label="See all moments">
-              <span className="flex size-14 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[12px] font-extrabold text-[var(--navy)]">All</span>
-              <span className="text-[12px] font-semibold text-[var(--muted)]">Moments</span>
+            <Link href="/moments" className="flex w-[56px] flex-col items-center gap-[3px]" aria-label="See all moments">
+              <span className="flex size-[46px] items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[12px] font-extrabold text-[var(--navy)]">All</span>
+              <span className="text-[12px] font-semibold leading-[15px] text-[var(--muted)]">Moments</span>
             </Link>
           </li>
         )}

@@ -1298,13 +1298,13 @@ export default function FeedPactCard({
               <PactGallery
                 proofs={shownProofs}
                 interactive={false}
-                aspectClassName="aspect-[4/5]"
+                aspectClassName={edgeToEdge ? 'aspect-[4/5] cp-feed-photo' : 'aspect-[4/5]'}
                 dotsPosition="none"
                 hideProofBadge
                 onActiveIndexChange={setActiveProofIndex}
               />
             ) : (
-              <div className="relative aspect-[4/5] w-full overflow-hidden cp-media-loading bg-[var(--ink)]">
+              <div className={`relative aspect-[4/5] w-full overflow-hidden cp-media-loading bg-[var(--ink)] ${edgeToEdge ? 'cp-feed-photo' : ''}`}>
                 {isPhotoStory(momentStory!) ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={momentStory!.video_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
