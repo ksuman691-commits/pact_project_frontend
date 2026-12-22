@@ -12,17 +12,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronRight, Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreVertical, Lock, Share, Flame } from 'lucide-react';
+import { Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Share, Flame } from 'lucide-react';
+import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
+import { SettingsButton } from '@/components/profile/SettingsGroup';
+import ReportSheet from '@/components/ui/ReportSheet';
 import BodyPortal from './BodyPortal';
 import StoryCaptureSheet from './stories/StoryCaptureSheet';
 import CommentsBottomSheet from './CommentsBottomSheet';
 import CardConversation from './CardConversation';
 import Avatar from './Avatar';
 import UserAvatarLink from './UserAvatarLink';
-import GoalMatchStrip from './GoalMatchStrip';
 import PactGallery, { buildGalleryTiles } from './PactGallery';
 import { useReportPact } from '@/hooks/usePactActions';
-import { useGoalMatches } from '@/hooks/usePactMatches';
 import { useAuthStore } from '@/store/auth';
 import { useDeleteMoment, usePactStoriesToday } from '@/hooks/useStories';
 import DeleteMomentSheet from './stories/DeleteMomentSheet';
@@ -83,22 +84,10 @@ interface FeedPactCardProps {
 }
 
 const REPORT_OPTIONS = [
-  {
-    value: 'fake_or_ai' as const,
-    title: 'Fake or AI-generated',
-    description: 'Looks synthetic, staged, or not genuinely created by the author.',
-  },
-  {
-    value: 'spam' as const,
-    title: 'Spam',
-    description: 'Repeated, promotional, or irrelevant content that clutters the feed.',
-  },
-  {
-    value: 'offensive' as const,
-    title: 'Offensive',
-    description: 'Contains harassment, hate, or other harmful content.',
-  },
-];
+  { id: 'fake_or_ai', label: 'Fake or made with AI', hint: "It doesn't look real" },
+  { id: 'spam', label: 'Spam', hint: 'Ads, or the same thing again' },
+  { id: 'offensive', label: 'Offensive', hint: 'Hate, bullying or harm' },
+] as const;
 
 function formatEndsIn(endDateRaw?: string) {
   if (!endDateRaw) return 'Ends soon';
@@ -391,8 +380,7 @@ export default function FeedPactCard({
   // ₹50,000 in 30 Days") for any pact that isn't scoped to a circle.
   const circleLabel = pact.circle || pact.circle_name || null;
   // Where the pact lives, always: the circle's name, Followers or Public.
-  const audienceLabel = circleLabel || (pact.visibility === 'private' ? 'Followers' : pact.visibility === 'public' || pact.is_public ? 'Public' : null);
-  const proofCount = Number(pact.proof_count ?? pact.proofClips?.length ?? 0);
+  const audienceLabel = circleLabel || (pact.visibility === 'private' ? 'Followers' : pact.visibility === 'public' || pact.is_public ? 'Everyone' : null);
   const commentCount = liveCommentCount ?? Number(pact.comment_count ?? pact.comments?.length ?? 0);
   const timeRemaining = pact.timeRemaining || formatEndsIn(pact.end_date || pact.deadline);
   const proofs = useMemo(() => getProofs(pact), [pact]);
@@ -451,30 +439,6 @@ export default function FeedPactCard({
   // vs. every other block reason (creator, unauthenticated, pact not
   // active, etc.) where no button should render at all, same as before.
   const showJoinedState = displayJoined && (Boolean(pact.can_join) || pact.join_block_reason === 'already_joined');
-  // Mutual-goal matching: same query for both placements below, just gated
-  // on the pact actually having a category to match against. See
-  // GoalMatchStrip / useGoalMatches / BACKEND_SPEC_MUTUAL_GOAL_MATCHING.md.
-  const isPublicPact = Boolean(pact.is_public || pact.visibility === 'public');
-  // Only cards that can show the strip ask for matches; every card used to ask.
-  const goalMatchesQuery = useGoalMatches(pact.id, { enabled: Boolean(pact.category) && !isCreator && isPublicPact });
-  const goalMatches = goalMatchesQuery.data?.matches ?? [];
-  const goalMatchesTotal = goalMatchesQuery.data?.total_count ?? 0;
-  const handleStartCircleWithMatches = () => {
-    const ids = goalMatches.map((match) => match.user_id).join(',');
-    if (!ids) return;
-    // Carry the shared goal context along too — without this, the circle
-    // wizard has no idea why these people were grouped together and starts
-    // from a blank slate. category seeds the vibe step (skipped entirely);
-    // pactId lets the eventual "create a matching pact" prompt look up the
-    // originating pact's duration as a bonus prefill.
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('circle-match-invitees', JSON.stringify(goalMatches));
-    }
-    const params = new URLSearchParams({ inviteUserId: ids, confirmInvites: '1' });
-    if (pact.category) params.set('category', pact.category);
-    params.set('pactId', String(pact.id));
-    router.push(`/circles/create?${params.toString()}`);
-  };
   // Skip is a "should I join this?" decision for non-members only — once a
   // user has joined, there's nothing left to skip. Without the `!isParticipant`
   // guard here, a joined pact still showed a "Skip" button next to the
@@ -579,10 +543,6 @@ export default function FeedPactCard({
     ? `${finishedPact ? 'Finished' : endedShort(pact.end_date)}${totalDays ? ` · ${Math.min(totalDays, Number(pact.days_completed ?? 0) + restDays)} of ${totalDays} days` : ''}`
     : dayNo
       ? `Day ${dayNo}${totalDays ? ` of ${totalDays}` : ''}`
-      : null;
-  const postedText =
-    slideDay && (pactEnded || slideDay !== dayNo)
-      ? `Posted Day ${slideDay}`
       : null;
   const privateTag = pact.media_locked ? (pact.watch_price ? `Private · ₹${pact.watch_price}` : 'Private') : null;
   const todayKey = new Date().toDateString();
@@ -717,9 +677,9 @@ export default function FeedPactCard({
   const handleReport = async (reason: 'fake_or_ai' | 'spam' | 'offensive') => {
     try {
       await reportMutation.mutateAsync(reason);
-      setReportSheetOpen(false);
+      return true;
     } catch {
-      setReportSheetOpen(false);
+      return false; // The hook has already said what went wrong.
     }
   };
 
@@ -853,26 +813,30 @@ export default function FeedPactCard({
   const likeLabelCount = likeCount > 0 ? formatCompactCount(likeCount) : null;
   const chatLabelCount = commentCount > 0 ? formatCompactCount(commentCount) : null;
 
-  const kebab = (onPhoto: boolean) => (
+  const hasMenu = uploadAllowed || (deletableMoment && pact.id != null) || canReport;
+  const kebab = (onPhoto: boolean) => !hasMenu ? null : (
     <div className="pointer-events-auto relative flex-shrink-0" onClick={(event) => event.stopPropagation()}>
       <button
         type="button"
-        onClick={() => setMoreMenuOpen((open) => !open)}
-        aria-label="more options"
-        aria-haspopup="menu"
-        aria-expanded={moreMenuOpen}
-        className={`flex h-11 w-11 items-center justify-center rounded-full transition ${onPhoto ? 'text-white drop-shadow' : 'text-[var(--muted)] hover:bg-[var(--card-muted)]'}`}
+        onClick={() => setMoreMenuOpen(true)}
+        aria-label={`More about ${cleanTitle(pact.title)}`}
+        aria-haspopup="dialog"
+        className={`flex h-11 w-11 items-center justify-center rounded-full ${onPhoto ? 'text-white' : 'text-[var(--muted)]'}`}
       >
-        <MoreVertical className="h-5 w-5" />
+        <MoreHorizontal className="h-[22px] w-[22px]" />
       </button>
-      {moreMenuOpen && <>
-        <button type="button" aria-label="close more options menu" onClick={() => setMoreMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
-        <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-2xl border border-[var(--pact-hairline)] bg-[var(--pact-surface)] py-1.5 shadow-xl">
-          {uploadAllowed && <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); openCamera(); }} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium text-[var(--pact-text)] transition hover:bg-white/5"><Camera className="h-4 w-4" />Add a moment{proofCount > 0 && <span className="ml-auto text-xs text-[var(--pact-text-faint)]">{formatCompactCount(proofCount)}</span>}</button>}
-          {deletableMoment && pact.id != null && <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); setConfirmDeleteMoment(true); }} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium text-[var(--warn-text)] transition hover:bg-white/5"><Trash2 className="h-4 w-4" />Delete this moment</button>}
-          {canReport && <button type="button" role="menuitem" onClick={() => { setMoreMenuOpen(false); setReportSheetOpen(true); }} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium text-[var(--warn-text)] transition hover:bg-white/5"><Flag className="h-4 w-4" />Report pact</button>}
-        </div>
-      </>}
+      <Sheet open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} label={cleanTitle(pact.title)}>
+        <SheetTitle sub={badgeText}>{cleanTitle(pact.title)}</SheetTitle>
+        {uploadAllowed && (
+          <SheetGroup>
+            <SettingsButton icon={<Camera />} title={postedToday ? 'Add another moment' : `Post Day ${dayNo || 1}`} arrow onClick={() => { setMoreMenuOpen(false); openCamera(); }} />
+          </SheetGroup>
+        )}
+        {((deletableMoment && pact.id != null) || canReport) && <SheetGroup>
+          {deletableMoment && pact.id != null && <SettingsButton icon={<Trash2 />} title="Delete this moment" danger onClick={() => { setMoreMenuOpen(false); setConfirmDeleteMoment(true); }} />}
+          {canReport && <SettingsButton icon={<Flag />} title="Report this pact" danger onClick={() => { setMoreMenuOpen(false); setReportSheetOpen(true); }} />}
+        </SheetGroup>}
+      </Sheet>
       <BodyPortal>
         <DeleteMomentSheet
           open={confirmDeleteMoment && !!deletableMoment}
@@ -895,7 +859,7 @@ export default function FeedPactCard({
 
   const identity = (onPhoto: boolean) => (
     <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2.5" onClick={(event) => event.stopPropagation()}>
-      {todayWatch ? (
+      {todayWatch && !onPhoto ? (
         <span className={todayWatch.done ? 'cp-glow-green inline-flex' : 'inline-flex'}>
         <CircleWatch
           size={48}
@@ -908,7 +872,7 @@ export default function FeedPactCard({
         </CircleWatch>
         </span>
       ) : (
-      <span className={`inline-flex h-[38px] w-[38px] shrink-0 overflow-hidden rounded-full ${onPhoto ? 'ring-2 ring-white/80' : ''}`}>
+      <span className="inline-flex h-[38px] w-[38px] shrink-0 overflow-hidden rounded-full">
         {momentStory ? (
           <Avatar name={momentAuthor === 'You' ? user?.full_name || user?.username || 'You' : momentAuthor} avatarUrl={momentStory.avatar_url || (momentAuthor === 'You' ? user?.avatar_url : null) || null} size={38} />
         ) : creatorProfileHref ? (
@@ -918,9 +882,15 @@ export default function FeedPactCard({
         )}
       </span>
       )}
-      <div className="min-w-0" style={onPhoto ? { color: '#fff', textShadow: '0 1px 6px rgba(0,0,0,0.45)' } : undefined}>
-        <div className={`truncate text-[15.5px] font-extrabold ${onPhoto ? '' : 'text-[var(--ink)]'}`}>{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
-        {headerSub && <div className={`truncate text-[12px] ${onPhoto ? '' : 'text-[var(--muted)]'}`} style={onPhoto ? { opacity: 0.92 } : undefined}>{headerSub}</div>}
+      <div className={`min-w-0 ${onPhoto ? 'text-white' : 'text-[var(--ink)]'}`}>
+        <div className="truncate text-[15.5px] font-bold leading-[1.25] tracking-[-0.01em]">{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
+        {headerSub && (
+          <div className={`truncate text-[13px] leading-[1.3] ${onPhoto ? 'text-[#D4DBFA]' : 'text-[var(--muted)]'}`}>
+            {headerSub}
+            {/* Home's Today strip already says the time left; elsewhere the card does. */}
+            {onPhoto && !edgeToEdge && todayWatch && !todayWatch.done && <span className="font-semibold text-[var(--dare)]"> · {todayWatch.leftLabel} left today</span>}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -933,71 +903,35 @@ export default function FeedPactCard({
   const progressShare = pactEnded
     ? (finishedPact ? 1 : totalDays ? Math.min(1, finishDone / Math.max(1, finishNeeded)) : 0)
     : totalDays ? Math.min(1, Math.max(0.02, dayNo / totalDays)) : 0;
-  const mediaCaption = (
-    // In the flow of the tile, under the header, so a long title makes the tile taller
-    // instead of pushing the time pill up into the "You · Public" header.
-    <div className="pointer-events-none relative mt-auto pb-4 pl-4 pr-[76px] pt-3" style={{ color: '#fff' }}>
-      {(todayWatch || pactEnded || privateTag || watch || (showMomentum && !pactEnded)) && (
-        <div className="cp-rise-1 flex flex-wrap items-center gap-1.5">
-          {pactEnded && (
-            <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: finishedPact ? '#16A34A' : '#B42318' }}>
-              {finishedPact ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : null}
-              {finishedPact ? 'Completed' : endedShort(pact.end_date)}
+  // A pact with no photo yet: its name, the day and one progress bar across the card.
+  const pills = [
+    pactEnded ? { text: finishedPact ? 'Completed' : endedShort(pact.end_date), tick: finishedPact, style: { background: finishedPact ? '#16A34A' : '#B42318', color: '#fff' } } : null,
+    todayWatch?.done ? { text: 'Done today', tick: true, style: { background: '#16A34A', color: '#fff' } } : null,
+    watch ? { text: 'Watching', tick: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
+    !watch && privateTag ? { text: privateTag, lock: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
+  ].filter(Boolean) as { text: string; tick?: boolean; lock?: boolean; style: React.CSSProperties }[];
+  const noPhotoCaption = (
+    <div className="pointer-events-none px-[18px] pb-4 pt-3.5 text-white">
+      {pills.length > 0 && (
+        <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+          {pills.map((pill) => (
+            <span key={pill.text} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-bold" style={pill.style}>
+              {pill.tick && <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />}
+              {pill.lock && <Lock className="size-3" strokeWidth={2.6} aria-hidden="true" />}
+              {pill.text}
             </span>
-          )}
-          {todayWatch && (
-            <span
-              className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold tabular-nums"
-              style={
-                todayWatch.done
-                  ? { color: '#fff', backgroundColor: '#16A34A' }
-                  : todayWatch.endsAt - Date.now() < 3 * 3_600_000
-                    ? { color: '#17181D', backgroundColor: '#FFD23F' }
-                    : { color: '#fff', backgroundColor: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)' }
-              }
-            >
-              {todayWatch.done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : null}
-              {todayWatch.done ? 'Done today' : `${todayWatch.leftLabel} left today`}
-            </span>
-          )}
-          {showMomentum && !pactEnded && (
-            <span className="rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)' }}>
-              <Flame className="cp-flame-outer inline-block size-3.5 align-[-2px]" strokeWidth={2.6} fill="#FDBA74" color="#F97316" aria-hidden="true" /> On a roll
-            </span>
-          )}
-          {watch ? (
-            <span className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-extrabold text-[var(--navy)]">
-              <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-              Watching
-            </span>
-          ) : (
-            privateTag && (
-              <span className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-extrabold text-[var(--navy)]">
-                <Lock className="size-3" strokeWidth={2.6} aria-hidden="true" />
-                {privateTag}
-              </span>
-            )
-          )}
+          ))}
         </div>
       )}
-      <h2 className="cp-rise-2 mt-2 line-clamp-2 text-balance text-[30px] font-extrabold leading-[1.04] tracking-[-0.035em]" style={{ color: '#fff', textShadow: '0 2px 14px rgba(0,0,0,0.5)' }}>
-        {cleanTitle(pact.title)}
-      </h2>
-      {(postedText || tiles.length > 1 || (tiles.length === 0 && !momentStory && !pactEnded)) && (
-        <p className="cp-rise-2 mt-1 text-[13.5px] font-semibold" style={{ color: 'rgba(255,255,255,0.85)' }}>
-          {tiles.length === 0 && !momentStory && !pactEnded
-            ? 'No moments yet'
-            : [postedText, tiles.length > 1 ? `moment ${Math.min(activeProofIndex + 1, tiles.length)} of ${tiles.length}` : null].filter(Boolean).join(' · ')}
-        </p>
-      )}
+      <h2 className="line-clamp-3 text-balance break-words text-[29px] font-extrabold leading-[1.08] tracking-[-0.035em] text-white">{cleanTitle(pact.title)}</h2>
       {totalDays > 0 && (
-        <div className="cp-rise-3 mt-3">
-          <div className="flex justify-between gap-2 text-[12.5px] font-extrabold" style={{ color: 'rgba(255,255,255,0.92)' }}>
-            <span>{badgeText}</span>
-            {finish && <span className="truncate">{finish.long}</span>}
+        <div className="mt-4">
+          <div className="flex justify-between gap-3 text-[13.5px] font-semibold tabular-nums">
+            <span className="shrink-0">{badgeText}</span>
+            {finish && <span className="truncate text-[#D4DBFA]">{finish.long}</span>}
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/25">
-            <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#22C55E' }} />
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25">
+            <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#4ADE80' }} />
           </div>
         </div>
       )}
@@ -1118,12 +1052,12 @@ export default function FeedPactCard({
         </span>
       )}
       {showPostButton ? (
-        <button type="button" onClick={openCamera} className="cp-btn-shine cp-inline flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--pacts)] text-[15px] font-extrabold text-white transition active:scale-[0.98]" style={{ boxShadow: '0 10px 22px -12px rgba(47,107,255,0.9)', ['--cp-r' as string]: '24px' }}>
+        <button type="button" onClick={openCamera} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[15.5px] font-bold text-white transition active:scale-[0.98]">
           <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
           Post Day {dayNo || 1}{todayWatch && !todayWatch.done ? ` · ${todayWatch.leftLabel} left` : ''}
         </button>
       ) : showJoinCta && !showAddPill ? (
-        <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-extrabold transition active:scale-[0.98] ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--pacts)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
+        <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15.5px] font-bold transition active:scale-[0.98] ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
           {showJoinedState && <Check className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />}
           {showJoinedState ? 'Joined' : isJoining ? 'Joining…' : 'Join this pact'}
         </button>
@@ -1176,10 +1110,9 @@ export default function FeedPactCard({
     </div>
   );
 
-  const actionBar = (floating: boolean) => (
+  const actionBar = () => (
     <div
-      className={`flex items-center ${floating ? 'absolute inset-x-2.5 bottom-2.5 h-[50px] rounded-full pl-0.5 pr-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.25)]' : 'px-1 py-0.5'}`}
-      style={floating ? { backgroundColor: 'rgba(251,248,241,0.96)' } : undefined}
+      className="flex items-center py-1 pl-1.5 pr-2"
       onClick={(event) => event.stopPropagation()}
     >
       <button
@@ -1218,7 +1151,8 @@ export default function FeedPactCard({
       )}
       {!isCreator && (
         <TipButton
-          variant="soft"
+          variant={showAddPill ? 'row' : 'soft'}
+          className={showAddPill ? 'max-[359px]:hidden' : ''}
           creatorId={pact.creator_id ?? pact.user_id ?? pact.creator?.id}
           creatorName={pact.creator_full_name || creatorLabel}
           creatorAvatarUrl={creatorAvatarUrl}
@@ -1232,13 +1166,13 @@ export default function FeedPactCard({
         {showAddPill && (
           <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : `Post Day ${dayNo || 1}`} className="group flex h-11 items-center">
             {postedToday ? (
-              <span className="flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--navy)] px-3 text-[13px] font-extrabold text-[var(--navy)] transition group-active:scale-95">
-                <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+              <span className="flex h-11 items-center gap-[7px] rounded-full bg-[#E8ECF7] px-4 text-[15px] font-bold text-[var(--navy)] transition group-active:scale-95">
+                <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 Add
               </span>
             ) : (
-              <span className="cp-inline flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3.5 text-[13px] font-extrabold text-white transition group-hover:bg-[var(--navy-hover)] group-active:scale-95" style={{ boxShadow: '0 6px 14px -6px rgba(31,58,147,0.6)', ['--cp-r' as string]: '18px', ['--cp-inline-gap' as string]: '2.5px', ['--cp-inline-w' as string]: '1.25px' }}>
-                <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+              <span className="flex h-11 items-center gap-[7px] rounded-full bg-[var(--navy)] whitespace-nowrap px-[18px] text-[15px] font-bold text-white transition group-active:scale-95">
+                <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 Post Day {dayNo || 1}
               </span>
             )}
@@ -1246,7 +1180,7 @@ export default function FeedPactCard({
         )}
         {!showAddPill && showJoinCta && (
           <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className="group flex h-11 items-center">
-            <span className={`flex h-9 items-center gap-1.5 rounded-full px-5 text-[13px] font-bold transition group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white group-hover:bg-[var(--navy-hover)]'} ${isJoining ? 'opacity-70' : ''}`}>
+            <span className={`flex h-11 items-center gap-1.5 rounded-full px-5 text-[15px] font-bold transition group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white group-hover:bg-[var(--navy-hover)]'} ${isJoining ? 'opacity-70' : ''}`}>
               {showJoinedState && <Check className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden="true" />}
               {showJoinedState ? 'Joined' : isJoining ? 'Joining…' : 'Join'}
             </span>
@@ -1268,8 +1202,8 @@ export default function FeedPactCard({
         transition={{ duration: 0.2, ease: 'easeOut' }}
         onClick={handleCardNavigate}
         className={`${chromeless ? '' : 'pact-card'} group relative cursor-pointer transition-colors hover:border-[var(--pact-violet)]/60 ${
-          fullBleed ? 'mx-0 rounded-none sm:rounded-[26px]' : `mx-1.5 sm:mx-0 ${chromeless ? '' : 'rounded-[26px] shadow-[0_10px_30px_-18px_rgba(23,24,29,0.45)]'}`
-        } ${moreMenuOpen ? 'overflow-visible' : 'overflow-hidden'}`}
+          fullBleed ? 'mx-0 rounded-none sm:rounded-[26px]' : `mx-4 sm:mx-0 ${chromeless ? '' : 'rounded-[26px] shadow-[0_10px_30px_-18px_rgba(23,24,29,0.45)]'}`
+        } overflow-hidden`}
       >
         {lockedForMe ? (
           <>
@@ -1281,7 +1215,7 @@ export default function FeedPactCard({
             <div className="relative mx-3 overflow-hidden rounded-[18px]">
               <LockedMedia pact={pact} variant="card" />
             </div>
-            {actionBar(false)}
+            {actionBar()}
           </>
         ) : immersive ? (
           /* Instagram-style: header, the photo edge to edge, the action row, the pact's
@@ -1348,7 +1282,7 @@ export default function FeedPactCard({
                   type="button"
                   onClick={(event) => { event.stopPropagation(); openCamera(); }}
                   aria-label="Add another moment"
-                  className="flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--pacts)] px-3 text-[13px] font-extrabold text-[var(--pacts-ink)] transition active:scale-95"
+                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#E8ECF7] px-4 text-[14.5px] font-bold text-[var(--navy)] transition active:scale-95"
                 >
                   <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                   Add
@@ -1379,23 +1313,16 @@ export default function FeedPactCard({
                 {kebab(false)}
               </div>
             ) : (
-              // No moments yet: the same dark tile as every card, about half height so a
-              // list of new pacts isn't a wall of empty frames. Header and caption stack
-              // in the flow (not pinned to the edges), so a two-line title grows the tile
-              // rather than sliding the time pill under the header.
-              <div
-                className="cp-inline-top relative flex min-h-[200px] w-full flex-col overflow-hidden"
-                onClick={handleMediaTap}
-                style={{ ...transformStyle, background: 'var(--navy)', ['--cp-r' as string]: '26px' }}
-              >
-                <div className="pointer-events-none flex items-center gap-2.5 pl-3.5 pr-0.5 pt-2">
+              // No photo yet: the pact's name on a navy top, as tall as its words need.
+              <div className="cp-inline-top relative w-full overflow-hidden bg-[var(--navy)] [--cp-inline-gap:4px] [--cp-r:26px]" onClick={handleMediaTap} style={transformStyle}>
+                <div className="flex items-center gap-2.5 pl-[18px] pr-2 pt-3.5">
                   {identity(true)}
                   {kebab(true)}
                 </div>
-                {mediaCaption}
+                {noPhotoCaption}
               </div>
             )}
-            {actionBar(false)}
+            {actionBar()}
           </>
         )}
         {likeError && (
@@ -1408,21 +1335,6 @@ export default function FeedPactCard({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 pb-3 pt-2" onClick={(event) => event.stopPropagation()}>
             {!joinAllowed && <span className="text-[11px] text-[var(--pact-text-faint)]">{joinBlockMessage[pact.join_block_reason] || 'Joining is unavailable'}</span>}
             <button type="button" onClick={() => onStartOwnVersion()} className="text-[11px] font-semibold text-[var(--pact-text-dim)] underline underline-offset-2">Start my own version</button>
-          </div>
-        )}
-
-        {/* Mutual-goal matching only where people are browsing for company
-            (Discover). Kept off the main feed card to keep it quiet. */}
-        {/* The wrapper only when there are matches: an empty one left a blank band under the actions. */}
-        {!isCreator && isPublicPact && goalMatches.length > 0 && (
-          <div className="px-3 pb-2.5 pt-2">
-            <GoalMatchStrip
-              matches={goalMatches}
-              totalCount={goalMatchesTotal}
-              category={pact.category}
-              variant="discover"
-              onStartCircle={handleStartCircleWithMatches}
-            />
           </div>
         )}
       </motion.div>
@@ -1447,50 +1359,14 @@ export default function FeedPactCard({
       />
 
       {reportSheetOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 px-3 pb-3 backdrop-blur-sm">
-          <button
-            type="button"
-            aria-label="close report sheet"
-            className="absolute inset-0 cursor-default"
-            onClick={() => setReportSheetOpen(false)}
-          />
-
-          <div className="cp-inline-top relative z-10 w-full max-w-md overflow-hidden rounded-t-[28px] bg-[var(--ink)] text-white shadow-2xl [--cp-r:28px]">
-            <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-white/20" />
-            <div className="px-5 pb-5 pt-4">
-              <div className="mb-5 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-semibold text-white/50">Report this pact</p>
-                  <h3 className="mt-2 text-2xl font-black">Report this pact</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setReportSheetOpen(false)}
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 transition hover:bg-white/10"
-                >
-                  close
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {REPORT_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => void handleReport(option.value)}
-                    className="flex w-full items-center justify-between gap-4 rounded-[24px] border border-white/8 bg-white/5 px-4 py-4 text-left transition hover:border-[var(--line)] hover:bg-white/8"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-sm font-bold text-white">{option.title}</span>
-                      <span className="mt-1 block text-sm leading-5 text-white/60">{option.description}</span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-white/40" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <ReportSheet
+          onClose={() => setReportSheetOpen(false)}
+          title="Report this pact"
+          sub="Our team checks every report. They won't know it was you."
+          reasons={REPORT_OPTIONS}
+          action="Send report"
+          onSend={handleReport}
+        />
       )}
     </>
   );

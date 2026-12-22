@@ -20,8 +20,9 @@ import TipButton from '@/components/tips/TipButton'
 import { useMyTipSettings } from '@/hooks/useTips'
 import { useSmartBack } from '@/hooks/useSmartBack'
 import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState'
-import { PactAudienceLine, PactAudienceSheet, useAudience } from '@/components/pacts/PactAudience'
+import { PactAudienceLine, PactAudienceSheet, PactPeopleLine, useAudience } from '@/components/pacts/PactAudience'
 import PostDayCard from '@/components/pacts/PostDayCard'
+import PactWeekStrip from '@/components/pacts/PactWeekStrip'
 import PactOwnerMenu from '@/components/pacts/PactOwnerMenu'
 import MomentViewer from '@/components/MomentViewer'
 import { MarkProgress } from '@/components/brand/CircleMark'
@@ -29,7 +30,7 @@ import type { ViewerMoment } from '@/components/MomentViewer'
 import type { PactDayStripEntry } from '@/types'
 import { pactInviteMessage } from '@/lib/inviteMessages'
 import { dayMarks, sharePactCard, type DayMark } from '@/lib/pactShareCard'
-import { chapterLine, chapterOf, chapters, dayDate, storyDays, type StoryDay } from '@/lib/pactStory'
+import { chapterOf, chapters, dayDate, storyDays, type StoryDay } from '@/lib/pactStory'
 import PactDaysSheet from '@/components/pacts/PactDaysSheet'
 import DayNoteSheet from '@/components/pacts/DayNoteSheet'
 import DayShareSheet from '@/components/pacts/DayShareSheet'
@@ -873,7 +874,7 @@ export default function PactMomentsDetail({
           </button>
           <span className={glassChip} style={glass} title={`${pact?.proof_submission_frequency === 'weekly' ? 'Weekly' : 'Daily'} · ${pact?.proof_submission_frequency === 'weekly' && total % 7 === 0 ? `${total / 7} weeks` : `${total} days`}`}>
             {pact?.media_locked ? <Lock className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : pact?.circle_id != null ? <Users className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : pact?.visibility === 'private' ? <Heart className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : <Globe className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />}
-            {pact?.media_locked ? (pact?.watch_price ? `Private · ₹${pact.watch_price}` : 'Private') : pact?.circle_id != null ? 'Circle' : pact?.visibility === 'private' ? 'Followers' : 'Public'}
+            {pact?.media_locked ? (pact?.watch_price ? `Private · ₹${pact.watch_price}` : 'Private') : pact?.circle_id != null ? 'Circle' : pact?.visibility === 'private' ? 'Followers' : 'Everyone'}
             {/* The day under the photo already says "Day 28 of 30" for today; up here only when looking at another day. */}
             {!presentationEnded && shownDay !== currentDay && (
               <>
@@ -891,7 +892,7 @@ export default function PactMomentsDetail({
             pact?.id != null && (
               <span className="ml-auto flex items-center gap-1.5">
                 <PactChatButton pactId={Number(pact.id)} onDark />
-                {(isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark />}
+                {(isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark onShare={() => void sharePact()} />}
               </span>
             )
           )}
@@ -937,6 +938,21 @@ export default function PactMomentsDetail({
     </section>
   ) : null
 
+  const topicsEl = Array.isArray(pact?.topics) && pact.topics.length > 0 ? (
+            <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+              {(pact.topics as string[]).map((t) =>
+                // Topic pages list Everyone pacts only, so only public pacts link there.
+                pact?.visibility === 'public' ? (
+                  <Link key={t} href={`/topics/${encodeURIComponent(t)}`} className="flex min-h-8 items-center text-[13.5px] font-bold text-[var(--navy)]">
+                    #{t}
+                  </Link>
+                ) : (
+                  <span key={t} className="flex min-h-8 items-center text-[13.5px] font-bold text-[var(--muted)]">#{t}</span>
+                ),
+              )}
+            </div>
+          ) : null
+
   const headerEl = (
     <>
         <div className="shrink-0">
@@ -957,7 +973,7 @@ export default function PactMomentsDetail({
             ) : (
               <span className="flex h-7 items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: 'var(--card)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}>
                 {pact?.visibility === 'private' ? <Heart className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : <Globe className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />}
-                {pact?.visibility === 'private' ? 'Followers' : 'Public'}
+                {pact?.visibility === 'private' ? 'Followers' : 'Everyone'}
               </span>
             )}
             <span className="flex h-7 items-center rounded-full px-2.5 text-[12px] font-bold" style={{ background: 'var(--card)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}>
@@ -968,25 +984,12 @@ export default function PactMomentsDetail({
               <TipButton creatorId={creatorId} creatorName={creatorName} creatorAvatarUrl={pact?.creator_avatar_url} context={pact?.title} pactId={Number(pact?.id)} tipsEnabled={typeof pact?.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined} locked={Boolean(pact?.media_locked)} className="ml-auto !h-8 !px-3 !text-[13px]" />
             )}
             {pact?.id != null && <PactChatButton pactId={Number(pact.id)} />}
-            {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} />}
+            {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} />}
           </div>
           <h1 className="mt-0.5 line-clamp-2 font-sans text-[19px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
             {cleanTitle(pact?.title)}
           </h1>
-          {Array.isArray(pact?.topics) && pact.topics.length > 0 && (
-            <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
-              {(pact.topics as string[]).map((t) =>
-                // Topic pages list Everyone pacts only, so only public pacts link there.
-                pact?.visibility === 'public' ? (
-                  <Link key={t} href={`/topics/${encodeURIComponent(t)}`} className="flex min-h-8 items-center text-[13.5px] font-bold text-[var(--navy)]">
-                    #{t}
-                  </Link>
-                ) : (
-                  <span key={t} className="flex min-h-8 items-center text-[13.5px] font-bold text-[var(--muted)]">#{t}</span>
-                ),
-              )}
-            </div>
-          )}
+          {topicsEl}
           {pact?.visibility === 'public' && !pact?.media_locked && (
             <ShowedUpLine pactId={Number(pact?.id)} enabled={participants.length > 1 || Number(pact?.join_count ?? 0) > 0} />
           )}
@@ -1124,7 +1127,7 @@ export default function PactMomentsDetail({
             if (Date.now() - lastSwipeAt.current < 450) return
             openViewer()
           }}
-          className={`relative -mx-1.5 ${!hasMoments && !isEnded && isParticipant ? 'min-h-[500px]' : 'min-h-[320px]'} flex-1 cursor-pointer overflow-hidden rounded-[22px] bg-[var(--navy)] cp-inline [--cp-r:22px] [--cp-inline-z:25]`}
+          className={`relative -mx-1.5 min-h-[320px] flex-1 cursor-pointer overflow-hidden rounded-[22px] bg-[var(--navy)] cp-inline [--cp-r:22px] [--cp-inline-z:25]`}
           aria-label="Moments"
         >
           {lockedForMe && (
@@ -1135,8 +1138,7 @@ export default function PactMomentsDetail({
           {!hasMoments && (
             <>
               <div className="absolute left-[60px] top-0 size-[190px] rounded-full bg-white/[0.08]" />
-              {/* The dark arc sits behind the post button; on the Post Day card it stays below the tiles. */}
-              <div className={`absolute bottom-0 left-[-20px] right-[-20px] ${!isEnded && isParticipant ? 'h-[132px]' : 'h-[210px]'} rounded-[50%_50%_0_0] bg-[#142766]`} />
+              <div className={`absolute bottom-0 left-[-20px] right-[-20px] h-[210px] rounded-[50%_50%_0_0] bg-[#142766]`} />
             </>
           )}
           {hasMoments && <div className="absolute inset-x-0 bottom-0 h-[190px] bg-[linear-gradient(180deg,rgba(18,19,26,0)_0%,rgba(18,19,26,0.72)_100%)]" />}
@@ -1216,18 +1218,6 @@ export default function PactMomentsDetail({
             </>
           )}
 
-          {!hasMoments && !isEnded && isParticipant && (
-            <PostDayCard
-              day={currentDay}
-              totalDays={total}
-              daysRequired={isMoments75 ? requiredDays : total}
-              endDate={pact?.end_date}
-              why={pact?.description}
-              timeZone={pact?.timezone}
-              onPost={onAddMoment}
-            />
-          )}
-
           {!hasMoments && !isEnded && !isParticipant && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-white">
               {needsCircleJoin ? (
@@ -1239,7 +1229,7 @@ export default function PactMomentsDetail({
                 </>
               ) : (
                 <>
-                  <div className="text-[20px] font-extrabold tracking-[-0.3px] text-white">Day 1 Is Coming</div>
+                  <div className="text-[20px] font-extrabold tracking-[-0.3px] text-white">Day 1 is coming</div>
                   <div className="mt-1 max-w-[260px] text-[14px] font-semibold text-white/80">
                     {String(pact?.creator_full_name || pact?.creator_username || 'They').split(' ')[0]} hasn&apos;t posted yet. Check back soon.
                   </div>
@@ -1272,16 +1262,21 @@ export default function PactMomentsDetail({
             </button>
             <div className="ml-auto flex items-center gap-1.5">
               {!isCreatorView && (
-                <TipButton variant="soft" creatorId={creatorId} creatorName={creatorName} creatorAvatarUrl={pact?.creator_avatar_url} context={pact?.title} count={Number(pact?.tip_count ?? 0)} pactId={Number(pact?.id)} tipsEnabled={typeof pact?.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined} locked={Boolean(pact?.media_locked)} />
+                <TipButton variant={hasMoments ? 'soft' : 'row'} creatorId={creatorId} creatorName={creatorName} creatorAvatarUrl={pact?.creator_avatar_url} context={pact?.title} count={Number(pact?.tip_count ?? 0)} pactId={Number(pact?.id)} tipsEnabled={typeof pact?.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined} locked={Boolean(pact?.media_locked)} />
+              )}
+              {!hasMoments && story.length >= 7 && (
+                <button type="button" onClick={() => setDaysOpen(true)} className="h-11 whitespace-nowrap px-1 text-[14.5px] font-bold text-[var(--navy)]">
+                  All {story.length} days
+                </button>
               )}
               {isParticipant && !isEnded && hasMoments && (
                 postedToday ? (
-                  <button type="button" onClick={onAddMoment} aria-label="Add another moment" className="flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-[var(--navy)] px-3 text-[13px] font-extrabold text-[var(--navy)] transition active:scale-95">
+                  <button type="button" onClick={onAddMoment} aria-label="Add another moment" className="flex h-11 items-center gap-1.5 rounded-full bg-[#E8ECF7] px-4 text-[14.5px] font-bold text-[var(--navy)] transition active:scale-95">
                     <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                     Add
                   </button>
                 ) : (
-                  <button type="button" onClick={onAddMoment} className="cp-inline flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3.5 text-[13px] font-extrabold text-white transition active:scale-95 [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] [--cp-r:18px]" style={{ boxShadow: '0 6px 14px -6px rgba(31,58,147,0.6)' }}>
+                  <button type="button" onClick={onAddMoment} className="flex h-11 items-center gap-[7px] whitespace-nowrap rounded-full bg-[var(--navy)] px-[18px] text-[15px] font-bold text-white transition active:scale-95">
                     <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                     Post Day {currentDay}
                   </button>
@@ -1293,6 +1288,50 @@ export default function PactMomentsDetail({
 
     </>
   )
+
+  // Nobody has posted anything yet: a page of its own, where each fact is said once.
+  const quiet = !hasMoments && !lockedForMe && !presentationEnded && !isEnded
+  const why = String(pact?.description || '').trim()
+  const quietEl = quiet ? (
+    <div className="flex flex-col gap-4">
+      <div>
+        <div className="-mx-2.5 flex items-center">
+          <button type="button" onClick={smartBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full">
+            <ChevronLeft className="size-6" strokeWidth={2} aria-hidden="true" />
+          </button>
+          <span className="ml-auto flex items-center gap-1">
+            {!isCreatorView && !isParticipant && (
+              <TipButton creatorId={creatorId} creatorName={creatorName} creatorAvatarUrl={pact?.creator_avatar_url} context={pact?.title} pactId={Number(pact?.id)} tipsEnabled={typeof pact?.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined} locked={Boolean(pact?.media_locked)} variant="soft" />
+            )}
+            {pact?.id != null && <PactChatButton pactId={Number(pact.id)} />}
+            {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} />}
+          </span>
+        </div>
+        <h1 className="mt-0.5 line-clamp-3 break-words text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em]">{cleanTitle(pact?.title)}</h1>
+        <div className="mt-1">
+          <PactPeopleLine pact={pact} audience={audience} pendingAsks={isCreatorView ? pendingAsks : 0} onOpen={() => setAudienceOpen(true)} />
+        </div>
+      </div>
+      {isParticipant && (
+        <>
+          <PactWeekStrip story={story} today={currentDay} onOpen={() => setDaysOpen(true)} />
+          <PostDayCard day={currentDay} totalDays={total} daysRequired={isMoments75 ? requiredDays : total} endDate={pact?.end_date} timeZone={pact?.timezone} alone={audience.people.length < 2} onPost={onAddMoment} />
+          {actionsEl}
+        </>
+      )}
+      {(why || topicsEl) && (
+        <div className="border-t border-[var(--hairline)] pt-3.5 text-[15.5px] leading-[1.45]">
+          {why && (
+            <p className="break-words">
+              <span className="text-[var(--muted)]">Why: </span>
+              {why}
+            </p>
+          )}
+          {topicsEl}
+        </div>
+      )}
+    </div>
+  ) : null
 
   const heroMetaEl = immersive ? (
     <div className="flex shrink-0 flex-col">
@@ -1330,16 +1369,17 @@ export default function PactMomentsDetail({
       {heroEl}
       {/* pb-24: clearance for the floating BottomNav. The media card takes whatever height is left. */}
       <div className={`mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-2 pb-24 ${immersive ? 'px-4 pt-3' : ''}`}>
-        {!immersive && headerEl}
+        {quietEl}
+        {!immersive && !quiet && headerEl}
         {heroMetaEl}
         {/* With jump links the "Days" label sits in their row; without them it stands alone. */}
         {immersive && !(showModernStrip && !recapMode && !lockedForMe && story.length > 1) && (
           <h2 className="text-[15px] font-extrabold text-[var(--ink)]">Days</h2>
         )}
-        {stripEl}
-        {audienceEl}
-        {!immersive && mediaEl}
-        {!immersive && actionsEl}
+        {!quiet && stripEl}
+        {!quiet && audienceEl}
+        {!immersive && !(quiet && isParticipant) && mediaEl}
+        {!immersive && !quiet && actionsEl}
         {(isEnded || presentationEnded) && (
           <footer className="flex min-h-12 shrink-0 flex-wrap items-center gap-2">
             {presentationEnded && completionLooksSuccessful && !watchingRecap ? (
@@ -1460,10 +1500,10 @@ export default function PactMomentsDetail({
       <PactDaysSheet
         open={daysOpen}
         onClose={() => setDaysOpen(false)}
-        title={cleanTitle(pact?.title)}
         story={story}
         tiles={strip ?? []}
-        chapters={chapterList}
+        mine={isCreatorView}
+        name={creatorName.split(' ')[0] || 'they'}
         selected={shownDay}
         onPick={(d) => selectDay({ day: d })}
         feelings={perDay.feelings}

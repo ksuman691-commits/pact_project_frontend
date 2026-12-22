@@ -78,7 +78,7 @@ export default function ChatsList() {
       )}
       {closed.length > 0 && (
         <>
-          <p className="mt-2 px-1 text-[12.5px] font-extrabold uppercase tracking-[0.06em] text-[var(--muted)]">Ended · read-only</p>
+          <p className="mt-2 px-1 text-[13px] font-bold text-[var(--muted)]">Ended · read-only</p>
           <div className="overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--card)]">
             {closed.map((c) => <Row key={`${c.pact_id}-${c.room}`} c={c} />)}
           </div>

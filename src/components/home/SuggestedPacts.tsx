@@ -7,19 +7,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Globe, Heart, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Avatar from '@/components/Avatar'
+import { pactCover } from '@/lib/pactCover'
 import { pactService, suggestionService, type SuggestedPact } from '@/services/api'
 import { useHideSuggestion, useSuggestions } from '@/hooks/useSuggestions'
-
-/** The first photo of a pact, if any (moments are newest first). Videos have no still, so they show the colour block. */
-function coverOf(pact: any): string | null {
-  const proofs = Array.isArray(pact?.recent_proofs) ? pact.recent_proofs : []
-  for (const proof of proofs) {
-    const type = String(proof?.proof_type || proof?.type || 'image').toLowerCase()
-    const url = proof?.proof_url || proof?.url || proof?.file_url
-    if (url && type !== 'video') return url
-  }
-  return typeof pact?.proof_url === 'string' && pact.proof_type !== 'video' && pact.proof_url ? pact.proof_url : null
-}
 
 function dayLine(pact: any): string {
   const total = Number(pact?.duration_days || 0)
@@ -80,7 +70,7 @@ export default function SuggestedPacts() {
         {items.map((item) => {
           const pact = item.pact
           const id = Number(pact.id)
-          const cover = coverOf(pact)
+          const cover = pactCover(pact)
           const name = pact.creator_full_name || (pact.creator_username ? `@${pact.creator_username}` : 'Someone')
           const isJoined = joined.has(id)
           return (

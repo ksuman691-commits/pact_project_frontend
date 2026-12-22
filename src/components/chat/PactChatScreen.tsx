@@ -184,7 +184,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
             const gone = m.state !== 'ok'
             return (
               <li key={m.id} className="flex flex-col">
-                {newDay && <p className="my-2 self-center text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[var(--muted)]">{dayLabel(m, data)}</p>}
+                {newDay && <p className="my-2 self-center text-[13px] font-bold text-[var(--muted)]">{dayLabel(m, data)}</p>}
                 <div className={`flex items-end gap-2 ${m.is_mine ? 'justify-end' : ''}`}>
                   {!m.is_mine && (
                     showName && m.user.username ? (
@@ -224,7 +224,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                       }`}
                     >
                       {!gone && m.kind === 'question' && (
-                        <span className={`mb-1 block text-[11px] font-extrabold uppercase tracking-wide ${m.is_mine ? 'text-white/80' : 'text-[var(--muted)]'}`}>
+                        <span className={`mb-1 block text-[13px] font-bold ${m.is_mine ? 'text-white/80' : 'text-[var(--muted)]'}`}>
                           Question{m.answered ? ' · answered' : ''}
                         </span>
                       )}

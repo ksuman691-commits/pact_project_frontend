@@ -109,7 +109,7 @@ function CircleRow({ circle, joined, joining, showBadge, term = '', onJoin, onOp
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
               <span className="truncate text-[16.5px] font-extrabold leading-tight tracking-[-0.025em]" style={{ color: INK }}><Highlight text={circle.name} term={term} /></span>
               {circle.is_official && showBadge && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[2px] text-[10.5px] font-extrabold uppercase tracking-[0.06em]" style={{ background: RED, color: '#FFFFFF' }}>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[2px] text-[13px] font-bold" style={{ background: RED, color: '#FFFFFF' }}>
                   <Sparkles className="size-3" strokeWidth={2.6} aria-hidden="true" />
                   CirclePact
                 </span>
@@ -198,7 +198,7 @@ function saveRecent(term: string): string[] {
 function Label({ children, tone = MUTED, action }: { children: React.ReactNode; tone?: string; action?: React.ReactNode }) {
   return (
     <div className="mb-2.5 flex items-center justify-between px-1">
-      <h3 className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-[0.1em]" style={{ color: tone }}>{children}</h3>
+      <h3 className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: tone }}>{children}</h3>
       {action}
     </div>
   )

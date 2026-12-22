@@ -86,7 +86,7 @@ export default function PactLiveBeat({
       style={{ background: 'var(--navy, #1F3A93)' }}
     >
       <CircleMark size={44} variant="disc" discColor="rgba(255,255,255,0.12)" animation="draw" className="mb-3" />
-      <motion.div {...rise(0.05)} className="text-[12px] font-bold uppercase tracking-[0.14em] opacity-75">
+      <motion.div {...rise(0.05)} className="text-[12px] font-bold opacity-75">
         Your pact is live
       </motion.div>
       <h2 className="mb-4 mt-2.5 min-h-[64px] max-w-[300px] text-[26px] font-extrabold leading-[1.15] tracking-[-0.03em]" style={{ color: '#FFFFFF' }} aria-label={title}>

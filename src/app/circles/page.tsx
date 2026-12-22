@@ -2,24 +2,32 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronRight, Moon, Search, SlidersHorizontal, Plus, Sparkles, Users } from 'lucide-react'
+import { Moon, SlidersHorizontal, Plus, Sparkles, Users } from 'lucide-react'
 import HeroStats from '@/components/HeroStats'
 import PageHero from '@/components/PageHero'
 import PausedNote from '@/components/app/PausedNote'
 import { usePaused } from '@/lib/appStatus'
+import Sheet, { SheetChoices, SheetTitle } from '@/components/ui/Sheet'
 import CircleMark from '@/components/brand/CircleMark'
 import { useCircles } from '@/hooks/useCircles'
 import PendingCircleInvites from '@/components/PendingCircleInvites'
 import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
 import FindYourPeopleCard from '@/components/circles/FindYourPeopleCard'
-import PageSearch from '@/components/search/PageSearch'
+import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch'
+import { SearchThumb } from '@/components/search/SearchParts'
+import { circleInitials } from '@/lib/circleInitials'
+import { useRouter } from 'next/navigation'
 import FindYourPeopleSheet from '@/components/circles/FindYourPeopleSheet'
 import OrbitCircleCard from '@/components/circles/OrbitCircleCard'
 import { readCircleActivity } from '@/lib/circleActivity'
 import { parseApiDate } from '@/lib/dareCountdown'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 
-const SORT_OPTIONS = ['Most active', 'Alphabetical (A-Z)', 'Member count'] as const
+const SORT_OPTIONS = [
+  { id: 'active', label: 'Most active' },
+  { id: 'name', label: 'A to Z' },
+  { id: 'members', label: 'Most members' },
+] as const
 type Filter = 'all' | 'active' | 'quiet' | 'mine'
 
 
@@ -31,6 +39,7 @@ function matchesFilter(item: { circle: any; activity: ReturnType<typeof readCirc
 }
 
 export default function CirclesPage() {
+  const router = useRouter()
   const [connectModalOpen, setConnectModalOpen] = useState(false)
   const circlesPaused = usePaused('circles')
   const { user, isInitialized } = useRequireAuth()
@@ -44,8 +53,7 @@ export default function CirclesPage() {
   }, [])
   const circles = (circlesQuery.data || []) as any[]
   const isLoading = circlesQuery.isLoading
-  const [search, setSearch] = useState('')
-  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]>('Most active')
+  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]['id']>('active')
   const [sortOpen, setSortOpen] = useState(false)
   const [membershipFilter, setMembershipFilter] = useState<Filter>('all')
   const viewerId = (user as any)?.id
@@ -55,22 +63,18 @@ export default function CirclesPage() {
     [circles, viewerId],
   )
 
-  const searchFiltered = useMemo(
-    () => withActivity.filter(({ circle }) => (circle.name || '').toLowerCase().includes(search.toLowerCase())),
-    [withActivity, search],
-  )
   // The strip above already switches between all, active and quiet; this row only adds "yours".
   const filters: { id: Filter; label: string }[] = [
     { id: 'all', label: 'All' },
     { id: 'mine', label: 'Started by you' },
   ]
-  const filterCount = (filter: Filter) => searchFiltered.filter((item) => matchesFilter(item, filter, viewerId)).length
+  const filterCount = (filter: Filter) => withActivity.filter((item) => matchesFilter(item, filter, viewerId)).length
 
   const visible = useMemo(() => {
-    const list = searchFiltered.filter((item) => matchesFilter(item, membershipFilter, viewerId))
+    const list = withActivity.filter((item) => matchesFilter(item, membershipFilter, viewerId))
     return [...list].sort((a, b) => {
-      if (sort === 'Alphabetical (A-Z)') return (a.circle.name || '').localeCompare(b.circle.name || '')
-      if (sort === 'Member count') return b.activity.totalMembers - a.activity.totalMembers
+      if (sort === 'name') return (a.circle.name || '').localeCompare(b.circle.name || '')
+      if (sort === 'members') return b.activity.totalMembers - a.activity.totalMembers
       // Most active: circles where people showed up first, then ones with live pacts,
       // then the most recent post, so a quiet circle with nothing going on sinks.
       const aActive = a.activity.known ? a.activity.activeCount : -1
@@ -79,7 +83,18 @@ export default function CirclesPage() {
       const last = (c: any) => parseApiDate(c?.last_post_at ?? null)?.getTime() ?? 0
       return bActive - aActive || live(b.circle) - live(a.circle) || last(b.circle) - last(a.circle) || b.activity.totalMembers - a.activity.totalMembers
     })
-  }, [searchFiltered, membershipFilter, sort, viewerId])
+  }, [withActivity, membershipFilter, sort, viewerId])
+
+  const searchItems: PageSearchItem[] = circles.map((circle) => {
+    const n = Number(circle.member_count ?? 0)
+    return {
+      id: circle.id,
+      title: String(circle.name || ''),
+      sub: n === 1 ? '1 member' : `${n} members`,
+      href: `/circles/${circle.id}`,
+      lead: <SearchThumb round tone="circle" url={circle.photo_url} text={circle.icon_emoji || circleInitials(circle.name)} />,
+    }
+  })
 
   const allActivityKnown = withActivity.length > 0 && withActivity.every(({ activity }) => activity.known)
   const activeCircles = withActivity.filter(({ activity }) => activity.known && activity.activeCount > 0).length
@@ -129,44 +144,40 @@ export default function CirclesPage() {
 
         <div className="px-4 pt-1">
           <PageSearch
-            value={search}
-            onChange={setSearch}
             tone="circle"
-            label="Search circles"
+            label="Search your circles"
             placeholder="Search your circles"
-            activePlaceholder="A circle's name…"
             storageKey="cp:my-circle-search-recent"
-            picksTitle="Your circles"
-            picks={circles.map((circle: any) => String(circle.name || '').trim()).filter(Boolean)}
-            resultCount={visible.length}
-            noun={['circle', 'circles']}
+            items={searchItems}
+            suggested={{ title: 'Your circles', items: searchItems.slice(0, 5) }}
+            empty={(q) => ({
+              title: `You're in no circle called “${q}”`,
+              body: 'Start it, or find one that is open to join.',
+              primary: circlesPaused ? undefined : { label: 'Start a circle', run: () => router.push('/circles/create') },
+              everywhere: { label: 'Search open circles', kind: 'circles' },
+            })}
             trailing={
             <div className="relative shrink-0">
               <button
                 type="button"
-                onClick={() => setSortOpen((v) => !v)}
+                onClick={() => setSortOpen(true)}
                 aria-label="Sort circles"
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)]"
               >
                 <SlidersHorizontal className="h-4 w-4" strokeWidth={1.7} />
               </button>
-              {sortOpen && (
-                <div className="absolute right-0 top-12 z-10 w-48 rounded-[10px] border border-[var(--line)] bg-[var(--card)] py-1.5 shadow-[0_14px_28px_-16px_rgba(60,45,20,0.3)]">
-                  {SORT_OPTIONS.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => {
-                        setSort(option)
-                        setSortOpen(false)
-                      }}
-                      className={`block w-full px-3.5 py-2.5 text-left text-[14px] ${sort === option ? 'font-semibold text-[var(--navy)]' : 'text-[var(--ink-soft)]'}`}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <Sheet open={sortOpen} onClose={() => setSortOpen(false)} label="Sort circles">
+                <SheetTitle>Sort circles</SheetTitle>
+                <SheetChoices
+                  label="Sort circles"
+                  value={sort}
+                  options={SORT_OPTIONS}
+                  onChange={(next) => {
+                    setSort(next)
+                    setSortOpen(false)
+                  }}
+                />
+              </Sheet>
             </div>
             }
           />
@@ -226,8 +237,8 @@ export default function CirclesPage() {
                 </>
               ) : (
                 <>
-                  <h2 className="mt-4 text-[20px] font-bold tracking-[-0.03em]">No circles match that</h2>
-                  <button type="button" onClick={() => { setSearch(''); setMembershipFilter('all') }} className="mt-4 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-6 text-[14px] font-bold text-[var(--navy)]">
+                  <h2 className="mt-4 text-[20px] font-bold tracking-[-0.03em]">No circles here</h2>
+                  <button type="button" onClick={() => setMembershipFilter('all')} className="mt-4 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-6 text-[14px] font-bold text-[var(--navy)]">
                     Show all circles
                   </button>
                 </>

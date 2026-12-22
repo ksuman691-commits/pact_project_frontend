@@ -2,26 +2,29 @@
 
 import { circleInviteMessage } from '@/lib/inviteMessages';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import toast from 'react-hot-toast';
-import { Copy } from 'lucide-react';
+import { Check, Download, Link2, Share } from 'lucide-react';
+import Avatar from '@/components/Avatar';
+import { RowAction, SearchField } from '@/components/search/SearchParts';
+import Sheet, { SheetTiles } from '@/components/ui/Sheet';
+import { useCirclePeople } from '@/hooks/useCirclePeople';
+import { useInviteUserToCircle, usePendingCircleInvites } from '@/hooks/useCircleMutations';
+import { useSearchUsers } from '@/hooks/useUserQueries';
 import { copyText } from '@/lib/circleInvite';
-import { useBackToClose } from '@/hooks/useBackToClose';
 import { shareOrigin } from '@/lib/siteUrl';
 import { circleInitials } from '@/lib/circleInitials';
 
 /**
- * Circle invite QR sheet. Deliberately self-contained: it has its own QR
- * renderer, its own share card and its own copy, and it shares nothing with
- * the UPI/tip QR (CircleQR.tsx) or any pact QR. The code carries only the
- * circle's public wall link.
+ * Invite people to a circle: the one sheet behind both Invite and the share icon (22 Dec 2026).
+ * A red ticket with the QR, three ways to send it, and, for members, people to invite by name.
  *
- * Two actions, both built on the same branded card image:
- *  - Share QR: native share sheet with the card image + invite text (which
- *    includes the link, so it still works for someone scanning on their own
- *    phone). Falls back to text-only share, then to copying the invite text.
- *  - Save image: downloads the same card as a PNG.
+ * The QR is deliberately its own: it shares nothing with the UPI/tip QR (CircleQR.tsx). Every
+ * link here is the circle's public wall; a private circle's carries its invite key.
+ *  - Share link: the phone's share sheet with the card image and the invite text (link included,
+ *    for someone reading it on their own phone). Falls back to text, then to copying it.
+ *  - Save image: the same card as a PNG.
  */
 
 type CircleLike = { id: number; name: string; icon_emoji?: string | null; member_count?: number; qr_seed?: string | null };
@@ -158,32 +161,22 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
 
-const buttonPrimary =
-  'flex min-h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] px-6 text-[16px] font-semibold text-[var(--card)] transition-colors hover:bg-[var(--navy-hover)] disabled:opacity-60';
-const buttonSecondary =
-  'flex min-h-[52px] w-full items-center justify-center rounded-full border-[1.5px] border-[var(--navy)] bg-transparent px-6 text-[16px] font-semibold text-[var(--navy)] transition-colors hover:bg-[var(--navy)]/5 disabled:opacity-60';
-
-export function CircleInviteQRSheet({ circle, onClose }: { circle: CircleLike; onClose: () => void }) {
-  useBackToClose(true, onClose);
+export default function CircleInviteSheet({ circle, onClose, memberIds, canInvite }: { circle: CircleLike; onClose: () => void; memberIds: number[]; canInvite: boolean }) {
   const url = circleWallUrl(circle.id, circle.qr_seed);
   const matrix = useMemo(() => buildMatrix(url), [url]);
   const [busy, setBusy] = useState<'share' | 'save' | null>(null);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const [copied, setCopied] = useState(false);
+  const isPrivate = Boolean((circle as any).visibility === 'private' || (circle as any).is_private);
 
   const copyLink = async () => {
     const ok = await copyText(url);
-    if (ok) toast.success('Link copied');
-    else toast.error('Could not copy. Long-press the link to copy it.');
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } else toast.error('Could not copy. Try Share link.');
   };
 
-  const shareQR = async () => {
+  const shareLink = async () => {
     if (busy) return;
     setBusy('share');
     try {
@@ -228,7 +221,7 @@ export function CircleInviteQRSheet({ circle, onClose }: { circle: CircleLike; o
       setTimeout(() => URL.revokeObjectURL(href), 1000);
       toast.success('Image saved');
     } catch {
-      toast.error('Could not save. Try Share QR instead.');
+      toast.error('Could not save. Try Share link instead.');
     } finally {
       setBusy(null);
     }
@@ -236,55 +229,81 @@ export function CircleInviteQRSheet({ circle, onClose }: { circle: CircleLike; o
 
   const total = matrix.size + QUIET_MODULES * 2;
 
+  const members = Number(circle.member_count ?? 0);
+  const [query, setQuery] = useState('');
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`Share Circle QR for ${circle.name}`}>
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default" style={{ background: 'rgba(23,24,29,0.52)' }} />
-      <div
-        className="relative flex max-h-[92vh] w-full max-w-md flex-col items-center gap-4 overflow-y-auto rounded-t-[22px] bg-[var(--card)] px-6 pb-7 pt-3 text-[var(--ink)]"
-        style={{ boxShadow: '0 -12px 30px -12px rgba(23,24,29,0.35)' }}
-      >
-        <div className="h-1 w-10 rounded-full bg-[var(--seat-border)]" aria-hidden="true" />
-        <h2 className="text-center text-[24px] font-bold leading-tight tracking-[-0.03em]">Share Circle QR</h2>
-        <p className="max-w-[300px] text-center text-[14px] text-[var(--muted)]">
-          Anyone who scans sees <span className="font-semibold text-[var(--ink)]">{circle.name}</span>&apos;s public wall and can ask to join.
-        </p>
-        <div className="rounded-[12px] bg-white" style={{ boxShadow: '0 1px 2px rgba(60,45,20,0.12), 0 12px 22px -14px rgba(60,45,20,0.4)' }}>
-          <svg
-            role="img"
-            aria-label={`QR code to join ${circle.name}`}
-            viewBox={`0 0 ${total} ${total}`}
-            width={208}
-            height={208}
-            shapeRendering="crispEdges"
-            className="block"
-          >
-            {matrix.data.map((dark, i) =>
-              dark ? (
-                <rect key={i} x={(i % matrix.size) + QUIET_MODULES} y={Math.floor(i / matrix.size) + QUIET_MODULES} width={1} height={1} fill={INK} />
-              ) : null,
-            )}
-          </svg>
-        </div>
-        <button
-          type="button"
-          onClick={copyLink}
-          aria-label="Copy link"
-          className="flex max-w-full items-center gap-1.5 break-all text-center text-[12px] text-[var(--muted)]"
-        >
-          <span>{url.replace(/^https?:\/\//, '')}</span>
-          <Copy className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
-        </button>
-        <div className="flex w-full flex-col gap-2.5">
-          <button type="button" onClick={shareQR} disabled={busy !== null} className={buttonPrimary}>
-            Share QR
-          </button>
-          <button type="button" onClick={saveImage} disabled={busy !== null} className={buttonSecondary}>
-            Save image
-          </button>
-        </div>
-      </div>
-    </div>
+    <Sheet open onClose={onClose} label={`Invite to ${circle.name}`}>
+      {/* While you look someone up, the ticket steps aside so the results stay above the keyboard. */}
+      {!query.trim() && (
+        <>
+          <div className="cp-inline flex items-center gap-4 rounded-[22px] bg-[#C62A2F] p-[18px] text-white [--cp-inline-gap:4px] [--cp-r:22px]">
+            <svg role="img" aria-label={`QR code to join ${circle.name}`} viewBox={`0 0 ${total} ${total}`} shapeRendering="crispEdges" className="block size-[148px] shrink-0 rounded-[12px] bg-white max-[359px]:size-[124px]">
+              {matrix.data.map((dark, i) =>
+                dark ? <rect key={i} x={(i % matrix.size) + QUIET_MODULES} y={Math.floor(i / matrix.size) + QUIET_MODULES} width={1} height={1} fill={INK} /> : null,
+              )}
+            </svg>
+            <div className="min-w-0">
+              <p className="text-[14px] font-semibold">Join us in</p>
+              <p className="mt-0.5 line-clamp-3 break-words text-[24px] font-extrabold leading-[1.1] tracking-[-0.03em]">{circle.name}</p>
+              {members > 0 && <p className="mt-1.5 text-[14px] font-semibold">{members === 1 ? '1 member' : `${members} members`}</p>}
+            </div>
+          </div>
+          <SheetTiles
+            tiles={[
+              { icon: <Share strokeWidth={2.1} />, label: 'Share link', solid: true, disabled: busy !== null, onClick: () => void shareLink() },
+              { icon: copied ? <Check strokeWidth={2.6} /> : <Link2 strokeWidth={2.1} />, label: copied ? 'Copied' : 'Copy', onClick: () => void copyLink() },
+              { icon: <Download strokeWidth={2.1} />, label: 'Save image', disabled: busy !== null, onClick: () => void saveImage() },
+            ]}
+          />
+          <p className="px-1 text-[13px] leading-snug text-[var(--muted)]">{isPrivate ? 'People with the link can ask to join. You let each person in.' : 'Anyone with the link can join.'}</p>
+        </>
+      )}
+      {canInvite && <InviteByName title={query.trim() ? `Invite to ${circle.name}` : 'Or add someone you know'} circleId={circle.id} memberIds={memberIds} query={query} setQuery={setQuery} />}
+    </Sheet>
   );
 }
 
-export default CircleInviteQRSheet;
+/** Invite someone in the app: people from your other circles first, anyone by name or @username. */
+function InviteByName({ title, circleId, memberIds, query, setQuery }: { title: string; circleId: number; memberIds: number[]; query: string; setQuery: (next: string) => void }) {
+  const trimmed = query.trim().replace(/^@/, '');
+  const { data: found, isLoading } = useSearchUsers(trimmed, 20);
+  const known = useCirclePeople(true, circleId);
+  const { data: invitedIds = [] } = usePendingCircleInvites(circleId);
+  const invite = useInviteUserToCircle(circleId);
+  const people = trimmed
+    ? ((found?.data || []) as any[]).map((p) => ({ id: Number(p.id), name: p.full_name || p.username, username: p.username, avatarUrl: p.avatar_url ?? null, sub: `@${p.username}` }))
+    : known.filter((p) => !memberIds.includes(p.id)).slice(0, 6).map((p) => ({ ...p, sub: `In ${p.circle} with you` }));
+
+  return (
+    <div>
+      <h3 className="mb-2 px-1 text-[15px] font-extrabold tracking-[-0.01em]">{title}</h3>
+      <SearchField label="Find someone to invite" placeholder="Name or @username" value={query} onChange={setQuery} />
+      {trimmed && isLoading ? (
+        <div className="pact-shimmer mt-3 h-[124px] rounded-[20px]" aria-busy="true" />
+      ) : people.length > 0 ? (
+        <ul className="mt-3 divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">
+          {people.map((person) => {
+            const sending = invite.isPending && invite.variables?.userId === person.id;
+            return (
+              <li key={person.id} className="flex min-h-[62px] items-center gap-3 px-3.5 py-2">
+                <Avatar name={person.name} avatarUrl={person.avatarUrl} size={42} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15.5px] font-bold leading-snug">{person.name}</span>
+                  <span className="block truncate text-[13px] text-[var(--muted)]">{person.sub}</span>
+                </span>
+                {memberIds.includes(person.id) ? (
+                  <span className="shrink-0 px-1 text-[14px] font-bold text-[var(--muted)]">Already in</span>
+                ) : (
+                  <RowAction label="Invite" doneLabel="Invited" name={person.name} done={invitedIds.includes(person.id)} busy={sending} onClick={() => !invite.isPending && invite.mutate({ userId: person.id })} />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : trimmed ? (
+        <p className="px-1 pt-3 text-[14.5px] text-[var(--muted)]">No one called “{trimmed}” here. Send them the link instead.</p>
+      ) : null}
+    </div>
+  );
+}

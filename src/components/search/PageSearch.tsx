@@ -1,14 +1,44 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { ArrowUpLeft, Clock3, Search, X } from 'lucide-react'
+/**
+ * Search inside a tab (Pacts, Dares, Circles). At rest it's the box under the tab's top. Tapped,
+ * the page gives way to a slim bar in the tab's colour with the box and Cancel, and a list under
+ * it: what you'd most likely want first, then results as you type. Nothing found always offers
+ * the next step. The bottom tabs stay. (22 Dec 2026, artifact SJtpTF16eBApZa9gLeUu3E board 6)
+ */
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { Search } from 'lucide-react'
+import BodyPortal from '@/components/BodyPortal'
+import GlobalSearchSheet from '@/components/search/GlobalSearchSheet'
+import { SearchField, SearchList, SearchRow, SearchSection } from '@/components/search/SearchParts'
+import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
+import type { SearchKind } from '@/services/api'
 
-/** Each tab's colour, for the search box's icon, ring and Cancel. */
 const TONE = {
-  navy: { strong: 'var(--navy)', ring: 'rgba(31,58,147,0.16)', tint: '#E8ECF8' },
-  circle: { strong: 'var(--circles)', ring: 'rgba(229,54,59,0.16)', tint: '#FDECEC' },
-  dare: { strong: 'var(--ink)', ring: 'rgba(255,210,63,0.45)', tint: '#FFF6D6' },
+  navy: { bar: 'var(--navy)', text: '#FFFFFF', button: 'var(--navy)', buttonText: '#FFFFFF' },
+  circle: { bar: 'var(--circles)', text: '#FFFFFF', button: '#B42318', buttonText: '#FFFFFF' },
+  dare: { bar: 'var(--dare)', text: 'var(--ink)', button: 'var(--ink)', buttonText: 'var(--dare)' },
 } as const
+
+export interface PageSearchItem {
+  id: string | number
+  title: string
+  sub?: ReactNode
+  href: string
+  lead: ReactNode
+  /** More words it can be found by (the other person's name). */
+  words?: string
+}
+
+export interface PageSearchEmpty {
+  title: string
+  body: string
+  /** The filled button; the search closes before it runs. */
+  primary?: { label: string; run: () => void }
+  /** Looks for the same words in the whole app. */
+  everywhere?: { label: string; kind: SearchKind }
+}
 
 function readRecent(key: string): string[] {
   try {
@@ -19,200 +49,157 @@ function readRecent(key: string): string[] {
   }
 }
 
-function writeRecent(key: string, term: string): string[] {
+function writeRecent(key: string, term: string) {
   const t = term.trim()
-  if (t.length < 2) return readRecent(key)
-  const next = [t, ...readRecent(key).filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 5)
+  if (t.length < 2) return
   try {
-    localStorage.setItem(key, JSON.stringify(next))
+    localStorage.setItem(key, JSON.stringify([t, ...readRecent(key).filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 5)))
   } catch {
     /* private mode: no recent searches */
   }
-  return next
 }
 
-/**
- * The search box on the Pacts and Circles pages, in the same style as "Find your people!":
- * a white pill with 16px text (iPhone Safari doesn't zoom), the tab's colour on the icon and
- * ring while searching, a clear button, and Cancel. Tapping it opens a tray under it with
- * recent searches and quick picks (your own pacts or circles), so it's never just an empty
- * box. The page filters its own list as you type; `resultCount` shows how many match.
- */
-export default function PageSearch({
-  value,
-  onChange,
-  tone,
-  placeholder,
-  activePlaceholder,
-  label,
-  storageKey,
-  picks = [],
-  picksTitle = 'Jump to',
-  resultCount,
-  noun = ['result', 'results'],
-  trailing,
-}: {
-  value: string
-  onChange: (next: string) => void
+interface PageSearchProps {
   tone: keyof typeof TONE
   placeholder: string
-  activePlaceholder?: string
   label: string
   /** localStorage key for this page's recent searches. */
   storageKey: string
-  /** Quick picks: tapping one searches for it. */
-  picks?: string[]
-  picksTitle?: string
-  /** How many items match, shown under the box while searching. */
-  resultCount?: number
-  noun?: [string, string]
-  /** Something beside the box (a filter button), hidden while searching. */
-  trailing?: React.ReactNode
-}) {
+  items: PageSearchItem[]
+  /** Shown before you type: the few you most likely came for. */
+  suggested: { title: string; items: PageSearchItem[] }
+  empty: (query: string) => PageSearchEmpty
+  /** Something beside the box at rest (a sort button). */
+  trailing?: ReactNode
+}
+
+export default function PageSearch(props: PageSearchProps) {
+  const { placeholder, label, trailing } = props
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex items-center gap-2">
+      <button type="button" onClick={() => setOpen(true)} aria-label={label} className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[var(--hairline)] bg-white px-4 text-left text-[16px] text-[#6B6D74]">
+        <Search className="size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
+        <span className="truncate">{placeholder}</span>
+      </button>
+      {trailing}
+      {open && <Open {...props} onClose={() => setOpen(false)} />}
+    </div>
+  )
+}
+
+function Open({ tone, placeholder, label, storageKey, items, suggested, empty, onClose }: PageSearchProps & { onClose: () => void }) {
+  const router = useRouter()
   const t = TONE[tone]
   const inputRef = useRef<HTMLInputElement>(null)
-  const [open, setOpen] = useState(false)
-  const [recent, setRecent] = useState<string[]>([])
-  const active = open || value.trim().length > 0
-  const showTray = open && value.trim().length === 0 && (recent.length > 0 || picks.length > 0)
+  const [text, setText] = useState('')
+  const [recent] = useState(() => readRecent(storageKey))
+  const [everywhere, setEverywhere] = useState<SearchKind | null>(null)
+  useBackToClose(true, onClose)
 
-  const pick = (text: string) => {
-    onChange(text)
-    setRecent(writeRecent(storageKey, text))
-    setOpen(false)
-    inputRef.current?.blur()
-  }
+  useEffect(() => {
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = before
+    }
+  }, [])
 
-  const cancel = () => {
-    onChange('')
-    setOpen(false)
-    inputRef.current?.blur()
+  const query = text.trim().replace(/\s+/g, ' ')
+  const results = useMemo(() => {
+    const q = query.toLowerCase()
+    if (!q) return []
+    // Titles that begin with it, then titles that contain it, then a person's name.
+    const rank = (item: PageSearchItem) => {
+      const title = item.title.toLowerCase()
+      return title.startsWith(q) ? 0 : title.includes(q) ? 1 : (item.words || '').toLowerCase().includes(q) ? 2 : 3
+    }
+    return items
+      .map((item) => ({ item, r: rank(item) }))
+      .filter((x) => x.r < 3)
+      .sort((a, b) => a.r - b.r)
+      .map((x) => x.item)
+  }, [items, query])
+
+  const go = (href: string) => {
+    writeRecent(storageKey, query)
+    closeThenNavigate(onClose, () => router.push(href))
   }
+  const rows = (list: PageSearchItem[]) => (
+    <SearchList>
+      {list.map((item) => (
+        <SearchRow key={item.id} lead={item.lead} title={item.title} sub={item.sub} query={query} onOpen={() => go(item.href)} />
+      ))}
+    </SearchList>
+  )
+  const nothing = query && results.length === 0 ? empty(query) : null
 
   return (
-    <div className="relative">
-      <div className="flex items-center gap-2">
-        <form
-          role="search"
-          className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border bg-white px-4 transition-[box-shadow,border-color]"
-          style={{ borderColor: active ? t.strong : 'var(--hairline)', boxShadow: active ? `0 0 0 4px ${t.ring}` : '0 1px 0 rgba(23,24,29,0.04)' }}
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (value.trim()) setRecent(writeRecent(storageKey, value))
-            setOpen(false)
-            inputRef.current?.blur()
-          }}
-        >
-          <Search className="size-[18px] shrink-0" style={{ color: active ? t.strong : 'var(--muted)' }} strokeWidth={2.4} aria-hidden="true" />
-          <input
-            ref={inputRef}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            value={value}
-            onFocus={() => {
-              setRecent(readRecent(storageKey))
-              setOpen(true)
-            }}
-            onBlur={() => window.setTimeout(() => setOpen(false), 150)}
-            onChange={(event) => onChange(event.target.value)}
-            placeholder={active && activePlaceholder ? activePlaceholder : placeholder}
-            aria-label={label}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] font-medium text-[var(--ink)] outline-none ring-0 placeholder:font-normal placeholder:text-[#7A7C83] focus:outline-none focus:ring-0 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-          {value && (
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                onChange('')
-                inputRef.current?.focus()
+    <BodyPortal>
+      {/* Under the bottom tabs (z-40), which stay usable. */}
+      <div className="fixed inset-0 z-[39] flex flex-col bg-[var(--paper)] text-[var(--ink)]" role="dialog" aria-label={label}>
+        <div className="rounded-b-[26px]" style={{ background: t.bar }}>
+          <div className="mx-auto flex max-w-2xl items-center gap-1 pb-3.5 pl-4 pr-1.5 pt-[max(0.875rem,env(safe-area-inset-top))]">
+            <SearchField
+              ref={inputRef}
+              autoFocus
+              ring={false}
+              label={label}
+              value={text}
+              onChange={(next) => {
+                setText(next)
+                if (!next) inputRef.current?.focus()
               }}
-              aria-label="Clear search"
-              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#EFEAE0] text-[var(--muted)]"
-            >
-              <X className="size-3.5" strokeWidth={2.6} />
+              onSubmit={() => {
+                writeRecent(storageKey, query)
+                inputRef.current?.blur()
+              }}
+              placeholder={placeholder}
+            />
+            <button type="button" onClick={onClose} className="h-11 shrink-0 px-2.5 text-[15px] font-bold" style={{ color: t.text }}>
+              Cancel
             </button>
-          )}
-        </form>
-        {active ? (
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={cancel} className="shrink-0 px-1 text-[15px] font-bold" style={{ color: t.strong }}>
-            Cancel
-          </button>
-        ) : (
-          trailing
-        )}
-      </div>
-
-      {value.trim().length > 0 && resultCount != null && (
-        <p className="mt-2 px-1 text-[12.5px] font-bold text-[var(--muted)]" aria-live="polite">
-          {resultCount === 0 ? `Nothing for “${value.trim()}” yet` : `${resultCount} ${resultCount === 1 ? noun[0] : noun[1]} for “${value.trim()}”`}
-        </p>
-      )}
-
-      {showTray && (
-        <div
-          className="cp-sheet-rise absolute inset-x-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-[20px] border bg-white shadow-[0_18px_40px_-16px_rgba(23,24,29,0.35)]"
-          style={{ borderColor: 'var(--hairline)' }}
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          {recent.length > 0 && (
-            <section className="px-2 pb-1 pt-3">
-              <div className="mb-1 flex items-center justify-between px-2">
-                <h3 className="text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-[var(--muted)]">Recent</h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    try {
-                      localStorage.removeItem(storageKey)
-                    } catch {
-                      /* ignore */
-                    }
-                    setRecent([])
-                  }}
-                  className="text-[12.5px] font-bold"
-                  style={{ color: t.strong }}
-                >
-                  Clear
-                </button>
+          </div>
+        </div>
+        <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto overscroll-contain px-4 pb-[120px] pt-4">
+          {nothing ? (
+            <div className="flex flex-col items-center px-3 pt-4 text-center">
+              <h2 className="break-words text-[20px] font-extrabold leading-[1.2] tracking-[-0.025em]">{nothing.title}</h2>
+              <p className="mt-1.5 text-[14.5px] text-[var(--muted)]">{nothing.body}</p>
+              <div className="mt-5 flex w-full max-w-sm flex-col gap-2">
+                {nothing.primary && (
+                  <button type="button" onClick={() => closeThenNavigate(onClose, nothing.primary!.run)} className="h-[52px] w-full truncate rounded-full px-5 text-[16px] font-bold active:scale-[0.98]" style={{ background: t.button, color: t.buttonText }}>
+                    {nothing.primary.label}
+                  </button>
+                )}
+                {nothing.everywhere && (
+                  <button type="button" onClick={() => setEverywhere(nothing.everywhere!.kind)} className="h-[52px] w-full rounded-full bg-[#E8E2D4] px-5 text-[16px] font-bold active:scale-[0.98]">
+                    {nothing.everywhere.label}
+                  </button>
+                )}
               </div>
-              <ul>
-                {recent.map((text) => (
-                  <li key={text}>
-                    <button type="button" onClick={() => pick(text)} className="flex w-full items-center gap-3 rounded-[12px] px-2 py-2.5 text-left hover:bg-[var(--paper)]">
-                      <Clock3 className="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-[var(--ink)]">{text}</span>
-                      <ArrowUpLeft className="size-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {picks.length > 0 && (
-            <section className={`px-4 pb-4 ${recent.length > 0 ? 'border-t border-[var(--hairline)] pt-3' : 'pt-3.5'}`}>
-              <h3 className="mb-2.5 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-[var(--muted)]">{picksTitle}</h3>
-              <ul className="flex flex-wrap gap-2">
-                {picks.slice(0, 8).map((text) => (
-                  <li key={text}>
-                    <button
-                      type="button"
-                      onClick={() => pick(text)}
-                      className="h-9 max-w-[220px] truncate rounded-full px-3.5 text-[14px] font-bold text-[var(--ink)] transition active:scale-95"
-                      style={{ background: t.tint }}
-                    >
-                      {text}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            </div>
+          ) : query ? (
+            rows(results)
+          ) : (
+            <div className="flex flex-col gap-5">
+              {suggested.items.length > 0 && <SearchSection title={suggested.title}>{rows(suggested.items)}</SearchSection>}
+              {recent.length > 0 && (
+                <SearchSection title="Recent">
+                  <div className="flex flex-wrap gap-2">
+                    {recent.map((r) => (
+                      <button key={r} type="button" onClick={() => setText(r)} className="h-11 max-w-full truncate rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-semibold">
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </SearchSection>
+              )}
+            </div>
           )}
         </div>
-      )}
-    </div>
+      </div>
+      <GlobalSearchSheet isOpen={everywhere !== null} onClose={() => setEverywhere(null)} initialText={query} initialKind={everywhere ?? 'all'} />
+    </BodyPortal>
   )
 }

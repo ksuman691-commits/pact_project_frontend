@@ -14,16 +14,10 @@ import PausedNote from '@/components/app/PausedNote';
 import { usePaused } from '@/lib/appStatus';
 import { useDareFeed, useMyDares } from '@/hooks/useDareQueries';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, timeLeft, type DareFace } from '@/lib/dareView';
+import { STATE_LABEL, activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, timeLeft, type DareFace } from '@/lib/dareView';
 import type { Dare } from '@/types';
-import PageSearch from '@/components/search/PageSearch';
-
-/** Who and what a dare is about, for the search box: its title, who sent it and who got it. */
-const dareText = (d: Dare) =>
-  [d.title, d.creator_full_name, d.creator_username, d.circle_name, ...(d.recipients || []).map((r) => `${r.full_name || ''} ${r.username || ''}`)]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
+import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch';
+import Avatar from '@/components/Avatar';
 
 type Tab = 'for-you' | 'sent' | 'discover' | 'history';
 
@@ -56,7 +50,6 @@ function DaresPageInner() {
   const { user, isInitialized } = useRequireAuth();
   const [tab, setTab] = useState<Tab>('for-you');
   const [createOpen, setCreateOpen] = useState(false);
-  const [search, setSearch] = useState('');
 
   // Deep links: ?tab=for-you|sent|discover|history, plus the older
   // ?tab=expired and ?status=accepted|completed links still land somewhere sensible.
@@ -154,9 +147,7 @@ function DaresPageInner() {
 
   const daresPaused = usePaused('dares');
   const discoverPaused = usePaused('discover');
-  const listed = tab === 'for-you' ? lists.forYou : tab === 'sent' ? lists.sent : tab === 'history' ? lists.history : discover;
-  const term = search.trim().toLowerCase();
-  const shown = term ? listed.filter((d) => dareText(d).includes(term)) : listed;
+  const shown = tab === 'for-you' ? lists.forYou : tab === 'sent' ? lists.sent : tab === 'history' ? lists.history : discover;
   const firstNotDone = tab === 'history' ? shown.findIndex((d) => dareState(d) !== 'completed') : -1;
   const query = tab === 'discover' ? feed : mine;
   const loading = tab === 'discover' ? feed.isLoading : mine.isLoading || !isInitialized;
@@ -165,6 +156,22 @@ function DaresPageInner() {
   const nextLeft = lists.soonest != null ? timeLeft(new Date(lists.soonest).toISOString()) : null;
   const faces = lists.waitingOn;
   const nothingYet = mine.isSuccess && all.length === 0;
+
+  const needYou = all.filter((d) => isActive(d) && nextStep(d, dareRole(d, user?.id)) !== null);
+  const inPlay = all.filter((d) => isActive(d) && !needYou.includes(d));
+  const searchItem = (d: Dare): PageSearchItem => {
+    const role = dareRole(d, user?.id);
+    const face = role === 'creator' ? recipientFace(d) ?? { name: 'Someone', avatarUrl: null } : creatorFace(d);
+    const name = firstName(face.name);
+    return {
+      id: d.id,
+      title: d.title,
+      sub: `${role === 'creator' ? `You dared ${name}` : role === 'doer' ? `${name} dared you` : `${name}'s dare`} · ${STATE_LABEL[dareState(d)]}`,
+      href: `/dares/${d.id}`,
+      lead: <Avatar name={face.name} avatarUrl={face.avatarUrl} size={46} />,
+      words: [d.creator_full_name, d.creator_username, d.circle_name, ...(d.recipients || []).map((r) => `${r.full_name || ''} ${r.username || ''}`)].filter(Boolean).join(' '),
+    };
+  };
 
   // Each number says what it means for you right now, not just a count.
   const heroStats: HeroStat[] = [
@@ -250,20 +257,21 @@ function DaresPageInner() {
 
         <div className="h-4" />
 
-        {(all.length > 4 || search) && (
+        {all.length > 4 && (
           <div className="px-4 pb-3">
             <PageSearch
-              value={search}
-              onChange={setSearch}
               tone="dare"
-              label="Search dares"
+              label="Search your dares"
               placeholder="Search dares or people"
-              activePlaceholder="A dare, or a friend's name…"
               storageKey="cp:dare-search-recent"
-              picksTitle="People you dare with"
-              picks={[...new Set(all.flatMap((d) => [d.creator_full_name, ...(d.recipients || []).map((r) => r.full_name || r.username)]).filter((n): n is string => !!n && n !== user?.full_name).map((n) => n.split(' ')[0]))]}
-              resultCount={shown.length}
-              noun={['dare', 'dares']}
+              items={all.map(searchItem)}
+              suggested={{ title: needYou.length ? 'Need you now' : inPlay.length ? 'In play' : 'Your dares', items: (needYou.length ? needYou : inPlay.length ? inPlay : all).slice(0, 5).map(searchItem) }}
+              empty={(q) => ({
+                title: `No dare matches “${q}”`,
+                body: 'Send a new one, or look for a person.',
+                primary: daresPaused ? undefined : { label: 'Send a dare', run: () => setCreateOpen(true) },
+                everywhere: { label: 'Search people', kind: 'people' },
+              })}
             />
           </div>
         )}

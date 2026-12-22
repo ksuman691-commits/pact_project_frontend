@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { toastUndo } from '@/lib/toastUndo';
 import api, { blockService, suggestionService } from '@/services/api';
 import ProfilePhoto from '@/components/profile/ProfilePhoto';
 import { SettingsButton, SettingsGroup, SettingsInfo, SettingsSwitch } from '@/components/profile/SettingsGroup';
@@ -79,10 +80,12 @@ function SuggestionChoices() {
   const [goal, setGoal] = React.useState<string | null>(null);
   const save = useMutation({
     mutationFn: (body: SuggestionsProfile) => suggestionService.saveProfile(body),
-    onSuccess: (fresh) => {
+    onMutate: () => qc.getQueryData<SuggestionsProfile>(['me', 'suggestions-profile']),
+    onSuccess: (fresh, body, before) => {
       qc.setQueryData(['me', 'suggestions-profile'], fresh);
       qc.invalidateQueries({ queryKey: ['suggestions'] });
-      toast.success('Saved');
+      // The switch shows its own answer; a changed line gets a way back.
+      if (before && before.show_up_goal !== body.show_up_goal) toastUndo('Saved', () => save.mutate(before));
     },
     onError: () => toast.error('Could not save. Try again.'),
   });
@@ -138,9 +141,9 @@ function BlockedPeople() {
   const { data } = useQuery({ queryKey: ['me', 'blocks'], queryFn: () => blockService.list() });
   const unblock = useMutation({
     mutationFn: (id: number) => blockService.unblock(id),
-    onSuccess: () => {
+    onSuccess: (_done, id) => {
       qc.invalidateQueries({ queryKey: ['me', 'blocks'] });
-      toast.success('Unblocked');
+      toastUndo('Unblocked', () => void blockService.block(id).then(() => qc.invalidateQueries({ queryKey: ['me', 'blocks'] })).catch(() => toast.error('Could not block them again.')));
     },
     onError: () => toast.error('Could not unblock. Try again.'),
   });

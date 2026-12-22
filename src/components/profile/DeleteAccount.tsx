@@ -6,14 +6,8 @@ import { Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { clearToken } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
-import { useBackToClose } from '@/hooks/useBackToClose';
-import BodyPortal from '@/components/BodyPortal';
+import Sheet, { SheetButton, SheetTitle, sheetInput, sheetLabel } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
-
-const INK = '#17181D';
-const MUTED = '#5A5C63';
-const LINE = '#DCD3C1';
-const RED = '#B42318';
 
 /** Settings row + typed-DELETE confirmation. The server keeps the account for
  *  30 days; signing in again during that time cancels the deletion. */
@@ -23,7 +17,6 @@ export default function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
-  useBackToClose(open, () => !busy && setOpen(false));
   const ready = typed.trim() === 'DELETE';
 
   const confirm = async () => {
@@ -48,41 +41,22 @@ export default function DeleteAccount() {
     <>
       <SettingsButton icon={<Trash2 />} title="Delete account" danger onClick={() => setOpen(true)} />
 
-      {open && (
-        <BodyPortal>
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="delete-title">
-          <button type="button" aria-label="Close" className="absolute inset-0 bg-black/40" onClick={() => !busy && setOpen(false)} />
-          <div className="relative w-full max-w-md rounded-t-[24px] p-5 pb-8 sm:rounded-[24px]" style={{ background: 'var(--paper)', color: INK }}>
-            <h2 id="delete-title" className="text-[19px] font-extrabold">Delete your account?</h2>
-            <ul className="mt-3 space-y-2 text-[14px] leading-snug" style={{ color: MUTED }}>
-              <li>• Your profile disappears right away and you&apos;re signed out everywhere.</li>
-              <li>• <b style={{ color: INK }}>Changed your mind?</b> Just sign in within 30 days and everything comes back.</li>
-              <li>• After 30 days your pacts, proofs, comments and photos are deleted. Circles you run pass to their longest member.</li>
-              <li>• Paid pacts people have bought stay until they end, without your name. Tip records are kept without your name.</li>
-            </ul>
-            <label className="mt-5 block">
-              <span className="text-[13px] font-bold">Type DELETE to confirm</span>
-              <input
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                autoCapitalize="characters"
-                autoComplete="off"
-                className="mt-2 h-12 w-full rounded-[14px] px-4 text-[16px] outline-none"
-                style={{ border: `1.5px solid ${LINE}`, background: '#FFFFFF', color: INK }}
-              />
-            </label>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => setOpen(false)} disabled={busy} className="h-12 rounded-full text-[15px] font-bold" style={{ border: `1.5px solid ${LINE}`, color: INK }}>
-                Keep my account
-              </button>
-              <button type="button" onClick={() => void confirm()} disabled={!ready || busy} className="h-12 rounded-full text-[15px] font-extrabold text-white disabled:opacity-40" style={{ background: RED }}>
-                {busy ? 'Deleting…' : 'Delete'}
-              </button>
-            </div>
-          </div>
+      <Sheet open={open} onClose={() => setOpen(false)} label="Delete your account?" locked={busy}>
+        <SheetTitle sub="You're signed out everywhere and your profile disappears right away.">Delete your account?</SheetTitle>
+        <ul className="flex list-disc flex-col gap-1.5 pl-6 pr-1 text-[14.5px] leading-snug">
+          <li><b>Changed your mind?</b> Sign in within 30 days and everything comes back.</li>
+          <li>After 30 days your pacts, proofs, comments and photos are deleted. Circles you run pass to their longest member.</li>
+          <li>Paid pacts people have bought stay until they end, without your name. Tip records are kept without your name.</li>
+        </ul>
+        <div>
+          <label htmlFor="delete-confirm" className={sheetLabel}>Type DELETE to confirm</label>
+          <input id="delete-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" className={`${sheetInput} h-12`} />
         </div>
-        </BodyPortal>
-      )}
+        <div className="flex flex-col gap-2">
+          <SheetButton tone="danger" onClick={() => void confirm()} disabled={!ready || busy}>{busy ? 'Deleting…' : 'Delete account'}</SheetButton>
+          <SheetButton tone="quiet" onClick={() => setOpen(false)} disabled={busy}>Keep my account</SheetButton>
+        </div>
+      </Sheet>
     </>
   );
 }

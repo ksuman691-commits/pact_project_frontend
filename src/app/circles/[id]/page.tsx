@@ -11,14 +11,14 @@ import { circleDigestService, circleService, circleJoinRequestService, circleAdv
 import Avatar from '@/components/Avatar'
 import { Circle, Pact } from '@/types'
 import toast from 'react-hot-toast'
+import { closeThenNavigate } from '@/hooks/useBackToClose'
 import Link from 'next/link'
 import { Plus, Camera, ChevronLeft, Share2, Lock, Pencil, UserPlus, X } from 'lucide-react'
 import { useSeedBackHistory } from '@/hooks/useSeedBackHistory'
 import { useSmartBack } from '@/hooks/useSmartBack'
-import InviteMembersModal from '@/components/InviteMembersModal'
 import ConfirmModal from '@/components/ConfirmModal'
 import LogoSpinner from '@/components/LogoSpinner'
-import { CircleInviteQRSheet } from '@/components/CircleInviteQR'
+import CircleInviteSheet from '@/components/CircleInviteQR'
 import FeedPactCard from '@/components/FeedPactCard'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
@@ -37,7 +37,7 @@ export default function CircleDetailPage() {
   const router = useRouter(); const params = useParams(); const { user, isInitialized } = useRequireAuth(); const circleId = Number(params.id)
   // A private circle's invite link carries its key (?k=); it opens the page for someone not in it yet.
   const inviteKey = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('k') : null
-  const [circle, setCircle] = useState<Circle | null>(null); const [members, setMembers] = useState<any[]>([]); const [pacts, setPacts] = useState<Pact[]>([]); const [loading, setLoading] = useState(true); const [isMember, setIsMember] = useState(false); const [qrOpen, setQrOpen] = useState(false); const [inviteModal, setInviteModal] = useState(false); const [leaveModal, setLeaveModal] = useState(false); const [leaving, setLeaving] = useState(false); const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [circle, setCircle] = useState<Circle | null>(null); const [members, setMembers] = useState<any[]>([]); const [pacts, setPacts] = useState<Pact[]>([]); const [loading, setLoading] = useState(true); const [isMember, setIsMember] = useState(false); const [inviteModal, setInviteModal] = useState(false); const [leaveModal, setLeaveModal] = useState(false); const [leaving, setLeaving] = useState(false); const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const queryClient = useQueryClient(); const [deleteModal, setDeleteModal] = useState(false); const [deletingCircle, setDeletingCircle] = useState(false)
   const [requested, setRequested] = useState(false)
   // Invited and not yet a member: Accept / Decline replaces Join or Ask to join.
@@ -153,14 +153,15 @@ export default function CircleDetailPage() {
         queryClient.invalidateQueries({ queryKey: ['my-pacts'] }),
       ])
       toast.success('Circle deleted')
-      router.replace('/circles')
+      // The question's Back step has to land before the page changes, or it cancels it.
+      closeThenNavigate(() => setDeleteModal(false), () => router.replace('/circles'))
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || "Couldn't delete this circle. Try again.")
       setDeletingCircle(false)
       setDeleteModal(false)
     }
   }
-  const handleLeave = async () => { setLeaving(true); try { await circleService.leave(circleId); router.push('/circles') } finally { setLeaving(false); setLeaveModal(false) } }
+  const handleLeave = async () => { setLeaving(true); try { await circleService.leave(circleId); closeThenNavigate(() => setLeaveModal(false), () => router.push('/circles')) } catch (error: any) { toast.error(error?.response?.data?.detail || "Couldn't leave this circle. Try again."); setLeaveModal(false) } finally { setLeaving(false) } }
   const joinPactForCapture = async (pact: any) => {
     if (!pact?.can_join) return false
     try {
@@ -302,7 +303,7 @@ export default function CircleDetailPage() {
       <button type="button" onClick={smartBack} aria-label="Go back" className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink)]">
         <ChevronLeft className="h-6 w-6" strokeWidth={2} />
       </button>
-      <button type="button" onClick={() => setQrOpen(true)} aria-label="Share Circle QR" className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink)]">
+      <button type="button" onClick={() => setInviteModal(true)} aria-label="Share this circle" className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink)]">
         <Share2 className="h-5 w-5" strokeWidth={1.9} />
       </button>
     </div>
@@ -560,7 +561,7 @@ export default function CircleDetailPage() {
             </button>
           </div>
           {isPrivateCircle && (
-            <button type="button" onClick={() => router.push('/requests')} className="mt-2 flex h-11 w-full items-center justify-center rounded-full text-[14px] font-extrabold text-[var(--navy)]">See Join Requests</button>
+            <button type="button" onClick={() => router.push('/requests')} className="mt-2 flex h-11 w-full items-center justify-center rounded-full text-[14px] font-extrabold text-[var(--navy)]">See join requests</button>
           )}
           <p className="mt-2 text-[12.5px]" style={{ color: '#5A5C63' }}>To remove someone, tap the × next to them in the members list.</p>
         </section>
@@ -587,5 +588,5 @@ export default function CircleDetailPage() {
         onJoin={() => joinPactForCapture(capturePact)}
       />
     )}
-    {circle && qrOpen && <CircleInviteQRSheet circle={circle} onClose={() => setQrOpen(false)} />} {circle && <InviteMembersModal isOpen={inviteModal} onClose={() => setInviteModal(false)} circleId={circle.id} circleName={circle.name} existingMemberIds={members.map((m: any) => m.user_id)} isPrivate={isPrivateCircle} />}<ConfirmModal isOpen={leaveModal} onClose={() => setLeaveModal(false)} onConfirm={handleLeave} title="Leave circle?" description={`You'll lose access to ${circle.name}'s pacts until you rejoin.`} confirmLabel="Leave Circle" destructive loading={leaving} /></main>
+    {circle && inviteModal && <CircleInviteSheet circle={circle as any} onClose={() => setInviteModal(false)} memberIds={members.map((m: any) => Number(m.user_id))} canInvite={isMember} />}<ConfirmModal isOpen={leaveModal} onClose={() => setLeaveModal(false)} onConfirm={handleLeave} title="Leave circle?" description={`You'll lose access to ${circle.name}'s pacts until you rejoin.`} confirmLabel="Leave circle" destructive loading={leaving} /></main>
 }

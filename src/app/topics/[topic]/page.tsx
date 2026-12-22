@@ -28,7 +28,7 @@ export default function TopicPage() {
               ? `${total} ${total === 1 ? 'pact' : 'pacts'} going now. Join one, or start your own with #${topic}.`
               : `No public pacts on #${topic} right now. Start one and be the first.`}
         </p>
-        <div className="flex flex-col gap-4">
+        <div className="-mx-4 flex flex-col gap-4 sm:mx-0">
           {items.map((pact: any) => (
             <FeedPactCard key={pact.id} pact={pact} />
           ))}

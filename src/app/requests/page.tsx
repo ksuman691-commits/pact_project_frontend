@@ -13,7 +13,7 @@ export default function RequestsPage() {
           <button type="button" onClick={goBack} aria-label="Go back" className="-ml-2 flex size-11 items-center justify-center" style={{ color: '#17181D' }}>
             <ChevronLeft className="size-6" />
           </button>
-          <h1 className="text-[22px] font-extrabold tracking-[-0.02em]" style={{ color: '#17181D' }}>
+          <h1 className="text-[18px] font-extrabold tracking-[-0.02em]" style={{ color: '#17181D' }}>
             Requests
           </h1>
         </div>

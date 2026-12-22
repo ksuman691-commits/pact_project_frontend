@@ -15,7 +15,7 @@ export default function OthersDoingThis({ pactId, onPick }: { pactId: number; on
 
   return (
     <section aria-labelledby="others-doing-this" className="mt-6 w-full max-w-[360px] text-left">
-      <h3 id="others-doing-this" className="mb-2 text-[13px] font-bold uppercase tracking-[0.12em] text-white/75">
+      <h3 id="others-doing-this" className="mb-2 text-[13px] font-bold text-white/75">
         Others doing this
       </h3>
       <div className="scrollbar-hide -mx-6 flex gap-2.5 overflow-x-auto px-6 pb-1">

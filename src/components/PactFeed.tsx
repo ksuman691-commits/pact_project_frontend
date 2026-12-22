@@ -95,19 +95,6 @@ const normalizeVote = (vote: unknown): string | null => {
   return vote
 }
 
-// Kept in sync with the CATEGORIES list in TopNav.tsx.
-const categoryLabelMap: Record<string, string> = {
-  all: 'all pacts',
-  trending: 'trending pacts',
-  fitness: 'Fitness',
-  startup: 'Build & Money',
-  coding: 'Coding',
-  creator: 'Create',
-  study: 'Learning',
-  habits: 'Habits',
-  social: 'Social',
-}
-
 export default function PactFeed({
   showMockData = false,
   category = 'all',
@@ -173,10 +160,10 @@ export default function PactFeed({
   }, [data, showMockData])
 
   const emptyStateTitle = useMemo(() => {
-    if (paidOnly) return 'No Paid Pacts To Watch Right Now'
-    if (normalizedCategory === 'trending') return 'Your Trending Pact Space'
-    if (normalizedCategory === 'all') return 'Your Pact Feed'
-    return `${categoryLabelMap[normalizedCategory] ?? 'Your Pact'} Space`
+    if (paidOnly) return 'No paid pacts to watch right now'
+    if (normalizedCategory === 'trending') return 'Nothing trending yet'
+    if (normalizedCategory === 'all') return 'Your feed starts with a pact'
+    return 'No pacts here yet'
   }, [normalizedCategory, paidOnly])
 
   const emptyStateMessage = useMemo(
@@ -184,8 +171,8 @@ export default function PactFeed({
       paidOnly
         ? 'When a creator makes a pact you can pay to watch, it shows up here.'
         : normalizedCategory === 'trending'
-        ? 'Create a pact and give your circles something new to rally around.'
-        : 'Create a pact to start your next accountability journey with your circles.',
+        ? 'Start a pact and give your circles something to follow.'
+        : 'Start one, or follow people to see how theirs are going.',
     [normalizedCategory, paidOnly],
   )
 
@@ -224,7 +211,7 @@ export default function PactFeed({
             onClick={() => refetch()}
             disabled={isFetching}
             className="mt-6 inline-flex min-h-[44px] items-center justify-center px-5 py-3 rounded-full font-bold transition-colors disabled:opacity-60"
-            style={{ background: 'var(--pact-pink)', color: 'var(--pact-bg)' }}
+            style={{ background: 'var(--navy)', color: '#FFFFFF' }}
           >
             {isFetching ? 'Retrying…' : 'Tap to retry'}
           </button>
@@ -236,9 +223,9 @@ export default function PactFeed({
           <button
             onClick={() => (paidOnly ? router.push('/feed') : onCreatePact ? onCreatePact() : router.push('/pacts/create'))}
             className=" mt-6 inline-flex items-center justify-center px-5 py-3 rounded-full font-bold transition-colors"
-            style={{ background: 'var(--pact-pink)', color: 'var(--pact-bg)' }}
+            style={{ background: 'var(--navy)', color: '#FFFFFF' }}
           >
-            {paidOnly ? 'Show all pacts' : 'Create Pact'}
+            {paidOnly ? 'Show all pacts' : 'Start a pact'}
           </button>
         </div>
       ) : (

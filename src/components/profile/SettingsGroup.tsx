@@ -58,16 +58,16 @@ export function SettingsLink({ href, ...row }: RowProps & { href: string }) {
   return <Link href={href} className={`${ROW} active:bg-[var(--card-muted)]`}><RowBody {...row} arrow /></Link>
 }
 
-export function SettingsButton({ onClick, expanded, ...row }: RowProps & { onClick: () => void; expanded?: boolean }) {
+export function SettingsButton({ onClick, expanded, arrow, disabled, ...row }: RowProps & { onClick: () => void; expanded?: boolean; arrow?: boolean; disabled?: boolean }) {
   return (
-    <button type="button" onClick={onClick} aria-expanded={expanded} className={`${ROW} active:bg-[var(--card-muted)]`}>
-      <RowBody {...row} />
+    <button type="button" onClick={onClick} disabled={disabled} aria-expanded={expanded} className={`${ROW} active:bg-[var(--card-muted)]`}>
+      <RowBody {...row} arrow={arrow} />
     </button>
   )
 }
 
 /** A whole-row switch. `on` is undefined until the server has answered. */
-export function SettingsSwitch({ title, sub, on, busy, onToggle }: { title: string; sub: string; on: boolean | undefined; busy?: boolean; onToggle: () => void }) {
+export function SettingsSwitch({ icon, title, sub, on, busy, onToggle }: { icon?: React.ReactNode; title: string; sub?: string; on: boolean | undefined; busy?: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
@@ -75,11 +75,12 @@ export function SettingsSwitch({ title, sub, on, busy, onToggle }: { title: stri
       aria-checked={!!on}
       disabled={on === undefined || busy}
       onClick={onToggle}
-      className="flex w-full items-center gap-4 px-4 py-3.5 text-left"
+      className={`flex w-full items-center px-4 text-left ${icon ? 'min-h-[62px] gap-3 py-2.5' : 'gap-4 py-3.5'}`}
     >
+      {icon && <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E8E2D4] text-[var(--ink)] [&>svg]:size-[17px]">{icon}</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-bold leading-snug text-[var(--ink)]">{title}</span>
-        <span className="mt-0.5 block min-h-[18px] text-[13px] leading-snug text-[var(--muted)]">{sub}</span>
+        {sub != null && <span className="mt-0.5 block min-h-[18px] text-[13px] leading-snug text-[var(--muted)]">{sub}</span>}
       </span>
       <span aria-hidden="true" className="relative h-[30px] w-[50px] shrink-0 rounded-full" style={{ background: on ? 'var(--navy)' : '#CFC7B6', opacity: on === undefined ? 0.5 : 1 }}>
         <span className="absolute top-[3px] size-6 rounded-full bg-white" style={{ left: on ? 23 : 3, boxShadow: '0 1px 2px rgba(23,24,29,0.3)' }} />

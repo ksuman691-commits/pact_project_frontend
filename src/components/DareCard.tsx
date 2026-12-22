@@ -4,6 +4,8 @@ import { MarkProgress } from '@/components/brand/CircleMark';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Check, Clock, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, Trash2, X, Zap } from 'lucide-react';
+import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
+import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportDareSheet from '@/components/dares/ReportDareSheet';
 import toast from 'react-hot-toast';
 import type { Dare, DareState } from '@/types';
@@ -223,29 +225,30 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
       </div>
       {menuItems.length > 0 && (
         <div className="pointer-events-auto relative" onClick={stop}>
-          <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="Dare options" aria-expanded={menuOpen} className="flex size-11 items-center justify-center text-white">
+          <button type="button" onClick={() => setMenuOpen(true)} aria-label="Dare options" aria-haspopup="dialog" className="flex size-11 items-center justify-center text-white">
             <MoreHorizontal className="size-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
-          {menuOpen && (
-            <div role="menu" className="absolute right-2 top-11 z-20 min-w-[170px] overflow-hidden rounded-[14px] border border-[var(--line)] bg-[var(--card)] py-1 shadow-lg">
-              {menuItems.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    item.onSelect();
-                  }}
-                  className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-[14px] font-semibold"
-                  style={{ color: item.danger ? '#B3261E' : 'var(--ink)' }}
-                >
-                  {item.icon}
-                  {item.label}
-                </button>
+          <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label="Dare options">
+            <SheetTitle>{dare.title}</SheetTitle>
+            {[menuItems.filter((item) => !item.danger), menuItems.filter((item) => item.danger)]
+              .filter((group) => group.length > 0)
+              .map((group) => (
+                <SheetGroup key={group[0].label}>
+                  {group.map((item) => (
+                    <SettingsButton
+                      key={item.label}
+                      icon={item.icon}
+                      title={item.label}
+                      danger={item.danger}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        item.onSelect();
+                      }}
+                    />
+                  ))}
+                </SheetGroup>
               ))}
-            </div>
-          )}
+          </Sheet>
         </div>
       )}
     </div>
@@ -420,7 +423,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
             // lightning turning around it carries the time; the title sits big
             // underneath. Dares that ended without success go grey and calm.
             <div
-              className={`relative w-full ${inactive ? 'aspect-[16/10]' : 'aspect-[4/5]'}`}
+              className={`relative w-full ${inactive ? 'aspect-[16/10]' : 'aspect-[4/5] max-[359px]:min-h-[480px]'}`}
               style={{
                 // One solid colour (21 Dec 2026): ink while it's live, a calm grey once it's over.
                 background: inactive ? '#2A2B31' : 'var(--ink)',
