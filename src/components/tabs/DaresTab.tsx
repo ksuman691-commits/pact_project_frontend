@@ -1,9 +1,10 @@
 'use client';
 
 import CircleMark from '@/components/brand/CircleMark'
+import EmptyTicket from '@/components/ui/EmptyTicket'
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useTabSearchParams } from '@/components/tabs/tabPanel';
-import { Camera, Check, Zap } from 'lucide-react';
+import { Camera, Check, Zap, WifiOff } from 'lucide-react';
 import PageHero from '@/components/PageHero';
 import HeroStats, { HeroSteps, TinyFace, type HeroStat } from '@/components/HeroStats';
 import { BoltBadge, CheckBadge, HourglassBadge } from '@/components/hero/HeroBadges';
@@ -328,35 +329,28 @@ function DaresTabInner() {
               </div>
             ))
           ) : query.isError && shown.length === 0 ? (
-            <div className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-6 py-8 text-center">
-              <p className="text-[16px] font-extrabold">Dares didn&apos;t load</p>
-              <p className="mt-1 text-[14px] text-[var(--muted)]">Check your connection and try again.</p>
-              <button type="button" onClick={() => query.refetch()} className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--ink)] px-6 text-[14px] font-extrabold text-[var(--dare)]">
+            <EmptyTicket tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Dares didn't load" body="Check your connection and try again.">
+              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--dare)]">
                 Try again
               </button>
-            </div>
+            </EmptyTicket>
           ) : shown.length === 0 && openShown.length > 0 ? (
             // Nothing of your own, but there's something to take: that leads, not a big empty card.
             tab === 'for-you' ? <p className="px-1 text-[14px] text-[var(--muted)]">No dares waiting on you. Take one of these?</p> : null
           ) : shown.length === 0 ? (
-            <div className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-6 py-8 text-center">
-              <span className="mx-auto flex justify-center">
-                <CircleMark key={tab} size={72} animation="draw" />
-              </span>
-              <h2 className="mt-4 text-[22px] font-extrabold tracking-[-0.03em]">{EMPTY[tab].title}</h2>
-              <p className="mt-2 text-[14px] leading-[1.5] text-[var(--muted)]">{EMPTY[tab].body}</p>
+            <EmptyTicket tone="dare" animateKey={tab} title={EMPTY[tab].title} body={EMPTY[tab].body}>
               {EMPTY[tab].cta === 'create' && !daresPaused && (
-                <button type="button" onClick={() => setCreateOpen(true)} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[14px] font-extrabold text-[var(--dare)]">
+                <button type="button" onClick={() => setCreateOpen(true)} className="flex h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--dare)]">
                   <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
                   Send a dare
                 </button>
               )}
               {EMPTY[tab].cta === 'discover' && (
-                <button type="button" onClick={() => setTab('discover')} className="mt-5 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[14px] font-extrabold text-[var(--ink)]">
+                <button type="button" onClick={() => setTab('discover')} className="flex h-12 items-center rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--ink)]">
                   Browse Discover
                 </button>
               )}
-            </div>
+            </EmptyTicket>
           ) : tab === 'history' ? (
             // Finished dares as a compact list (about five on a screen); tap one for the proof.
             <>

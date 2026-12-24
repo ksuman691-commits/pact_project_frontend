@@ -8,12 +8,10 @@ import { loginHrefForHere } from '@/lib/authNext'
 import { useRouter, useParams } from 'next/navigation'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { circleDigestService, circleService, circleJoinRequestService, circleAdvancedService, circleInviteService, pactService } from '@/services/api'
-import Avatar from '@/components/Avatar'
 import { Circle, Pact } from '@/types'
 import toast from 'react-hot-toast'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
-import Link from 'next/link'
-import { Plus, Camera, ChevronLeft, Share2, Lock, Pencil, UserPlus, X } from 'lucide-react'
+import { CalendarDays, Camera, ChevronLeft, Lock, Pencil, Plus, Share2, Trash2, UserPlus, Users } from 'lucide-react'
 import { useSeedBackHistory } from '@/hooks/useSeedBackHistory'
 import { useSmartBack } from '@/hooks/useSmartBack'
 import ConfirmModal from '@/components/ConfirmModal'
@@ -24,7 +22,10 @@ import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import OrbitRing from '@/components/circles/OrbitRing'
 import CircleBoard from '@/components/circles/CircleBoard'
-import Seat from '@/components/classic/Seat'
+import CircleWeekCard, { CirclePeoplePanel } from '@/components/circles/CircleWeekCard'
+import CircleInviteTicket from '@/components/circles/CircleInviteTicket'
+import Panel from '@/components/ui/Panel'
+import { SettingsButton, SettingsInfo, SettingsLink, SettingsSwitch } from '@/components/profile/SettingsGroup'
 
 const PRIVACY_LABEL: Record<string, string> = {
   public: 'Anyone can join',
@@ -42,13 +43,12 @@ export default function CircleDetailPage() {
   const [requested, setRequested] = useState(false)
   // Invited and not yet a member: Accept / Decline replaces Join or Ask to join.
   const [invite, setInvite] = useState<{ id: number; message?: string | null; invited_by?: { id: number; username: string; full_name?: string | null; avatar_url?: string | null } | null } | null>(null)
-  const [answering, setAnswering] = useState(false)
+  const [answering, setAnswering] = useState<'accept' | 'decline' | null>(null)
   const [savingPrivacy, setSavingPrivacy] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draftName, setDraftName] = useState('')
   const [draftDescription, setDraftDescription] = useState('')
   const [savingDetails, setSavingDetails] = useState(false)
-  const [confirmRemove, setConfirmRemove] = useState<number | null>(null)
   // Tracks which members were just nudged this session so the button can
   // flip to a disabled "Nudged" state and prevent an accidental double-send
   // — not persisted, so it resets on reload (there's no "already nudged
@@ -79,7 +79,7 @@ export default function CircleDetailPage() {
   }
   const answerInvite = async (accept: boolean) => {
     if (!invite || answering) return
-    setAnswering(true)
+    setAnswering(accept ? 'accept' : 'decline')
     try {
       if (accept) {
         const answered = await circleInviteService.accept(circleId, invite.id)
@@ -106,7 +106,7 @@ export default function CircleDetailPage() {
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || "Couldn't answer the invite. Try again.")
     } finally {
-      setAnswering(false)
+      setAnswering(null)
     }
   }
   const togglePrivacy = async () => {
@@ -246,57 +246,22 @@ export default function CircleDetailPage() {
       toast.success('Removed from the circle')
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || 'Could not remove them')
-    } finally {
-      setConfirmRemove(null)
     }
   }
 
-  const memberRow = (member: any, showNudge: boolean) => {
-    const isSelf = member.user_id === user.id
-    const isNudged = nudgedIds.has(member.user_id)
-    const displayName = member.full_name || member.username
-    const lit = member.sent_proof_this_week === true
-    return (
-      <li key={member.user_id} className="flex items-center gap-3 py-2.5">
-        <Link href={`/profile/${member.username}`} className="flex min-w-0 flex-1 items-center gap-3">
-          <Seat name={displayName} avatarUrl={member.avatar_url} size={40} lit={lit} />
-          <span className="min-w-0">
-            <span className="block truncate text-[15px] font-bold" style={{ color: '#17181D' }}>
-              {displayName}
-              {isSelf ? ' (you)' : ''}
-              {member.role === 'owner' ? <span className="ml-1.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-extrabold" style={{ background: '#F4EFE4', color: '#5A5C63' }}>Owner</span> : null}
-            </span>
-            <span className="block text-[12.5px]" style={{ color: '#5A5C63' }}>
-              {lit && member.last_proof_at ? `Posted ${new Date(member.last_proof_at).toLocaleDateString(undefined, { weekday: 'short' })}` : lit ? 'Posted this week' : 'Nothing this week'}
-            </span>
-          </span>
-        </Link>
-        {isOwner && !isSelf && member.role !== 'owner' && (
-          confirmRemove === member.user_id ? (
-            <button type="button" onClick={() => void removeMember(member.user_id)} className="h-9 rounded-full px-3 text-[12.5px] font-extrabold" style={{ background: '#A23B2A', color: '#FFFFFF' }}>
-              Remove?
-            </button>
-          ) : (
-            <button type="button" onClick={() => setConfirmRemove(member.user_id)} aria-label={`Remove ${displayName}`} className="flex size-9 items-center justify-center rounded-full" style={{ color: '#5A5C63' }}>
-              <X className="size-4" />
-            </button>
-          )
-        )}
-        {showNudge && isMember && !isSelf && (
-          <button
-            type="button"
-            onClick={() => void handleNudgeMember(member.user_id)}
-            disabled={isNudged}
-            aria-label={isNudged ? `Nudged ${displayName}` : `Nudge ${displayName}`}
-            className="h-9 rounded-full px-3.5 text-[13px] font-extrabold disabled:font-semibold"
-            style={isNudged ? { color: '#5A5C63' } : { background: '#E8ECF7', color: '#1F3A93' }}
-          >
-            {isNudged ? 'Nudged' : 'Nudge'}
-          </button>
-        )}
-      </li>
-    )
+  const toggleDigest = async () => {
+    const on = !(circle as any).my_weekly_digest
+    setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: on } as any) : prev))
+    try {
+      await circleDigestService.set(circleId, on)
+    } catch {
+      setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: !on } as any) : prev))
+      toast.error("Couldn't save. Try again.")
+    }
   }
+  const memberActions = { viewerId: Number(user.id), isMember, isOwner, nudgedIds, onNudge: (id: number) => void handleNudgeMember(id), onRemove: removeMember }
+  // The week card under the buttons gives the count, so the chips on top don't say it again.
+  const showsWeek = (isMember || !isPrivateCircle) && members.length > 0 && !isBig
 
   return <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
     <div className="mx-auto flex max-w-2xl items-center justify-between px-2 pt-3">
@@ -320,7 +285,7 @@ export default function CircleDetailPage() {
           size={168}
           duration="70s"
           center={isOwner ? (
-            <label className="absolute flex size-10 cursor-pointer items-center justify-center rounded-full" style={{ right: 44, bottom: 44, background: '#FFFFFF', color: '#17181D', boxShadow: '0 4px 12px -4px rgba(23,24,29,0.4)' }} aria-label="Change circle photo">
+            <label className="absolute flex size-8 cursor-pointer items-center justify-center rounded-full before:absolute before:-inset-1.5 before:content-['']" style={{ left: '50%', marginLeft: -16, bottom: 30, zIndex: 5, background: '#FFFFFF', color: '#17181D', boxShadow: '0 4px 12px -4px rgba(23,24,29,0.4)' }} aria-label="Change circle photo">
               {uploadingPhoto ? <LogoSpinner size={12} color="var(--navy)" /> : <Camera className="h-4 w-4" strokeWidth={2} aria-hidden="true" />}
               <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoChange} disabled={uploadingPhoto} />
             </label>
@@ -338,12 +303,16 @@ export default function CircleDetailPage() {
               Run by CirclePact
             </span>
           )}
-          <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#FFF1C2', color: '#6B4E00', boxShadow: 'inset 0 0 0 1px #F0D27A' }}>
-            {showedUpCount ? `${showedUpCount} of ${memberCount} showed up this week` : 'Quiet this week'}
-          </span>
-          <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
-            {memberCount} {memberCount === 1 ? 'member' : 'members'}
-          </span>
+          {!showsWeek && (
+            <>
+              <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#FFF1C2', color: '#6B4E00', boxShadow: 'inset 0 0 0 1px #F0D27A' }}>
+                {showedUpCount ? `${showedUpCount} of ${memberCount} showed up this week` : 'Quiet this week'}
+              </span>
+              <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
+                {memberCount} {memberCount === 1 ? 'member' : 'members'}
+              </span>
+            </>
+          )}
           <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
             {privacyLabel}
           </span>
@@ -357,20 +326,16 @@ export default function CircleDetailPage() {
 
       <div className="mx-4 mt-5 flex gap-2.5">
         {!isMember && invite ? (
-          <div className="w-full rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] p-3.5">
-            <div className="flex items-center gap-3">
-              <Avatar name={invite.invited_by?.full_name || invite.invited_by?.username || 'Someone'} avatarUrl={invite.invited_by?.avatar_url} size={40} />
-              <p className="min-w-0 flex-1 text-[14.5px] leading-snug text-[var(--ink)]">
-                <b>{invite.invited_by?.full_name || (invite.invited_by?.username ? `@${invite.invited_by.username}` : 'Someone')}</b> invited you to this circle
-                {isPrivateCircle ? <span className="text-[var(--muted)]">. No need to ask: you&apos;re let straight in.</span> : '.'}
-              </p>
-            </div>
-            {invite.message ? <p className="mt-2 rounded-[12px] bg-white px-3 py-2 text-[14px] text-[var(--ink)]">&ldquo;{invite.message}&rdquo;</p> : null}
-            <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => void answerInvite(true)} disabled={answering} className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--navy)] text-[15.5px] font-extrabold text-white disabled:opacity-60">Accept</button>
-              <button type="button" onClick={() => void answerInvite(false)} disabled={answering} className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--hairline)] bg-white text-[15.5px] font-bold text-[var(--ink)] disabled:opacity-60">Decline</button>
-            </div>
-          </div>
+          <CircleInviteTicket
+            className="w-full"
+            inviterName={invite.invited_by?.full_name || (invite.invited_by?.username ? `@${invite.invited_by.username}` : 'Someone')}
+            inviterAvatarUrl={invite.invited_by?.avatar_url}
+            message={invite.message}
+            note={isPrivateCircle ? "No need to ask: you're let straight in." : null}
+            busy={answering}
+            onAccept={() => void answerInvite(true)}
+            onDecline={() => void answerInvite(false)}
+          />
         ) : !isMember ? (
           requested ? (
             <div className="flex h-[52px] w-full items-center justify-center rounded-full border-[1.5px] border-[var(--line)] text-[15px] font-semibold text-[var(--muted)]">Requested · waiting for the owner</div>
@@ -392,60 +357,41 @@ export default function CircleDetailPage() {
       </div>
 
       {/* Who showed up this week, and one button to nudge the rest, right under the circle. */}
-      {(isMember || !isPrivateCircle) && members.length > 0 && !isBig && (
-        <section className="mx-4 mt-5 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
-          <div className="flex items-center justify-between">
-            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Showed up this week · {showedUp.length}</h2>
-          </div>
-          {showedUp.length === 0 ? (
-            <p className="py-3 text-[13.5px]" style={{ color: '#5A5C63' }}>Nobody yet. Post today and be the first.</p>
-          ) : (
-            <ul>{showedUp.map((m: any) => memberRow(m, false))}</ul>
-          )}
-          <div className="mt-2 flex items-center justify-between border-t pt-4" style={{ borderColor: '#ECE6D8' }}>
-            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Not yet · {notYet.length}</h2>
-            {isMember && nudgeable.length > 1 && (
-              <button type="button" onClick={() => void nudgeAll()} className="h-10 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: '#FFD23F', color: '#17181D', boxShadow: 'inset 0 0 0 1.5px #17181D, 0 3px 0 #17181D' }}>
-                Nudge all {nudgeable.length}
-              </button>
-            )}
-          </div>
-          {notYet.length === 0 ? (
-            <p className="flex items-center gap-2 py-3 text-[13.5px]" style={{ color: '#22663F' }}>
-              <CircleMark size={20} animation="close" tick />
-              Everyone showed up this week.
-            </p>
-          ) : (
-            <ul>{notYet.map((m: any) => memberRow(m, true))}</ul>
-          )}
-        </section>
+      {showsWeek && (
+        <CircleWeekCard
+          className="mx-4 mt-5"
+          circleName={circle.name}
+          showedUp={showedUp}
+          notYet={notYet}
+          onNudgeAll={() => void nudgeAll()}
+          onInvite={() => setInviteModal(true)}
+          {...memberActions}
+        />
       )}
 
-      <section className="mx-4 mt-8">
-        {/* Same inset as the card titles above ("Showed up this week", "Not yet"), so the headings line up. */}
-        <h2 className="px-4 text-[20px] font-extrabold tracking-[-0.025em]" style={{ color: '#17181D' }}>{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
+      <div className="mx-4 mt-8">
+        <h2 className="px-1 text-[22px] font-extrabold tracking-[-0.03em]">{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
         <div className="mt-3 flex flex-col gap-3.5">
           {!isMember && (isPrivateCircle || pacts.length === 0) ? (
-            <p className="px-4 text-[14px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
-          ) : pacts.length === 0 ? (
-            <p className="px-4 text-[14px] text-[var(--muted)]">No pacts here yet. Start the first one.</p>
+            <p className="px-1 text-[14.5px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
           ) : (
             <>
               {livePacts.length === 0 && isMember && (
                 <button
                   type="button"
                   onClick={() => router.push(`/pacts/create?circleId=${circleId}`)}
-                  className="flex items-center gap-3 rounded-[22px] border-2 border-dashed border-[var(--line)] px-4 py-3 text-left"
+                  className="flex min-h-[76px] items-center gap-3.5 rounded-[22px] border-[1.5px] border-dashed border-[var(--ink)] px-4 py-3 text-left transition active:scale-[0.99]"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
-                    <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
+                    <Plus className="size-5" strokeWidth={2.6} aria-hidden="true" />
                   </span>
-                  <span className="text-[14px] leading-snug">
-                    <b className="text-[var(--ink)]">Nothing live right now.</b>
-                    <span className="block text-[var(--muted)]">Start a pact and the circle sees it first.</span>
+                  <span className="text-[14px] leading-snug text-[var(--muted)]">
+                    <b className="block text-[16px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">{pacts.length === 0 ? 'Start the first pact' : 'Nothing live right now'}</b>
+                    {pacts.length === 0 ? 'One thing, a set number of days, a photo each day.' : 'Start a pact and the circle sees it first.'}
                   </span>
                 </button>
               )}
+              {livePacts.length === 0 && !isMember && <p className="px-1 text-[14.5px] text-[var(--muted)]">Nothing live right now.</p>}
               {livePacts.map(pactCard)}
               {endedPacts.length > 0 && (
                 <button
@@ -462,119 +408,68 @@ export default function CircleDetailPage() {
             </>
           )}
         </div>
-      </section>
+      </div>
 
-      {isMember && !isBig && Number((circle as any).quiet_days ?? 0) >= 5 && (
+      {isMember && !isBig && members.length > 1 && Number((circle as any).quiet_days ?? 0) >= 5 && (
         // A quiet circle: offer a short, shared restart instead of a guilt trip.
-        <section className="mx-4 mt-6 rounded-[24px] p-4" style={{ background: '#1F3A93', color: '#FFFFFF' }} aria-label="Start a sprint">
-          <p className="text-[13px] font-bold" style={{ opacity: 0.75 }}>Quiet for {(circle as any).quiet_days} days</p>
-          <h2 className="mt-1 text-[19px] font-extrabold leading-tight tracking-[-0.02em]">Start a 7-day sprint together</h2>
-          <p className="mt-1 text-[13.5px] leading-snug" style={{ opacity: 0.85 }}>Pick one small thing, post it for 7 days. Everyone in {circle.name} gets asked to join.</p>
+        <div role="region" className="cp-inline mx-4 mt-5 rounded-[22px] bg-[var(--navy)] p-[18px] text-white [--cp-inline-gap:4px] [--cp-r:22px]" aria-label="Start a sprint">
+          <p className="text-[14px] font-bold text-[#D4DBFA]">Quiet for {(circle as any).quiet_days} days</p>
+          <h2 className="mt-1 text-[24px] font-extrabold leading-[1.1] tracking-[-0.035em] text-white">Start a 7-day sprint together</h2>
+          <p className="mt-2 text-[14.5px] leading-snug">Pick one small thing and post it for 7 days. Everyone in {circle.name} gets asked to join.</p>
           <button
             type="button"
             onClick={() => router.push(`/pacts/create?circleId=${circleId}&sprint=1`)}
-            className="mt-3 h-11 w-full rounded-full bg-white text-[14.5px] font-extrabold text-[var(--navy)] transition active:scale-[0.97]"
+            className="relative z-[4] mt-4 h-12 w-full rounded-full bg-white text-[15.5px] font-extrabold text-[var(--navy)] transition active:scale-[0.98]"
           >
             Start a sprint
           </button>
-        </section>
+        </div>
       )}
 
       {isMember && <CircleBoard circleId={circleId} />}
 
       {isMember && isBig && (
-        <section className="mx-4 mt-6 rounded-[24px] p-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }} aria-label="Big circle">
-          <p className="text-[13.5px] leading-snug" style={{ color: '#5A5C63' }}>
-            A big circle: you see moments from people you follow here, and nobody gets a notification for every new pact.
-          </p>
-          <label className="mt-3 flex items-center justify-between gap-3">
-            <span className="text-[15px] font-bold" style={{ color: '#17181D' }}>Monday summary</span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={Boolean((circle as any).my_weekly_digest)}
-              onChange={async (e) => {
-                const on = e.target.checked
-                setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: on } as any) : prev))
-                try {
-                  await circleDigestService.set(circleId, on)
-                } catch {
-                  setCircle((prev) => (prev ? ({ ...prev, my_weekly_digest: !on } as any) : prev))
-                  toast.error("Couldn't save. Try again.")
-                }
-              }}
-              className="h-6 w-11 cursor-pointer accent-[#1F3A93]"
-            />
-          </label>
-        </section>
+        <Panel title="Big circle" className="mx-4 mt-5">
+          <SettingsInfo icon={<Users />} title="You see people you follow" sub="And nobody gets a notification for every new pact." />
+          <SettingsSwitch icon={<CalendarDays />} title="Monday summary" sub="One message a week on how the circle did." on={Boolean((circle as any).my_weekly_digest)} onToggle={() => void toggleDigest()} />
+        </Panel>
       )}
 
       {(isMember || !isPrivateCircle) && members.length > 0 && isBig && (
-        <section className="mx-4 mt-8 rounded-[24px] px-4 pb-2 pt-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
-          <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>People you know here</h2>
-          <ul>{[...showedUp, ...notYet].map((m: any) => memberRow(m, false))}</ul>
-          {memberCount > members.length && (
-            <p className="border-t py-3 text-[13.5px]" style={{ borderColor: '#ECE6D8', color: '#5A5C63' }}>
-              And {memberCount - members.length} {memberCount - members.length === 1 ? 'other' : 'others'}
-            </p>
-          )}
-        </section>
+        <CirclePeoplePanel className="mx-4 mt-5" members={[...showedUp, ...notYet]} others={Math.max(0, memberCount - members.length)} {...memberActions} />
       )}
 
       {isOwner && (
-        <section className="mx-4 mt-6 rounded-[24px] p-4" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}>
-          <div className="flex items-center justify-between">
-            <h2 className="text-[17px] font-extrabold" style={{ color: '#17181D' }}>Circle settings</h2>
-            {!editing && (
-              <button type="button" onClick={() => { setDraftName(circle.name || ''); setDraftDescription(circle.description || ''); setEditing(true) }} className="flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-extrabold" style={{ color: '#1F3A93', border: '1.5px solid #1F3A93' }}>
-                <Pencil className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
-                Edit
-              </button>
-            )}
-          </div>
-          {editing && (
-            <div className="mt-3 flex flex-col gap-2.5">
-              <label className="text-[12px] font-extrabold tracking-[0.06em]" style={{ color: '#5A5C63' }}>
-                NAME
-                <input value={draftName} onChange={(e) => setDraftName(e.target.value.slice(0, 120))} className="mt-1 h-11 w-full rounded-[14px] border bg-white px-3.5 text-[15px] font-semibold tracking-normal outline-none" style={{ borderColor: '#DCD3C1', color: '#17181D' }} />
+        <Panel title="Circle settings" className="mx-4 mt-5">
+          {editing ? (
+            <div className="flex flex-col gap-3 px-4 py-4">
+              <label className="text-[14px] font-bold">
+                Name
+                <input value={draftName} onChange={(e) => setDraftName(e.target.value.slice(0, 120))} className="mt-1.5 h-12 w-full rounded-[14px] border-[1.5px] border-[var(--seat-border)] bg-white px-3.5 text-[16px] font-semibold outline-none focus:border-[var(--navy)]" />
               </label>
-              <label className="text-[12px] font-extrabold tracking-[0.06em]" style={{ color: '#5A5C63' }}>
-                WHAT IT&apos;S FOR
-                <input value={draftDescription} onChange={(e) => setDraftDescription(e.target.value.slice(0, 280))} placeholder="Chasing fitness goals together" className="mt-1 h-11 w-full rounded-[14px] border bg-white px-3.5 text-[15px] font-normal tracking-normal outline-none" style={{ borderColor: '#DCD3C1', color: '#17181D' }} />
+              <label className="text-[14px] font-bold">
+                What it&apos;s for
+                <input value={draftDescription} onChange={(e) => setDraftDescription(e.target.value.slice(0, 280))} placeholder="One line people see first" className="mt-1.5 h-12 w-full rounded-[14px] border-[1.5px] border-[var(--seat-border)] bg-white px-3.5 text-[16px] font-normal outline-none focus:border-[var(--navy)]" />
               </label>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => setEditing(false)} className="h-11 flex-1 rounded-full text-[14px] font-bold" style={{ border: '1px solid #DCD3C1', color: '#17181D' }}>Cancel</button>
-                <button type="button" onClick={() => void saveDetails()} disabled={savingDetails || !draftName.trim()} className="h-11 flex-1 rounded-full text-[14px] font-extrabold disabled:opacity-60" style={{ background: '#1F3A93', color: '#FFFFFF' }}>{savingDetails ? 'Saving…' : 'Save'}</button>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onClick={() => setEditing(false)} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] text-[15px] font-bold">Cancel</button>
+                <button type="button" onClick={() => void saveDetails()} disabled={savingDetails || !draftName.trim()} className="h-12 rounded-full bg-[var(--navy)] text-[15px] font-extrabold text-white disabled:opacity-60">{savingDetails ? 'Saving…' : 'Save'}</button>
               </div>
             </div>
+          ) : (
+            <SettingsButton icon={<Pencil />} title="Name and what it's for" sub={circle.description || 'Say what this circle is for'} arrow onClick={() => { setDraftName(circle.name || ''); setDraftDescription(circle.description || ''); setEditing(true) }} />
           )}
-          <div className="mt-3 flex items-center gap-3 rounded-[18px] bg-white p-3.5" style={{ border: '1px solid #DCD3C1' }}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: isPrivateCircle ? '#1F3A93' : '#EFEBE1', color: isPrivateCircle ? '#FFFFFF' : '#17181D' }}>
-              <Lock className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1 text-left">
-              <span className="block text-[15px] font-bold" style={{ color: '#17181D' }}>Private circle</span>
-              <span className="block text-[12.5px] leading-snug" style={{ color: '#5A5C63' }}>{isPrivateCircle ? 'People ask to join and you approve.' : 'Anyone can join. Turn on to approve each person; everyone already in stays.'}</span>
-            </span>
-            <button type="button" role="switch" aria-checked={isPrivateCircle} aria-label="Private circle" onClick={() => void togglePrivacy()} disabled={savingPrivacy} className="relative h-8 w-[52px] shrink-0 rounded-full transition-colors disabled:opacity-60" style={{ background: isPrivateCircle ? '#1F3A93' : '#D4D5D9' }}>
-              <span className="absolute top-1 h-6 w-6 rounded-full bg-white transition-all" style={{ left: isPrivateCircle ? 24 : 4, boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-            </button>
-          </div>
-          {isPrivateCircle && (
-            <button type="button" onClick={() => router.push('/requests')} className="mt-2 flex h-11 w-full items-center justify-center rounded-full text-[14px] font-extrabold text-[var(--navy)]">See join requests</button>
-          )}
-          <p className="mt-2 text-[12.5px]" style={{ color: '#5A5C63' }}>To remove someone, tap the × next to them in the members list.</p>
-        </section>
+          <SettingsSwitch icon={<Lock />} title="Private circle" sub={isPrivateCircle ? 'People ask to join and you approve.' : 'Off: anyone can join. Everyone already in stays.'} on={isPrivateCircle} busy={savingPrivacy} onToggle={() => void togglePrivacy()} />
+          {isPrivateCircle && <SettingsLink href="/requests" icon={<UserPlus />} title="Join requests" sub="See who's asking to come in" />}
+          <SettingsButton icon={<Trash2 />} title="Delete circle" sub="Removes it for everyone" danger onClick={() => setDeleteModal(true)} />
+        </Panel>
       )}
 
       {isMember && !isOwner && (
         <div className="mt-10 text-center"><button onClick={() => setLeaveModal(true)} className="h-11 px-4 text-[14px] text-[var(--muted)]">Leave circle</button></div>
       )}
       {isOwner && (
-        <div className="mt-10 text-center">
-          <button onClick={() => setDeleteModal(true)} className="h-11 px-4 text-[14px] font-semibold" style={{ color: '#B3261E' }}>Delete circle</button>
-          <ConfirmModal isOpen={deleteModal} onClose={() => (deletingCircle ? undefined : setDeleteModal(false))} onConfirm={handleDeleteCircle} title="Delete this circle?" description={`${circle.name} will be removed for everyone in it${(circle as any).member_count > 1 ? ` (${(circle as any).member_count} members, who'll be told)` : ''}. Pacts made here stay with the people who made them and become private. This can't be undone.`} confirmLabel="Delete circle" destructive loading={deletingCircle} />
-        </div>
+        <ConfirmModal isOpen={deleteModal} onClose={() => (deletingCircle ? undefined : setDeleteModal(false))} onConfirm={handleDeleteCircle} title="Delete this circle?" description={`${circle.name} will be removed for everyone in it${(circle as any).member_count > 1 ? ` (${(circle as any).member_count} members, who'll be told)` : ''}. Pacts made here stay with the people who made them and become private. This can't be undone.`} confirmLabel="Delete circle" destructive loading={deletingCircle} />
       )}
     </div>
     {capturePact && (

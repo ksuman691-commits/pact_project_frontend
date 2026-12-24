@@ -71,7 +71,7 @@ export default function PostDayCard({ day, totalDays, daysRequired, endDate, tim
   const lastDay = shortDate(endDate)
   const facts = [
     left ? { value: left, label: 'left today', color: 'var(--dare)' } : null,
-    spare > 0 ? { value: `${spare} ${spare === 1 ? 'day' : 'days'}`, label: 'you can miss', color: '#FFFFFF' } : { value: 'Every day', label: 'counts', color: '#FFFFFF' },
+    { value: `${spare} ${spare === 1 ? 'day' : 'days'}`, label: 'you can miss', color: '#FFFFFF' },
     lastDay ? { value: lastDay, label: 'last day', color: '#FFFFFF' } : null,
   ].filter(Boolean) as { value: string; label: string; color: string }[]
 

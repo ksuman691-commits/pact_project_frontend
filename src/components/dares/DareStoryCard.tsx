@@ -6,6 +6,7 @@ import Avatar from '@/components/Avatar'
 import CircleMark from '@/components/brand/CircleMark'
 import { creatorFace, dareState, firstName, isActive, recipientFace, type DareFace, type DareRole } from '@/lib/dareView'
 import { dareSteps, type DareStep } from '@/lib/dareSteps'
+import Ticket from '@/components/ui/Ticket'
 import type { Dare } from '@/types'
 
 /**
@@ -28,11 +29,14 @@ export default function DareStoryCard({ dare, role }: { dare: Dare; role: DareRo
   const over = !running && state !== 'completed' && !(dare.is_open && (dare.recipient_count ?? 0) > 0)
   const doer = recipientFace(dare)
   const reward = role !== 'viewer' && dare.reward_amount ? dare.reward_amount : null
-  const top = over ? 'var(--card-muted)' : 'var(--dare)'
 
   return (
-    <div role="region" aria-label="How this dare is going" className="mx-1.5 overflow-hidden rounded-[22px] border-[1.5px] border-[var(--ink)] bg-[var(--card)] sm:mx-0">
-      <div className="px-4 pb-4 pt-5" style={{ background: top }}>
+    <Ticket
+      label="How this dare is going"
+      tone={over ? 'over' : 'dare'}
+      className="mx-1.5 sm:mx-0"
+      top={
+        <div className="px-4 pb-4 pt-5">
         <div className="flex items-start">
           <Side face={creatorFace(dare)} label={role === 'creator' ? 'You' : null} note="Dared" mark={dare.is_official} />
           <div className="relative flex h-[60px] min-w-0 flex-1 items-center justify-center" aria-hidden={reward ? undefined : true}>
@@ -52,19 +56,14 @@ export default function DareStoryCard({ dare, role }: { dare: Dare; role: DareRo
         </div>
       </div>
 
-      {/* The torn edge: a notch each side and a dashed line between them. */}
-      <div className="relative h-0" aria-hidden="true">
-        <span className="absolute inset-x-4 top-0 border-t-[1.5px] border-dashed border-[rgba(23,24,29,0.5)]" />
-        <span className="absolute -left-[10px] -top-[9px] size-[18px] rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--paper)]" />
-        <span className="absolute -right-[10px] -top-[9px] size-[18px] rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--paper)]" />
-      </div>
-
+        }
+      >
       <ol className="px-4 pb-4 pt-5">
         {steps.map((step, i) => (
           <StepRow key={step.key} step={step} next={steps[i + 1]} video={dare.verification_method === 'video'} />
         ))}
       </ol>
-    </div>
+    </Ticket>
   )
 }
 

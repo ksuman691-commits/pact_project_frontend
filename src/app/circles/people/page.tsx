@@ -1,9 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
+import Link from 'next/link';
 import { useQueries } from '@tanstack/react-query';
 import DetailPageHeader from '@/components/DetailPageHeader';
 import UserAvatarLink from '@/components/UserAvatarLink';
+import EmptyTicket from '@/components/ui/EmptyTicket';
+import Panel from '@/components/ui/Panel';
 import LogoSpinner from '@/components/LogoSpinner';
 import { useCircles } from '@/hooks/useCircles';
 import { circleJoinRequestService } from '@/services/api';
@@ -64,51 +67,27 @@ export default function CirclesPeoplePage() {
   return (
     <main className="min-h-screen bg-[var(--pact-bg)] pb-28 text-[var(--pact-text)]">
       <DetailPageHeader title="People" backHref="/circles" maxWidthClassName="max-w-2xl" />
-      <div className="mx-auto max-w-2xl px-5 pb-10 pt-6 md:px-10">
-        <p className="text-sm text-[var(--pact-text-muted)]">
-          Everyone across your circles — {people.length} {people.length === 1 ? 'person' : 'people'}.
-        </p>
-
-        {isLoading && (
+      <div className="mx-auto max-w-2xl px-4 pb-10 pt-4">
+        {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <LogoSpinner size={28} color="var(--pact-violet)" />
+            <LogoSpinner size={28} color="var(--navy)" />
           </div>
-        )}
-
-        {!isLoading && people.length === 0 && (
-          <div
-            className="mt-6 rounded-[28px] py-12 text-center"
-            style={{ background: 'var(--pact-surface)', border: '1px solid var(--pact-hairline)' }}
-          >
-            <p className="text-[var(--pact-text-dim)]">
-              No one else in your circles yet. Invite someone to get started.
-            </p>
-          </div>
-        )}
-
-        {!isLoading && people.length > 0 && (
-          <div className="mt-4">
+        ) : people.length === 0 ? (
+          <EmptyTicket tone="circle" title="No one else yet" body="People you share a circle with show up here. Open a circle and invite someone.">
+            <Link href="/circles" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">See your circles</Link>
+          </EmptyTicket>
+        ) : (
+          <Panel title="In your circles" aside={<span className="shrink-0 text-[14px] font-bold tabular-nums">{people.length} {people.length === 1 ? 'person' : 'people'}</span>}>
             {people.map((person) => (
-              <div
-                key={person.user_id}
-                className="flex items-center gap-3 border-t border-[var(--pact-hairline)] py-4 first:border-t-0"
-              >
-                <UserAvatarLink
-                  name={person.full_name || person.username}
-                  avatarUrl={person.avatar_url}
-                  username={person.username}
-                  size={44}
-                />
+              <div key={person.user_id} className="flex min-h-[68px] items-center gap-3 px-4 py-2.5">
+                <UserAvatarLink name={person.full_name || person.username} avatarUrl={person.avatar_url} username={person.username} size={44} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold text-[var(--pact-text)]">{person.full_name || person.username}</p>
-                  <p className="mt-0.5 truncate text-xs text-[var(--pact-text-muted)]">
-                    {person.circles.length > 1 ? 'Circles: ' : 'Circle: '}
-                    {person.circles.join(', ')}
-                  </p>
+                  <p className="truncate text-[16px] font-bold">{person.full_name || person.username}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-[var(--muted)]">{person.circles.join(', ')}</p>
                 </div>
               </div>
             ))}
-          </div>
+          </Panel>
         )}
       </div>
     </main>

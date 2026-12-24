@@ -13,6 +13,9 @@ import { circleService } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
 import LogoMark from '@/components/LogoMark';
 import LogoSpinner from '@/components/LogoSpinner';
+import { Lock } from 'lucide-react';
+import EmptyTicket from '@/components/ui/EmptyTicket';
+import Panel from '@/components/ui/Panel';
 import { circleInitials } from '@/lib/circleInitials';
 
 /**
@@ -75,8 +78,9 @@ export default function CirclePublicWallPage() {
         </div>
       ) : notFound || !circle ? (
         <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
-          <p className="text-[20px] font-bold tracking-[-0.025em]">Circle not found</p>
-          <p className="mt-2 max-w-sm text-[14px] text-[var(--muted)]">This wall could not be loaded, or the link is no longer valid.</p>
+          <div className="w-full max-w-sm">
+            <EmptyTicket tone="over" title="Circle not found" body="The link may be old, or the circle was deleted." />
+          </div>
         </div>
       ) : (
         <div className="mx-auto w-full max-w-md px-6 pb-24 pt-6">
@@ -117,13 +121,14 @@ function hasPublicContent(circle: CirclePublicWallSummary) {
 /** One calm empty state instead of "No public proofs yet" plus a footer saying the same. */
 function NothingPublicYet({ isPrivate }: { isPrivate: boolean }) {
   return (
-    <section className="mt-10 rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-6">
-      <h2 className="text-[17px] font-bold tracking-[-0.02em]">Nothing shared publicly yet</h2>
-      <p className="mt-1.5 text-[14px] leading-snug text-[var(--muted)]">
-        Check-ins stay inside the circle unless a member makes one public.{' '}
-        {isPrivate ? 'Ask to join to see them.' : 'Join to see them and post your own.'}
-      </p>
-    </section>
+    <div className="mt-8">
+      <EmptyTicket
+        tone="over"
+        icon={<Lock className="size-8" strokeWidth={1.9} aria-hidden="true" />}
+        title="Nothing shared publicly yet"
+        body={<>Check-ins stay inside the circle unless a member makes one public. {isPrivate ? 'Ask to join to see them.' : 'Join to see them and post your own.'}</>}
+      />
+    </div>
   );
 }
 
@@ -242,22 +247,15 @@ function Tile({ proof }: { proof: CirclePublicWallProof }) {
  */
 function PublicPactList({ pacts }: { pacts: CirclePublicWallPact[] }) {
   return (
-    <section className="mt-10">
-      <h2 className="text-[20px] font-bold tracking-[-0.025em]">Public pacts</h2>
-      {pacts.length === 0 ? (
-        <p className="mt-3 text-[14px] text-[var(--muted)]">No public proofs yet.</p>
-      ) : (
-        <ul className="mt-3">
+    <Panel title="Public pacts" className="mt-8">
           {pacts.map((pact) => (
-            <li key={pact.id} className="border-t border-[var(--hairline-soft)] py-3 first:border-t-0">
-              <p className="text-[15px] font-semibold">{pact.title}</p>
-              <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+            <div key={pact.id} className="px-4 py-3">
+              <p className="text-[16px] font-bold leading-snug">{pact.title}</p>
+              <p className="mt-0.5 text-[13.5px] text-[var(--muted)]">
                 {pact.participant_count} {pact.participant_count === 1 ? 'person' : 'people'} · ends {formatDay(pact.end_date)}
               </p>
-            </li>
+            </div>
           ))}
-        </ul>
-      )}
-    </section>
+    </Panel>
   );
 }

@@ -1,6 +1,5 @@
 'use client'
 
-import { MarkProgress } from '@/components/brand/CircleMark'
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import Avatar from '@/components/Avatar'
@@ -39,31 +38,30 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={reduce ? { duration: 0 } : { layout: SPRING, duration: 0.25 }}
-      className="flex items-center gap-2.5 rounded-2xl px-2.5 py-2"
-      style={entry.is_you ? { background: 'var(--card, #FBF8F1)', boxShadow: 'inset 0 0 0 1.5px var(--navy, #1F3A93)' } : undefined}
+      className={`flex min-h-[62px] items-center gap-3 px-4 py-2 ${entry.is_you ? 'bg-[#E8ECF8]' : ''}`}
     >
-      <span className="w-[22px] text-center text-[15px] font-extrabold" style={{ color: entry.rank <= 3 ? 'var(--ink)' : 'var(--muted)' }}>
+      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[14.5px] font-extrabold tabular-nums ${entry.rank === 1 && entry.days_posted > 0 ? 'border-[1.5px] border-[var(--ink)] bg-[var(--dare)]' : entry.rank <= 3 ? '' : 'text-[var(--muted)]'}`}>
         {entry.rank}
       </span>
       <Avatar name={entry.full_name || entry.username} avatarUrl={entry.avatar_url} size={36} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14px] font-semibold">{entry.is_you ? 'You' : entry.full_name || entry.username}</div>
+        <div className="truncate text-[15px] font-bold">{entry.is_you ? 'You' : entry.full_name || entry.username}</div>
         {bars > 0 ? (
-          <div className="mt-1 flex gap-[3px]" aria-label={detail}>
+          <div className="mt-1.5 flex gap-[3px]" role="img" aria-label={detail}>
             {Array.from({ length: bars }).map((_, i) => (
-              <span key={i} className="h-[5px] w-[14px] rounded-[3px]" style={{ background: i < entry.days_posted ? 'var(--navy, #1F3A93)' : 'var(--hairline, #DCD3C1)' }} />
+              <span key={i} className="h-[6px] w-[16px] rounded-[3px]" style={{ background: i < entry.days_posted ? 'var(--navy, #1F3A93)' : 'var(--hairline, #DCD3C1)' }} />
             ))}
           </div>
         ) : (
-          <div className="text-[11.5px]" style={{ color: 'var(--muted)' }}>{detail}</div>
+          <div className="text-[13px] text-[var(--muted)]">{detail}</div>
         )}
       </div>
       {change != null && change !== 0 && (
-        <span className="text-[11px] font-bold" style={{ color: change > 0 ? 'var(--success, #2E7D5B)' : 'var(--muted)' }} aria-label={change > 0 ? `Up ${change}` : `Down ${-change}`}>
+        <span className="text-[13px] font-bold" style={{ color: change > 0 ? 'var(--success, #2E7D5B)' : 'var(--muted)' }} aria-label={change > 0 ? `Up ${change}` : `Down ${-change}`}>
           {change > 0 ? '▲' : '▼'} {Math.abs(change)}
         </span>
       )}
-      <span className="flex min-w-[34px] items-center justify-end gap-0.5 text-[12px] font-bold" title="Current streak">
+      <span className="flex min-w-[34px] items-center justify-end gap-0.5 text-[14px] font-bold" title="Current streak">
         <Flame />
         {entry.streak}
       </span>
@@ -96,44 +94,34 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
   if (board && board.total < 2) return null
 
   return (
-    <section className="mx-4 mt-8 rounded-[24px] px-3 pb-3 pt-4" style={{ background: '#FFFFFF', border: '1px solid #DCD3C1' }} aria-label="Leaderboard">
-      <div className="flex items-baseline justify-between px-1.5">
-        <h2 className="text-[17px] font-extrabold">
-          Leaderboard
-          {(board as any)?.is_big && <span className="ml-1.5 text-[12px] font-semibold" style={{ color: 'var(--muted)' }}>Top 10 and you</span>}
-        </h2>
-        {board && (
-          <span className="flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--muted)' }}>
-            {board.total > 0 && <MarkProgress value={board.showed_up / board.total} size={13} track="var(--hairline, #DCD3C1)" />}
-            {board.showed_up} of {board.total} showed up
-          </span>
-        )}
-      </div>
-
-      <div className="relative mx-1 mt-2.5 flex border-b" style={{ borderColor: 'var(--hairline, #DCD3C1)' }} role="tablist">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={period === tab.id}
-            onClick={() => setPeriod(tab.id)}
-            className="relative flex-1 py-2 text-[13px] font-semibold"
-            style={{ color: period === tab.id ? 'var(--ink)' : 'var(--muted)' }}
-          >
-            {tab.label}
-            {period === tab.id && (
-              <motion.span layoutId="circle-board-underline" className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full" style={{ background: 'var(--navy, #1F3A93)' }} transition={reduce ? { duration: 0 } : SPRING} />
-            )}
-          </button>
-        ))}
+    <div role="region" className="mx-4 mt-5 overflow-hidden rounded-[22px] border-[1.5px] border-[var(--ink)] bg-[var(--card)]" aria-label="Leaderboard">
+      <div className="bg-[var(--ink)] px-4 pb-3.5 pt-3.5 text-white">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-white">Leaderboard</h2>
+          {(board as any)?.is_big && <span className="shrink-0 text-[13px] font-semibold text-[#C9C8CF]">Top 10 and you</span>}
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-[rgba(255,255,255,0.14)] p-1" role="tablist">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={period === tab.id}
+              onClick={() => setPeriod(tab.id)}
+              className={`relative h-9 rounded-full text-[14px] font-bold ${period === tab.id ? 'text-[var(--ink)]' : 'text-white'}`}
+            >
+              {period === tab.id && <motion.span layoutId="circle-board-pill" className="absolute inset-0 rounded-full bg-white" transition={reduce ? { duration: 0 } : SPRING} />}
+              <span className="relative">{tab.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {!board ? (
         <div className="py-8 text-center text-[13px]" style={{ color: 'var(--muted)' }}>Loading…</div>
       ) : (
         <LayoutGroup>
-          <ul className="mt-2 grid gap-0.5">
+          <ul className="divide-y divide-[var(--hairline)]">
             <AnimatePresence initial={false}>
               {visible.map((entry) => (
                 <Row key={entry.user_id} entry={entry} period={period} reduce={reduce} />
@@ -144,10 +132,10 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
       )}
 
       {board && board.entries.length > visible.length && (
-        <button type="button" onClick={() => setExpanded(true)} className="mt-1.5 w-full py-2 text-center text-[12.5px] font-semibold" style={{ color: 'var(--navy, #1F3A93)' }}>
+        <button type="button" onClick={() => setExpanded(true)} className="h-12 w-full border-t border-[var(--hairline)] text-center text-[14px] font-extrabold text-[var(--navy)]">
           See all {board.total}
         </button>
       )}
-    </section>
+    </div>
   )
 }
