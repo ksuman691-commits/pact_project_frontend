@@ -319,6 +319,8 @@ export interface Dare {
   completed_count?: number;
   is_official?: boolean;
   reported_by_me?: boolean;
+  /** A CirclePact dare: when it opened. */
+  starts_at?: string | null;
   /** Someone's dare to everyone on CirclePact. recipient_count is how many people took it. */
   is_open?: boolean;
   /** On an open dare: the viewer's own dare, once they've taken it. */
