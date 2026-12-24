@@ -37,7 +37,7 @@ export const STATE_LABEL: Record<DareState, string> = {
   declined: 'Declined',
   expired: 'Expired',
   cancelled: 'Cancelled',
-  open: 'Open to claim',
+  open: 'Open to everyone',
 }
 
 /** A reward was promised for a finished dare and hasn't been confirmed as received. */
@@ -53,12 +53,14 @@ export type DareNext =
   | 'pay' // creator: done, reward to send
   | 'add_upi' // person dared: done, needs a UPI ID to be paid
   | 'confirm_reward' // person dared: creator says they paid
-  | 'claim' // an older public dare
+  | 'claim' // an open dare, or the dare of the day
+  | 'see_mine' // an open dare you already took: your own dare has the clock
   | null
 
 export function nextStep(dare: Dare, role: DareRole): DareNext {
   const state = dareState(dare)
   // Open to join: anyone looking, and someone who left a CirclePact dare and may come back.
+  if (dare.is_open && dare.my_dare_id) return 'see_mine'
   if (state === 'open') return role === 'viewer' || (dare.is_official && role === 'doer') ? 'claim' : null
   if (role === 'doer') {
     if (state === 'awaiting_response') return 'respond'
@@ -87,6 +89,12 @@ export function rewardLine(dare: Dare, role: DareRole): string | null {
   const status = dare.reward?.status
   if (role === 'doer') return status === 'received' ? `You earned ₹${amount}` : status === 'sent' ? `₹${amount} sent to you` : `₹${amount} on its way`
   return status === 'received' || status === 'sent' ? `You paid ₹${amount}` : `₹${amount} to pay`
+}
+
+/** "4 took it", "Nobody has taken it yet": how an open dare is doing. */
+export function takenLine(dare: Dare): string {
+  const took = dare.recipient_count ?? 0
+  return took > 0 ? `${took} took it` : isActive(dare) ? 'Be the first to take it' : 'Nobody took it'
 }
 
 /** Still going: on a clock, waiting on someone, or money still to settle. */

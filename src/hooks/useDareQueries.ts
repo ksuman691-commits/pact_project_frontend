@@ -19,6 +19,21 @@ export function useDareFeed() {
   });
 }
 
+/** Dares anyone on CirclePact can take right now (your own included). */
+export function useOpenDares(options?: { enabled?: boolean }) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.dares.open(),
+    queryFn: ({ pageParam = 0 }) => dareService.getOpen(pageParam * 20, 20),
+    getNextPageParam: (lastPage) => {
+      const pagination = lastPage.pagination || { skip: 0, limit: 20, total: 0 };
+      return pagination.skip + pagination.limit < pagination.total ? Math.floor(pagination.skip / 20) + 1 : undefined;
+    },
+    initialPageParam: 0,
+    enabled: options?.enabled ?? true,
+    staleTime: 30_000,
+  });
+}
+
 export function useMyDares(options?: { enabled?: boolean }) {
   return useInfiniteQuery({
     queryKey: queryKeys.dares.mine(),

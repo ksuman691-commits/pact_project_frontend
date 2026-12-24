@@ -1076,6 +1076,16 @@ export const dareService = {
       return null;
     }
   },
+  /** Dares anyone on CirclePact can take right now, newest first. */
+  getOpen: async (skip = 0, limit = 20) => {
+    const response = await api.get('/api/dares/open', { params: { skip, limit } });
+    return normalizeListResponse(response, mapDare);
+  },
+  /** Dare everyone on CirclePact. */
+  createOpen: async (data: any) => {
+    const response = await api.post('/api/dares/open', data);
+    return { ...response, data: mapDare(response.data) };
+  },
   getMine: async (skip = 0, limit = 20) => {
     const response = await api.get('/api/dares/mine', { params: { skip, limit } });
     return normalizeListResponse(response, mapDare);

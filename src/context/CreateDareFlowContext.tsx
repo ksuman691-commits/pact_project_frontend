@@ -9,6 +9,7 @@ import { showSentDares, useCreateDare } from '@/hooks/useDareMutations';
 import { useUser } from '@/hooks/useUserQueries';
 import { resolveDareSteps } from '@/lib/createDareFlow/steps';
 import { dareDraftToApiPayload } from '@/lib/createDareFlow/toApiPayload';
+import { toErrorMessage } from '@/lib/errorMessages';
 import { createEmptyDareDraft, type CreatedDare, type DareDraft, type DareFlowStep } from '@/types/createDareFlow';
 
 interface CreateDareFlowContextValue {
@@ -50,7 +51,8 @@ export function CreateDareFlowProvider({
     return base;
   });
   const [stepIndex, setStepIndex] = useState(0);
-  const [circleSending, setCircleSending] = useState(false);
+  // A circle dare or an open one: a single request of its own, not one per person.
+  const [groupSending, setGroupSending] = useState(false);
   const queryClient = useQueryClient();
   const [createdDare, setCreatedDare] = useState<CreatedDare | null>(null);
   const createDareMutation = useCreateDare();
@@ -85,7 +87,7 @@ export function CreateDareFlowProvider({
       toast.error('Give the dare a title first');
       return;
     }
-    if (currentStep === 'recipients' && draft.recipients.length === 0 && !draft.circle) {
+    if (currentStep === 'recipients' && draft.recipients.length === 0 && !draft.circle && !draft.open) {
       toast.error('Pick who you are daring');
       return;
     }
@@ -97,8 +99,24 @@ export function CreateDareFlowProvider({
   };
 
   const submit = async () => {
+    if (draft.open) {
+      setGroupSending(true);
+      try {
+        const { recipient_user_ids: _one, audience: _audience, reward_amount: _reward, ...payload } = dareDraftToApiPayload(draft, 0) as Record<string, unknown>;
+        const response = await dareService.createOpen(payload);
+        await queryClient.invalidateQueries({ queryKey: queryKeys.dares.all, refetchType: 'all' });
+        showSentDares(queryClient, [response.data]);
+        setCreatedDare({ id: response.data.id, title: draft.title.trim(), sentTo: [], failedFor: [], open: true });
+        setStepIndex(resolvedSteps.length - 1);
+      } catch (error: any) {
+        toast.error(toErrorMessage(error, "Couldn't open that dare. Try again."));
+      } finally {
+        setGroupSending(false);
+      }
+      return;
+    }
     if (draft.circle) {
-      setCircleSending(true);
+      setGroupSending(true);
       try {
         const { recipient_user_ids: _one, audience: _audience, ...payload } = dareDraftToApiPayload(draft, 0) as Record<string, unknown>;
         const response = await dareService.createForCircle({ ...payload, circle_id: draft.circle.id });
@@ -111,7 +129,7 @@ export function CreateDareFlowProvider({
         const detail = error?.response?.data?.detail;
         toast.error(typeof detail === 'string' ? detail : "Couldn't send that dare. Try again.");
       } finally {
-        setCircleSending(false);
+        setGroupSending(false);
       }
       return;
     }
@@ -147,7 +165,7 @@ export function CreateDareFlowProvider({
     canGoBack: safeIndex > 0 && currentStep !== 'success',
     goNext,
     goBack,
-    isSubmitting: createDareMutation.isPending || circleSending,
+    isSubmitting: createDareMutation.isPending || groupSending,
     submit,
     createdDare,
     reset,

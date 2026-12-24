@@ -95,6 +95,10 @@ export default function DareDetailPage() {
 
   const facts: { label: string; value: string }[] = [
     { label: 'Sent', value: when(dare.created_at) },
+    // Closed early: the time it would have run to means nothing any more.
+    dare.is_open && state !== 'cancelled' ? { label: state === 'open' ? 'Open until' : 'Was open until', value: when(dare.respond_by) } : null,
+    dare.is_open ? { label: 'Took it', value: String(dare.recipient_count ?? 0) } : null,
+    dare.is_open && (dare.completed_count ?? 0) > 0 ? { label: 'Done', value: String(dare.completed_count) } : null,
     state === 'awaiting_response' ? { label: 'Answer by', value: when(dare.respond_by) } : null,
     state === 'in_progress' ? { label: 'Proof due', value: when(dare.complete_by) } : null,
     dare.proof_submitted_at ? { label: 'Proof posted', value: when(dare.proof_submitted_at) } : null,
@@ -130,6 +134,7 @@ export default function DareDetailPage() {
 
         <section className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-4 py-2" aria-label="Who's in this dare">
           <Person label="Dared by" face={creator} you={role === 'creator'} />
+          {dare.is_open && <Person label="Dared" face={{ name: 'Everyone on CirclePact' }} you={false} />}
           {recipient && <Person label="Dared" face={recipient} you={role === 'doer'} />}
         </section>
 

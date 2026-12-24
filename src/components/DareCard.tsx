@@ -32,6 +32,7 @@ import {
   firstName,
   nextStep,
   recipientFace,
+  takenLine,
   rewardOwed,
   rewardLine,
   timeLeft,
@@ -120,9 +121,12 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   const answerAsk = useAnswerAsk();
 
   // Who sits on top of the card: whoever the viewer is dealing with.
-  const face: DareFace = role === 'creator' ? recipient ?? { name: 'Someone' } : role === 'viewer' && recipient && state === 'completed' ? recipient : creator;
-  const headerSub =
-    role === 'creator'
+  // Someone's dare to everyone: it has no one person on it, just how many took it.
+  const openDare = Boolean(dare.is_open);
+  const face: DareFace = openDare ? creator : role === 'creator' ? recipient ?? { name: 'Someone' } : role === 'viewer' && recipient && state === 'completed' ? recipient : creator;
+  const headerSub = openDare
+    ? `${role === 'creator' ? 'Your dare to everyone' : 'Dares anyone'} · ${ago(dare.created_at)}`
+    : role === 'creator'
       ? `Sent by you · ${ago(dare.created_at)}`
       : role === 'doer'
         ? `Dared you · ${ago(dare.created_at)}`
@@ -149,6 +153,18 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   if (role === 'creator' && state === 'awaiting_response') {
     menuItems.push({ label: 'Cancel dare', icon: <X className="size-4" aria-hidden="true" />, onSelect: () => setConfirmCancel(true), danger: true });
   }
+  if (role === 'creator' && openDare && state === 'open') {
+    menuItems.push({ label: 'Close to new people', icon: <X className="size-4" aria-hidden="true" />, onSelect: () => setConfirmCancel(true), danger: true });
+  }
+  if (openDare && state === 'open') {
+    menuItems.push({
+      label: 'Copy link',
+      icon: <Link2 className="size-4" aria-hidden="true" />,
+      onSelect: async () => {
+        if (await copyText(shareUrl(`/dares/${dare.id}`))) toast.success('Link copied');
+      },
+    });
+  }
   // Once they've said yes the creator can still call it off; nobody is failed.
   // With a reward on it, proof has to be reviewed first (the server enforces this too).
   if (role === 'creator' && (state === 'in_progress' || (state === 'awaiting_review' && !dare.reward_amount))) {
@@ -174,13 +190,15 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
     menuItems.push({ label: 'Report dare', icon: <Flag className="size-4" aria-hidden="true" />, onSelect: () => setReportOpen(true) });
   }
 
+  // An open dare that ran its time isn't "expired" when people took it.
+  const statusWord = openDare && state !== 'open' ? 'Closed' : STATE_LABEL[state];
   const statusPill = (
     <span
       className={`flex items-center gap-1 rounded-[9px] px-2.5 py-[3px] text-[11.5px] font-extrabold ${inactive ? 'text-white' : 'bg-[var(--dare)] text-[var(--ink)]'}`}
       style={inactive ? { backgroundColor: 'rgba(255,255,255,0.24)' } : undefined}
     >
       {state === 'completed' ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : <Zap className="size-3" strokeWidth={2.6} aria-hidden="true" />}
-      {STATE_LABEL[state]}
+      {statusWord}
     </span>
   );
 
@@ -380,13 +398,36 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   } else if (next === 'claim') {
     bar = (
       <>
-        <p className={note}>Open to anyone</p>
-        <button type="button" className={primary} disabled={claim.isPending} onClick={() => claim.mutate(dare.id)}>
+        <p className={note}>{takenLine(dare)}</p>
+        <button
+          type="button"
+          className={primary}
+          disabled={claim.isPending}
+          onClick={() =>
+            claim.mutate(dare.id, {
+              // Taking an open dare makes your own; go to it, since that's where the proof goes.
+              onSuccess: (response: any) => {
+                if (response?.data?.dare_id) router.replace(`/dares/${response.data.dare_id}`);
+              },
+            })
+          }
+        >
           <Zap className="size-4" strokeWidth={2.4} aria-hidden="true" />
-          {claim.isPending ? 'Claiming…' : 'Claim dare'}
+          {claim.isPending ? 'Taking…' : 'Take the dare'}
         </button>
       </>
     );
+  } else if (next === 'see_mine') {
+    bar = (
+      <>
+        <p className={note}>You took this one</p>
+        <button type="button" className={primary} onClick={() => router.push(`/dares/${dare.my_dare_id}`)}>
+          See your dare
+        </button>
+      </>
+    );
+  } else if (openDare) {
+    bar = <p className={note}>{takenLine(dare)}{state === 'open' && (dare.recipient_count ?? 0) > 0 ? '. Each one is in your Sent list.' : ''}</p>;
   } else {
     bar = <p className={note}>{quietLine(dare, state, role, otherName, left)}</p>;
   }
@@ -400,7 +441,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
         }}
         role={canNavigate ? 'link' : undefined}
         tabIndex={canNavigate ? 0 : undefined}
-        aria-label={canNavigate ? `${dare.title}, ${STATE_LABEL[state]}` : undefined}
+        aria-label={canNavigate ? `${dare.title}, ${statusWord}` : undefined}
         className={`pact-card relative mx-1.5 overflow-visible rounded-[22px] sm:mx-0 ${canNavigate ? 'cursor-pointer' : ''}`}
       >
         {/* The dark top (or the proof photo) carries the inner line, open where it meets the actions. */}
@@ -441,7 +482,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
                   {ringTime && left && (
                     <span className="mt-2.5 flex flex-col items-center" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
                       <span className="text-[30px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">{left}</span>
-                      <span className="mt-1 text-[12.5px] font-bold opacity-80">{deadline?.verb === 'respond' ? 'left to answer' : 'left to finish'}</span>
+                      <span className="mt-1 text-[12.5px] font-bold opacity-80">{deadline?.verb === 'respond' ? (state === 'open' ? 'left to take it' : 'left to answer') : 'left to finish'}</span>
                     </span>
                   )}
                 </div>
@@ -510,9 +551,9 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
           await cancel.mutateAsync(dare.id);
           setConfirmCancel(false);
         }}
-        title="Cancel this dare?"
-        description={`${otherName} won't be able to accept it.`}
-        confirmLabel="Cancel dare"
+        title={openDare ? 'Close it to new people?' : 'Cancel this dare?'}
+        description={openDare ? 'Nobody else can take it. Anyone already doing it carries on.' : `${otherName} won't be able to accept it.`}
+        confirmLabel={openDare ? 'Close it' : 'Cancel dare'}
         cancelLabel="Keep it"
         destructive
         loading={cancel.isPending}

@@ -14,6 +14,8 @@ export interface DareDraft {
   recipients: DareRecipientPick[];
   /** Or dare a whole circle instead: every other member gets their own dare. */
   circle?: { id: number; name: string; others: number } | null;
+  /** Or dare everyone on CirclePact: one open dare anyone can take. No reward on these. */
+  open?: boolean;
   verificationMethod: 'photo' | 'video';
   /** Optional reward in rupees (1 to 500), paid by you over UPI after you mark it done. */
   rewardAmount: number | null;
@@ -44,6 +46,10 @@ export type DareFlowStep = 'title' | 'recipients' | 'terms' | 'success';
 
 export const MAX_DARE_RECIPIENTS = 5;
 
+/** The server's own limits: a whole circle at once, and how many people can take one open dare. */
+export const MAX_CIRCLE_DARE = 50;
+export const MAX_OPEN_TAKERS = 50;
+
 export interface CreatedDare {
   id: number;
   title: string;
@@ -51,5 +57,7 @@ export interface CreatedDare {
   sentTo?: string[];
   /** Set when the dare went to a whole circle. */
   circle?: { name: string; sent: number };
+  /** Set when it's open to everyone. */
+  open?: boolean;
   failedFor?: string[];
 }
