@@ -62,6 +62,9 @@ function ago(raw?: string | null): string {
   return at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
+/** ago(), worded for the middle of a sentence. */
+const justNow = (raw: string) => (ago(raw) === 'now' ? 'just now' : /ago$/.test(ago(raw)) ? ago(raw) : `on ${ago(raw)}`);
+
 function shortDate(raw?: string | null): string {
   const at = parseApiDate(raw);
   return at ? at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
@@ -191,13 +194,15 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   }
 
   // An open dare that ran its time isn't "expired" when people took it.
-  const statusWord = openDare && state !== 'open' ? 'Closed' : STATE_LABEL[state];
+  // Once someone says yes the card says who's in, not just that something is in progress.
+  const saidYes = state === 'in_progress' && !openDare && involved;
+  const statusWord = openDare && state !== 'open' ? 'Closed' : saidYes ? (role === 'creator' ? `${otherName}’s in` : 'You’re in') : STATE_LABEL[state];
   const statusPill = (
     <span
       className={`flex items-center gap-1 rounded-[9px] px-2.5 py-[3px] text-[11.5px] font-extrabold ${inactive ? 'text-white' : 'bg-[var(--dare)] text-[var(--ink)]'}`}
       style={inactive ? { backgroundColor: 'rgba(255,255,255,0.24)' } : undefined}
     >
-      {state === 'completed' ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : <Zap className="size-3" strokeWidth={2.6} aria-hidden="true" />}
+      {state === 'completed' || saidYes ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : <Zap className="size-3" strokeWidth={2.6} aria-hidden="true" />}
       {statusWord}
     </span>
   );
@@ -403,14 +408,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
           type="button"
           className={primary}
           disabled={claim.isPending}
-          onClick={() =>
-            claim.mutate(dare.id, {
-              // Taking an open dare makes your own; go to it, since that's where the proof goes.
-              onSuccess: (response: any) => {
-                if (response?.data?.dare_id) router.replace(`/dares/${response.data.dare_id}`);
-              },
-            })
-          }
+          onClick={() => claim.mutate(dare.id)}
         >
           <Zap className="size-4" strokeWidth={2.4} aria-hidden="true" />
           {claim.isPending ? 'Taking…' : 'Take the dare'}
@@ -615,7 +613,8 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
     case 'awaiting_response':
       return role === 'creator' ? `Waiting for ${other} to respond${left ? ` · ${left} left` : ''}` : 'Waiting for a response';
     case 'in_progress':
-      return role === 'creator' ? `${other} is on it${left ? ` · ${left} left` : ''}` : 'In progress';
+      if (role !== 'creator') return 'In progress';
+      return dare.accepted_at ? `${other} said yes ${justNow(dare.accepted_at)}. We'll tell you when the proof is in.` : `${other} is on it${left ? ` · ${left} left` : ''}`;
     case 'awaiting_review':
       return role === 'doer' ? `Proof sent. Waiting for ${other} to check it.` : 'Proof submitted';
     case 'completed': {

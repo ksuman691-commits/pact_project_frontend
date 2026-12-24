@@ -1,0 +1,154 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Check, Send, X, Zap } from 'lucide-react'
+import Avatar from '@/components/Avatar'
+import CircleWatch from '@/components/brand/CircleWatch'
+import LogoMark from '@/components/LogoMark'
+import { useBackToClose } from '@/hooks/useBackToClose'
+import { fireConfetti, stopConfetti } from '@/lib/celebrations'
+import { parseApiDate } from '@/lib/dareCountdown'
+import type { DareOnSide } from '@/lib/dareOn'
+import { clockLeft, creatorFace, firstName, recipientFace, timeLeft } from '@/lib/dareView'
+import { EASE, SPRING, haptic } from '@/lib/motion'
+import { shareUrl } from '@/lib/siteUrl'
+import type { Dare } from '@/types'
+
+/**
+ * Someone said yes to a dare. A full yellow screen, like "Dare sent.": the face of whoever
+ * is doing it drops into the watch, a bolt stamps on, and the clock is running. The sender
+ * sees it the first time they open the dare after the yes; the doer sees it as they accept.
+ */
+export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; side: DareOnSide; onClose: () => void; onGo: () => void }) {
+  const reduce = useReducedMotion()
+  const [burst, setBurst] = useState(false)
+  useBackToClose(true, onClose)
+
+  const creator = creatorFace(dare)
+  const doer = recipientFace(dare) ?? { name: 'You' }
+  const sender = side === 'creator'
+  const other = firstName(sender ? doer.name : creator.name)
+  const left = timeLeft(dare.complete_by)
+  const share = clockLeft(dare)
+  const reward = dare.reward_amount
+  const video = dare.verification_method === 'video'
+
+  useEffect(() => {
+    if (reduce) return
+    const timer = window.setTimeout(() => {
+      haptic(30)
+      setBurst(true)
+      fireConfetti('medium', { dare: true, y: 0.36 })
+    }, 620)
+    return () => {
+      window.clearTimeout(timer)
+      stopConfetti()
+    }
+  }, [reduce])
+
+  const cheer = async () => {
+    const text = `You said yes! "${dare.title}"${left ? `, ${left} to go` : ''}. Can't wait to see it.`
+    const url = shareUrl(`/dares/${dare.id}`)
+    try {
+      if (navigator.share) {
+        await navigator.share({ text, url })
+        return
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener')
+  }
+
+  const rise = (delay: number) => ({
+    initial: { opacity: reduce ? 1 : 0, y: reduce ? 0 : 16 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.4, delay: reduce ? 0 : delay, ease: EASE },
+  })
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={sender ? `${other} accepted your dare` : "You're in"}
+      data-celebration-open
+      className="fixed inset-0 z-[95] flex flex-col overflow-y-auto overflow-x-hidden bg-[var(--dare)] px-5 pb-8 pt-4 text-[var(--ink)]"
+      initial={{ opacity: reduce ? 1 : 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
+    >
+      <div className="flex items-center justify-between">
+        <LogoMark size={20} />
+        <button type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full bg-[var(--ink)] text-white">
+          <X className="size-4" strokeWidth={2.6} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="my-auto flex flex-col items-center py-6 text-center">
+        <div className="relative" aria-hidden="true">
+          {burst &&
+            [0, 1].map((i) => (
+              <motion.span
+                key={i}
+                className="absolute inset-0 rounded-full border-2 border-[var(--ink)]"
+                initial={{ scale: 1, opacity: 0.55 }}
+                animate={{ scale: 1.7 + i * 0.4, opacity: 0 }}
+                transition={{ duration: 0.9, delay: i * 0.14, ease: 'easeOut' }}
+              />
+            ))}
+          <motion.div initial={reduce ? false : { scale: 0.3, y: -60, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} transition={{ ...SPRING, stiffness: 260, damping: 15, delay: reduce ? 0 : 0.12 }}>
+            <CircleWatch size={184} elapsed={share != null ? 1 - share : 0} endsAt={parseApiDate(dare.complete_by)?.getTime() ?? null}>
+              <Avatar name={doer.name} avatarUrl={doer.avatarUrl} size={114} />
+            </CircleWatch>
+          </motion.div>
+          <motion.span
+            className="absolute -bottom-1 -right-1 flex size-[62px] items-center justify-center rounded-full border-4 border-[var(--dare)] bg-[var(--ink)]"
+            initial={reduce ? { rotate: -10 } : { scale: 2.8, rotate: -40, opacity: 0 }}
+            animate={{ scale: 1, rotate: -10, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 15, delay: reduce ? 0 : 0.55 }}
+          >
+            <Zap className="size-8 text-[var(--dare)]" fill="currentColor" strokeWidth={0} />
+          </motion.span>
+        </div>
+
+        <motion.h2 {...rise(0.75)} className="mt-6 max-w-full break-words text-[46px] font-bold leading-none tracking-[-0.05em]">
+          {sender ? `${other}’s in!` : 'You’re in!'}
+        </motion.h2>
+        <motion.p {...rise(0.85)} className="mt-2.5 max-w-[310px] text-[17px] font-medium leading-[1.4]">
+          {sender ? 'They said yes to your dare. The clock is running.' : dare.is_official ? 'The clock is running. Go get it.' : `${other} knows you said yes. The clock is running.`}
+        </motion.p>
+
+        <motion.section {...rise(1)} className="cp-inline mt-6 w-full max-w-[420px] rounded-[22px] bg-[var(--ink)] px-4 py-3.5 text-left text-white [--cp-r:22px]" aria-label="The dare">
+          <p className="flex items-center justify-between gap-3 text-[13px] font-bold text-[var(--dare)]">
+            <span className="flex items-center gap-1.5">
+              <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+              Dare accepted
+            </span>
+            {left && <span className="rounded-full bg-[var(--dare)] px-2.5 py-0.5 tabular-nums text-[var(--ink)]">{left} left</span>}
+          </p>
+          <p className="mt-1.5 line-clamp-3 text-[22px] font-bold leading-[1.15] tracking-[-0.02em]">{dare.title}</p>
+          <p className="mt-2 text-[13px] leading-[1.4]" style={{ color: '#C9C8CF' }}>
+            {sender
+              ? `We'll tell you when the ${video ? 'video' : 'photo'} is in.${reward ? ` You pay ₹${reward} once you mark it done.` : ''}`
+              : `Post a ${video ? 'video' : 'photo'} before time runs out.${reward ? ` ₹${reward} is yours when ${other} marks it done.` : ''}`}
+          </p>
+        </motion.section>
+      </div>
+
+      <motion.div {...rise(1.15)} className="flex flex-col items-center gap-1">
+        <button
+          type="button"
+          onClick={sender ? () => void cheer() : onGo}
+          className="flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[16px] font-bold text-white transition active:scale-[0.97]"
+        >
+          {sender ? <Send className="size-4" strokeWidth={2.4} aria-hidden="true" /> : <Zap className="size-4 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
+          {sender ? `Cheer ${other} on` : "Let's do it"}
+        </button>
+        <button type="button" onClick={sender ? onGo : onClose} className="h-11 px-4 text-[15px] font-bold underline underline-offset-4">
+          {sender ? 'See the dare' : 'Later'}
+        </button>
+      </motion.div>
+    </motion.div>
+  )
+}

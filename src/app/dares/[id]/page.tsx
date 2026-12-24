@@ -12,6 +12,7 @@ import { useDareDetail } from '@/hooks/useDareQueries';
 import { useShareDare } from '@/hooks/useDareMutations';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { parseApiDate } from '@/lib/dareCountdown';
+import { announceDareOn, firstLookAtYes } from '@/lib/dareOn';
 import { buildDareCard } from '@/lib/dareShareCard';
 import { creatorFace, dareRole, dareState, firstName, recipientFace, type DareFace } from '@/lib/dareView';
 
@@ -31,6 +32,15 @@ export default function DareDetailPage() {
   const share = useShareDare();
   const [sharing, setSharing] = React.useState(false);
   const dare = dareQuery.data?.data;
+
+  // The first time you open your dare after they said yes (usually from the notification),
+  // or if they say yes while you're looking at it: "Akshay's in!".
+  const userId = user?.id != null ? Number(user.id) : null;
+  React.useEffect(() => {
+    if (!dare || userId == null || !dare.accepted_at || dare.is_official || dare.is_open) return;
+    if (dareRole(dare, userId) !== 'creator' || dareState(dare) !== 'in_progress') return;
+    if (firstLookAtYes(userId, dare.id)) announceDareOn({ dare, side: 'creator' });
+  }, [dare, userId]);
 
   if (!isInitialized || dareQuery.isLoading) {
     return (
@@ -100,6 +110,7 @@ export default function DareDetailPage() {
     dare.is_open ? { label: 'Took it', value: String(dare.recipient_count ?? 0) } : null,
     dare.is_open && (dare.completed_count ?? 0) > 0 ? { label: 'Done', value: String(dare.completed_count) } : null,
     state === 'awaiting_response' ? { label: 'Answer by', value: when(dare.respond_by) } : null,
+    dare.accepted_at && !dare.is_open ? { label: 'Said yes', value: when(dare.accepted_at) } : null,
     state === 'in_progress' ? { label: 'Proof due', value: when(dare.complete_by) } : null,
     dare.proof_submitted_at ? { label: 'Proof posted', value: when(dare.proof_submitted_at) } : null,
     dare.completed_at ? { label: 'Marked done', value: when(dare.completed_at) } : null,
