@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { ImageIcon, ImagePlus, Trash2 } from 'lucide-react'
 import LogoSpinner from '@/components/LogoSpinner'
@@ -26,14 +26,10 @@ export default function CirclePhotosSheet({ open, onClose, circle, onChange }: {
   circle: { id: number; name: string } & Pictures
   onChange: (next: Pictures) => void
 }) {
-  const [picked, setPicked] = useState<{ kind: Kind; file: File; url: string; unreadable?: boolean } | null>(null)
+  const [picked, setPicked] = useState<{ kind: Kind; file: File; unreadable?: boolean } | null>(null)
   const [busy, setBusy] = useState<Kind | null>(null)
   const inputs = { photo: useRef<HTMLInputElement>(null), cover: useRef<HTMLInputElement>(null) }
   const cutRef = useRef<(() => Promise<File>) | null>(null)
-
-  useEffect(() => () => {
-    if (picked) URL.revokeObjectURL(picked.url)
-  }, [picked])
 
   const pick = (kind: Kind, file: File | undefined) => {
     if (!file) return
@@ -41,7 +37,7 @@ export default function CirclePhotosSheet({ open, onClose, circle, onChange }: {
       toast.error('Pick a photo')
       return
     }
-    setPicked({ kind, file, url: URL.createObjectURL(file) })
+    setPicked({ kind, file })
   }
 
   const save = async () => {
@@ -86,8 +82,7 @@ export default function CirclePhotosSheet({ open, onClose, circle, onChange }: {
           </SheetTitle>
           {!picked.unreadable && (
             <PhotoPlacer
-              key={picked.url}
-              src={picked.url}
+              file={picked.file}
               shape={picked.kind === 'cover' ? COVER_SHAPE : PHOTO_SHAPE}
               disabled={busy !== null}
               cutRef={cutRef}
