@@ -319,6 +319,12 @@ export interface Dare {
   completed_count?: number;
   is_official?: boolean;
   reported_by_me?: boolean;
+  /** Someone's dare to everyone on CirclePact. recipient_count is how many people took it. */
+  is_open?: boolean;
+  /** On an open dare: the viewer's own dare, once they've taken it. */
+  my_dare_id?: number | null;
+  /** On a taker's own dare: the open dare it came from. */
+  open_dare_id?: number | null;
   // Real field: the viewer's own recipient status on this dare, or null if
   // the viewer isn't a recipient (e.g. they're the creator, or it's a
   // public dare they haven't claimed). Drives Accept/Decline/Upload Proof

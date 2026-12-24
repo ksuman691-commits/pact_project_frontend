@@ -27,6 +27,7 @@ export default function TermsStep() {
 
   const who = draft.recipients[0];
   const circle = draft.circle ?? null;
+  const everyone = Boolean(draft.open);
   const count = circle ? circle.others : draft.recipients.length;
   const names = draft.recipients.map((r) => (r.full_name || r.username).split(' ')[0]);
   const first = names[0] || 'them';
@@ -43,7 +44,7 @@ export default function TermsStep() {
     updateDraft({ rewardAmount: digits ? Number(digits) : null });
   };
 
-  const sendLabel = `${circle ? `Slide to dare ${circle.name}` : count > 2 ? `Slide to dare ${count} people` : count === 2 ? `Slide to dare ${names[0]} & ${names[1]}` : `Slide to dare ${first}`}${draft.rewardAmount && count <= 1 ? ` for ₹${draft.rewardAmount}` : ''}`;
+  const sendLabel = `${everyone ? 'Slide to dare everyone' : circle ? `Slide to dare ${circle.name}` : count > 2 ? `Slide to dare ${count} people` : count === 2 ? `Slide to dare ${names[0]} & ${names[1]}` : `Slide to dare ${first}`}${draft.rewardAmount && count <= 1 ? ` for ₹${draft.rewardAmount}` : ''}`;
 
   return (
     <>
@@ -53,10 +54,10 @@ export default function TermsStep() {
 
         <div className="mt-5 flex flex-col gap-[18px]">
           <div>
-            <FlowLabel hint={names.length === 1 && !circle ? `${first} has this long to answer` : 'How long they have to answer'}>Time to say yes</FlowLabel>
+            <FlowLabel hint={everyone ? 'How long people can take it' : names.length === 1 && !circle ? `${first} has this long to answer` : 'How long they have to answer'}>{everyone ? 'Open for' : 'Time to say yes'}</FlowLabel>
             <Segmented
               tone="dare"
-              label="Time to say yes"
+              label={everyone ? 'Open for' : 'Time to say yes'}
               value={draft.respondByHours}
               options={[1, 6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))}
               onChange={(h) => updateDraft({ respondByHours: h })}
@@ -64,7 +65,7 @@ export default function TermsStep() {
           </div>
 
           <div>
-            <FlowLabel hint="Starts when they accept">Time to do it</FlowLabel>
+            <FlowLabel hint={everyone ? 'Starts when they take it' : 'Starts when they accept'}>Time to do it</FlowLabel>
             <Segmented
               tone="dare"
               label="Time to do it"
@@ -88,6 +89,11 @@ export default function TermsStep() {
             />
           </div>
 
+          {everyone ? (
+            <p className="text-center text-[12.5px] leading-[1.45] text-[var(--muted)]">
+              Open dares have no reward. Keep it safe: strangers will do this, so nothing risky, harmful or against the law.
+            </p>
+          ) : (
           <div>
             <FlowLabel hint="Optional">Put something on it?</FlowLabel>
             {moneyPaused ? (
@@ -133,12 +139,13 @@ export default function TermsStep() {
               </>
             )}
           </div>
+          )}
         </div>
       </div>
 
       <FlowFooter>
-        <SlideToSend label={sendLabel} busy={isSubmitting} disabled={(!who && !circle) || overMax} onSend={submit} />
-        <p className="mt-2 text-center text-[12.5px] text-[var(--muted)]">You can call it off any time before it&apos;s marked done.</p>
+        <SlideToSend label={sendLabel} busy={isSubmitting} disabled={(!who && !circle && !everyone) || overMax} onSend={submit} />
+        <p className="mt-2 text-center text-[12.5px] text-[var(--muted)]">{everyone ? 'You can close it to new people any time.' : <>You can call it off any time before it&apos;s marked done.</>}</p>
       </FlowFooter>
     </>
   );

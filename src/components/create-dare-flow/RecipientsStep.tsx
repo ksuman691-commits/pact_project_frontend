@@ -2,13 +2,20 @@
 
 import LogoSpinner from '@/components/LogoSpinner';
 import React, { useEffect, useState } from 'react';
-import { Check, Users, X } from 'lucide-react';
+import { Camera, Check, Globe, Lock, UserPlus, Users, X } from 'lucide-react';
 import { FlowFooter } from '@/components/flow/FlowHero';
 import { useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import { useSearchUsers } from '@/hooks/useUserQueries';
 import { useCircles } from '@/hooks/useCircles';
-import { MAX_DARE_RECIPIENTS, type DareRecipientPick } from '@/types/createDareFlow';
+import { MAX_CIRCLE_DARE, MAX_DARE_RECIPIENTS, MAX_OPEN_TAKERS, type DareRecipientPick } from '@/types/createDareFlow';
 import Avatar from '@/components/Avatar';
+import PausedNote from '@/components/app/PausedNote';
+import { usePaused } from '@/lib/appStatus';
+import { shareCircle } from '@/lib/circleInvite';
+
+type Mode = 'people' | 'circle' | 'open';
+
+const MODE_LABEL: Record<Mode, string> = { people: 'People', circle: 'A circle', open: 'Everyone' };
 
 export default function RecipientsStep() {
   const { draft, updateDraft, goNext } = useCreateDareFlow();
@@ -20,13 +27,18 @@ export default function RecipientsStep() {
     return () => clearTimeout(timeout);
   }, [query]);
 
-  // People or a whole circle: a circle dare gives every other member their own dare.
-  const [mode, setMode] = useState<'people' | 'circle'>(draft.circle ? 'circle' : 'people');
+  // People, a whole circle (every other member gets their own dare), or everyone on CirclePact.
+  const [mode, setMode] = useState<Mode>(draft.open ? 'open' : draft.circle ? 'circle' : 'people');
+  // Open dares show in Discover, so they pause with it.
+  const discoverPaused = usePaused('discover');
   const circlesQuery = useCircles(mode === 'circle');
   const circles: any[] = (circlesQuery.data?.data || circlesQuery.data || []) as any[];
-  const pickMode = (next: 'people' | 'circle') => {
+  const pickMode = (next: Mode) => {
     setMode(next);
-    if (next === 'people') updateDraft({ circle: null });
+    // Everyone is the whole choice, so nobody is left picked behind it. An open dare has no reward.
+    if (next === 'open') updateDraft({ open: !discoverPaused, circle: null, recipients: [], rewardAmount: null });
+    else if (next === 'people') updateDraft({ open: false, circle: null });
+    else updateDraft({ open: false });
   };
   const pickCircle = (circle: any) => {
     const others = Math.max(0, (circle.member_count ?? 1) - 1);
@@ -55,8 +67,8 @@ export default function RecipientsStep() {
     <>
     <div className="pact-step-enter flex flex-1 flex-col px-5 pt-6">
       <h2 className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]">Who&apos;s brave enough?</h2>
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-full p-1" style={{ background: 'var(--pact-surface-2)' }} role="group" aria-label="Who to dare">
-        {(['people', 'circle'] as const).map((item) => (
+      <div className="mt-4 grid grid-cols-3 gap-1 rounded-full p-1" style={{ background: 'var(--pact-surface-2)' }} role="group" aria-label="Who to dare">
+        {(['people', 'circle', 'open'] as const).map((item) => (
           <button
             key={item}
             type="button"
@@ -64,12 +76,32 @@ export default function RecipientsStep() {
             onClick={() => pickMode(item)}
             className={`h-10 rounded-full text-[14px] font-bold transition ${mode === item ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--pact-text)]'}`}
           >
-            {item === 'people' ? 'People' : 'A whole circle'}
+            {MODE_LABEL[item]}
           </button>
         ))}
       </div>
 
-      {mode === 'circle' ? (
+      {mode === 'open' ? (
+        discoverPaused ? (
+          <PausedNote text={discoverPaused} className="mt-4" />
+        ) : (
+          <div className="mt-4 rounded-[22px] border border-[var(--pact-hairline)] bg-[var(--pact-surface)] px-4 py-4">
+            <p className="text-[17px] font-bold tracking-[-0.01em] text-[var(--ink)]">Open on CirclePact</p>
+            <ul className="mt-3 flex flex-col gap-3 text-[14.5px] leading-[1.4] text-[var(--ink)]">
+              {[
+                { icon: <Globe className="size-4" strokeWidth={2.2} />, text: `Everyone sees the dare and your name. Up to ${MAX_OPEN_TAKERS} people can take it.` },
+                { icon: <Camera className="size-4" strokeWidth={2.2} />, text: 'Each person sends their proof to you, and you mark it done.' },
+                { icon: <Lock className="size-4" strokeWidth={2.2} />, text: 'Their proof stays between you two unless they share it.' },
+              ].map((line) => (
+                <li key={line.text} className="flex items-start gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--dare)] text-[var(--ink)]" aria-hidden="true">{line.icon}</span>
+                  <span className="pt-1">{line.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      ) : mode === 'circle' ? (
         <div className="mt-4 flex flex-col gap-2">
           <p className="text-sm text-[var(--pact-text-dim)]">Everyone else in the circle gets their own dare to accept or pass.</p>
           {circlesQuery.isLoading ? (
@@ -84,11 +116,33 @@ export default function RecipientsStep() {
             circles.map((circle) => {
               const picked = draft.circle?.id === circle.id;
               const others = Math.max(0, (circle.member_count ?? 1) - 1);
+              if (others === 0) {
+                // Nobody to dare yet: say so, and offer the way out instead of a dead row.
+                return (
+                  <div key={circle.id} className="flex min-h-[60px] items-center gap-3 rounded-[18px] border border-[var(--pact-hairline)] bg-[var(--pact-surface)] py-2.5 pl-3.5 pr-2.5">
+                    <Avatar name={circle.name} avatarUrl={circle.photo_url || circle.avatar_url} size={36} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-bold text-[var(--ink)]">{circle.name}</span>
+                      <span className="block text-[12.5px] text-[var(--pact-text-dim)]">Only you so far, so nobody to dare</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void shareCircle('native', { id: circle.id, name: circle.name, isPrivate: circle.visibility === 'private' || Boolean(circle.is_private), purpose: circle.description })}
+                      aria-label={`Invite people to ${circle.name}`}
+                      className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[14px] font-bold text-[var(--dare)] transition active:scale-95"
+                    >
+                      <UserPlus className="size-4" strokeWidth={2.4} aria-hidden="true" />
+                      Invite
+                    </button>
+                  </div>
+                );
+              }
+              const tooBig = others > MAX_CIRCLE_DARE;
               return (
                 <button
                   key={circle.id}
                   type="button"
-                  disabled={others === 0}
+                  disabled={tooBig}
                   aria-pressed={picked}
                   onClick={() => pickCircle(circle)}
                   className="flex min-h-[60px] items-center gap-3 rounded-[18px] border px-3.5 text-left transition active:scale-[0.99] disabled:opacity-50"
@@ -98,7 +152,7 @@ export default function RecipientsStep() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-bold">{circle.name}</span>
                     <span className="block text-[12.5px]" style={{ color: picked ? '#C9C8CF' : 'var(--pact-text-dim)' }}>
-                      {others === 0 ? 'Just you so far' : `${others} ${others === 1 ? 'person' : 'people'} will be dared`}
+                      {tooBig ? `More than ${MAX_CIRCLE_DARE} people. Pick a few instead.` : `${others} ${others === 1 ? 'person' : 'people'} will be dared`}
                     </span>
                   </span>
                   {picked && (
@@ -200,10 +254,10 @@ export default function RecipientsStep() {
         <button
           type="button"
           onClick={goNext}
-          disabled={draft.recipients.length === 0 && !draft.circle}
+          disabled={draft.recipients.length === 0 && !draft.circle && !draft.open}
           className="h-[54px] w-full rounded-full bg-[var(--ink)] text-[16px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:opacity-40"
         >
-          {draft.circle ? `Next: dare ${draft.circle.name}` : draft.recipients.length === 0 ? 'Pick someone' : draft.recipients.length === 1 ? `Next: dare ${(draft.recipients[0].full_name || draft.recipients[0].username).split(' ')[0]}` : `Next: dare ${draft.recipients.length} people`}
+          {draft.open ? 'Next: dare everyone' : draft.circle ? `Next: dare ${draft.circle.name}` : mode === 'circle' && draft.recipients.length === 0 ? 'Pick a circle' : draft.recipients.length === 0 ? 'Pick someone' : draft.recipients.length === 1 ? `Next: dare ${(draft.recipients[0].full_name || draft.recipients[0].username).split(' ')[0]}` : `Next: dare ${draft.recipients.length} people`}
         </button>
     </FlowFooter>
     </>

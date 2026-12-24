@@ -60,7 +60,7 @@ export function useClaimDare() {
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.feed() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.mine() });
-      toast.success("You're in.");
+      toast.success("You're in. The clock is running.");
     },
     onError: (error: any) => {
       toast.error(toErrorMessage(error, 'Failed to claim dare'));
@@ -160,7 +160,8 @@ export function useCancelDare() {
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.detail(dareId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.mine() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.all });
-      toast.success(response?.data?.message === 'Dare called off' ? 'Dare called off' : 'Dare cancelled');
+      const message = response?.data?.message;
+      toast.success(message === 'Dare called off' || message === 'Dare closed' ? message : 'Dare cancelled');
     },
     onError: (error: any) => {
       toast.error(toErrorMessage(error, 'Failed to cancel dare'));

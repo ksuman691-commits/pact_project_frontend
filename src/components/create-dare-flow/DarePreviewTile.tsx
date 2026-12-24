@@ -25,7 +25,7 @@ export default function DarePreviewTile({ draft, named = true }: { draft: DareDr
     >
       <p className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--dare)]">
         <Zap className="cp-zap h-3.5 w-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-        <span key={to ?? ''} className="cp-pop-in truncate">{to && named ? `I dare you, ${to}` : 'I dare you'}</span>
+        <span key={draft.open ? 'open' : to ?? ''} className="cp-pop-in truncate">{draft.open ? 'I dare anyone' : to && named ? `I dare you, ${to}` : 'I dare you'}</span>
         {draft.rewardAmount ? (
           <span key={draft.rewardAmount} className="cp-pop-in ml-auto shrink-0 rounded-full bg-[var(--dare)] px-2.5 py-0.5 text-[13px] font-bold text-[var(--ink)]">for ₹{draft.rewardAmount}</span>
         ) : null}
@@ -42,7 +42,7 @@ export default function DarePreviewTile({ draft, named = true }: { draft: DareDr
         </span>
         <span key={`r${draft.respondByHours}`} className={`${chip} cp-pop-in`} style={{ background: 'rgba(255,255,255,0.1)' }}>
           <Clock className="size-3" strokeWidth={2.6} aria-hidden="true" />
-          {draft.respondByHours}h to say yes
+          {draft.respondByHours}h to {draft.open ? 'take it' : 'say yes'}
         </span>
         <span key={`c${draft.completeByHours}`} className={`${chip} cp-pop-in`} style={{ background: 'rgba(255,255,255,0.1)' }}>
           {draft.completeByHours}h to do it

@@ -23,19 +23,22 @@ export default function DareRow({ dare }: { dare: Dare }) {
   const state = dareState(dare);
   const creator = creatorFace(dare);
   const recipient = recipientFace(dare);
-  const face = role === 'creator' ? recipient ?? { name: 'Someone' } : creator;
+  // Only an open dare nobody took ends up here; the ones people took show as their own dares.
+  const openDare = Boolean(dare.is_open);
+  const face = openDare ? creator : role === 'creator' ? recipient ?? { name: 'Someone' } : creator;
   const other = firstName(face.name);
   const when = shortDate(dare.completed_at || dare.created_at);
-  const who = role === 'creator' ? `You dared ${other}` : role === 'doer' ? `${other} dared you` : `${other}'s dare`;
+  const who = openDare ? 'You dared everyone' : role === 'creator' ? `You dared ${other}` : role === 'doer' ? `${other} dared you` : `${other}'s dare`;
   const money = rewardLine(dare, role);
   const photo = dare.proof_type !== 'video' && dare.proof_url && (state === 'completed' || state === 'awaiting_review') ? dare.proof_url : null;
   const done = state === 'completed';
+  const status = openDare ? 'No takers' : STATE_LABEL[state];
 
   return (
     <Link
       href={`/dares/${dare.id}`}
       className="flex items-center gap-3 px-3.5 py-3 text-[var(--ink)] transition active:bg-[var(--card-muted)]"
-      aria-label={`${dare.title}. ${who}, ${when}. ${done ? (money ?? 'Done') : STATE_LABEL[state]}`}
+      aria-label={`${dare.title}. ${who}, ${when}. ${done ? (money ?? 'Done') : status}`}
     >
       <span className="shrink-0 overflow-hidden rounded-full">
         <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
@@ -66,7 +69,7 @@ export default function DareRow({ dare }: { dare: Dare }) {
               : { background: 'var(--card-muted)', color: 'var(--ink)' }
         }
       >
-        {done ? money ?? 'Done' : STATE_LABEL[state]}
+        {done ? money ?? 'Done' : status}
       </span>
     </Link>
   );
