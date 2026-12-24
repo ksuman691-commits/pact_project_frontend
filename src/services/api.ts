@@ -1206,6 +1206,13 @@ export const circleAdvancedService = {
   });
   return response;
   },
+  uploadCover: (circleId: number, file: File) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return api.post(`/api/circles/${circleId}/cover`, formData, { headers: { 'Content-Type': undefined } });
+  },
+  removePhoto: (circleId: number) => api.delete(`/api/circles/${circleId}/photo`),
+  removeCover: (circleId: number) => api.delete(`/api/circles/${circleId}/cover`),
   };
 
 // Pending Circle Invites (recipient side of circleAdvancedService.inviteUser)

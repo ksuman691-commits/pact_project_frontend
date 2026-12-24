@@ -14,6 +14,7 @@ import { useAuthStore } from '@/store/auth';
 import LogoMark from '@/components/LogoMark';
 import LogoSpinner from '@/components/LogoSpinner';
 import { Lock } from 'lucide-react';
+import CircleCover from '@/components/circles/CircleCover';
 import EmptyTicket from '@/components/ui/EmptyTicket';
 import Panel from '@/components/ui/Panel';
 import { circleInitials } from '@/lib/circleInitials';
@@ -161,7 +162,10 @@ function WallHeader({ circle, isMember, signedIn }: { circle: CirclePublicWallSu
   return (
     <section className="flex flex-col gap-4">
       {/* Ring above the name: a long name gets the full width instead of a narrow column beside the ring. */}
-      <MiniRing circle={circle} />
+      {circle.cover_url && <CircleCover url={circle.cover_url} className="aspect-[16/7] w-full rounded-[22px]" />}
+      <div className={circle.cover_url ? 'relative z-10 -mt-14 ml-3 w-fit rounded-full bg-[var(--paper)] p-1' : undefined}>
+        <MiniRing circle={circle} />
+      </div>
       <div className="min-w-0">
         <h1 className="text-[28px] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">{circle.name}</h1>
         <p className="mt-1.5 text-[13.5px] text-[var(--muted)]">{subtitle}</p>
