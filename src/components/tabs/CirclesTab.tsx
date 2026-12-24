@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import EmptyTicket from '@/components/ui/EmptyTicket'
 import { useEffect, useMemo, useState } from 'react'
 import { Moon, SlidersHorizontal, Plus, Sparkles, Users } from 'lucide-react'
 import HeroStats from '@/components/HeroStats'
@@ -96,7 +97,7 @@ export default function CirclesTab() {
     }
   })
 
-  const allActivityKnown = withActivity.length > 0 && withActivity.every(({ activity }) => activity.known)
+  const allActivityKnown = circlesQuery.isSuccess && withActivity.every(({ activity }) => activity.known)
   const activeCircles = withActivity.filter(({ activity }) => activity.known && activity.activeCount > 0).length
 
   // Circles = active + quiet, so the three numbers always add up. They come from the same list as the cards below.
@@ -116,7 +117,7 @@ export default function CirclesTab() {
           tagline="Your people, keeping you honest"
           busy={circlesQuery.isFetching}
           action={circlesPaused ? undefined : { label: 'New circle', href: '/circles/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }}
-          line={!circlesQuery.isSuccess || !allActivityKnown ? 'Loading your circles…' : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week.</> : circles.length > 0 ? 'Quiet week in your circles. Open one to nudge your people.' : 'Start a circle with the people who keep you honest.'}
+          line={!circlesQuery.isSuccess || !allActivityKnown ? (circlesQuery.isError ? 'Couldn\'t load your circles.' : 'Loading your circles…') : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week.</> : circles.length > 0 ? 'Quiet week in your circles. Open one to nudge your people.' : 'Start a circle with the people who keep you honest.'}
         >
           <HeroStats
             tone="circle"
@@ -208,42 +209,29 @@ export default function CirclesTab() {
               ))}
             </div>
           ) : circlesQuery.isError ? (
-            <div className="flex flex-col items-start gap-3 text-[14px] text-[var(--muted)]">
-              <p>We couldn&apos;t load your circles.</p>
-              <button
-                type="button"
-                onClick={() => circlesQuery.refetch()}
-                className="h-11 rounded-full border-[1.5px] border-[var(--navy)] px-5 font-semibold text-[var(--navy)]"
-              >
+            <EmptyTicket tone="over" title="Couldn't load your circles" body="They're safe. Check your internet and try again.">
+              <button type="button" onClick={() => circlesQuery.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
                 Try again
               </button>
-            </div>
+            </EmptyTicket>
           ) : visible.length === 0 ? (
-            <div className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-6 py-8 text-center">
-              <span className="mx-auto flex justify-center">
-                <CircleMark key={membershipFilter} size={72} animation="draw" />
-              </span>
-              {circles.length === 0 ? (
-                <>
-                  <h2 className="mt-4 text-[22px] font-bold tracking-[-0.03em]">Better with people watching</h2>
-                  <p className="mt-2 text-[14px] leading-[1.5] text-[var(--muted)]">A circle is a small group that sees each other&apos;s check-ins. Start one with friends, or find people working on the same thing.</p>
-                  <Link href="/circles/create" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[14px] font-bold text-white">
-                    <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
-                    Start a circle
-                  </Link>
-                  <button type="button" onClick={() => setConnectModalOpen(true)} className="mt-3 block w-full text-[14px] font-bold text-[var(--navy)] underline underline-offset-4">
-                    Or join an open circle
-                  </button>
-                </>
-              ) : (
-                <>
-                  <h2 className="mt-4 text-[20px] font-bold tracking-[-0.03em]">No circles here</h2>
-                  <button type="button" onClick={() => setMembershipFilter('all')} className="mt-4 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-6 text-[14px] font-bold text-[var(--navy)]">
-                    Show all circles
-                  </button>
-                </>
-              )}
-            </div>
+            circles.length === 0 ? (
+              <EmptyTicket tone="circle" animateKey={membershipFilter} title="Better with people watching" body="A circle is a small group that sees each other's check-ins. Start one with friends, or find people working on the same thing.">
+                <Link href="/circles/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+                  <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+                  Start a circle
+                </Link>
+                <button type="button" onClick={() => setConnectModalOpen(true)} className="h-11 px-4 text-[14.5px] font-bold text-[var(--navy)] underline underline-offset-4">
+                  Or join an open circle
+                </button>
+              </EmptyTicket>
+            ) : (
+              <EmptyTicket tone="circle" animateKey={membershipFilter} title="No circles here">
+                <button type="button" onClick={() => setMembershipFilter('all')} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-bold">
+                  Show all circles
+                </button>
+              </EmptyTicket>
+            )
           ) : (
             <div className="flex flex-col gap-3">
               {visible.map(({ circle, activity }, index) => (

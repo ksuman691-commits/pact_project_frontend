@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { EyeOff, Images, X } from 'lucide-react';
+import Ticket from '@/components/ui/Ticket';
 import DetailPageHeader from '@/components/DetailPageHeader';
 import { SUPPORT_EMAIL } from '@/lib/paused';
 
@@ -17,33 +19,46 @@ export default function TakenDownPact({ title, takenDown }: { title: string; tak
   return (
     <>
       <DetailPageHeader title={title} backHref="/feed" maxWidthClassName="max-w-md" />
-      <main className="mx-auto min-h-[calc(100dvh-60px)] max-w-md bg-[var(--paper)] px-4 pb-10 pt-3">
-        <div className="flex h-[260px] flex-col items-center justify-center rounded-[20px] bg-[#D9D6CF] px-6 text-center">
-          <svg width="44" height="44" viewBox="0 0 512 512" aria-hidden="true">
-            <path fill="#8A8C93" d="M256 256L300.45 3.89A256 256 0 1 0 465.7 109.16Z" />
-          </svg>
-          <h2 className="mt-3 text-[22px] font-bold tracking-[-0.03em]">Taken down</h2>
-          <p className="mt-1 text-[14px] leading-[1.45] text-[var(--muted)]">Only you can see this pact now.</p>
-        </div>
-        <h1 className="mt-4 text-[24px] font-bold leading-tight tracking-[-0.03em]">{title}</h1>
-        <div className="mt-2 rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] p-3.5 text-[14px] leading-[1.5]">
-          <b>Why:</b> {takenDown.reason_label}
-          {takenDown.note && <span className="mt-0.5 block">“{takenDown.note}”</span>}
-        </div>
-        <p className="mt-3 text-[13.5px] leading-[1.5] text-[var(--muted)]">
-          Our team took this pact down for breaking the community rules. Your moments are kept, not deleted, and the people watching can no longer see it.
-        </p>
+      <main className="mx-auto min-h-[calc(100dvh-60px)] max-w-md bg-[var(--paper)] px-4 pb-28 pt-4">
+        <Ticket
+          tone="over"
+          label="Taken down"
+          top={
+            <div className="px-4 pb-5 pt-4">
+              <p className="text-[14px] font-bold">Taken down · only you can see it</p>
+              <h1 className="mt-1 break-words text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em]">{title}</h1>
+            </div>
+          }
+        >
+          <ul className="flex flex-col gap-4 px-4 pb-5 pt-5">
+            <Fact icon={<X className="size-4" strokeWidth={3} />} title={takenDown.reason_label} text={takenDown.note ? `“${takenDown.note}”` : 'Our team found it breaks the community rules.'} />
+            <Fact icon={<Images className="size-4" strokeWidth={2.3} />} title="Your moments are safe" text="They're kept, not deleted." />
+            <Fact icon={<EyeOff className="size-4" strokeWidth={2.3} />} title="Hidden from everyone else" text="People who were watching can't open it any more." />
+          </ul>
+        </Ticket>
         <a
           href={`mailto:${SUPPORT_EMAIL}?subject=${subject}`}
-          className="mt-4 flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-white text-[15px] font-bold text-[var(--ink)]"
+          className="mt-4 flex min-h-[56px] flex-col items-center justify-center rounded-full border-[1.5px] border-[var(--ink)] text-[15.5px] font-extrabold leading-tight text-[var(--ink)]"
         >
           Think this is wrong? Write to us
+          <span className="text-[13px] font-medium text-[var(--muted)]">{SUPPORT_EMAIL}</span>
         </a>
-        <p className="mt-2 text-center text-[12.5px] text-[var(--muted)]">{SUPPORT_EMAIL}</p>
-        <Link href="/pacts/create" className="mt-5 flex h-12 items-center justify-center rounded-full bg-[var(--navy)] text-[15px] font-bold text-white">
+        <Link href="/pacts/create" className="mt-2.5 flex h-[52px] items-center justify-center rounded-full bg-[var(--navy)] text-[15.5px] font-extrabold text-white">
           Start a new pact
         </Link>
       </main>
     </>
+  );
+}
+
+function Fact({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+  return (
+    <li className="flex gap-3">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--muted)] text-white" aria-hidden="true">{icon}</span>
+      <span className="min-w-0 pt-[5px]">
+        <b className="block text-[16px] font-bold leading-[1.3]">{title}</b>
+        <span className="mt-0.5 block break-words text-[14px] leading-[1.4] text-[var(--muted)]">{text}</span>
+      </span>
+    </li>
   );
 }

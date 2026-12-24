@@ -138,20 +138,20 @@ function EndedResult({
   const cols = total <= 28 ? 7 : total <= 60 ? 10 : 15
   const parts = [`${posted} posted`, rests ? `${rests} rest ${rests === 1 ? 'day' : 'days'}` : null, needed ? `${needed} needed` : null].filter(Boolean)
   return (
-    <div className="absolute inset-0 z-10 flex flex-col overflow-hidden px-5 pb-4 pt-5 text-white" style={{ background: kept ? '#15803D' : '#1F3A93' }}>
+    <div className="relative z-10 flex flex-1 flex-col overflow-hidden px-5 pb-5 pt-5 text-white" style={{ background: kept ? '#15803D' : '#1F3A93' }}>
       {/* The mark, big and cropped, like the page tops. */}
       <svg viewBox="0 0 100 100" className="pointer-events-none absolute -right-20 -top-24 size-[300px]" aria-hidden="true">
         <path d={MARK_PATH} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="0.9" />
       </svg>
 
-      <div className="relative flex items-center gap-2.5">
+      <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <span
           className="flex h-8 items-center rounded-full px-3.5 text-[13px] font-extrabold text-[var(--ink)]"
           style={kept ? { background: '#FFFFFF', color: '#15803D', boxShadow: '0 0 0 2px #17181D' } : { background: '#FDECEA', color: '#B42318', boxShadow: '0 0 0 2px #17181D' }}
         >
           {kept ? 'Completed' : 'Not completed'}
         </span>
-        <span className="flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-extrabold text-white" style={{ background: 'rgba(255,255,255,0.18)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.55)' }}>
+        <span className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-extrabold text-white" style={{ background: 'rgba(255,255,255,0.18)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.55)' }}>
           <Flag className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
           {endedText}
         </span>
@@ -188,7 +188,7 @@ function EndedResult({
             {thumbs.map((m, i) => (
               <span
                 key={m.id}
-                className="relative -ml-2.5 size-10 overflow-hidden rounded-[11px] bg-[var(--navy)] first:ml-0"
+                className="relative -ml-2.5 size-10 overflow-hidden rounded-[11px] bg-[var(--navy)] first:ml-0 max-[350px]:[&:not(:first-child)]:hidden"
                 style={{ boxShadow: '0 0 0 2px #FFFFFF, 0 0 0 3.5px #17181D', zIndex: i }}
               >
                 {m.type === 'video' ? (
@@ -956,35 +956,39 @@ export default function PactMomentsDetail({
   const headerEl = (
     <>
         <div className="shrink-0">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <div className="flex items-center gap-x-1.5">
             <button type="button" onClick={smartBack} aria-label="Go back" className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--ink)]">
               <ChevronLeft className="size-6" strokeWidth={2} aria-hidden="true" />
             </button>
             {pact?.media_locked ? (
-              <span className="flex h-7 items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#E8ECF7', color: '#1F3A93' }}>
+              <span className="flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#E8ECF7', color: '#1F3A93' }}>
                 <Lock className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
                 {pact?.watch_price ? `Private · ₹${pact.watch_price}` : 'Private'}
               </span>
             ) : pact?.circle_id != null ? (
-              <span className="flex h-7 items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#1F3A93', color: '#FFFFFF' }}>
+              <span className="flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#1F3A93', color: '#FFFFFF' }}>
                 <Users className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
                 Circle only
               </span>
             ) : (
-              <span className="flex h-7 items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: 'var(--card)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}>
+              <span className="flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: 'var(--card)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}>
                 {pact?.visibility === 'private' ? <Heart className="size-[13px]" strokeWidth={2.4} aria-hidden="true" /> : <Globe className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />}
                 {pact?.visibility === 'private' ? 'Followers' : 'Everyone'}
               </span>
             )}
-            <span className="flex h-7 items-center rounded-full px-2.5 text-[12px] font-bold" style={{ background: 'var(--card)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}>
-              {pact?.proof_submission_frequency === 'weekly' ? 'Every week' : 'Every day'} · {pact?.proof_submission_frequency === 'weekly' && total % 7 === 0 ? `${total / 7} ${total === 7 ? 'week' : 'weeks'}` : `${total} days`}
+            <span className="flex h-7 min-w-0 items-center rounded-full px-2.5 text-[12px] font-bold" style={{ background: 'var(--card)', border: '1px solid var(--hairline)', color: 'var(--ink)' }}>
+              <span className="truncate">
+              {pact?.proof_submission_frequency === 'weekly' ? 'Weekly' : 'Daily'} · {pact?.proof_submission_frequency === 'weekly' && total % 7 === 0 ? `${total / 7} ${total === 7 ? 'week' : 'weeks'}` : `${total} days`}
+              </span>
             </span>
             {/* The action row under the media carries Tip; the header only does when that row is hidden. */}
             {!isCreatorView && !(!presentationEnded && !lockedForMe && (hasMoments || isParticipant)) && (
               <TipButton creatorId={creatorId} creatorName={creatorName} creatorAvatarUrl={pact?.creator_avatar_url} context={pact?.title} pactId={Number(pact?.id)} tipsEnabled={typeof pact?.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined} locked={Boolean(pact?.media_locked)} className="ml-auto !h-8 !px-3 !text-[13px]" />
             )}
-            {pact?.id != null && <PactChatButton pactId={Number(pact.id)} />}
-            {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} />}
+            <span className="ml-auto flex shrink-0 items-center">
+              {pact?.id != null && <PactChatButton pactId={Number(pact.id)} />}
+              {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} />}
+            </span>
           </div>
           <h1 className="mt-0.5 line-clamp-2 font-sans text-[19px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
             {cleanTitle(pact?.title)}
@@ -1127,7 +1131,8 @@ export default function PactMomentsDetail({
             if (Date.now() - lastSwipeAt.current < 450) return
             openViewer()
           }}
-          className={`relative -mx-1.5 min-h-[320px] flex-1 cursor-pointer overflow-hidden rounded-[22px] bg-[var(--navy)] cp-inline [--cp-r:22px] [--cp-inline-z:25]`}
+          // A finished pact's result sits in the flow, so the card is always tall enough for it.
+          className={`relative -mx-1.5 flex shrink-0 grow flex-col ${presentationEnded && !watchingRecap && completionView !== 'empty' ? '' : 'min-h-[320px] basis-0'} cursor-pointer overflow-hidden rounded-[22px] bg-[var(--navy)] cp-inline [--cp-r:22px] [--cp-inline-z:25]`}
           aria-label="Moments"
         >
           {lockedForMe && (

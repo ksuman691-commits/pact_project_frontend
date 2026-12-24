@@ -1,6 +1,8 @@
 'use client'
 
 import { isFinishedPact } from '@/lib/pactOutcome'
+import EmptyTicket from '@/components/ui/EmptyTicket'
+import Panel from '@/components/ui/Panel'
 import { isActive as isDareActive } from '@/lib/dareView'
 import Link from 'next/link'
 import CircleMark from '@/components/brand/CircleMark'
@@ -353,7 +355,7 @@ function PactsTabInner() {
   ]
 
   const heroLine = !query.isSuccess
-    ? 'Loading your pacts…'
+    ? query.isError ? 'Couldn\'t load your pacts.' : 'Loading your pacts…'
     : nothingYet
       ? 'Make one promise. Show up once a day. Your circle sees it.'
       : runningCount === 0
@@ -447,15 +449,12 @@ function PactsTabInner() {
         ) : (
         <>
         {query.isError && (
-          <div className="flex flex-col items-start gap-3 px-6 py-8 text-[14px] text-[var(--muted)]">
-            <p>We couldn&apos;t load your pacts.</p>
-            <button
-              type="button"
-              onClick={() => query.refetch()}
-              className="h-11 rounded-full border-[1.5px] border-[var(--navy)] px-5 font-semibold text-[var(--navy)]"
-            >
-              Try again
-            </button>
+          <div className="px-4 pt-2">
+            <EmptyTicket tone="over" title="Couldn't load your pacts" body="They're safe. Check your internet and try again.">
+              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+                Try again
+              </button>
+            </EmptyTicket>
           </div>
         )}
 
@@ -473,52 +472,36 @@ function PactsTabInner() {
           </div>
         ) : nothingToShow && !query.isError && filter === 'Watching' ? (
           <div className="px-4 pt-2">
-            <div className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-6 py-8 text-center">
-              <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-[var(--navy)]/10 text-[var(--navy)]">
-                <Eye className="size-6" strokeWidth={2} aria-hidden="true" />
-              </span>
-              <h2 className="mt-4 text-[20px] font-extrabold tracking-[-0.02em]">Pacts you watch live here</h2>
-              <p className="mt-2 text-[14px] leading-[1.5] text-[var(--muted)]">
-                When you pay to watch a pact and the creator accepts you, it shows up here, and it stays at the top of your feed.
-              </p>
-              <Link href="/feed?paid=1" className="mt-5 inline-flex h-11 items-center rounded-full bg-[var(--navy)] px-6 text-[14px] font-extrabold text-white transition hover:bg-[var(--navy-hover)]">
+            <EmptyTicket tone="pact" icon={<Eye className="size-9" strokeWidth={1.9} aria-hidden="true" />} title="Pacts you watch live here" body="When you pay to watch a pact and the creator accepts you, it shows up here, and it stays at the top of your feed.">
+              <Link href="/feed?paid=1" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
                 Browse the feed
               </Link>
-            </div>
+            </EmptyTicket>
           </div>
         ) : nothingToShow && !query.isError ? (
           <div className="px-4 pt-2">
-            <div className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-6 py-8 text-center">
-              <span className="mx-auto flex justify-center">
-                <CircleMark key={filter} size={72} animation="draw" />
-              </span>
-              {pacts.length === 0 && watchingAll.length === 0 ? (
-                <>
-                  <h2 className="mt-4 text-[22px] font-bold tracking-[-0.03em]">{TAGLINE}</h2>
-                  <p className="mt-2 text-[14px] leading-[1.5] text-[var(--muted)]">A pact is one thing you&apos;ll do for a set number of days, with a photo each day to show for it.</p>
-                  <Link href="/pacts/create" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[14px] font-bold text-white">
-                    <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
-                    Make your first pact
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <h2 className="mt-4 text-[20px] font-bold tracking-[-0.03em]">{filter === 'Ended' ? 'No ended pacts yet' : filter === 'Active' ? 'No active pacts right now' : 'Nothing here right now'}</h2>
-                  <button type="button" onClick={() => setFilter('All')} className="mt-4 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-6 text-[14px] font-bold text-[var(--navy)]">
-                    Show all pacts
-                  </button>
-                </>
-              )}
-            </div>
+            {pacts.length === 0 && watchingAll.length === 0 ? (
+              <EmptyTicket tone="pact" animateKey={filter} title={TAGLINE} body="A pact is one thing you'll do for a set number of days, with a photo each day to show for it.">
+                <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+                  <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+                  Make your first pact
+                </Link>
+              </EmptyTicket>
+            ) : (
+              <EmptyTicket tone="pact" animateKey={filter} title={filter === 'Ended' ? 'No ended pacts yet' : filter === 'Active' ? 'No active pacts right now' : 'Nothing here right now'}>
+                <button type="button" onClick={() => setFilter('All')} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-bold">
+                  Show all pacts
+                </button>
+              </EmptyTicket>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-3.5 px-4 pt-2">
             {showWatching && filter === 'Watching' && visibleRequests.length > 0 && (
               <>
-                <SectionLabel label="Requests" count={visibleRequests.length} />
-                <div className="flex flex-col gap-2.5">
+                <Panel title="Asked to watch" aside={<span className="text-[14px] font-bold tabular-nums">{visibleRequests.length}</span>}>
                   {visibleRequests.map((r) => (
-                    <div key={requestId(r)} className="flex items-center gap-3 rounded-[18px] border border-[var(--line)] bg-[var(--card)] py-3 pl-3.5 pr-3">
+                    <div key={requestId(r)} className="flex items-center gap-3 px-4 py-3">
                       <Link href={`/pacts/${r.pact_id}`} className="flex min-w-0 flex-1 items-center gap-3">
                         <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[13px] font-extrabold text-white">
                           {r.creator?.avatar_url ? (
@@ -532,7 +515,7 @@ function PactsTabInner() {
                           <span className="block truncate text-[14px] font-extrabold">{r.pact_title}</span>
                           <span className="block truncate text-[12.5px] text-[var(--muted)]">
                             {r.status === 'pending'
-                              ? `Waiting for ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`} to confirm`
+                              ? `Waiting for ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`
                               : `Not approved by ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`}
                           </span>
                         </span>
@@ -540,13 +523,13 @@ function PactsTabInner() {
                       <button
                         type="button"
                         onClick={() => (r.status === 'pending' ? void cancelRequest(r) : dismissRequest(r))}
-                        className="h-9 shrink-0 rounded-full border border-[var(--line)] px-3 text-[13px] font-semibold text-[var(--ink)]"
+                        className="h-10 shrink-0 rounded-full border-[1.5px] border-[var(--ink)] px-3.5 text-[13.5px] font-bold text-[var(--ink)]"
                       >
                         {r.status === 'pending' ? 'Cancel' : 'Dismiss'}
                       </button>
                     </div>
                   ))}
-                </div>
+                </Panel>
               </>
             )}
 

@@ -1,5 +1,6 @@
 'use client';
 
+import CircleInviteTicket from '@/components/circles/CircleInviteTicket';
 import { useMyCircleInvites, useAcceptCircleInvite, useDeclineCircleInvite } from '@/hooks/useCircleInvites';
 
 /**
@@ -20,38 +21,24 @@ export default function PendingCircleInvites() {
   if (isLoading || list.length === 0) return null;
 
   return (
-    <section aria-label="Circle invitations" className="mx-6">
+    <div role="region" aria-label="Circle invitations" className="mx-4 mb-5 flex flex-col gap-3">
       {list.map((invite: any) => {
-        const circleName = invite.circle?.name || 'a circle';
-        const inviterName = invite.inviter?.full_name || invite.inviter?.username || 'Someone';
-        const accepting = acceptMutation.isPending && acceptMutation.variables?.inviteId === invite.id;
-        const declining = declineMutation.isPending && declineMutation.variables?.inviteId === invite.id;
+        const mine = (mutation: { isPending: boolean; variables?: { inviteId: number } }) => mutation.isPending && mutation.variables?.inviteId === invite.id;
+        const answer = { circleId: invite.circle_id, inviteId: invite.id };
         return (
-          <div key={invite.id} className="flex items-center gap-3 border-b border-[var(--line)] py-3.5">
-            <p className="min-w-0 flex-1 text-[14px] leading-[1.35] text-[var(--ink)]">
-              <span className="font-semibold">{inviterName}</span> invited you to <span className="font-semibold">{circleName}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => declineMutation.mutate({ circleId: invite.circle_id, inviteId: invite.id })}
-              disabled={accepting || declining}
-              className="h-11 px-2 text-[14px] text-[var(--muted)] disabled:opacity-60"
-              aria-label={`Decline invite to ${circleName}`}
-            >
-              Decline
-            </button>
-            <button
-              type="button"
-              onClick={() => acceptMutation.mutate({ circleId: invite.circle_id, inviteId: invite.id })}
-              disabled={accepting || declining}
-              className="h-11 rounded-full bg-[var(--navy)] px-5 text-[14px] font-semibold text-[var(--card)] transition hover:bg-[var(--navy-hover)] disabled:opacity-60"
-              aria-label={`Accept invite to ${circleName}`}
-            >
-              {accepting ? 'Joining…' : 'Join'}
-            </button>
-          </div>
+          <CircleInviteTicket
+            key={invite.id}
+            inviterName={invite.inviter?.full_name || invite.inviter?.username || 'Someone'}
+            inviterAvatarUrl={invite.inviter?.avatar_url}
+            circleName={invite.circle?.name || 'a circle'}
+            circlePhotoUrl={invite.circle?.photo_url}
+            message={invite.message}
+            busy={mine(acceptMutation) ? 'accept' : mine(declineMutation) ? 'decline' : null}
+            onAccept={() => acceptMutation.mutate(answer)}
+            onDecline={() => declineMutation.mutate(answer)}
+          />
         );
       })}
-    </section>
+    </div>
   );
 }

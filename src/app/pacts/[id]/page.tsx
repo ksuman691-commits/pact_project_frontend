@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertCircle } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 import toast from 'react-hot-toast';
+import EmptyTicket from '@/components/ui/EmptyTicket';
 import DetailPageHeader from '@/components/DetailPageHeader';
 import PactMomentsDetail from '@/components/PactMomentsDetail';
 import TakenDownPact from '@/components/pacts/TakenDownPact';
@@ -269,17 +270,12 @@ export default function PactDetailPage() {
       <>
         <DetailPageHeader title="Couldn't load" backHref="/feed" maxWidthClassName="max-w-md" />
         <div className="flex min-h-[calc(100dvh-60px)] items-center justify-center bg-[var(--paper)] px-4">
-          <div className="max-w-sm rounded-[28px] border border-[var(--hairline)] bg-[var(--card)] p-8 text-center">
-            <AlertCircle className="mx-auto h-10 w-10 text-[var(--muted)]" />
-            <h2 className="mt-4 text-xl font-black text-[var(--ink)]">Couldn&apos;t reach CirclePact</h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">The server is taking too long to answer. Check your connection and try again.</p>
-            <button
-              type="button"
-              onClick={() => void refetchPact()}
-              className="mt-6 rounded-full bg-[var(--navy)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--navy-hover)]"
-            >
-              Try again
-            </button>
+          <div className="w-full max-w-sm">
+            <EmptyTicket tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Couldn't reach CirclePact" body="The server is taking too long to answer. Check your connection and try again.">
+              <button type="button" onClick={() => void refetchPact()} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[15px] font-extrabold text-white">
+                Try again
+              </button>
+            </EmptyTicket>
           </div>
         </div>
       </>
@@ -291,17 +287,12 @@ export default function PactDetailPage() {
       <>
         <DetailPageHeader title="Pact not found" backHref="/feed" maxWidthClassName="max-w-md" />
         <div className="flex min-h-[calc(100dvh-60px)] items-center justify-center bg-[var(--paper)] px-4">
-          <div className="max-w-sm rounded-[28px] border border-[var(--hairline)] bg-[var(--card)] p-8 text-center">
-            <AlertCircle className="mx-auto h-10 w-10 text-[var(--muted)]" />
-            <h2 className="mt-4 text-xl font-black text-[var(--ink)]">Pact not found</h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">This pact could not be loaded or is no longer available.</p>
-            <button
-              type="button"
-              onClick={() => router.push('/feed')}
-              className="mt-6 rounded-full bg-[var(--navy)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--navy-hover)]"
-            >
-              Back to feed
-            </button>
+          <div className="w-full max-w-sm">
+            <EmptyTicket tone="over" title="This pact isn't here" body="It may have been deleted, or it's only for the people in it.">
+              <button type="button" onClick={() => router.push('/feed')} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[15px] font-extrabold text-white">
+                Go to Home
+              </button>
+            </EmptyTicket>
           </div>
         </div>
       </>
