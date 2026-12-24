@@ -6,20 +6,14 @@ import { Globe, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import DetailPageHeader from '@/components/DetailPageHeader';
 import DareCard from '@/components/DareCard';
-import Avatar from '@/components/Avatar';
+import DareStoryCard from '@/components/dares/DareStoryCard';
 import { useSeedBackHistory } from '@/hooks/useSeedBackHistory';
 import { useDareDetail } from '@/hooks/useDareQueries';
 import { useShareDare } from '@/hooks/useDareMutations';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { parseApiDate } from '@/lib/dareCountdown';
 import { announceDareOn, firstLookAtYes } from '@/lib/dareOn';
 import { buildDareCard } from '@/lib/dareShareCard';
-import { creatorFace, dareRole, dareState, firstName, recipientFace, type DareFace } from '@/lib/dareView';
-
-function when(raw?: string | null): string {
-  const at = parseApiDate(raw);
-  return at ? at.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '–';
-}
+import { creatorFace, dareRole, dareState, firstName, recipientFace } from '@/lib/dareView';
 
 export default function DareDetailPage() {
   const params = useParams();
@@ -103,28 +97,6 @@ export default function DareDetailPage() {
   };
   const canUnshare = involved && Boolean(dare.shared_publicly) && !dare.is_official;
 
-  const facts: { label: string; value: string }[] = [
-    { label: 'Sent', value: when(dare.created_at) },
-    // Closed early: the time it would have run to means nothing any more.
-    dare.is_open && state !== 'cancelled' ? { label: state === 'open' ? 'Open until' : 'Was open until', value: when(dare.respond_by) } : null,
-    dare.is_open ? { label: 'Took it', value: String(dare.recipient_count ?? 0) } : null,
-    dare.is_open && (dare.completed_count ?? 0) > 0 ? { label: 'Done', value: String(dare.completed_count) } : null,
-    state === 'awaiting_response' ? { label: 'Answer by', value: when(dare.respond_by) } : null,
-    dare.accepted_at && !dare.is_open ? { label: 'Said yes', value: when(dare.accepted_at) } : null,
-    state === 'in_progress' ? { label: 'Proof due', value: when(dare.complete_by) } : null,
-    dare.proof_submitted_at ? { label: 'Proof posted', value: when(dare.proof_submitted_at) } : null,
-    dare.completed_at ? { label: 'Marked done', value: when(dare.completed_at) } : null,
-    { label: 'Proof', value: dare.verification_method === 'video' ? 'Video' : dare.verification_method === 'photo' ? 'Photo' : 'Any' },
-    involved && dare.reward_amount
-      ? {
-          label: 'Reward',
-          value: `₹${dare.reward_amount}${
-            dare.reward?.status === 'received' ? ', paid' : dare.reward?.status === 'sent' ? ', sent, waiting to be confirmed' : state === 'completed' ? ', to be paid' : ', paid after it is marked done'
-          }`,
-        }
-      : null,
-  ].filter(Boolean) as { label: string; value: string }[];
-
   return (
     <div className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
       <DetailPageHeader title="Dare" fallbackHref="/dares" />
@@ -143,25 +115,10 @@ export default function DareDetailPage() {
           </button>
         )}
 
-        <section className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-4 py-2" aria-label="Who's in this dare">
-          <Person label="Dared by" face={creator} you={role === 'creator'} />
-          {dare.is_open && <Person label="Dared" face={{ name: 'Everyone on CirclePact' }} you={false} />}
-          {recipient && <Person label="Dared" face={recipient} you={role === 'doer'} />}
-        </section>
-
-        <section className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-4" aria-label="Dare details">
-          <dl className="divide-y divide-[var(--line)]">
-            {facts.map((fact) => (
-              <div key={fact.label} className="flex items-baseline justify-between gap-4 py-3 text-[14px]">
-                <dt className="text-[var(--muted)]">{fact.label}</dt>
-                <dd className="text-right font-semibold">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <DareStoryCard dare={dare} role={role} />
 
         {(canShare || canUnshare) && (
-          <section className="flex items-center gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-4 py-3" aria-label="Discover">
+          <div role="region" className="flex items-center gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-4 py-3" aria-label="Discover">
             <Globe className="size-5 shrink-0 text-[var(--navy)]" strokeWidth={2} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-extrabold">{dare.shared_publicly ? 'Showing in Discover' : 'Show in Discover'}</p>
@@ -190,20 +147,8 @@ export default function DareDetailPage() {
                 Share
               </button>
             )}
-          </section>
+          </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-function Person({ label, face, you }: { label: string; face: DareFace; you: boolean }) {
-  return (
-    <div className="flex items-center gap-3 py-2">
-      <Avatar name={face.name} avatarUrl={face.avatarUrl} size={36} />
-      <div className="min-w-0 flex-1">
-        <p className="text-[12px] font-semibold text-[var(--muted)]">{label}</p>
-        <p className="truncate text-[15px] font-bold">{you ? 'You' : face.name}</p>
       </div>
     </div>
   );
