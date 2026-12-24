@@ -5,6 +5,7 @@ import type { Dare } from '@/types';
 import { dareService, mapDare } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { toErrorMessage } from '@/lib/errorMessages';
+import { announceDareOn } from '@/lib/dareOn';
 import { useMissingDobRedirect } from '@/hooks/useMissingDobRedirect';
 import toast from 'react-hot-toast';
 
@@ -51,16 +52,29 @@ export function useCreateDare() {
   });
 }
 
+/**
+ * You said yes: show "You're in!" with the real clock, read back from the server.
+ * The yes is already saved, so if that read fails a plain message does the job.
+ */
+async function showYoureIn(queryClient: QueryClient, dareId: number) {
+  try {
+    const { data: dare } = await dareService.getById(dareId);
+    queryClient.setQueryData(queryKeys.dares.detail(dareId), { data: dare });
+    announceDareOn({ dare, side: 'doer' });
+  } catch {
+    toast.success("You're in. The clock is running.");
+  }
+}
+
 export function useClaimDare() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (dareId: number) => dareService.claim(dareId),
-    onSuccess: () => {
+    onSuccess: async (response: any, dareId) => {
+      // Taking an open dare makes your own; the dare of the day keeps its id.
+      await showYoureIn(queryClient, response?.data?.dare_id ?? dareId);
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.dares.feed() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.dares.mine() });
-      toast.success("You're in. The clock is running.");
     },
     onError: (error: any) => {
       toast.error(toErrorMessage(error, 'Failed to claim dare'));
@@ -73,11 +87,9 @@ export function useAcceptDare() {
 
   return useMutation({
     mutationFn: (dareId: number) => dareService.accept(dareId),
-    onSuccess: (_, dareId) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.dares.detail(dareId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.dares.mine() });
+    onSuccess: async (_, dareId) => {
+      await showYoureIn(queryClient, dareId);
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.all });
-      toast.success('Dare accepted!');
     },
     onError: (error: any) => {
       toast.error(toErrorMessage(error, 'Failed to accept dare'));

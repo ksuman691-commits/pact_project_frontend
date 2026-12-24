@@ -4,18 +4,20 @@ import { prefersReducedMotion } from '@/lib/motion'
 /** Brand colours, so the confetti looks like CirclePact and not a party shop. */
 const COLORS = ['#1F3A93', '#17181D', '#A29C8D', '#D9CFBA', '#2E7D5B']
 const LIGHT_COLORS = ['#FFFFFF', '#D9CFBA', '#A29C8D', '#F4EFE4']
+/** For the yellow dare screens. */
+const DARE_COLORS = ['#17181D', '#FFFFFF', '#E5363B']
 
 export type ConfettiSize = 'small' | 'medium' | 'big'
 
 /** Confetti that stays off for people who asked for less motion. */
-export function fireConfetti(size: ConfettiSize = 'medium', opts: { light?: boolean; y?: number } = {}): void {
+export function fireConfetti(size: ConfettiSize = 'medium', opts: { light?: boolean; dare?: boolean; y?: number } = {}): void {
   if (typeof window === 'undefined' || prefersReducedMotion()) return
   const count = size === 'small' ? 50 : size === 'medium' ? 80 : 130
   confetti({
     particleCount: count,
     spread: size === 'big' ? 90 : 70,
     origin: { y: opts.y ?? 0.55 },
-    colors: opts.light ? LIGHT_COLORS : COLORS,
+    colors: opts.dare ? DARE_COLORS : opts.light ? LIGHT_COLORS : COLORS,
     disableForReducedMotion: true,
     zIndex: 120,
   })
