@@ -38,7 +38,7 @@ function matchesFilter(item: { circle: any; activity: ReturnType<typeof readCirc
   return viewerId != null && String(item.circle.owner_id) === String(viewerId)
 }
 
-export default function CirclesPage() {
+export default function CirclesTab() {
   const router = useRouter()
   const [connectModalOpen, setConnectModalOpen] = useState(false)
   const circlesPaused = usePaused('circles')

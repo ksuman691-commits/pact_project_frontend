@@ -15,7 +15,8 @@ import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import ChatsList from '@/components/chat/ChatsList'
 import { useMyChats } from '@/hooks/usePactChat'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { useTabSearchParams } from '@/components/tabs/tabPanel'
 import { useQueryClient } from '@tanstack/react-query'
 import { Camera, Check, Eye, Megaphone, Plus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -41,10 +42,10 @@ import { cleanTitle } from '@/lib/titleCase'
 const filters = ['All', 'Active', 'Watching', 'Ended', 'Chats'] as const
 
 // useSearchParams() requires a Suspense boundary or `next build` fails.
-export default function PactsPage() {
+export default function PactsTab() {
   return (
     <Suspense fallback={null}>
-      <PactsPageInner />
+      <PactsTabInner />
     </Suspense>
   )
 }
@@ -95,8 +96,8 @@ function summaryLine(going: number, waiting: number, broken: number) {
   return parts.length ? parts.join(' · ') : null
 }
 
-function PactsPageInner() {
-  const searchParams = useSearchParams()
+function PactsTabInner() {
+  const searchParams = useTabSearchParams()
   const router = useRouter()
   const queryClient = useQueryClient()
   const { user } = useAuthStore()

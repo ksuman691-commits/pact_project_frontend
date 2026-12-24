@@ -1005,7 +1005,7 @@ section + section {
 /* Home's frozen top (22 Dec 2026): anything scrolled to stops under the folded bar (60px plus
    a small gap). On touch screens a pact card settles there when the scroll ends close to one;
    "proximity" leaves longer scrolls and cards taller than the screen alone. The class sits on
-   <html> only while Home is open (FeedPageClient). */
+   <html> only while Home is open (FeedTab). */
 html.cp-home { scroll-padding-top: calc(64px + env(safe-area-inset-top)); }
 @media (pointer: coarse) {
   html.cp-home { scroll-snap-type: y proximity; }
@@ -1080,3 +1080,17 @@ main:focus { outline: none; }
    the bottom (ui/Sheet.tsx sets data-sheet). */
 .cp-toasts { bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
 html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-top)) !important; }
+
+/* The four tabs side by side (TabDeck, 24 Dec 2026). The open page sits in the normal flow; a
+   neighbour is laid beside it only while a swipe is on. No transitions of their own: the global
+   "* { transition-all }" would make the page trail 200ms behind the finger. */
+.cp-deck { position: relative; }
+.cp-deck[data-gliding] { overflow-x: clip; }
+.cp-deck-track, .cp-deck-panel { transition: none; }
+.cp-deck[data-gliding] .cp-deck-track { will-change: transform; }
+.cp-deck-panel[data-peek] { position: absolute; left: 0; right: 0; top: 0; }
+.cp-deck-panel[data-peek='left'] { transform: translateX(-100%); }
+.cp-deck-panel[data-peek='right'] { transform: translateX(100%); }
+/* A page that glided in is already there: its cards and top don't fade up again. Kept on until it
+   is next opened by a tap, because taking it off would play them late. */
+.cp-deck-panel[data-glided] :is(.pact-page-enter, .pact-list-item, .cp-hero, .cp-hero-title, .cp-rise, .cp-rise-in, .cp-rise-1, .cp-rise-2, .cp-rise-3, .cp-badge-pop, .cp-fade-down, .cp-slide-down, .cp-ring-in, .cp-fill-x, .cp-draw-line) { animation: none; }
