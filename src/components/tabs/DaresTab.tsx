@@ -2,7 +2,7 @@
 
 import CircleMark from '@/components/brand/CircleMark'
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useTabSearchParams } from '@/components/tabs/tabPanel';
 import { Camera, Check, Zap } from 'lucide-react';
 import PageHero from '@/components/PageHero';
 import HeroStats, { HeroSteps, TinyFace, type HeroStat } from '@/components/HeroStats';
@@ -37,16 +37,16 @@ const EMPTY: Record<Tab, { title: string; body: string; cta?: 'create' | 'discov
 };
 
 // useSearchParams needs a Suspense boundary or `next build` fails prerendering.
-export default function DaresPage() {
+export default function DaresTab() {
   return (
     <Suspense fallback={null}>
-      <DaresPageInner />
+      <DaresTabInner />
     </Suspense>
   );
 }
 
-function DaresPageInner() {
-  const searchParams = useSearchParams();
+function DaresTabInner() {
+  const searchParams = useTabSearchParams();
   const { user, isInitialized } = useRequireAuth();
   const [tab, setTab] = useState<Tab>('for-you');
   const [createOpen, setCreateOpen] = useState(false);

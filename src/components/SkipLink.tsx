@@ -9,7 +9,8 @@ export default function SkipLink() {
     <a
       href="#main"
       onClick={(event) => {
-        const main = document.getElementById('main') || document.querySelector('main');
+        // Not a neighbouring tab's: those wait beside the open page, hidden (TabDeck).
+        const main = document.getElementById('main') || Array.from(document.querySelectorAll('main')).find((el) => el.getClientRects().length > 0);
         if (!main) return;
         event.preventDefault();
         if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');

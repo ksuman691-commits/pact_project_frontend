@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { Lock, X } from 'lucide-react'
 import TodayCheckInRow from '@/components/TodayCheckInRow'
 import WelcomeHeader from '@/components/WelcomeHeader'
@@ -16,6 +16,7 @@ import PactFeed from '@/components/PactFeed'
 import SuggestedPacts from '@/components/home/SuggestedPacts'
 import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
 import { useAuthStore } from '@/store/auth'
+import { useTabIsOpen, useTabSearchParams } from '@/components/tabs/tabPanel'
 import { useUnreadNotificationCount } from '@/hooks/useNotifications'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { useCircles } from '@/hooks/useCircles'
@@ -26,9 +27,10 @@ import toast from 'react-hot-toast'
 import WrappedBanner from '@/components/wrapped/WrappedBanner'
 import StoryRecapCard from '@/components/story/StoryRecapCard'
 
-export default function FeedPageClient() {
+export default function FeedTab() {
   const router = useRouter()
-  const searchParams = useSearchParams()
+  const isOpen = useTabIsOpen()
+  const searchParams = useTabSearchParams()
   const { user, isInitialized } = useAuthStore()
   const { data: unreadCountData } = useUnreadNotificationCount()
   const { data: userStatsData } = useUserStats(user?.id || 0)
@@ -102,6 +104,8 @@ export default function FeedPageClient() {
     // of view the instant anyone landed here.
     const prev = prevFeedParamsRef.current
     prevFeedParamsRef.current = { category, paidOnly }
+    // Only peeking in during a swipe: nothing to scroll to.
+    if (!isOpen) return
     const isFirstRun = prev === null
     if (isFirstRun) {
       if (!paidOnly) return
@@ -111,14 +115,16 @@ export default function FeedPageClient() {
 
     const feedAnchor = document.getElementById('pact-feed-list')
     feedAnchor?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [category, paidOnly])
+  }, [category, paidOnly, isOpen])
 
 
   // Home's frozen top: scrolls stop under the folded bar, and cards settle there (globals.css).
-  useEffect(() => {
+  // Before paint, so a swipe that lands here is already in place.
+  useLayoutEffect(() => {
+    if (!isOpen) return
     document.documentElement.classList.add('cp-home')
     return () => document.documentElement.classList.remove('cp-home')
-  }, [])
+  }, [isOpen])
 
   const handleCreatePact = () => {
     if (!user) {

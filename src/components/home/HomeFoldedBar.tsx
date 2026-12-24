@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import CircleMark from '@/components/brand/CircleMark'
 import NotificationsButton from '@/components/home/NotificationsButton'
 import QuickCreateButtons from '@/components/home/QuickCreateButtons'
+import { useTabIsOpen } from '@/components/tabs/tabPanel'
 
 // The full top bar is about 54px tall: fold once it has gone, open again just before it's back.
 // Two values, so the bar doesn't flicker when a thumb rests right on the line.
@@ -12,12 +13,15 @@ const OPEN_AT = 36
 
 function useFolded(): boolean {
   const [folded, setFolded] = useState(false)
+  // While Home only peeks in during a swipe, the page's scroll is another tab's.
+  const isOpen = useTabIsOpen()
   useEffect(() => {
+    if (!isOpen) return
     const read = () => setFolded((was) => window.scrollY > (was ? OPEN_AT : FOLD_AT))
     read()
     window.addEventListener('scroll', read, { passive: true })
     return () => window.removeEventListener('scroll', read)
-  }, [])
+  }, [isOpen])
   return folded
 }
 
@@ -48,6 +52,7 @@ export default function HomeFoldedBar({
       aria-label="Quick actions"
       inert={!folded}
       data-folded={folded}
+      data-tab-pinned
       className={`fixed inset-x-0 top-0 z-30 border-b border-[var(--hairline)] bg-[var(--paper)] pt-[env(safe-area-inset-top)] transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none ${
         folded ? 'visible translate-y-0' : 'invisible -translate-y-full'
       }`}

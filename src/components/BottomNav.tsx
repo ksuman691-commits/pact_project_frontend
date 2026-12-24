@@ -6,6 +6,7 @@ import { usePendingDareCount } from '@/hooks/usePendingDareCount'
 import { useAuthStore } from '@/store/auth'
 import QuickPostButton from '@/components/QuickPostButton'
 import { STORIES_ENABLED } from '@/lib/stories'
+import { useGlideTarget } from '@/lib/tabGlide'
 
 // Leaderboard was dropped from the nav deliberately (it 404s and we're not
 // fixing that route here) — exactly 4 items, Home → Circles → Pacts → Dares.
@@ -68,6 +69,7 @@ const authItems = [
 
 export default function BottomNav() {
   const pathname = usePathname()
+  const glideTarget = useGlideTarget()
   const { user, isInitialized } = useAuthStore()
   const isHiddenRoute =
     pathname?.startsWith('/auth') ||
@@ -101,7 +103,8 @@ export default function BottomNav() {
     return null
   }
 
-  const isActive = (href: string) => pathname === href || pathname?.startsWith(href + '/')
+  // A swipe lights up the tab it's landing on straight away.
+  const isActive = (href: string) => glideTarget ? glideTarget === href : pathname === href || pathname?.startsWith(href + '/')
 
   return (
     <nav
