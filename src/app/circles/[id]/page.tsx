@@ -20,6 +20,8 @@ import CircleInviteSheet from '@/components/CircleInviteQR'
 import FeedPactCard from '@/components/FeedPactCard'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
+import CircleCover from '@/components/circles/CircleCover'
+import CirclePhotosSheet from '@/components/circles/CirclePhotosSheet'
 import OrbitRing from '@/components/circles/OrbitRing'
 import CircleBoard from '@/components/circles/CircleBoard'
 import CircleWeekCard, { CirclePeoplePanel } from '@/components/circles/CircleWeekCard'
@@ -34,11 +36,13 @@ const PRIVACY_LABEL: Record<string, string> = {
   private: 'Private · ask to join',
 }
 
+const COVER_BUTTON = 'flex h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--ink)] bg-white text-[var(--ink)] transition active:scale-95'
+
 export default function CircleDetailPage() {
   const router = useRouter(); const params = useParams(); const { user, isInitialized } = useRequireAuth(); const circleId = Number(params.id)
   // A private circle's invite link carries its key (?k=); it opens the page for someone not in it yet.
   const inviteKey = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('k') : null
-  const [circle, setCircle] = useState<Circle | null>(null); const [members, setMembers] = useState<any[]>([]); const [pacts, setPacts] = useState<Pact[]>([]); const [loading, setLoading] = useState(true); const [isMember, setIsMember] = useState(false); const [inviteModal, setInviteModal] = useState(false); const [leaveModal, setLeaveModal] = useState(false); const [leaving, setLeaving] = useState(false); const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [circle, setCircle] = useState<Circle | null>(null); const [members, setMembers] = useState<any[]>([]); const [pacts, setPacts] = useState<Pact[]>([]); const [loading, setLoading] = useState(true); const [isMember, setIsMember] = useState(false); const [inviteModal, setInviteModal] = useState(false); const [leaveModal, setLeaveModal] = useState(false); const [leaving, setLeaving] = useState(false); const [photosOpen, setPhotosOpen] = useState(false)
   const queryClient = useQueryClient(); const [deleteModal, setDeleteModal] = useState(false); const [deletingCircle, setDeletingCircle] = useState(false)
   const [requested, setRequested] = useState(false)
   // Invited and not yet a member: Accept / Decline replaces Join or Ask to join.
@@ -177,19 +181,10 @@ export default function CircleDetailPage() {
     }
   }
   const isOwner = !!user && !!circle && user.id === (circle as any).owner_id
-  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]; e.target.value = ''; if (!file) return
-    setUploadingPhoto(true)
-    try {
-      const res = await circleAdvancedService.uploadPhoto(circleId, file)
-      const photoUrl = res?.data?.photo_url ?? null
-      setCircle(prev => prev ? { ...prev, photo_url: photoUrl } as any : prev)
-      toast.success('Circle photo updated')
-    } catch {
-      toast.error("Couldn't update the photo. Try again in a moment.")
-    } finally {
-      setUploadingPhoto(false)
-    }
+  const showPictures = (next: { photo_url?: string | null; cover_url?: string | null }) => {
+    setCircle((prev) => (prev ? { ...prev, ...next } : prev))
+    // The photo is also on the Circles tab and in pickers.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.circles.all })
   }
   const privacyKey = ((circle as any).visibility || (circle as any).privacy || 'public') as string
   const privacyLabel = PRIVACY_LABEL[privacyKey] || 'Anyone can join'
@@ -264,20 +259,30 @@ export default function CircleDetailPage() {
   const showsWeek = (isMember || !isPrivateCircle) && members.length > 0 && !isBig
 
   return <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
-    <div className="mx-auto flex max-w-2xl items-center justify-between px-2 pt-3">
-      <button type="button" onClick={smartBack} aria-label="Go back" className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink)]">
-        <ChevronLeft className="h-6 w-6" strokeWidth={2} />
-      </button>
-      <button type="button" onClick={() => setInviteModal(true)} aria-label="Share this circle" className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink)]">
-        <Share2 className="h-5 w-5" strokeWidth={1.9} />
-      </button>
-    </div>
-
     <div className="mx-auto max-w-2xl">
-      <div className="flex flex-col items-center px-6 text-center">
+      <CircleCover url={circle.cover_url} className="aspect-[16/7] min-h-[172px] w-full rounded-b-[26px]">
+        <div className="flex items-center justify-between gap-2 px-3 pt-3">
+          <button type="button" onClick={smartBack} aria-label="Go back" className={COVER_BUTTON}>
+            <ChevronLeft className="h-6 w-6" strokeWidth={2} />
+          </button>
+          <span className="flex items-center gap-2">
+            {isOwner && (
+              <button type="button" onClick={() => setPhotosOpen(true)} className={`${COVER_BUTTON} gap-1.5 px-4 text-[14px] font-bold`}>
+                <Camera className="size-[17px]" strokeWidth={2.2} aria-hidden="true" />
+                {circle.cover_url || circle.photo_url ? 'Edit photos' : 'Add photos'}
+              </button>
+            )}
+            <button type="button" onClick={() => setInviteModal(true)} aria-label="Share this circle" className={COVER_BUTTON}>
+              <Share2 className="h-5 w-5" strokeWidth={1.9} />
+            </button>
+          </span>
+        </div>
+      </CircleCover>
+      {/* The ring sits across the cover's bottom edge. */}
+      <div className="relative -mt-[100px] flex flex-col items-center px-6 text-center">
         <OrbitRing
           name={circle.name}
-          photoUrl={(circle as any).photo_url}
+          photoUrl={circle.photo_url}
           members={ringMembers}
           total={memberCount}
           active={showedUp.length}
@@ -285,10 +290,7 @@ export default function CircleDetailPage() {
           size={168}
           duration="70s"
           center={isOwner ? (
-            <label className="absolute flex size-8 cursor-pointer items-center justify-center rounded-full before:absolute before:-inset-1.5 before:content-['']" style={{ left: '50%', marginLeft: -16, bottom: 30, zIndex: 5, background: '#FFFFFF', color: '#17181D', boxShadow: '0 4px 12px -4px rgba(23,24,29,0.4)' }} aria-label="Change circle photo">
-              {uploadingPhoto ? <LogoSpinner size={12} color="var(--navy)" /> : <Camera className="h-4 w-4" strokeWidth={2} aria-hidden="true" />}
-              <input type="file" accept="image/*" className="sr-only" onChange={handlePhotoChange} disabled={uploadingPhoto} />
-            </label>
+            <button type="button" onClick={() => setPhotosOpen(true)} aria-label="Change the circle's photos" className="absolute left-1/2 top-1/2 size-[84px] -translate-x-1/2 -translate-y-1/2 rounded-full" />
           ) : null}
         />
         <h1 className="mt-3 text-balance text-[32px] font-extrabold leading-none tracking-[-0.04em]" style={{ color: '#17181D' }}>
@@ -459,6 +461,7 @@ export default function CircleDetailPage() {
           ) : (
             <SettingsButton icon={<Pencil />} title="Name and what it's for" sub={circle.description || 'Say what this circle is for'} arrow onClick={() => { setDraftName(circle.name || ''); setDraftDescription(circle.description || ''); setEditing(true) }} />
           )}
+          <SettingsButton icon={<Camera />} title="Photo and cover" sub="The pictures at the top of this page" arrow onClick={() => setPhotosOpen(true)} />
           <SettingsSwitch icon={<Lock />} title="Private circle" sub={isPrivateCircle ? 'People ask to join and you approve.' : 'Off: anyone can join. Everyone already in stays.'} on={isPrivateCircle} busy={savingPrivacy} onToggle={() => void togglePrivacy()} />
           {isPrivateCircle && <SettingsLink href="/requests" icon={<UserPlus />} title="Join requests" sub="See who's asking to come in" />}
           <SettingsButton icon={<Trash2 />} title="Delete circle" sub="Removes it for everyone" danger onClick={() => setDeleteModal(true)} />
@@ -483,5 +486,6 @@ export default function CircleDetailPage() {
         onJoin={() => joinPactForCapture(capturePact)}
       />
     )}
+    {isOwner && <CirclePhotosSheet open={photosOpen} onClose={() => setPhotosOpen(false)} circle={circle} onChange={showPictures} />}
     {circle && inviteModal && <CircleInviteSheet circle={circle as any} onClose={() => setInviteModal(false)} memberIds={members.map((m: any) => Number(m.user_id))} canInvite={isMember} />}<ConfirmModal isOpen={leaveModal} onClose={() => setLeaveModal(false)} onConfirm={handleLeave} title="Leave circle?" description={`You'll lose access to ${circle.name}'s pacts until you rejoin.`} confirmLabel="Leave circle" destructive loading={leaving} /></main>
 }

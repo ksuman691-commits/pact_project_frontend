@@ -67,6 +67,9 @@ export interface Circle {
   is_public?: boolean;
   visibility?: 'public' | 'private';
   member_count?: number;
+  photo_url?: string | null;
+  /** The wide picture across the top of the circle's page. */
+  cover_url?: string | null;
   /** Up to 5 members, already ranked by the backend. Absent until it ships. */
   members_preview?: CircleMemberPreview[];
   created_at: string;

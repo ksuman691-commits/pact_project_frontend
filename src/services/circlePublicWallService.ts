@@ -25,6 +25,8 @@ export type CirclePublicWallSummary = {
   name: string;
   icon_emoji: string | null;
   photo_url: string | null;
+  /** The wide picture across the top; null until the owner adds one. */
+  cover_url: string | null;
   /** Private circles are joined by request; open ones straight away. */
   is_private: boolean;
   pacts: CirclePublicWallPact[];
@@ -79,6 +81,7 @@ export const circlePublicWallService = {
         name: String(raw.name ?? ''),
         icon_emoji: raw.icon_emoji ?? null,
         photo_url: raw.photo_url ?? null,
+        cover_url: raw.cover_url ?? null,
         is_private: raw.is_private === true,
         pacts,
         description: typeof raw.description === 'string' && raw.description.trim() ? raw.description : null,
