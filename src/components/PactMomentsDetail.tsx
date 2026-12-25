@@ -38,7 +38,7 @@ import BodyPortal from '@/components/BodyPortal'
 import { feelingLabel, formatMetric } from '@/lib/pactStory'
 import { dayNoteService } from '@/lib/api/dayNotes'
 import { metricUnit } from '@/lib/pactStory'
-import { finishLine } from '@/lib/finishLine'
+import { finishLineFor, finishRule, isWeeklyPact, unitWord, withWeeklyRest, type FinishRule } from '@/lib/finishRule'
 import { DayLine, EmptyDay, JumpChips, ShowedUpRow } from '@/components/pacts/StoryDayParts'
 import { useQuery } from '@tanstack/react-query'
 import { socialService } from '@/services/api'
@@ -113,7 +113,7 @@ function DayDot({ kind }: { kind: DayMark }) {
 function EndedResult({
   kept,
   endedText,
-  counted,
+  rule,
   total,
   posted,
   rests,
@@ -124,7 +124,7 @@ function EndedResult({
 }: {
   kept: boolean
   endedText: string
-  counted: number
+  rule: FinishRule
   total: number
   posted: number
   rests: number
@@ -136,7 +136,7 @@ function EndedResult({
   const thumbs = moments.filter((m) => m.url).slice(-3)
   // A week per row up to 4 weeks; longer pacts use smaller dots so the recap bar still fits.
   const cols = total <= 28 ? 7 : total <= 60 ? 10 : 15
-  const parts = [`${posted} posted`, rests ? `${rests} rest ${rests === 1 ? 'day' : 'days'}` : null, needed ? `${needed} needed` : null].filter(Boolean)
+  const parts = [rule.unit === 'week' ? `${posted} ${posted === 1 ? 'day' : 'days'} posted` : `${posted} posted`, rests ? `${rests} rest ${rests === 1 ? 'day' : 'days'}` : null, needed ? `${needed} ${rule.unit === 'week' ? `${unitWord(needed, 'week')} ` : ''}needed` : null].filter(Boolean)
   return (
     <div className="relative z-10 flex flex-1 flex-col overflow-hidden px-5 pb-5 pt-5 text-white" style={{ background: kept ? '#15803D' : '#1F3A93' }}>
       {/* The mark, big and cropped, like the page tops. */}
@@ -158,8 +158,8 @@ function EndedResult({
       </div>
 
       <div className="relative mt-4 flex items-baseline gap-2">
-        <span className="text-[60px] font-extrabold leading-[0.9] tracking-[-0.05em]">{counted}</span>
-        <span className="text-[18px] font-bold tracking-[-0.01em]">of {total} days</span>
+        <span className="text-[60px] font-extrabold leading-[0.9] tracking-[-0.05em]">{Math.min(rule.total, rule.done)}</span>
+        <span className="text-[18px] font-bold tracking-[-0.01em]">of {rule.total} {unitWord(rule.total, rule.unit)}</span>
       </div>
       <p className="relative mt-1.5 text-[13px] font-semibold" style={{ color: SOFT_TEXT }}>{parts.join(' · ')}</p>
 
@@ -278,7 +278,8 @@ export default function PactMomentsDetail({
   // The backend strip only knows the creator's moments. Fill days from the
   // moments list we are already showing, so a member's own moment (or anyone's)
   // gets a real thumbnail instead of an empty tile.
-  const strip = Array.isArray(pact?.day_strip)
+  const weeklyPact = isWeeklyPact(pact)
+  const filledStrip = Array.isArray(pact?.day_strip)
     ? (pact.day_strip as (PactDayStripEntry & { video_url?: string | null })[]).map((entry) => {
         if (entry.has_moment) return entry
         const match = moments.find((m) => m.day === entry.day && m.url)
@@ -287,7 +288,7 @@ export default function PactMomentsDetail({
         return { ...entry, has_moment: true, type: isVideo ? 'video' : 'photo', video_url: isVideo ? match.url : null, thumbnail_url: isVideo ? null : match.url } as PactDayStripEntry & { video_url?: string | null }
       })
     : null
-  const total = Math.max(1, Number(strip ? pact?.duration_days ?? progress?.total ?? 7 : progress?.total ?? 7))
+  const total = Math.max(1, Number(filledStrip ? pact?.duration_days ?? progress?.total ?? 7 : progress?.total ?? 7))
   // Rest days (one per pact week) count toward finishing, like posted days.
   const restDays = Array.isArray(pact?.rest_days) ? pact.rest_days.length : 0
   const completed = Math.min(total, Number(pact?.days_completed ?? fallbackCompleted) + restDays)
@@ -299,6 +300,9 @@ export default function PactMomentsDetail({
       return new Date().toISOString().slice(0, 10)
     }
   })()
+  const strip = filledStrip && weeklyPact ? withWeeklyRest(filledStrip, localToday, visualDayEnded) : filledStrip
+  // What finishing takes and how much is done: days, or weeks on an "Every week" pact.
+  const rule = finishRule(pact, { fallbackPosted: fallbackCompleted })
   const currentDay = strip && pact?.start_date
     ? Math.min(total, Math.max(1, Math.floor((Date.parse(`${localToday}T00:00:00Z`) - Date.parse(`${pact.start_date}T00:00:00Z`)) / 86400000) + 1))
     : Math.min(total, completed + missed + 1)
@@ -342,7 +346,7 @@ export default function PactMomentsDetail({
     return counts
   }, [moments])
   // The story of the pact, day by day (milestones, chapters), worked out from the strip.
-  const story: StoryDay[] = useMemo(() => (strip ? storyDays(strip, localToday, visualDayEnded) : []), [strip, localToday, visualDayEnded])
+  const story: StoryDay[] = useMemo(() => (strip ? storyDays(strip, localToday, visualDayEnded, weeklyPact) : []), [strip, localToday, visualDayEnded, weeklyPact])
   const chapterList = useMemo(() => chapters(story), [story])
   const storyDay = story[shownDay - 1]
   const pactCreatorId = pact?.creator_id ?? null
@@ -628,7 +632,7 @@ export default function PactMomentsDetail({
         kept: completionLooksSuccessful,
         daysPosted: Number(pact.days_completed ?? fallbackCompleted),
         restDays: rests,
-        daysNeeded: Number(pact.days_required ?? total),
+        rule: isMoments75 ? rule : { ...rule, needed: rule.total },
         totalDays: total,
         circleName: pact.circle_name ?? null,
         days: dayMarks(pact),
@@ -706,20 +710,21 @@ export default function PactMomentsDetail({
       notes,
       ended: presentationEnded,
       kept: completionLooksSuccessful,
-      counted: completed,
-      needed: Number(pact?.days_required ?? 0) || null,
+      counted: Math.min(rule.total, rule.done),
+      needed: Number(pact?.days_required ?? 0) ? rule.needed : null,
+      countUnit: rule.unit,
+      countTotal: rule.total,
       people: (participants || [])
         .filter((p: any) => creator == null || String(p?.id ?? p?.user_id) !== creator)
         .map((p: any) => ({ name: String(p?.full_name || p?.username || p?.user?.full_name || p?.user?.username || 'Someone'), avatarUrl: p?.avatar_url ?? p?.user?.avatar_url ?? null })),
       comments: Number(pact?.comment_count ?? 0),
       unit,
     }
-  }, [unit, canWatchStory, pactCreatorId, dayNotes.data, story, chapterList, orderedMoments, presentationEnded, completionLooksSuccessful, completed, pact?.title, pact?.description, pact?.days_required, pact?.comment_count, creatorName, participants])
+  }, [unit, canWatchStory, pactCreatorId, dayNotes.data, story, chapterList, orderedMoments, presentationEnded, completionLooksSuccessful, rule.done, rule.needed, rule.total, rule.unit, pact?.title, pact?.description, pact?.days_required, pact?.comment_count, creatorName, participants])
   // "6 of 23 days to finish", or "6 of 23 days posted" once the days left can't cover it.
-  const finishNeeded = isMoments75 && !presentationEnded ? requiredDays : 0
   const finish = useMemo(
-    () => finishLine({ needed: finishNeeded, done: completed, dayNo: currentDay, totalDays: total, postedToday }),
-    [finishNeeded, completed, currentDay, total, postedToday],
+    () => (isMoments75 && !presentationEnded ? finishLineFor(pact, { dayNo: currentDay, postedToday, fallbackPosted: fallbackCompleted }) : null),
+    [isMoments75, presentationEnded, pact, currentDay, postedToday, fallbackCompleted],
   )
   const storyLink = pact?.id ? shareUrl(`/pacts/${pact.id}`) : ''
   const [watchersOpen, setWatchersOpen] = useState(false)
@@ -839,6 +844,7 @@ export default function PactMomentsDetail({
           canPost={isParticipant && !isEnded && shownDay === currentDay}
           notes={notesToday.map((n) => ({ name: n.name, text: n.text, mine: String(n.user_id) === String(viewerId) }))}
           myNote={myNote}
+          weekly={weeklyPact}
           onNote={isParticipant && shownDay <= currentDay && storyDay?.state !== 'future' ? () => setNoteOpen(true) : undefined}
         />
       ) : current.type === 'video' ? (
@@ -1161,11 +1167,11 @@ export default function PactMomentsDetail({
               <EndedResult
                 kept={completionLooksSuccessful}
                 endedText={daysSinceEnded(pact?.end_date) != null ? `${endedLabel(pact?.end_date)} · ${endedOnDate(pact?.end_date)}` : endedLabel(pact?.end_date)}
-                counted={completed}
+                rule={rule}
                 total={total}
                 posted={Number(pact?.days_completed ?? fallbackCompleted)}
                 rests={restDays}
-                needed={Number(pact?.days_required ?? 0) || null}
+                needed={Number(pact?.days_required ?? 0) ? rule.needed : null}
                 days={dayMarks(pact)}
                 moments={moments}
                 onRecap={canWatchStory ? () => setStoryOpen(true) : null}
@@ -1320,7 +1326,7 @@ export default function PactMomentsDetail({
       {isParticipant && (
         <>
           <PactWeekStrip story={story} today={currentDay} onOpen={() => setDaysOpen(true)} />
-          <PostDayCard day={currentDay} totalDays={total} daysRequired={isMoments75 ? requiredDays : total} endDate={pact?.end_date} timeZone={pact?.timezone} alone={audience.people.length < 2} onPost={onAddMoment} />
+          <PostDayCard day={currentDay} totalDays={total} rule={isMoments75 ? rule : null} endDate={pact?.end_date} timeZone={pact?.timezone} alone={audience.people.length < 2} onPost={onAddMoment} />
           {actionsEl}
         </>
       )}

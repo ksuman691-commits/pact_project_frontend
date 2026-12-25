@@ -32,6 +32,14 @@ export function endedOnDate(endDate?: string | null): string | null {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 }
 
+/** "21 Nov": the pact's last day, the one before end_date. */
+export function lastDayOn(endDate?: string | null, moreDays = 0): string | null {
+  if (!endDate) return null
+  const [y, m, d] = endDate.slice(0, 10).split('-').map(Number)
+  if (!y || !m || !d) return null
+  return new Date(y, m - 1, d - 1 + moreDays).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+}
+
 /** Short form for a chip: "Ended today", "Ended 3d ago". */
 export function endedShort(endDate?: string | null, now = new Date()): string {
   const days = daysSinceEnded(endDate, now)

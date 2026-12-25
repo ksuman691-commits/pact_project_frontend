@@ -8,6 +8,7 @@ import { useMyPacts } from '@/hooks/useMyPacts'
 import { resolvePactCompletionViewState } from '@/lib/pactCompletionState'
 import PactFinishedSheet, { type PactFinishedData } from './PactFinishedSheet'
 import { dayMarks } from '@/lib/pactShareCard'
+import { finishRule } from '@/lib/finishRule'
 
 /** Pacts that ended longer ago than this are history, not news. */
 const RECENT_DAYS = 10
@@ -78,7 +79,7 @@ export default function PactFinishedHost() {
       kept: view === 'completed' || view === 'provisional_completed',
       daysPosted: Number(p.days_completed ?? 0),
       restDays: Array.isArray(p.rest_days) ? p.rest_days.length : 0,
-      daysNeeded: Number(p.days_required ?? 0),
+      rule: finishRule(p),
       totalDays: Number(p.total_days ?? p.duration_days ?? 0),
       circleId: p.circle_id ?? null,
       circleName: p.circle_name ?? null,

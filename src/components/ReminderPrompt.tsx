@@ -16,6 +16,7 @@ import {
   PushNotReadyError,
   pushSupport,
   reminderPromptSnoozed,
+  forgetPushSync,
   resyncPush,
   snoozeReminderPrompt,
 } from '@/lib/push'
@@ -41,7 +42,8 @@ export default function ReminderPrompt() {
 
   // A phone that already has push keeps the server's copy (and its time zone) fresh.
   useEffect(() => {
-    if (user?.id) void resyncPush()
+    if (user?.id) void resyncPush(user.id)
+    else forgetPushSync()
   }, [user?.id])
 
   useEffect(() => {

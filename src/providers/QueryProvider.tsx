@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { retryBackoff, retryTransient } from '@/lib/transient';
+import { useAuthStore } from '@/store/auth';
 
 // Root cause of the "photos stop loading" reports: every photo/avatar URL
 // the backend returns is a presigned S3 GET URL that expires after exactly
@@ -36,6 +37,16 @@ const queryClient = new QueryClient({
 });
 
 export default function QueryProvider({ children }: { children: React.ReactNode }) {
+  // Most lists (your circles, dares, notifications, feed) are cached without saying whose they
+  // are. Signing out only cleared the user, so the next person to sign in on the same phone saw
+  // the last person's lists until each one refetched. Whoever leaves takes the cache with them.
+  useEffect(
+    () =>
+      useAuthStore.subscribe((state, previous) => {
+        if (previous.user?.id != null && state.user?.id !== previous.user.id) queryClient.clear();
+      }),
+    [],
+  );
   return (
     <QueryClientProvider client={queryClient}>
       {children}

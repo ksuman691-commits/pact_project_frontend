@@ -16,6 +16,8 @@ export interface FinishLineInput {
   totalDays: number
   /** Whether today's day is already posted (then today can't add another day). */
   postedToday: boolean
+  /** "week" for an "Every week" pact, where every number above counts weeks (lib/finishRule.ts). */
+  unit?: 'day' | 'week'
 }
 
 export interface FinishLine {
@@ -29,16 +31,16 @@ export interface FinishLine {
   long: string
 }
 
-export function finishLine({ needed, done, dayNo, totalDays, postedToday }: FinishLineInput): FinishLine | null {
+export function finishLine({ needed, done, dayNo, totalDays, postedToday, unit = 'day' }: FinishLineInput): FinishLine | null {
   if (!needed || needed <= 0) return null
   const counted = Math.max(0, Math.min(needed, done))
   const left = needed - counted
   if (left === 0) return { left, reachable: true, short: 'Finish line reached', long: 'Finish line reached' }
   // Days still open: the ones after today, plus today if it isn't posted yet.
   const open = Math.max(0, totalDays - Math.max(1, dayNo)) + (postedToday ? 0 : 1)
-  const posted = `${counted} of ${needed} days posted`
+  const posted = `${counted} of ${needed} ${unit}s posted`
   if (left > open) {
     return { left, reachable: false, short: posted, long: posted }
   }
-  return { left, reachable: true, short: `${left} more to finish`, long: counted ? posted : `Post ${needed} days to finish` }
+  return { left, reachable: true, short: unit === 'week' ? `${left} more ${left === 1 ? 'week' : 'weeks'} to finish` : `${left} more to finish`, long: counted ? posted : unit === 'week' ? `Post in ${needed} ${needed === 1 ? 'week' : 'weeks'} to finish` : `Post ${needed} days to finish` }
 }

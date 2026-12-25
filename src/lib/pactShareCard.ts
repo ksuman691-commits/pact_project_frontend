@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { pactService } from '@/services/api'
 import { shareUrl } from '@/lib/siteUrl'
 import { PROMISE } from '@/lib/brand'
+import { isWeeklyPact, pactWeek, unitWord, type FinishRule } from '@/lib/finishRule'
 
 export type DayMark = 'posted' | 'rest' | 'missed'
 
@@ -17,7 +18,8 @@ export interface PactCardInput {
   kept: boolean
   daysPosted: number
   restDays: number
-  daysNeeded: number
+  /** What finishing took, in days or weeks. */
+  rule: FinishRule
   totalDays: number
   circleName?: string | null
   /** One entry per pact day, in order. Without it the card shows the closed mark instead of dots. */
@@ -149,7 +151,7 @@ export function buildPactCard(input: PactCardInput): Promise<Blob> {
   }
   ctx.fillStyle = SOFT
   ctx.font = `600 44px ${family}`
-  ctx.fillText(`${input.totalDays} days${input.circleName ? ` · ${input.circleName}` : ''}`, 80, y + 6)
+  ctx.fillText(`${input.rule.total} ${unitWord(input.rule.total, input.rule.unit)}${input.circleName ? ` · ${input.circleName}` : ''}`, 80, y + 6)
 
   // The days, or the mark when we don't have them.
   const gridTop = y + 100
@@ -201,9 +203,11 @@ export function buildPactCard(input: PactCardInput): Promise<Blob> {
 
   // The numbers.
   const stats: [number, string][] = [
-    [input.daysPosted, input.daysPosted === 1 ? 'day posted' : 'days posted'],
+    input.rule.unit === 'week'
+      ? [input.rule.done, input.rule.done === 1 ? 'week posted' : 'weeks posted']
+      : [input.daysPosted, input.daysPosted === 1 ? 'day posted' : 'days posted'],
     ...(input.restDays ? ([[input.restDays, input.restDays === 1 ? 'rest day' : 'rest days']] as [number, string][]) : []),
-    [input.daysNeeded, 'needed'],
+    [input.rule.needed, 'needed'],
   ]
   const boxGap = 28
   const boxW = (W - 160 - boxGap * (stats.length - 1)) / stats.length
@@ -245,7 +249,9 @@ export function dayMarks(pact: any): DayMark[] | null {
   if (!Array.isArray(pact?.moment_days) || !total) return null
   const posted = new Set<number>(pact.moment_days.map(Number))
   const rest = new Set<number>((Array.isArray(pact.rest_days) ? pact.rest_days : []).map(Number))
-  return Array.from({ length: total }, (_, i) => (posted.has(i + 1) ? 'posted' : rest.has(i + 1) ? 'rest' : 'missed'))
+  // "Every week": the other days of a week that has its moment weren't missed.
+  const weeks = isWeeklyPact(pact) ? new Set([...posted].map(pactWeek)) : null
+  return Array.from({ length: total }, (_, i) => (posted.has(i + 1) ? 'posted' : rest.has(i + 1) || weeks?.has(pactWeek(i + 1)) ? 'rest' : 'missed'))
 }
 
 /**

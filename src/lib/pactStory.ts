@@ -43,12 +43,14 @@ export interface Chapter {
 
 const STREAK_MARKS = [3, 7, 14, 21, 30, 50, 75, 100]
 
-export function storyDays(entries: StoryDayInput[], localToday: string, ended: boolean): StoryDay[] {
+/** weekly: an "Every week" pact, whose run counts weeks (entries come through withWeeklyRest). */
+export function storyDays(entries: StoryDayInput[], localToday: string, ended: boolean, weekly = false): StoryDay[] {
   const total = entries.length
   const half = Math.ceil(total / 2)
   let run = 0
   let missedRun = 0
   let posted = 0
+  let lastWeek = -1
   return entries.map((entry) => {
     const isToday = !ended && entry.date === localToday
     const isPast = entry.date < localToday || ended
@@ -63,8 +65,11 @@ export function storyDays(entries: StoryDayInput[], localToday: string, ended: b
         milestones.push({ kind: 'comeback', label: `Came back after ${missedRun} ${missedRun === 1 ? 'day' : 'days'}` })
       }
       missedRun = 0
-      run += 1
-      if (STREAK_MARKS.includes(run)) milestones.push({ kind: 'streak', label: `${run} days in a row` })
+      const week = Math.floor((entry.day - 1) / 7)
+      const adds = !weekly || week !== lastWeek
+      lastWeek = week
+      if (adds) run += 1
+      if (adds && STREAK_MARKS.includes(run)) milestones.push({ kind: 'streak', label: `${run} ${weekly ? 'weeks' : 'days'} in a row` })
     } else if (state === 'rest') {
       // A rest day doesn't break a run, and doesn't add to it.
     } else if (state === 'missed') {
@@ -99,9 +104,10 @@ export function chapters(days: StoryDay[]): Chapter[] {
   return out
 }
 
-export function chapterLine(c: Chapter): string {
+export function chapterLine(c: Chapter, weekly = false): string {
   if (c.sofar === 0) return `${c.label} · to come`
   const length = c.to - c.from + 1
+  if (weekly) return `${c.label} · ${c.posted ? `${c.posted} posted` : c.sofar < length ? 'nothing yet' : 'missed'}`
   return `${c.label} · ${c.posted} of ${c.sofar < length ? c.sofar : length} days${c.rests ? ` · ${c.rests} rest` : ''}`
 }
 

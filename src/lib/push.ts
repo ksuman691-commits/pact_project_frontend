@@ -97,13 +97,15 @@ export async function isSubscribedHere(): Promise<boolean> {
 }
 
 /**
- * Once per app load: if this device already has push, re-send it so the
+ * Once per sign-in and app load: if this device already has push, re-send it so the
  * server has the current time zone and knows the device is alive.
  */
-let resynced = false
-export async function resyncPush(): Promise<void> {
-  if (resynced) return
-  resynced = true
+let resyncedFor: number | string | null = null
+export async function resyncPush(userId: number | string): Promise<void> {
+  // Once per person: signing out drops this device on the server, so whoever signs in next
+  // (or the same person again) has to send it back without waiting for a reload.
+  if (resyncedFor === userId) return
+  resyncedFor = userId
   try {
     if (pushSupport() !== 'supported' || Notification.permission !== 'granted') return
     const reg = await navigator.serviceWorker.getRegistration('/')
@@ -112,6 +114,11 @@ export async function resyncPush(): Promise<void> {
   } catch {
     // Best effort; the next load tries again.
   }
+}
+
+/** After signing out: the next sign-in registers this device again. */
+export function forgetPushSync(): void {
+  resyncedFor = null
 }
 
 const PROMPT_KEY = 'cp:reminder-prompt-until'

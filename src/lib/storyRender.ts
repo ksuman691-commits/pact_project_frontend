@@ -230,7 +230,8 @@ export function drawBeat(ctx: CanvasRenderingContext2D, family: string, beat: Be
       const slide = (1 - ease(p * 2.5)) * 80
       ctx.fillText(beat.label, 80 + slide, 900)
       ctx.font = `800 54px ${family}`
-      ctx.fillText(`${beat.posted} of ${beat.length} days`, 80, 1000)
+      // A weekly pact's line says "1 posted" or "missed"; days out of seven would read as a bad week.
+      ctx.fillText(beat.weekly ? beat.line.split(' · ').slice(1).join(' · ') : `${beat.posted} of ${beat.length} days`, 80, 1000)
       footer(ctx, family, false)
       return
     }
@@ -363,7 +364,7 @@ export function drawBeat(ctx: CanvasRenderingContext2D, family: string, beat: Be
       ctx.fillText(String(count), 70, 640)
       const cw = ctx.measureText(String(beat.counted)).width
       ctx.font = `800 64px ${family}`
-      ctx.fillText(`of ${beat.total} days`, 70 + cw + 30, 640)
+      ctx.fillText(`of ${beat.total} ${beat.total === 1 ? beat.unit : `${beat.unit}s`}`, 70 + cw + 30, 640)
       if (beat.needed) {
         ctx.fillStyle = '#D4DBFA'
         ctx.font = `700 42px ${family}`

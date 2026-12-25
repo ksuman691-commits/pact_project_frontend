@@ -25,11 +25,11 @@ export interface QuietDay {
 
 export type Beat =
   | { kind: 'title'; title: string; why: string | null; total: number; name: string; dates: string }
-  | { kind: 'chapter'; label: string; line: string; posted: number; length: number }
+  | { kind: 'chapter'; label: string; line: string; posted: number; length: number; weekly: boolean }
   | { kind: 'day'; day: number; date: string; total: number; url: string | null; video: boolean; note: string | null; feeling: number | null; metric: number | null; unit: string | null; milestone: string | null }
   | { kind: 'quiet'; days: QuietDay[] }
   | { kind: 'comeback'; missed: number; day: number }
-  | { kind: 'verdict'; ended: boolean; kept: boolean; counted: number; total: number; needed: number | null; states: StoryDay['state'][] }
+  | { kind: 'verdict'; ended: boolean; kept: boolean; counted: number; total: number; needed: number | null; unit: 'day' | 'week'; states: StoryDay['state'][] }
   | { kind: 'circle'; people: { name: string; avatarUrl?: string | null }[]; comments: number; name: string }
 
 export interface StoryInput {
@@ -45,6 +45,9 @@ export interface StoryInput {
   kept: boolean
   counted: number
   needed: number | null
+  /** What counted and needed count, and how many of them the pact has (weeks for "Every week"). */
+  countUnit?: 'day' | 'week'
+  countTotal?: number
   people: { name: string; avatarUrl?: string | null }[]
   comments: number
   /** The unit in the title (km, pages), for the day's number. */
@@ -83,6 +86,7 @@ function pickDays(days: number[], score: (day: number) => number, max: number): 
 
 export function buildBeats(input: StoryInput, options: StoryOptions = DEFAULT_OPTIONS): Beat[] {
   const total = input.story.length
+  const weekly = input.countUnit === 'week'
   const byDay = new Map<number, StoryMoment>()
   input.moments.forEach((m) => {
     if (m.day == null || byDay.has(m.day)) return
@@ -101,13 +105,15 @@ export function buildBeats(input: StoryInput, options: StoryOptions = DEFAULT_OP
   for (const chapter of groups) {
     const slice = input.story.slice(chapter.from - 1, chapter.to).filter((d) => d.state !== 'future' && d.state !== 'today')
     if (!slice.length) continue
-    if (chapter.label) beats.push({ kind: 'chapter', label: chapter.label, line: chapterLine(chapter), posted: chapter.posted, length: chapter.to - chapter.from + 1 })
+    if (chapter.label) beats.push({ kind: 'chapter', label: chapter.label, line: chapterLine(chapter, weekly), posted: chapter.posted, length: chapter.to - chapter.from + 1, weekly })
     let quiet: QuietDay[] = []
     const flush = () => {
       if (quiet.length && options.missed) beats.push({ kind: 'quiet', days: quiet })
       quiet = []
     }
     for (const sd of slice) {
+      // "Every week": the free days of a week that has its moment aren't worth a card.
+      if (weekly && sd.state === 'rest') continue
       if (sd.state === 'rest' || sd.state === 'missed') {
         quiet.push({ day: sd.day, state: sd.state, note: options.notes ? input.notes.get(sd.day)?.trim() || null : null })
         continue
@@ -133,7 +139,7 @@ export function buildBeats(input: StoryInput, options: StoryOptions = DEFAULT_OP
     }
     flush()
   }
-  beats.push({ kind: 'verdict', ended: input.ended, kept: input.kept, counted: input.counted, total, needed: input.needed, states: input.story.map((d) => d.state) })
+  beats.push({ kind: 'verdict', ended: input.ended, kept: input.kept, counted: input.counted, total: input.countTotal ?? total, needed: input.needed, unit: input.countUnit ?? 'day', states: input.story.map((d) => d.state) })
   if (input.ended) beats.push({ kind: 'circle', people: input.people.slice(0, 8), comments: input.comments, name: input.name })
   return beats
 }
