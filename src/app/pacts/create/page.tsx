@@ -36,8 +36,10 @@ function CreatePactPageContent() {
 
 export default function CreatePactPage() {
   return (
-    <Suspense fallback={null}>
-      <CreatePactPageContent />
-    </Suspense>
+    <main id="main">
+      <Suspense fallback={null}>
+        <CreatePactPageContent />
+      </Suspense>
+    </main>
   );
 }

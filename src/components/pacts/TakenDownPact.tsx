@@ -19,7 +19,7 @@ export default function TakenDownPact({ title, takenDown }: { title: string; tak
   return (
     <>
       <DetailPageHeader title={title} backHref="/feed" maxWidthClassName="max-w-md" />
-      <main className="mx-auto min-h-[calc(100dvh-60px)] max-w-md bg-[var(--paper)] px-4 pb-28 pt-4">
+      <main id="main" className="mx-auto min-h-[calc(100dvh-60px)] max-w-md bg-[var(--paper)] px-4 pb-28 pt-4">
         <Ticket
           tone="over"
           label="Taken down"

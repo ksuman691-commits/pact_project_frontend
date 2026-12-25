@@ -201,7 +201,7 @@ export default function NotificationsPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-[var(--paper)] max-w-md mx-auto pb-20">
+      <main id="main" className="min-h-screen bg-[var(--paper)] max-w-md mx-auto pb-20">
         {/* One compact row like every other detail page: back, title, settings, mark all read. */}
         <div className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[var(--paper)]/95 pt-[env(safe-area-inset-top)] backdrop-blur">
           <div className="flex h-14 items-center gap-1 pl-1 pr-3">
@@ -361,7 +361,7 @@ export default function NotificationsPage() {
           )}
         </div>
         )}
-      </div>
+      </main>
     </>
   );
 }

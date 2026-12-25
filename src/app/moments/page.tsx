@@ -87,7 +87,7 @@ export default function MomentsPage() {
   const loading = circlesQuery.isLoading || isLoading
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
+    <main id="main" className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
       <DetailPageHeader title="Moments" fallbackHref="/feed" showHomeLink={false} maxWidthClassName="max-w-md" />
       <div className="mx-auto flex max-w-md flex-col gap-6 px-4 pt-5">
         <div className="px-0.5">

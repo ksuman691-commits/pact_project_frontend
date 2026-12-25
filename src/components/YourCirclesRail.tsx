@@ -58,13 +58,13 @@ export default function YourCirclesRail({ circles, isLoading }: YourCirclesRailP
         <h2 className="text-xs font-bold text-[var(--pact-text-muted)]">Your circles</h2>
         <Link
           href="/circles"
-          className="flex items-center gap-1 text-xs font-semibold text-[var(--pact-violet)]"
+          className="-my-2 flex min-h-8 items-center gap-1 text-xs font-semibold text-[var(--pact-violet)]"
         >
           See all
           <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
-      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1" aria-label="Your circles">
+      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1" role="group" aria-label="Your circles">
         {circles.map((circle) => (
           <Link
             key={circle.id}

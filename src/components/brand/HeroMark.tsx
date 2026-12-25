@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { animate, useReducedMotion } from 'framer-motion'
+import { animate } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { MARK_RED, MARK_START, MARK_SWEEP, piePath } from '@/lib/circleMark'
 import { PULL_EVENT } from '@/components/PullToRefresh'
 
@@ -34,7 +35,7 @@ interface HeroMarkProps {
  * Reduced motion: it just sits there.
  */
 export default function HeroMark({ size, color = MARK_RED, stroke, ringColor, busy = false, onPop, className, style }: HeroMarkProps) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const [sweep, setSweep] = useState(reduce ? MARK_SWEEP : 0)
   const [rot, setRot] = useState(reduce ? 0 : -140)
   const [scale, setScale] = useState(reduce ? 1 : 0.82)

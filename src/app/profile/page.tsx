@@ -72,7 +72,7 @@ function ProfileContent() {
   const finishedPacts = allPacts.filter((p: any) => !isLive(p));
 
   if (!isInitialized) {
-    return <main className="min-h-screen" style={{ background: 'var(--paper)' }} />;
+    return <main id="main" className="min-h-screen" style={{ background: 'var(--paper)' }} />;
   }
   if (!user) return null;
 
@@ -98,7 +98,7 @@ function ProfileContent() {
   };
 
   return (
-    <main className="min-h-screen pb-36" style={{ background: 'var(--paper)', color: INK }}>
+    <main id="main" className="min-h-screen pb-36" style={{ background: 'var(--paper)', color: INK }}>
       <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={smartBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />

@@ -251,6 +251,8 @@ export default function PactGallery({
       <div className={`relative ${fillHeight ? 'h-full' : ''}`}>
         <div
           ref={scrollerRef}
+          // Reachable by keyboard: the arrow keys move between the photos.
+          {...(slideCount > 1 ? { tabIndex: 0, role: 'group', 'aria-label': `Photos, ${slideCount}` } : {})}
           className={`flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             fillHeight ? 'h-full' : ''
           }`}

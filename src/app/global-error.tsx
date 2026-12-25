@@ -11,43 +11,32 @@ import '@/styles/globals.css';
  * Deliberately plain inline styles only (no next/image, no Google Fonts,
  * no lucide-react) since the failure could be anywhere in the render tree
  * that those normally depend on — this file has to be as close to
- * bulletproof as possible. Still pulls in globals.css directly so the
- * --pact-* color tokens and .pact-flow/.pact-card/. classes
- * are available, since that's just a static stylesheet import.
+ * bulletproof as possible. The colours
+ * are written out here for the same reason.
  */
 export default function GlobalError({
   error,
-  reset,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[v0] Global (root layout) error boundary caught:', error);
+    console.error('App error:', error);
   }, [error]);
 
   return (
     <html lang="en">
       <body>
-        <div className="pact-flow flex min-h-dvh flex-col items-center justify-center px-6 py-16 text-center">
-          <p className="text-sm font-semibold " style={{ color: 'var(--pact-text-faint)' }}>
-            CIRCLEPACT
+        <main id="main" style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '64px 24px', textAlign: 'center', background: '#F4EFE4', color: '#17181D', fontFamily: 'system-ui, sans-serif' }}>
+          <title>Something went wrong · CirclePact</title>
+          <p style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.04em' }}>CirclePact</p>
+          <h1 style={{ marginTop: 24, fontSize: 28, fontWeight: 800, lineHeight: 1.15 }}>The app didn&apos;t load</h1>
+          <p style={{ marginTop: 12, maxWidth: 360, fontSize: 15, lineHeight: 1.5, color: '#5A5C63' }}>
+            Something went wrong on our side. Your pacts and streaks are safe. Loading it again usually fixes it.
           </p>
-          <h1 className="mt-4 text-3xl font-black" style={{ color: 'var(--pact-text)' }}>
-            Something went seriously wrong
-          </h1>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed" style={{ color: 'var(--pact-text-dim)' }}>
-            The app hit an error it couldn&apos;t recover from. Reloading usually fixes it.
-          </p>
-          <button
-            type="button"
-            onClick={reset}
-            className=" mt-8 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition"
-            style={{ background: 'var(--navy)', color: '#fff' }}
-          >
-            Reload
+          <button type="button" onClick={() => window.location.reload()} style={{ marginTop: 28, height: 48, padding: '0 28px', borderRadius: 999, border: 0, background: '#1F3A93', color: '#fff', fontSize: 15, fontWeight: 700 }}>
+            Load again
           </button>
-        </div>
+        </main>
       </body>
     </html>
   );

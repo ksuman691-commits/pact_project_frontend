@@ -19,7 +19,7 @@ export default function PausedPage() {
   useEffect(() => setInfo(readPaused()), []);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--paper)] px-7 py-10 text-center text-[var(--ink)]">
+    <main id="main" className="flex min-h-screen flex-col items-center justify-center bg-[var(--paper)] px-7 py-10 text-center text-[var(--ink)]">
       <CircleMark size={56} />
       <h1 className="mt-5 text-[28px] font-extrabold tracking-[-0.04em]">Your account is paused</h1>
       <p className="mt-1.5 text-[15px] text-[var(--muted)]">{untilText(info?.until ?? null)}</p>

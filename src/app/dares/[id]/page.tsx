@@ -38,18 +38,18 @@ export default function DareDetailPage() {
 
   if (!isInitialized || dareQuery.isLoading) {
     return (
-      <div className="min-h-screen bg-[var(--paper)]">
+      <main id="main" className="min-h-screen bg-[var(--paper)]">
         <DetailPageHeader title="Loading dare…" fallbackHref="/dares" />
         <div className="mx-auto max-w-2xl px-[10px] py-4 sm:px-6">
           <div className="pact-shimmer aspect-[4/5] rounded-[22px]" />
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!dare) {
     return (
-      <div className="min-h-screen bg-[var(--paper)]">
+      <main id="main" className="min-h-screen bg-[var(--paper)]">
         <DetailPageHeader title="Dare" backHref="/dares" />
         <div className="mx-auto flex min-h-[60vh] max-w-2xl items-center justify-center px-6 text-center">
           <div>
@@ -57,7 +57,7 @@ export default function DareDetailPage() {
             <p className="mt-2 text-[14px] text-[var(--muted)]">It may be private to the two people in it, or it was removed.</p>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -98,7 +98,7 @@ export default function DareDetailPage() {
   const canUnshare = involved && Boolean(dare.shared_publicly) && !dare.is_official;
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
+    <main id="main" className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
       <DetailPageHeader title="Dare" fallbackHref="/dares" />
       <div className="mx-auto max-w-2xl space-y-4 px-[10px] py-3 sm:px-6">
         <DareCard dare={dare} variant="detail" />
@@ -150,6 +150,6 @@ export default function DareDetailPage() {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

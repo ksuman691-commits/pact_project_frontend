@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import HomeGate from '@/components/landing/HomeGate'
+import Landing from '@/components/landing/Landing'
 import { HIDE_IF_SIGNED_IN } from '@/lib/landingGate'
 import { fetchOpenCircles } from '@/lib/openCircles'
 import { APP_FAQ, MONEY_FAQ } from '@/components/landing/faq'
@@ -69,7 +70,9 @@ export default async function HomePage() {
         // JSON.stringify output with "<" escaped, so nothing in it can close the script tag.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, '\\u003c') }}
       />
-      <HomeGate circles={circles} />
+      <HomeGate>
+        <Landing circles={circles} />
+      </HomeGate>
     </>
   )
 }

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { useCountUp } from '@/components/pact-ui/useCountUp'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { fireConfetti, stopConfetti, type MilestoneCelebrationData } from '@/lib/celebrations'
@@ -33,7 +34,7 @@ function copy(data: MilestoneCelebrationData): { title: string; line: string } {
  * a streak of 3, 7, 14, 30 days, or a pact's halfway and final day.
  */
 export default function MilestoneSheet({ data, onClose }: { data: MilestoneCelebrationData; onClose: () => void }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const isStreak = data.milestone.type === 'streak'
   const isComeback = data.milestone.type === 'comeback'
   const target = isStreak ? data.milestone.value : 0

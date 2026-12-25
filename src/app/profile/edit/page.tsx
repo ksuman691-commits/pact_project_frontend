@@ -102,7 +102,7 @@ export default function EditProfilePage() {
   const fieldInput = 'mt-0.5 block w-full bg-transparent text-[16px] text-[var(--ink)] !outline-none placeholder:text-[#7A7C83]';
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] pb-32 text-[var(--ink)]">
+    <main id="main" className="min-h-screen bg-[var(--paper)] pb-32 text-[var(--ink)]">
       <header className="sticky top-0 z-30 text-white" style={{ background: scrolled ? 'var(--navy)' : 'transparent' }}>
         <div className="mx-auto flex h-14 max-w-md items-center gap-2 px-4">
           <button

@@ -1,7 +1,4 @@
-'use client';
-
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
 import { Camera, ChevronDown, EyeOff, Lock, ShieldCheck, Target, Trash2, UserCheck, Users } from 'lucide-react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
@@ -49,30 +46,27 @@ function Faq({ items }: { items: FaqItem[] }) {
 }
 
 export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
-  const reduce = useReducedMotion();
-  const rise = (delay: number) =>
-    reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.45, ease: [0.22, 1, 0.36, 1] as const } };
-
   return (
-    <div className="min-h-dvh" style={{ background: 'var(--paper)', color: INK }}>
+    // overflow-x-clip: nothing decorative may make the page slide sideways.
+    <div className="min-h-dvh overflow-x-clip" style={{ background: 'var(--paper)', color: INK }}>
       <SiteHeader />
 
       <main id="main">
         {/* Hero */}
         <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 pb-14 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-16">
           <div className="text-center md:text-left">
-            <motion.h1 {...rise(0)} className="text-balance text-[40px] font-extrabold leading-[1.05] tracking-tight md:text-[54px]">
+            <h1 className="text-balance text-[40px] font-extrabold leading-[1.05] tracking-tight md:text-[54px]">
               Say it. Show it.
               <span className="block" style={{ color: NAVY }}>Your circle keeps you honest.</span>
-            </motion.h1>
-            <motion.p {...rise(0.08)} className="mx-auto mt-5 max-w-md text-pretty text-[17px] leading-relaxed md:mx-0" style={{ color: MUTED }}>
+            </h1>
+            <p className="mx-auto mt-5 max-w-md text-pretty text-[17px] leading-relaxed md:mx-0" style={{ color: MUTED }}>
               Make a pact to do something every day. Post a photo as proof. Your friends see it, cheer you on, and notice when you skip.
-            </motion.p>
+            </p>
             {/* sm:justify-center: between 640 and 767 px the row is a row but the text is still centred (site review item 7). */}
-            <motion.div {...rise(0.16)} className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
+            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
               <Link
                 href="/auth/register"
-                className="flex h-14 w-full items-center justify-center rounded-full px-8 text-[17px] font-extrabold text-white shadow-[0_8px_24px_rgba(31,58,147,0.28)] transition hover:bg-[var(--navy-hover)] sm:w-auto"
+                className="flex h-14 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-8 text-[17px] font-extrabold text-white shadow-[0_8px_24px_rgba(31,58,147,0.28)] transition hover:bg-[var(--navy-hover)] sm:w-auto"
                 style={{ background: NAVY }}
               >
                 Start a 7-day pact
@@ -80,16 +74,16 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
               <span className="text-[13px]" style={{ color: MUTED }}>
                 Free · 18+ · <a href="#questions" className="underline decoration-[var(--hairline)] underline-offset-2 hover:text-[var(--ink)]">How money works</a>
               </span>
-            </motion.div>
-            <motion.ul {...rise(0.22)} className="mx-auto mt-7 flex max-w-md flex-wrap justify-center gap-x-5 gap-y-2 text-[13.5px] font-semibold md:mx-0 md:justify-start" style={{ color: INK }}>
+            </div>
+            <ul className="mx-auto mt-7 flex max-w-md flex-wrap justify-center gap-x-5 gap-y-2 text-[13.5px] font-semibold md:mx-0 md:justify-start" style={{ color: INK }}>
               <li className="flex items-center gap-1.5"><UserCheck aria-hidden className="size-4" style={{ color: NAVY }} /> You choose who sees it</li>
               <li className="flex items-center gap-1.5"><EyeOff aria-hidden className="size-4" style={{ color: NAVY }} /> No AI training by default</li>
               <li className="flex items-center gap-1.5"><Camera aria-hidden className="size-4" style={{ color: NAVY }} /> Works on any phone</li>
-            </motion.ul>
+            </ul>
           </div>
-          <motion.div {...rise(0.12)}>
+          <div className="min-w-0">
             <HeroPreview />
-          </motion.div>
+          </div>
         </section>
 
         <OpenCircles circles={circles} />

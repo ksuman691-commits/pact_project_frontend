@@ -111,7 +111,7 @@ export default function InviteConfirmation({
   };
 
   return (
-    <main className="flex min-h-dvh flex-col">
+    <main id="main" className="flex min-h-dvh flex-col">
       {/* This screen previously had no way back at all — no header, and
           the bottom "Cancel" button reads as declining the invite rather
           than as navigation. Reusing DetailPageHeader (same treatment as

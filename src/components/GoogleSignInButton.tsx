@@ -9,6 +9,8 @@ import { isServerNotReady } from '@/lib/transient';
 import { UNREACHABLE, useAuthStore } from '@/store/auth';
 import { readNext } from '@/lib/authNext';
 import { EMPTY_CONSENT, isPolicyVersionMismatch, type ConsentChoices } from '@/lib/consent';
+import OpenInBrowser from '@/components/OpenInBrowser';
+import { useInAppBrowser } from '@/lib/inAppBrowser';
 import ConsentNotice from '@/components/legal/ConsentNotice';
 import { authPrimaryButtonClass } from '@/components/AuthShell';
 
@@ -40,7 +42,7 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
       await loginWithGoogle(credential, given);
       setPendingCredential(null);
       toast.success('Signed in');
-      router.push(readNext('/'));
+      router.push(readNext('/feed'));
     } catch (error: any) {
       const detail = error.response?.data?.detail;
       const paused = pausedFrom(error);
@@ -78,6 +80,11 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
   const handleError = () => {
     toast.error('Google sign-in was cancelled or could not be completed');
   };
+
+  const inApp = useInAppBrowser();
+
+  // Google refuses to sign people in inside another app's browser, so its button would only show an error.
+  if (inApp) return <OpenInBrowser app={inApp} />;
 
   if (!GOOGLE_CLIENT_ID) {
     return (

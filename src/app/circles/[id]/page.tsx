@@ -259,7 +259,7 @@ export default function CircleDetailPage() {
   // The week card under the buttons gives the count, so the chips on top don't say it again.
   const showsWeek = (isMember || !isPrivateCircle) && members.length > 0 && !isBig
 
-  return <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
+  return <main id="main" className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
     <div className="mx-auto max-w-2xl">
       <CircleCover url={circle.cover_url} className="aspect-[16/7] min-h-[172px] w-full rounded-b-[26px]">
         <div className="flex items-center justify-between gap-2 px-3 pt-3">

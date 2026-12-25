@@ -4,7 +4,7 @@ import { titleCase } from '@/lib/titleCase'
  * Reads a plain sentence ("run 5 km every morning for 30 days") into the
  * pieces a pact needs. Anything it can't find is left for the person to tap.
  */
-export type Frequency = 'Every day' | 'Every morning' | 'Every night' | 'Weekdays' | 'Every week'
+export type Frequency = 'Every day' | 'Every morning' | 'Every night' | 'Every week'
 export type BackendCategory = 'fitness' | 'startup' | 'coding' | 'creator' | 'study' | 'habits' | 'social'
 
 export interface ParsedSentence {
@@ -37,7 +37,6 @@ export function parseSentence(text: string): ParsedSentence {
   let frequency: Frequency | null = null
   if (/every\s*morning|each morning|mornings/.test(t)) frequency = 'Every morning'
   else if (/every\s*(night|evening)|each night|nightly/.test(t)) frequency = 'Every night'
-  else if (/weekday/.test(t)) frequency = 'Weekdays'
   else if (/every\s*week|weekly|a week|per week/.test(t)) frequency = 'Every week'
   else if (/every\s*day|daily|a day|each day|per day/.test(t)) frequency = 'Every day'
 

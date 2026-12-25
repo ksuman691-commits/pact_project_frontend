@@ -4,7 +4,8 @@ import CircleMark from '@/components/brand/CircleMark'
 import { Link2, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
 import { EASE, haptic } from '@/lib/motion'
 import OthersDoingThis from '@/components/occasions/OthersDoingThis'
@@ -43,7 +44,7 @@ export default function PactLiveBeat({
   pactId?: number
   onPickOther?: (pactId: number) => void
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const [mounted, setMounted] = useState(false)
   const [typed, setTyped] = useState(reduce ? title : '')
   const dots = Math.min(Math.max(days, 1), MAX_DOTS)

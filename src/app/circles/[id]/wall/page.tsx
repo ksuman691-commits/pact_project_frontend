@@ -72,7 +72,7 @@ export default function CirclePublicWallPage() {
   }, [user, circleId]);
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+    <main id="main" className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <TopBar signedIn={!!user} />
       {loading ? (
         <div className="flex min-h-[60vh] items-center justify-center">

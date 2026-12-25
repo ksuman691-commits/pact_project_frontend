@@ -1,23 +1,11 @@
-import AppBanner from '@/components/app/AppBanner';
+import { AppHosts, AppTop } from '@/components/app/AppShell';
 import AppPullToRefresh from '@/components/AppPullToRefresh';
-import AppOnly from '@/components/AppOnly';
 import '@/styles/globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Inter_Tight } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
-import AuthInitializer from '@/components/AuthInitializer';
-import ProfileTimezoneSync from '@/components/ProfileTimezoneSync';
-import AgeVerificationGate from '@/components/AgeVerificationGate';
-import NotificationRealtimeBridge from '@/components/NotificationRealtimeBridge';
 import InAppNavigationTracker from '@/components/InAppNavigationTracker';
 import QueryProvider from '@/providers/QueryProvider';
-import BottomNav from '@/components/BottomNav';
-import ReminderPrompt from '@/components/ReminderPrompt';
-import CelebrationHost from '@/components/celebrations/CelebrationHost';
-import DareOnHost from '@/components/celebrations/DareOnHost';
-import AppUpdater from '@/components/AppUpdater';
-import PactFinishedHost from '@/components/celebrations/PactFinishedHost';
-import AppSplash from '@/components/brand/AppSplash';
 import { SITE_URL } from '@/lib/siteUrl';
 import { DESCRIPTION, HOME_TITLE, PROMISE } from '@/lib/brand';
 import SkipLink from '@/components/SkipLink';
@@ -74,23 +62,9 @@ export default function RootLayout({
         <SkipLink />
         <QueryProvider>
           <InAppNavigationTracker />
-          <AppOnly>
-            <AuthInitializer />
-            <ProfileTimezoneSync />
-            <AgeVerificationGate />
-            <NotificationRealtimeBridge />
-            <AppBanner />
-          </AppOnly>
+          <AppTop />
           <AppPullToRefresh>{children}</AppPullToRefresh>
-          <AppOnly>
-            <BottomNav />
-            <AppUpdater />
-            <CelebrationHost />
-            <DareOnHost />
-            <PactFinishedHost />
-            <AppSplash />
-            <ReminderPrompt />
-          </AppOnly>
+          <AppHosts />
           {/* Short messages: a pill above the bottom tabs, so it never covers a page's title or Save.
               While a sheet is open they show at the top instead (globals.css, .cp-toasts). */}
           <Toaster

@@ -1,10 +1,11 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 
 /** The streak flame. Red, like the like heart, so it reads as a reward and not as a button. */
 export default function StreakFlame({ size = 22, pop = false }: { size?: number; pop?: boolean }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   return (
     <motion.svg
       viewBox="0 0 24 24"

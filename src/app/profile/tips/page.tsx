@@ -77,7 +77,7 @@ export default function TipSettingsPage() {
   if (!user) return null
 
   return (
-    <main className="min-h-screen" style={{ background: 'var(--paper)', color: INK }}>
+    <main id="main" className="min-h-screen" style={{ background: 'var(--paper)', color: INK }}>
       {/* Bottom padding clears the fixed nav bar, so Save is never underneath it. */}
       <div className="mx-auto max-w-md px-4 pb-[140px]">
         <header className="flex h-14 items-center">

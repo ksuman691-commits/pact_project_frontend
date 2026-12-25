@@ -2,7 +2,8 @@
 
 import { lockScroll } from '@/lib/scrollLock'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { motion, useDragControls, useReducedMotion } from 'framer-motion'
+import { motion, useDragControls } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import BodyPortal from '@/components/BodyPortal'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useKeyboardInset } from '@/hooks/useKeyboardInset'
@@ -47,7 +48,7 @@ export default function Sheet({ open, ...props }: SheetProps) {
 }
 
 function Panel({ onClose, label, children, footer, layer = 'normal' }: Omit<SheetProps, 'open' | 'locked'>) {
-  const still = useReducedMotion()
+  const still = useReduceMotion()
   const drag = useDragControls()
   const panel = useRef<HTMLDivElement>(null)
   const { inset, height } = useKeyboardInset()

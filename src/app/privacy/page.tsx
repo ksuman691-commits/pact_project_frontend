@@ -9,7 +9,7 @@ import { useSmartBack } from '@/hooks/useSmartBack';
 export default function PrivacyPage() {
   const goBack = useSmartBack('/');
   return (
-    <main className="min-h-screen pb-16" style={{ background: 'var(--paper)' }}>
+    <main id="main" className="min-h-screen pb-16" style={{ background: 'var(--paper)' }}>
       <header className="sticky top-0 z-30 flex h-14 items-center px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={goBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full text-ink">
           <ChevronLeft className="size-6" />

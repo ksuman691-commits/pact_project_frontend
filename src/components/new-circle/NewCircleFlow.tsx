@@ -269,7 +269,7 @@ export default function NewCircleFlow({
               <input
                 value={about}
                 onChange={(e) => setAbout(e.target.value.slice(0, 140))}
-                placeholder="5 km before 7 am on weekdays"
+                placeholder="5 km before 7 am, every day"
                 className="h-12 w-full rounded-[14px] bg-[var(--card)] px-3.5 text-[15px] font-medium shadow-[inset_0_0_0_1px_#DCD3C1] outline-none placeholder:text-[#A39C8C] focus:shadow-[inset_0_0_0_2px_#E5363B] focus-visible:outline-none"
                 style={{ color: INK }}
               />

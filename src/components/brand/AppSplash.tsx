@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import CircleMark from './CircleMark'
 import { useAuthStore } from '@/store/auth'
 
@@ -14,7 +15,7 @@ const MAX_MS = 2600 // never hold the app back longer than this
  * it, so shared links open straight away.
  */
 export default function AppSplash() {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const isInitialized = useAuthStore((state) => state.isInitialized)
   const [show, setShow] = useState(false)
   const [minDone, setMinDone] = useState(false)
