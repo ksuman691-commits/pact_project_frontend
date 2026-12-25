@@ -17,7 +17,7 @@ import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
  */
 export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () => void }) {
   const router = useRouter()
-  const { pacts, isLoading } = useTodayStatus()
+  const { pacts, upcoming, isLoading } = useTodayStatus()
   // The nav is its own fixed layer, so its sheets render on <body> instead.
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -45,6 +45,8 @@ export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () =>
 
   const open = () => {
     if (isLoading) return
+    // Only a pact that hasn't started: its page says when it does.
+    if (pacts.length === 0 && upcoming.length > 0) return router.push(`/pacts/${upcoming[0].id}`)
     if (pacts.length === 0) return onCreatePact ? onCreatePact() : router.push('/pacts/create')
     if (waiting.length === 1) return setCapture(waiting[0])
     if (pacts.length === 1) return setCapture(pacts[0])

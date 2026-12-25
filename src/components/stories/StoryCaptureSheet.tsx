@@ -4,7 +4,8 @@ import { lockScroll } from '@/lib/scrollLock'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, Video, X } from 'lucide-react'
 import LogoMark from '@/components/LogoMark'
-import { FEELINGS } from '@/lib/pactStory'
+import MomentGif from '@/components/MomentGif'
+import { GIFS, GIF_CREDIT } from '@/lib/gifs'
 import { cleanTitle } from '@/lib/titleCase'
 import { CAMERA_FILTERS } from '@/lib/cameraFilters'
 import { useCameraPipeline } from '@/lib/camera/useCameraPipeline'
@@ -61,7 +62,7 @@ interface StoryCaptureSheetProps {
    * (used by new pact, where the pact doesn't exist until the end).
    * A photo comes back with an image/* contentType and a duration of 0.
    */
-  onCaptured?: (clip: { blob: Blob; contentType: string; duration: number; note?: string; feeling?: number | null; metricValue?: number | null }) => void
+  onCaptured?: (clip: { blob: Blob; contentType: string; duration: number; note?: string; gif?: string | null; metricValue?: number | null }) => void
   /** Open straight on the live camera instead of the start screen. */
   autoStart?: boolean
   /** Shows "Skip, Start Without Day 1" under the shutter (new pact: Day 1 is optional). */
@@ -79,6 +80,8 @@ interface StoryCaptureSheetProps {
   notePrompt?: string | null
   /** The pact's unit ("km", "pages") when its title has one: shows a number box. */
   metricUnit?: string | null
+  /** "tomorrow" or "1 Jan" while the pact hasn't started: a moment posted now is Day 0. */
+  starts?: string | null
 }
 
 type Step = 'idle' | 'live' | 'preview'
@@ -96,14 +99,15 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null, metricUnit = null }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null, metricUnit = null, starts = null }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
   const [clip, setClip] = useState<Clip | null>(initialClip)
   // The one-line day note (saved as the moment's caption).
   const [note, setNote] = useState('')
-  const [feeling, setFeeling] = useState<number | null>(null)
+  const [gif, setGif] = useState<string | null>(null)
+  const [gifsOpen, setGifsOpen] = useState(false)
   const [metric, setMetric] = useState('')
   const metricValue = metric.trim() ? Number(metric.replace(',', '.')) : null
   const [notice, setNotice] = useState<string | null>(null)
@@ -221,7 +225,8 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     setBlocked(null)
     setStep('idle')
     setNote('')
-    setFeeling(null)
+    setGif(null)
+    setGifsOpen(false)
     setMetric('')
     reset()
     onClose()
@@ -759,9 +764,11 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             <p className="text-[12px] font-bold text-white/75">{phase === 'done' ? 'Posted to' : 'Posting to'}</p>
             <p className="truncate text-[17px] font-extrabold tracking-[-0.02em]">{pactTitle || 'Your pact'}</p>
           </div>
-          <span className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums text-white/90" style={glass}>
-            {photo ? 'Photo' : `${clip.duration.toFixed(1)} s`} · {formatMb(clip.blob.size)}
-          </span>
+          {!photo && (
+            <span className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums text-white/90" style={glass}>
+              {Math.max(1, Math.round(clip.duration))} s
+            </span>
+          )}
         </header>
 
         <div className="absolute inset-x-0 bottom-0 z-10 px-4" style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
@@ -771,7 +778,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                 <Check className="size-8 text-white" strokeWidth={3} aria-hidden="true" />
               </span>
               <p className="text-[20px] font-extrabold">Moment posted</p>
-              <p className="-mt-2 text-[14px] text-white/80">Today counts for this pact.</p>
+              <p className="-mt-2 text-[14px] text-white/80">{starts ? `Posted as Day 0. Day 1 starts ${starts}.` : 'Today counts for this pact.'}</p>
               {proofId && <AskCirclePanel pactId={pactId} proofId={proofId} dark />}
               <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)]">
                 Done
@@ -792,55 +799,78 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                 <div role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>
                   <p>Join this pact to post a moment.</p>
                   <div className="mt-3 flex gap-3">
-                    {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null }) }} className="h-11 flex-1 rounded-full bg-[var(--navy)] text-sm font-bold text-white">Join this pact</button>}
+                    {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, gif, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null }) }} className="h-11 flex-1 rounded-full bg-[var(--navy)] text-sm font-bold text-white">Join this pact</button>}
                     <button type="button" onClick={closeSheet} className="h-11 flex-1 rounded-full border border-[#E9B4AE] text-sm font-bold">Close</button>
                   </div>
                 </div>
               ) : phase === 'error' && error ? (
                 <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{error}</p>
               ) : null}
-              {notePrompt && !permissionError && (
-                <div className="flex items-center gap-1.5" role="group" aria-label="How did it feel? (optional)">
-                  {FEELINGS.map((f) => (
-                    <button
-                      key={f.value}
-                      type="button"
-                      aria-pressed={feeling === f.value}
-                      onClick={() => setFeeling((v) => (v === f.value ? null : f.value))}
-                      className="h-10 flex-1 rounded-full text-[13.5px] font-extrabold"
-                      style={feeling === f.value ? { background: '#fff', color: f.color } : glass}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                  {metricUnit && (
-                    <label className="flex h-10 w-[92px] shrink-0 items-center gap-1 rounded-full pl-3 pr-2.5" style={glass}>
-                      <span className="sr-only">Today’s {metricUnit} (optional)</span>
-                      <input
-                        value={metric}
-                        onChange={(e) => setMetric(e.target.value.replace(/[^0-9.,]/g, '').slice(0, 7))}
-                        inputMode="decimal"
-                        placeholder="0"
-                        className="w-full min-w-0 bg-transparent text-[14px] font-bold text-white outline-none placeholder:text-white/60"
-                      />
-                      <span className="shrink-0 text-[12px] font-bold text-white/80">{metricUnit}</span>
-                    </label>
-                  )}
+              {gif && !permissionError && (
+                // Sits where it will sit on the posted photo.
+                <div className="relative self-end">
+                  <MomentGif name={gif} size={96} lazy={false} />
+                  <button type="button" onClick={() => setGif(null)} aria-label="Remove GIF" className="absolute -right-2 -top-3 flex size-11 items-center justify-center">
+                    <span className="flex size-7 items-center justify-center rounded-full bg-white text-[var(--ink)]"><X className="size-4" strokeWidth={2.6} aria-hidden="true" /></span>
+                  </button>
                 </div>
               )}
-              {notePrompt && !permissionError && (
-                <label className="block">
-                  <span className="sr-only">Day note (optional)</span>
+              {notePrompt && !permissionError && gifsOpen && (
+                <div role="group" aria-label="Pick a GIF" className="rounded-[22px] p-2.5" style={{ ...glass, background: 'rgba(0,0,0,0.62)' }}>
+                  <div className="grid max-h-[248px] grid-cols-5 gap-1 overflow-y-auto overscroll-contain">
+                    {GIFS.map((item) => (
+                      <button
+                        key={item.name}
+                        type="button"
+                        aria-label={item.label}
+                        aria-pressed={gif === item.name}
+                        onClick={() => { setGif(item.name); setGifsOpen(false) }}
+                        className={`flex aspect-square items-center justify-center rounded-[14px] transition active:scale-90 ${gif === item.name ? 'bg-white/25' : ''}`}
+                      >
+                        <MomentGif name={item.name} size={46} />
+                      </button>
+                    ))}
+                  </div>
+                  <p className="pt-2 text-center text-[11.5px] font-semibold text-white/70">{GIF_CREDIT}</p>
+                </div>
+              )}
+              {notePrompt && metricUnit && !permissionError && (
+                <label className="flex h-12 items-center gap-2 rounded-full px-4" style={glass}>
+                  <span className="flex-1 text-[15px] font-semibold text-white/80">Today’s {metricUnit} (optional)</span>
                   <input
-                    value={note}
-                    onChange={(e) => setNote(e.target.value.slice(0, 120))}
-                    maxLength={120}
-                    placeholder={notePrompt}
-                    enterKeyHint="done"
-                    className="h-12 w-full rounded-full px-4 text-[15px] font-semibold text-white outline-none placeholder:text-white/70 focus:ring-2 focus:ring-white/70"
-                    style={glass}
+                    value={metric}
+                    onChange={(e) => setMetric(e.target.value.replace(/[^0-9.,]/g, '').slice(0, 7))}
+                    inputMode="decimal"
+                    placeholder="0"
+                    className="w-[84px] min-w-0 bg-transparent text-right text-[16px] font-bold text-white outline-none placeholder:text-white/60"
                   />
                 </label>
+              )}
+              {notePrompt && !permissionError && (
+                <div className="flex items-center gap-2">
+                  <label className="block min-w-0 flex-1">
+                    <span className="sr-only">Day note (optional)</span>
+                    <input
+                      value={note}
+                      onChange={(e) => setNote(e.target.value.slice(0, 120))}
+                      maxLength={120}
+                      placeholder={notePrompt}
+                      enterKeyHint="done"
+                      className="h-12 w-full rounded-full px-4 text-[16px] font-semibold text-white outline-none placeholder:text-white/70 focus:ring-2 focus:ring-white/70"
+                      style={glass}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setGifsOpen((open) => !open)}
+                    aria-expanded={gifsOpen}
+                    aria-label={gifsOpen ? 'Close GIFs' : 'Add a GIF'}
+                    className="flex h-12 w-[62px] shrink-0 items-center justify-center rounded-full text-[15px] font-extrabold"
+                    style={gifsOpen ? { background: '#fff', color: 'var(--navy)' } : glass}
+                  >
+                    GIF
+                  </button>
+                </div>
               )}
               {phase === 'error' && error && !permissionError && !retryable ? (
                 <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[16px] font-extrabold text-[var(--ink)]">Close</button>
@@ -855,10 +885,10 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                     disabled={comingSoon}
                     onClick={() => {
                       if (onCaptured) {
-                        onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration, note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
+                        onCaptured({ blob: clip.blob, contentType: clip.contentType, duration: clip.duration, note, gif, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
                         return
                       }
-                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, feeling, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
+                      void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, gif, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
                     }}
                     className="flex h-14 flex-[1.4] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)] disabled:opacity-50"
                     style={{ boxShadow: '0 10px 24px -10px rgba(0,0,0,0.6)' }}

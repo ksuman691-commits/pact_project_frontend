@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/auth'
 import CircleMark from '@/components/brand/CircleMark'
 import Sheet, { SheetButton, SheetTitle, sheetLabel } from '@/components/ui/Sheet'
 import { pushService } from '@/services/api'
-import type { TodayPact } from '@/hooks/useTodayStatus'
+import { isUpcoming, type TodayPact } from '@/hooks/useTodayStatus'
 import {
   enablePushOnThisDevice,
   MOMENT_POSTED_EVENT,
@@ -56,6 +56,8 @@ export default function ReminderPrompt() {
         .getQueriesData<TodayPact[]>({ queryKey: ['me-today'] })
         .flatMap(([, data]) => (Array.isArray(data) ? data : []))
         .find((p) => p.id === pactId)
+      // Before the start date there was no check-in to talk about.
+      if (today && isUpcoming(today)) return
       setPreview(today ? { day: today.day ?? null, title: today.title } : null)
       // Wait for the camera sheet to close, so this never sits on top of it.
       let tries = 0

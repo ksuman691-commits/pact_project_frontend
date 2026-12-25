@@ -50,7 +50,7 @@ export default function DayShareSheet({
             title={busy === 'day' ? 'Making the picture…' : `Day ${dayCard.day} as a picture`}
             disabled={busy != null}
             arrow
-            onClick={() => void run('day', () => buildDayCard(dayCard), `circlepact-day-${dayCard.day}.png`, `Day ${dayCard.day} of ${dayCard.total}: ${dayCard.title}`)}
+            onClick={() => void run('day', () => buildDayCard(dayCard), `circlepact-day-${dayCard.day}.png`, `Day ${dayCard.day}${dayCard.day > 0 ? ` of ${dayCard.total}` : ''}: ${dayCard.title}`)}
           />
         )}
         {thenNow && (

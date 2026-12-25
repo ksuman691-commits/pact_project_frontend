@@ -1,6 +1,7 @@
 'use client'
 
 import { lockScroll } from '@/lib/scrollLock'
+import MomentGif from '@/components/MomentGif'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -271,6 +272,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           {/* Shade top and bottom so the white text over the photo stays readable. */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/55 to-transparent" aria-hidden="true" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/65 to-transparent" aria-hidden="true" />
+          {story.gif && <MomentGif name={story.gif} size={104} lazy={false} className="pointer-events-none absolute bottom-[26%] right-4" />}
         </div>
       ) : (
         <div className="flex flex-1 items-center justify-center px-8 text-center text-[15px]">{emptyText}</div>

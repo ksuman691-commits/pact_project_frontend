@@ -39,7 +39,11 @@ const nextConfig = {
   // No "X-Powered-By: Next.js" header: it only tells attackers what to look up.
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // The GIF set never changes under the same name (src/lib/gifs.ts), so phones keep it.
+      { source: '/gifs/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+    ];
   },
   reactStrictMode: true,
   // Baked into the app so an open copy can tell when a newer one is live (AppUpdater).

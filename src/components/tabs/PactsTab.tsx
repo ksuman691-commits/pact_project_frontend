@@ -32,6 +32,7 @@ import FeedPactCard from '@/components/FeedPactCard'
 import { usePactsStoriesToday } from '@/hooks/useStories'
 import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
+import { startsWhen } from '@/lib/startsWhen'
 import { TAGLINE } from '@/lib/brand';
 import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch'
 import { SearchThumb } from '@/components/search/SearchParts'
@@ -268,7 +269,7 @@ function PactsTabInner() {
 
   const activeShown = active.filter((pact: any) => pact.is_joined_by_me !== false)
   // Left today comes from the same "today" answer Home uses, so it drops the moment you check in anywhere.
-  const leftToday = today.isLoading ? null : today.pacts.filter((p) => !p.posted_today).length
+  const leftToday = today.isLoading || (today.pacts.length === 0 && today.upcoming.length > 0) ? null : today.pacts.filter((p) => !p.posted_today).length
   const nothingToShow =
     (!showActive || activeShown.length === 0) &&
     (!showWatching || (watchingLive.length === 0 && (filter !== 'Watching' || visibleRequests.length === 0))) &&
@@ -591,7 +592,7 @@ function PactsTabInner() {
         )}
       </div>
       {STORIES_ENABLED && capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} starts={startsWhen(capturePact)} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
       )}
       <CpScorePopover
         open={scoreOpen}

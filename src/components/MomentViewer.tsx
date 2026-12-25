@@ -10,6 +10,7 @@ import DeleteMomentSheet from '@/components/stories/DeleteMomentSheet'
 import ReportMomentSheet from '@/components/stories/ReportMomentSheet'
 import { useDeleteMoment } from '@/hooks/useStories'
 import { useAuthStore } from '@/store/auth'
+import MomentGif from '@/components/MomentGif'
 import LikeButton from '@/components/LikeButton'
 import { shareUrl } from '@/lib/siteUrl'
 
@@ -18,6 +19,8 @@ export interface ViewerMoment {
   url?: string
   type?: string
   description?: string
+  /** The GIF added to it (lib/gifs.ts). */
+  gif?: string | null
   day?: number
   uploadedAt?: string
   username?: string
@@ -300,7 +303,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 </div>
                 {moment.day != null && (
                   <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-extrabold tabular-nums" style={GLASS}>
-                    Day {moment.day}{totalDays ? `/${totalDays}` : ''}
+                    Day {moment.day}{totalDays && moment.day > 0 ? `/${totalDays}` : ''}
                   </span>
                 )}
                 {typeof moment.id === 'number' && mine && (
@@ -332,6 +335,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 className={`absolute inset-x-0 bottom-0 z-[5] pl-4 pr-16 pt-16 transition-opacity duration-200 ${chromeHidden ? 'pointer-events-none opacity-0' : ''}`}
                 style={{ background: SHADE_BOTTOM, paddingBottom: 'max(1rem, env(safe-area-inset-bottom))', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}
               >
+                {moment.gif && <MomentGif name={moment.gif} size={96} className="mb-2" />}
                 {title && (
                   pactHref ? (
                     <Link href={pactHref} onClick={openPact} className="flex min-h-8 items-center gap-0.5 text-[15px] font-extrabold tracking-[-0.01em] text-white">

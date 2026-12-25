@@ -16,7 +16,7 @@ function dayLabel(m: ChatMessage, page: ChatPage) {
   const when = date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
   const total = page.pact.duration_days || 0
   if (m.day_number >= 1 && (!total || m.day_number <= total)) return `Day ${m.day_number} · ${when}`
-  if (m.day_number < 1) return `Before Day 1 · ${when}`
+  if (m.day_number < 1) return `Day 0 · ${when}`
   return `After the pact · ${when}`
 }
 
@@ -230,7 +230,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                       )}
                       {!gone && m.kind === 'moment' && (
                         <span className={`mb-1 block rounded-lg px-2 py-1 text-[12px] font-bold ${m.is_mine ? 'bg-white/15' : 'bg-[var(--paper)] text-[#3F4148]'}`}>
-                          Replying to a Day {m.day_number} moment
+                          Replying to a Day {Math.max(0, m.day_number)} moment
                         </span>
                       )}
                       {!gone && m.reply_to && (

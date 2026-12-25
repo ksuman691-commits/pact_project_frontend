@@ -134,7 +134,7 @@ function MomentTile({ moment }: { moment: Moment }) {
   const [broken, setBroken] = useState(false)
   const video = moment.proof_type === 'video'
   const src = video ? moment.video_url : moment.proof_url
-  const label = [moment.day_number ? `Day ${moment.day_number}` : null, moment.pact_title].filter(Boolean).join(' · ')
+  const label = [moment.day_number != null ? `Day ${moment.day_number}` : null, moment.pact_title].filter(Boolean).join(' · ')
   return (
     <Link href={`/pacts/${moment.pact_id}`} className="relative block aspect-[3/4] overflow-hidden" style={{ background: '#3B3328' }} aria-label={`${label}, ${postedAgo(moment.uploaded_at) ?? ''}`}>
       {src && !broken ? (

@@ -563,12 +563,12 @@ export const pactService = {
   extend: (id: number, days: number) => api.post(`/api/pacts/${id}/extend`, { days }),
   uploadProof: (id: number, payload: any) =>
     api.post(`/api/pacts/${id}/upload-proof`, payload),
-  uploadProofFile: (id: number, file: File, proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string, dayNumber?: number, onProgress?: (fraction: number) => void, extra?: { feeling?: number | null; metric_value?: number | null }) => {
+  uploadProofFile: (id: number, file: File, proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string, dayNumber?: number, onProgress?: (fraction: number) => void, extra?: { gif?: string | null; metric_value?: number | null }) => {
     const formData = new FormData();
     formData.append('proof_type', proofType);
     formData.append('file', file);
     if (caption) formData.append('caption', caption);
-    if (extra?.feeling) formData.append('feeling', String(extra.feeling));
+    if (extra?.gif) formData.append('gif', extra.gif);
     if (extra?.metric_value != null && Number.isFinite(extra.metric_value)) formData.append('metric_value', String(extra.metric_value));
     if (typeof dayNumber === 'number') formData.append('day_number', String(dayNumber));
     // See uploadAvatar above: Content-Type must be explicitly cleared, not
@@ -873,7 +873,7 @@ export const socialService = {
     api.post(`/api/pacts/${pactId}/comments`, {
       text,
       ...(parentId ? { parent_id: parentId } : {}),
-      ...(!parentId && typeof dayNumber === 'number' && dayNumber > 0 ? { day_number: dayNumber } : {}),
+      ...(!parentId && typeof dayNumber === 'number' ? { day_number: dayNumber } : {}),
     }),
   /** Days that have comments, newest first; day_number null = older comments ("Earlier"). */
   getCommentDays: (pactId: number) =>

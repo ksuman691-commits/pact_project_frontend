@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import AutoPlayVideo from '@/components/media/AutoPlayVideo';
+import MomentGif from '@/components/MomentGif';
 import ProofCarousel from './ProofCarousel';
 
 interface Proof {
@@ -10,6 +11,7 @@ interface Proof {
   url: string;
   type: 'image' | 'video';
   description?: string;
+  gif?: string | null;
   uploadedAt?: string;
   uploader?: string;
   /** The poster's display name, when the server sends one. */
@@ -22,6 +24,7 @@ export interface GalleryTile {
   url: string;
   type: 'image' | 'video';
   description?: string;
+  gif?: string | null;
   uploadedAt?: string;
   uploader?: string;
   uploaderName?: string;
@@ -37,6 +40,7 @@ export function buildGalleryTiles(proofs: Proof[]): GalleryTile[] {
       url: proof.url,
       type: proof.type,
       description: proof.description,
+      gif: proof.gif,
       uploadedAt: proof.uploadedAt,
       uploader: proof.uploader,
       uploaderName: proof.uploaderName,
@@ -258,7 +262,7 @@ export default function PactGallery({
               onClick={interactive ? () => handleTileClick(index) : undefined}
               aria-label={
                 interactive
-                  ? `${tile.type === 'video' ? 'Video proof' : 'Photo proof'}${tile.day ? `, day ${tile.day}` : ''}`
+                  ? `${tile.type === 'video' ? 'Video proof' : 'Photo proof'}${tile.day != null ? `, day ${tile.day}` : ''}`
                   : undefined
               }
               className={`cp-media-loading group relative ${fillHeight ? 'h-full' : aspectClassName} w-full flex-shrink-0 snap-center snap-always overflow-hidden bg-white/5 text-left focus:outline-none ${
@@ -307,9 +311,11 @@ export default function PactGallery({
                 </div>
               )}
 
+              {tile.gif && <MomentGif name={tile.gif} size={84} className="pointer-events-none absolute bottom-12 right-3 z-10" />}
+
               {!hideProofBadge && (
                 <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-[var(--pact-violet)] px-2.5 py-1 text-[10px] font-bold text-white">
-                  {tile.day ? `Day ${tile.day}` : 'Proof'}
+                  {tile.day != null ? `Day ${tile.day}` : 'Proof'}
                 </span>
               )}
             </Tile>
