@@ -43,7 +43,7 @@ export function DayLine({
   return (
     <div className={`${className} flex flex-wrap items-center gap-1.5 text-[12px] font-extrabold`}>
       <span className={`rounded-[8px] px-2 py-[3px] ${plain}`}>
-        Day {day} of {total}
+        {day === 0 ? 'Day 0 · before the start' : `Day ${day} of ${total}`}
         {story?.date ? ` · ${dayDate(story.date)}` : ''}
       </span>
       {milestone && (
@@ -117,7 +117,7 @@ export function EmptyDay({
       >
         <Icon className="size-8" strokeWidth={2} />
       </span>
-      <h3 className="text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em]">{copy.title}</h3>
+      <h3 className="text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">{copy.title}</h3>
       {date && <p className="mt-1 text-[15px] font-bold text-white/80">{dayDate(date)} · Day {day} of {total}</p>}
       {(copy.body || (state === 'today' && canPost)) && (
         <p className="mt-2 max-w-[270px] text-[14.5px] leading-[1.4] text-white/80">{state === 'today' && canPost ? 'Post today’s moment below.' : copy.body}</p>
@@ -182,7 +182,7 @@ export function ShowedUpRow({
         </div>
       )}
       <span className={`text-[13px] font-bold ${light ? 'text-[var(--muted)]' : 'text-white/90'}`}>
-        {people.length} of {members} showed up on Day {day}
+        {day === 0 ? `${people.length} posted on Day 0` : `${people.length} of ${members} showed up on Day ${day}`}
       </span>
     </div>
   )

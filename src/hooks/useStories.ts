@@ -105,9 +105,9 @@ export function usePostStory(pactId: number) {
   const [proofId, setProofId] = useState<number | null>(null)
 
   const post = useCallback(
-    async ({ blob, contentType, durationSeconds, caption, feeling, metricValue }: { blob: Blob; contentType: string; durationSeconds: number; caption?: string; feeling?: number | null; metricValue?: number | null }) => {
+    async ({ blob, contentType, durationSeconds, caption, gif, metricValue }: { blob: Blob; contentType: string; durationSeconds: number; caption?: string; gif?: string | null; metricValue?: number | null }) => {
       const note = caption?.trim() || undefined
-      const extra = { feeling: feeling || null, metric_value: metricValue != null && Number.isFinite(metricValue) ? metricValue : null }
+      const extra = { gif: gif || null, metric_value: metricValue != null && Number.isFinite(metricValue) ? metricValue : null }
       setError(null)
       setRetryable(false)
       setProgress(0)
@@ -134,7 +134,7 @@ export function usePostStory(pactId: number) {
             object_key,
             duration_seconds: Math.min(STORY_MAX_SECONDS, Math.max(1, Math.round(durationSeconds))),
             ...(note ? { caption: note } : {}),
-            ...(extra.feeling ? { feeling: extra.feeling } : {}),
+            ...(extra.gif ? { gif: extra.gif } : {}),
             ...(extra.metric_value != null ? { metric_value: extra.metric_value } : {}),
           })
           postedId = Number((story as any)?.proof_id) || null
@@ -152,6 +152,8 @@ export function usePostStory(pactId: number) {
             uploadedAt: new Date().toISOString(),
             uploader: me?.username ?? null,
             uploaderName: me?.full_name ?? null,
+            caption: note ?? '',
+            gif: extra.gif,
           })
         }
         setPhase('done')

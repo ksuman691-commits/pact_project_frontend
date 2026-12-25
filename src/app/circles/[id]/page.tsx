@@ -19,6 +19,7 @@ import LogoSpinner from '@/components/LogoSpinner'
 import CircleInviteSheet from '@/components/CircleInviteQR'
 import FeedPactCard from '@/components/FeedPactCard'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
+import { startsWhen } from '@/lib/startsWhen';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import CircleCover from '@/components/circles/CircleCover'
 import CirclePhotosSheet from '@/components/circles/CirclePhotosSheet'
@@ -481,7 +482,7 @@ export default function CircleDetailPage() {
         onClose={() => setCapturePact(null)}
         pactId={Number(capturePact.id)}
         pactTitle={capturePact.title}
-        notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)}
+        notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} starts={startsWhen(capturePact)}
         canJoin={Boolean(capturePact.can_join)}
         onJoin={() => joinPactForCapture(capturePact)}
       />

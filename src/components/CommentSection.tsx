@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Heart, Loader, RotateCw, Trash2, X } from 'lucide-react';
+import { AlertCircle, Camera, Heart, Loader, RotateCw, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/auth';
 import { usePactComments } from '@/hooks/useFeedQueries';
@@ -11,6 +11,7 @@ import { socialService, type MomentQuestion } from '@/services/api';
 import MomentQuestionCard from '@/components/MomentQuestionCard';
 import UserAvatarLink from '@/components/UserAvatarLink';
 import { parseApiDate } from '@/lib/dareCountdown';
+import MomentGif from '@/components/MomentGif';
 import WatcherReportSheet from '@/components/WatcherReportSheet';
 
 const INK = '#17181D';
@@ -36,6 +37,10 @@ export interface PactComment {
   day_number?: number | null;
   /** How the commenter answered that day's question, for "voted Hill". */
   answer_label?: string | null;
+  /** Set when this is the note someone added to a photo or video while posting it. */
+  proof_id?: number | null;
+  /** The GIF they added with it (lib/gifs.ts). */
+  gif?: string | null;
   /** Creator only: this commenter paid to watch, so they can be reported. */
   reportable_watcher?: boolean;
   watcher_report_count?: number;
@@ -149,12 +154,16 @@ function CommentRow({
             <span className="rounded-[6px] px-1.5 py-px text-[10.5px] font-extrabold tracking-[0.04em]" style={{ background: '#E8ECF7', color: NAVY }}>CREATOR</span>
           )}
           <span className="text-[12.5px]" style={{ color: MUTED }}>
+            {comment.proof_id != null && (
+              <Camera className="mr-1 inline size-[13px] -translate-y-px" strokeWidth={2.2} role="img" aria-label="Posted with a photo or video" />
+            )}
             {comment.answer_label ? `voted ${comment.answer_label} · ` : ''}
             {comment.day_number != null ? `Day ${comment.day_number} · ` : ''}
             {shortAgo(comment.created_at)}
           </span>
         </div>
-        <CommentText text={comment.text} />
+        {comment.text && <CommentText text={comment.text} />}
+        {comment.gif && <MomentGif name={comment.gif} size={64} className="my-1" />}
         <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1">
           <button type="button" onClick={() => onReply(comment)} className="-my-3 min-h-11 py-3 text-[12.5px] font-bold" style={{ color: MUTED }}>
             Reply
@@ -170,7 +179,7 @@ function CommentRow({
               style={{ color: confirmDelete ? '#B3261E' : MUTED }}
             >
               <Trash2 className="size-[15px]" strokeWidth={2} aria-hidden="true" />
-              {confirmDelete && <span>{(comment.reply_count ?? 0) > 0 ? 'Delete with replies?' : 'Delete?'}</span>}
+              {confirmDelete && <span>{(comment.reply_count ?? 0) > 0 ? 'Delete with replies?' : comment.proof_id != null ? 'Remove from photo too?' : 'Delete?'}</span>}
             </button>
           )}
           {comment.reportable_watcher && !own && (
@@ -311,7 +320,7 @@ export default function CommentSection({
   });
   const dayList = days.data ?? [];
   // The day on screen wins; without one, the latest day with comments.
-  const latestDay = day ?? dayList.find((d) => d.day_number != null)?.day_number ?? null;
+  const latestDay = day ?? dayList.find((d) => d.day_number)?.day_number ?? null;
   const query = usePactComments(pactId, sort, true, null);
   const startCount = useRef(initialCount);
   const net = useRef(0);
@@ -418,7 +427,7 @@ export default function CommentSection({
 
   const startReply = (comment: PactComment) => {
     const name = comment.user_id === me ? 'You' : nameOf(comment);
-    setReplyTo({ id: comment.id, name, text: comment.text });
+    setReplyTo({ id: comment.id, name, text: comment.text || 'GIF' });
     // Answering someone starts the message with their name, like the other apps.
     const mention = comment.user_id === me ? '' : `@${firstName(nameOf(comment))} `;
     setText(mention);
@@ -466,6 +475,12 @@ export default function CommentSection({
   const deleted = (comment: PactComment) => {
     // Taking a comment down takes its replies with it.
     report(-(1 + Number(comment.reply_count ?? 0)));
+    // A note comes off its photo as well, so refresh wherever that photo shows.
+    if (comment.proof_id != null) {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pacts.detail(pactId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.all });
+      void queryClient.invalidateQueries({ queryKey: ['my-pacts'] });
+    }
   };
 
   return (

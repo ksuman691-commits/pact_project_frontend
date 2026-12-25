@@ -21,6 +21,9 @@ export type PendingMoment = {
   uploadedAt: string
   uploader: string | null
   uploaderName: string | null
+  /** The note and GIF posted with it. */
+  caption: string
+  gif: string | null
 }
 
 const KEEP_MS = 1000 * 60 * 30

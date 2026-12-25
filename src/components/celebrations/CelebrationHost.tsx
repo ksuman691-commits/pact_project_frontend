@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/auth'
 import { MOMENT_POSTED_EVENT } from '@/lib/push'
 import { pactService } from '@/services/api'
 import type { CelebrationItem, CheckInCelebrationData, CheckInExtras } from '@/lib/celebrations'
-import type { TodayPact } from '@/hooks/useTodayStatus'
+import { isUpcoming, type TodayPact } from '@/hooks/useTodayStatus'
 import CheckInCelebration from './CheckInCelebration'
 import MilestoneSheet from './MilestoneSheet'
 
@@ -47,7 +47,7 @@ export default function CelebrationHost() {
         .getQueriesData<TodayPact[]>({ queryKey: ['me-today'] })
         .flatMap(([, data]) => (Array.isArray(data) ? data : []))
         .find((p) => p.id === pactId)
-      if (!today || today.posted_today) return
+      if (!today || today.posted_today || isUpcoming(today)) return
 
       const base: CheckInCelebrationData = {
         kind: 'check-in',

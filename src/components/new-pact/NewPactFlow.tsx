@@ -291,7 +291,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         ? 'Followers see it locked in their feed. Anyone with the link can pay to watch.'
         : 'Shows in Discover, locked. Anyone can pay to watch.'
 
-  const post = async (dayOne: Clip | null, dayNote?: { note?: string; feeling?: number | null; metricValue?: number | null }) => {
+  const post = async (dayOne: Clip | null, dayNote?: { note?: string; gif?: string | null; metricValue?: number | null }) => {
     if (!ready || posting || !audience) return
     const photo = Boolean(dayOne?.contentType.startsWith('image/'))
     const payload = {
@@ -330,7 +330,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         const onProgress = (fraction: number) => setPosting(`Posting Day 1… ${Math.round(fraction * 100)}%`)
         if (photo) {
           const file = new File([dayOne.blob], dayOne.contentType === 'image/png' ? 'day-1.png' : 'day-1.jpg', { type: dayOne.contentType })
-          await pactService.uploadProofFile(pactId, file, 'photo', dayNote?.note?.trim() || undefined, undefined, onProgress, { feeling: dayNote?.feeling ?? null, metric_value: dayNote?.metricValue ?? null })
+          await pactService.uploadProofFile(pactId, file, 'photo', dayNote?.note?.trim() || undefined, undefined, onProgress, { gif: dayNote?.gif ?? null, metric_value: dayNote?.metricValue ?? null })
         } else {
           const { upload_url, object_key } = await requestStoryUploadUrl(pactId, { content_type: dayOne.contentType, size_bytes: dayOne.blob.size })
           await putStoryVideo(upload_url, dayOne.blob, dayOne.contentType, onProgress)
@@ -338,7 +338,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
             object_key,
             duration_seconds: Math.min(STORY_MAX_SECONDS, Math.max(1, Math.round(dayOne.duration))),
             ...(dayNote?.note?.trim() ? { caption: dayNote.note.trim() } : {}),
-            ...(dayNote?.feeling ? { feeling: dayNote.feeling } : {}),
+            ...(dayNote?.gif ? { gif: dayNote.gif } : {}),
             ...(dayNote?.metricValue != null ? { metric_value: dayNote.metricValue } : {}),
           })
         }
@@ -408,7 +408,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         onCaptured={(captured) => {
           const next = { blob: captured.blob, contentType: captured.contentType, duration: captured.duration, url: URL.createObjectURL(captured.blob) }
           setClip(next)
-          void post(next, { note: captured.note, feeling: captured.feeling, metricValue: captured.metricValue })
+          void post(next, { note: captured.note, gif: captured.gif, metricValue: captured.metricValue })
         }}
         // Closing the camera goes back a step; "skip" starts the pact without Day 1.
         onClose={() => setStep('who')}

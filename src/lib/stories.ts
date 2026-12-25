@@ -86,6 +86,8 @@ export interface PactStory {
   /** "photo" or "video". Older servers leave it out: treat that as video. */
   media_type?: 'photo' | 'video' | null
   duration_seconds: number | null
+  /** The GIF added to it (lib/gifs.ts). */
+  gif?: string | null
   created_at: string
   expires_at: string | null
   seen: boolean | null

@@ -80,6 +80,9 @@ export default function AboutPage() {
         <p className="mt-3 text-[15.5px] leading-relaxed text-[var(--muted)]">
           The <Link href="/privacy" className="font-semibold text-[var(--navy)] underline underline-offset-2">Privacy Policy</Link> explains how to see, correct or delete your data, and how to raise a complaint.
         </p>
+        <p className="mt-6 text-[13.5px] text-[var(--muted)]">
+          GIFs: <a href="https://googlefonts.github.io/noto-emoji-animation/" className="underline underline-offset-2">Noto animated emoji</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2">CC BY 4.0</a>, resized.
+        </p>
         {COMPANY.legalName && <p className="mt-6 text-[13.5px] text-[var(--muted)]">CirclePact is run by {COMPANY.legalName}.</p>}
 
         <div className="cp-inline mt-14 rounded-[22px] bg-[var(--ink)] px-6 py-8 text-center text-white [--cp-r:22px]">

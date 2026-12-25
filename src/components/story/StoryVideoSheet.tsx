@@ -174,7 +174,8 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
             <div className="mt-2 divide-y divide-[#EEF0F4]">
               <Switch label="Notes" on={notes} onChange={setNotes} />
               <Switch label="Missed days" on={missed} onChange={setMissed} />
-              <Switch label="How it felt" on={feelings} onChange={setFeelings} />
+              {/* Only on posts from before December 2026; the app no longer asks. */}
+              {input.moments.some((m) => m.feeling != null) && <Switch label="How it felt" on={feelings} onChange={setFeelings} />}
             </div>
             {busy ? (
               <div className="mt-4">

@@ -19,6 +19,7 @@ import { getPactProgress } from '@/lib/pactProgress';
 import { isTransientError } from '@/lib/transient';
 import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
+import { startsWhen } from '@/lib/startsWhen';
 import { usePendingMoments } from '@/lib/pendingMoments';
 import { shareUrl } from '@/lib/siteUrl';
 
@@ -82,7 +83,8 @@ export default function PactDetailPage() {
   const feedProofs = pact?.recent_proofs;
   // Your just-posted moment shows here at once too, until the server's list has it.
   const pendingMoments = usePendingMoments(pactId);
-  const todayDay = pact?.current_day != null ? Number(pact.current_day) : undefined;
+  // Day 0 until the pact starts.
+  const todayDay = pact?.current_day != null ? Number(pact.current_day) : startsWhen(pact) ? 0 : undefined;
   const moments = useMemo(
     () => {
       const server = momentsData?.data || (Array.isArray(feedProofs) ? feedProofs : []);
@@ -93,7 +95,8 @@ export default function PactDetailPage() {
           id: moment.id,
           proof_url: moment.url,
           proof_type: moment.type,
-          caption: '',
+          caption: moment.caption,
+          gif: moment.gif,
           // Posted just now, so it counts for the pact's today.
           day_number: todayDay,
           uploaded_at: moment.uploadedAt,
@@ -108,6 +111,7 @@ export default function PactDetailPage() {
           url: moment.proof_url || moment.file_url || undefined,
           type: moment.proof_type === 'video' ? 'video' : 'image',
           description: moment.caption || '',
+          gif: moment.gif ?? null,
           day: moment.day_number,
           uploadedAt: moment.uploaded_at || moment.created_at,
           userId: moment.submitted_by || moment.user_id,
@@ -335,6 +339,7 @@ export default function PactDetailPage() {
         onJoin={joinPact}
         notePrompt={dayNotePrompt}
         metricUnit={metricUnit(pact.title)}
+        starts={startsWhen(pact)}
       />
       <CommentsBottomSheet
         pactId={pact.id}

@@ -106,7 +106,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
   }
   // Day pill over the photo.
   ctx.font = `800 54px ${family}`
-  const pill = `Day ${input.day} of ${input.total}`
+  const pill = input.day === 0 ? 'Day 0' : `Day ${input.day} of ${input.total}`
   const pw = ctx.measureText(pill).width + 64
   roundRect(ctx, 80, 90, pw, 96, 48)
   ctx.fillStyle = 'rgba(0,0,0,0.45)'

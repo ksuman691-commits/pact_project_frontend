@@ -42,7 +42,7 @@ export function getPactProgress(pact: any, proofs?: Array<{ day?: number | null;
   // lands, and `??` stops at the first defined value, so checking
   // proof_count first would make completed_days permanently unreachable.
   const distinctDaysCompleted = proofs
-    ? new Set(proofs.map((proof) => proof.day ?? proof.day_number).filter((day): day is number => typeof day === 'number')).size
+    ? new Set(proofs.map((proof) => proof.day ?? proof.day_number).filter((day): day is number => typeof day === 'number' && day > 0)).size
     : null
   const completed = Math.min(
     elapsed,

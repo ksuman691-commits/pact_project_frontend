@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import api from '@/services/api'
 import { useAuthStore } from '@/store/auth'
+import { startsWhen } from '@/lib/startsWhen'
 
 export interface TodayPact {
   id: number
@@ -44,6 +45,9 @@ function readCache(userId: number | string | undefined): TodayPact[] | undefined
   }
 }
 
+/** Its start date is still to come (the server sends no day for it). */
+export const isUpcoming = (pact: TodayPact) => pact.day == null && startsWhen(pact) != null
+
 /**
  * Home's Today card in one request (GET /api/me/today). The last answer is
  * kept in localStorage so the card paints instantly on the next visit, then
@@ -72,10 +76,16 @@ export function useTodayStatus() {
     }
   }, [query.data, user?.id])
 
-  const pacts = query.data ?? []
+  // A pact that hasn't started has no check-in yet: it's kept apart, so nothing says it's waiting today.
+  const { pacts, upcoming } = useMemo(() => {
+    const all = query.data ?? []
+    return { pacts: all.filter((pact) => !isUpcoming(pact)), upcoming: all.filter(isUpcoming) }
+  }, [query.data])
   const pending = pacts.find((p) => !p.posted_today) ?? null
   return {
     pacts,
+    /** Yours, but not started yet. */
+    upcoming,
     pendingPact: pending,
     allDone: pacts.length > 0 && !pending,
     isLoading: query.data === undefined && query.isLoading,

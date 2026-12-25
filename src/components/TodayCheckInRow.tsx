@@ -10,10 +10,11 @@ import WhichPactSheet from '@/components/pacts/WhichPactSheet'
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Camera, Check } from 'lucide-react'
+import { Camera, Check, ChevronRight } from 'lucide-react'
 import StreakChip from '@/components/StreakChip'
 import { STORIES_ENABLED } from '@/lib/stories'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
+import { startsWhen } from '@/lib/startsWhen'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
 import { useNow } from '@/hooks/useNow'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
@@ -205,6 +206,19 @@ function DoneSlide({ count, streak, onAdd }: { count: number; streak: number; on
   )
 }
 
+/** Nothing to check in to yet: the first pact to start, and when. */
+function UpcomingCard({ pact }: { pact: TodayPact }) {
+  return (
+    <Link href={`/pacts/${pact.id}`} className="flex h-[60px] items-center gap-3 rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] px-4">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-extrabold text-[var(--ink)]">{pact.title}</span>
+        <span className="block truncate text-[12.5px] text-[var(--muted)]">Starts {startsWhen(pact)}</span>
+      </span>
+      <ChevronRight className="size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
+    </Link>
+  )
+}
+
 /** A circle run by CirclePact, suggested in the strip: red like the Circles tab, one tap to join. */
 function CircleSlide({ circle }: { circle: DiscoverCircle }) {
   const router = useRouter()
@@ -321,7 +335,7 @@ export default function TodayCheckInRow({
   between?: ReactNode
 }) {
   const router = useRouter()
-  const { pacts, isLoading } = useTodayStatus()
+  const { pacts, upcoming, isLoading } = useTodayStatus()
   const [capturePact, setCapturePact] = useState<TodayPact | null>(null)
   const [listOpen, setListOpen] = useState(false)
   const [viewing, setViewing] = useState<MomentPerson | null>(null)
@@ -339,7 +353,7 @@ export default function TodayCheckInRow({
   const done = pacts.filter((p) => p.posted_today)
   const ordered = [...waiting, ...done]
   // Setup steps (first pact, photo, circle) sit under the card.
-  const setup = useSetupSteps(pacts.length)
+  const setup = useSetupSteps(pacts.length + upcoming.length)
   const showFirst = setup.steps.includes('first')
 
   const capture = (pact: TodayPact) => {
@@ -382,6 +396,11 @@ export default function TodayCheckInRow({
       {isLoading ? (
         <>
           <div className="pact-shimmer h-[60px] rounded-[24px]" aria-hidden="true" />
+        </>
+      ) : pacts.length === 0 && upcoming.length > 0 ? (
+        <>
+          <UpcomingCard pact={upcoming[0]} />
+          {setupRail}
         </>
       ) : pacts.length === 0 && !showFirst ? (
         <>

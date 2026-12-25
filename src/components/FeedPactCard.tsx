@@ -39,6 +39,7 @@ import { syncPactLike } from '@/lib/syncPactLike';
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
+import { startsWhen } from '@/lib/startsWhen';
 import { finishLineFor, finishRule, unitWord } from '@/lib/finishRule';
 import { shareUrl } from '@/lib/siteUrl';
 
@@ -131,6 +132,7 @@ function getProofs(pact: any) {
           url,
           type: type === 'video' ? 'video' : 'image',
           description: proof?.caption || proof?.description || '',
+          gif: proof?.gif ?? null,
           uploadedAt: proof?.uploaded_at || proof?.created_at || null,
           uploader: proof?.uploader || proof?.username || null,
           uploaderName: proof?.full_name || proof?.uploader_full_name || proof?.name || null,
@@ -394,7 +396,7 @@ export default function FeedPactCard({
     const serverIds = new Set(serverProofs.map((proof: any) => proof?.id));
     const local = pendingMoments
       .filter((moment) => !serverIds.has(moment.id))
-      .map((moment) => ({ id: moment.id, url: moment.url, type: moment.type, description: '', uploadedAt: moment.uploadedAt, uploader: moment.uploader, uploaderName: moment.uploaderName, day: undefined }));
+      .map((moment) => ({ id: moment.id, url: moment.url, type: moment.type, description: moment.caption, gif: moment.gif, uploadedAt: moment.uploadedAt, uploader: moment.uploader, uploaderName: moment.uploaderName, day: undefined }));
     return local.length ? [...local, ...serverProofs] : serverProofs;
   }, [pendingMoments, serverProofs]);
   useEffect(() => {
@@ -515,12 +517,12 @@ export default function FeedPactCard({
   // Older photos were saved without a day, so work it out from when they went up (pact's own calendar).
   const slideDay = (() => {
     if (tiles.length === 0 || !activeProof) return null;
-    if (activeProof.day) return Number(activeProof.day);
+    if (activeProof.day != null) return Number(activeProof.day);
     if (!activeProof.uploadedAt || !pact.start_date) return null;
     try {
       const posted = pactLocalToday(pact, new Date(activeProof.uploadedAt));
       const diff = Math.round((Date.parse(`${posted}T00:00:00Z`) - Date.parse(`${String(pact.start_date).slice(0, 10)}T00:00:00Z`)) / 86_400_000);
-      return Number.isFinite(diff) && diff >= 0 ? diff + 1 : null;
+      return Number.isFinite(diff) ? Math.max(0, diff + 1) : null;
     } catch {
       return null;
     }
@@ -532,7 +534,7 @@ export default function FeedPactCard({
     : null;
   const slideWhen = formatPostedAt(activeProof?.uploadedAt);
   // "Day 1 · 2 of 3" when a day has several moments, counted in the order you swipe them.
-  const sameDayTiles = slideDay ? tiles.filter((tile) => Number(tile.day) === slideDay) : [];
+  const sameDayTiles = slideDay != null ? tiles.filter((tile) => Number(tile.day) === slideDay) : [];
   const positionInDay = activeProof ? sameDayTiles.findIndex((tile) => tile.id === activeProof.id) + 1 : 0;
   const totalDays = Number(pact.total_days ?? pact.duration_days ?? progressInfo?.totalDays ?? 0);
   // Days, or weeks on an "Every week" pact.
@@ -540,11 +542,16 @@ export default function FeedPactCard({
   const finishedPact = pactEnded && (pact.status === 'completed' || rule.done >= rule.needed);
   // The chip is always TODAY's progress, matching Home and the "Post Day N" button. The day of the
   // clip on screen is a separate, smaller "Posted Day N" chip, only when it adds something.
+  // Before the start date there is no Day 1 to post yet.
+  const starts = pactEnded ? null : startsWhen(pact);
   const badgeText = pactEnded
     ? `${finishedPact ? 'Finished' : endedShort(pact.end_date)}${totalDays ? ` · ${Math.min(rule.total, rule.done)} of ${rule.total} ${unitWord(rule.total, rule.unit)}` : ''}`
+    : starts
+      ? `Starts ${starts}`
     : dayNo
       ? `Day ${dayNo}${totalDays ? ` of ${totalDays}` : ''}`
       : null;
+  const postLabel = starts ? 'Post Day 0' : `Post Day ${dayNo || 1}`;
   const privateTag = pact.media_locked ? (pact.watch_price ? `Private · ₹${pact.watch_price}` : 'Private') : null;
   const todayKey = new Date().toDateString();
   // The page may know about today's videos (stories); the card's own moments
@@ -833,7 +840,7 @@ export default function FeedPactCard({
         <SheetTitle sub={badgeText}>{cleanTitle(pact.title)}</SheetTitle>
         {uploadAllowed && (
           <SheetGroup>
-            <SettingsButton icon={<Camera />} title={postedToday ? 'Add another moment' : `Post Day ${dayNo || 1}`} arrow onClick={() => { setMoreMenuOpen(false); openCamera(); }} />
+            <SettingsButton icon={<Camera />} title={postedToday ? 'Add another moment' : postLabel} arrow onClick={() => { setMoreMenuOpen(false); openCamera(); }} />
           </SheetGroup>
         )}
         {((deletableMoment && pact.id != null) || canReport) && <SheetGroup>
@@ -906,7 +913,7 @@ export default function FeedPactCard({
   const finish = pactEnded || !totalDays ? null : finishLineFor(pact, { dayNo: dayNo || 1, postedToday: Boolean(postedToday) });
   const progressShare = pactEnded
     ? (finishedPact ? 1 : totalDays ? Math.min(1, finishDone / Math.max(1, finishNeeded)) : 0)
-    : totalDays ? Math.min(1, Math.max(0.02, dayNo / totalDays)) : 0;
+    : totalDays && !starts ? Math.min(1, Math.max(0.02, dayNo / totalDays)) : 0;
   // A pact with no photo yet: its name, the day and one progress bar across the card.
   const pills = [
     pactEnded ? { text: finishedPact ? 'Completed' : endedShort(pact.end_date), tick: finishedPact, style: { background: finishedPact ? '#16A34A' : '#B42318', color: '#fff' } } : null,
@@ -975,7 +982,7 @@ export default function FeedPactCard({
   })();
   // One mark per day for pacts up to about six weeks, a plain bar for longer ones.
   const segmented = totalDays > 0 && totalDays <= 45;
-  const progressRight = pactEnded ? badgeText : dayNo && totalDays ? `Day ${dayNo}/${totalDays}` : null;
+  const progressRight = pactEnded ? badgeText : starts ? badgeText : dayNo && totalDays ? `Day ${dayNo}/${totalDays}` : null;
   const progressLeft = pactEnded
     ? null
     : showMomentum
@@ -1058,7 +1065,7 @@ export default function FeedPactCard({
       {showPostButton ? (
         <button type="button" onClick={openCamera} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[15.5px] font-bold text-white transition active:scale-[0.98]">
           <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
-          Post Day {dayNo || 1}{todayWatch && !todayWatch.done ? ` · ${todayWatch.leftLabel} left` : ''}
+          {postLabel}{!starts && todayWatch && !todayWatch.done ? ` · ${todayWatch.leftLabel} left` : ''}
         </button>
       ) : showJoinCta && !showAddPill ? (
         <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15.5px] font-bold transition active:scale-[0.98] ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
@@ -1168,7 +1175,7 @@ export default function FeedPactCard({
         />
       )}
         {showAddPill && (
-          <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : `Post Day ${dayNo || 1}`} className="group flex h-11 items-center">
+          <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
             {postedToday ? (
               <span className="flex h-11 items-center gap-[7px] rounded-full bg-[#E8ECF7] px-4 text-[15px] font-bold text-[var(--navy)] transition group-active:scale-95">
                 <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
@@ -1177,7 +1184,7 @@ export default function FeedPactCard({
             ) : (
               <span className="flex h-11 items-center gap-[7px] rounded-full bg-[var(--navy)] whitespace-nowrap px-[18px] text-[15px] font-bold text-white transition group-active:scale-95">
                 <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
-                Post Day {dayNo || 1}
+                {postLabel}
               </span>
             )}
           </button>
@@ -1253,9 +1260,9 @@ export default function FeedPactCard({
               </div>
             )}
             {/* Whose photo this is and which day it counts for: follows the swipe. */}
-            {tiles.length > 0 && (slideDay || slideWho) && (
+            {tiles.length > 0 && (slideDay != null || slideWho) && (
               <span className="pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-black/60 py-1 pl-1 pr-2.5 text-[12.5px] font-bold text-white">
-                {slideDay && (
+                {slideDay != null && (
                   <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[11.5px] font-extrabold text-[var(--ink)]">Day {slideDay}</span>
                 )}
                 <span className="truncate">{[slideWho, slideWhen].filter(Boolean).join(' · ')}</span>
@@ -1304,7 +1311,7 @@ export default function FeedPactCard({
                 commentCount={commentCount}
                 onOpenComments={() => setCommentSheetOpen(true)}
                 // The time is already on the photo's pill; say it once.
-                postedAgo={tiles.length > 0 && (slideDay || slideWho) && slideWhen ? null : postedAgo(activeProof?.uploadedAt ?? momentStory?.created_at ?? null)}
+                postedAgo={tiles.length > 0 && (slideDay != null || slideWho) && slideWhen ? null : postedAgo(activeProof?.uploadedAt ?? momentStory?.created_at ?? null)}
               />
             )}
             {bottomActions}
@@ -1346,7 +1353,7 @@ export default function FeedPactCard({
 
       {captureOpen && (
         <BodyPortal>
-          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} />
+          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} starts={starts} />
         </BodyPortal>
       )}
 

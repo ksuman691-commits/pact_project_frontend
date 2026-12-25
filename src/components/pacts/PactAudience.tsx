@@ -166,6 +166,7 @@ export function PactAudienceLine({
   creatorName,
   pendingAsks,
   canViewMoments,
+  starts = null,
   onOpen,
 }: {
   pact: any
@@ -176,6 +177,8 @@ export function PactAudienceLine({
   pendingAsks: number
   /** false when the server hides this pact's moments from the viewer, so "who posted" is unknown. */
   canViewMoments: boolean
+  /** "tomorrow" or "1 Jan" while the pact hasn't started. */
+  starts?: string | null
   onOpen: () => void
 }) {
   const { people, posted, kind, circle } = audience
@@ -197,7 +200,7 @@ export function PactAudienceLine({
   }
   const reach = kind === 'followers' ? ' · shown to followers' : kind === 'public' ? ' · shown to everyone' : ''
   const lockedPrice = kind === 'paid' && price ? `Watch for ${price} to see moments` : null
-  const subtitle = ended ? 'Ended' : !canViewMoments ? lockedPrice || `Moments are for ${kind === 'followers' ? 'followers' : 'members'}` : `${postedLine(posted)}${reach}`
+  const subtitle = ended ? 'Ended' : !canViewMoments ? lockedPrice || `Moments are for ${kind === 'followers' ? 'followers' : 'members'}` : `${starts ? `Starts ${starts}` : postedLine(posted)}${reach}`
 
   // Ring members: the circle's own faces when we have them, otherwise the people in the pact.
   const postedIds = new Set(posted.map((person) => person.id))
@@ -285,6 +288,7 @@ export function PactAudienceSheet({
   canViewMoments,
   isParticipant,
   currentDay,
+  starts = null,
   pendingAsks,
   onWatch,
   onPost,
@@ -302,6 +306,8 @@ export function PactAudienceSheet({
   canViewMoments: boolean
   isParticipant: boolean
   currentDay: number
+  /** "tomorrow" or "1 Jan" while the pact hasn't started. */
+  starts?: string | null
   pendingAsks: number
   onWatch: (momentId: number | string) => void
   onPost: () => void
@@ -374,11 +380,12 @@ export function PactAudienceSheet({
             <PageHero
               tone="navy"
               // Today first: who has posted. Who can see the moments follows below.
-              title={ended ? 'Who can see' : `Day ${currentDay} · today`}
+              title={ended ? 'Who can see' : starts ? `Starts ${starts}` : `Day ${currentDay} · today`}
               tagline={<>Started by {isCreatorView ? 'you' : creatorName}{from ? ` · ${from}${to ? ` – ${to}` : ''}` : ''}</>}
               line={headline}
             >
-              <div className="grid grid-cols-3 gap-2">
+              <div className={`grid gap-2 ${starts ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                {!starts && (
                 <div className={tile} style={tileStyle}>
                   <span className="flex size-7 items-center justify-center rounded-full" style={{ background: ended ? 'rgba(255,255,255,0.2)' : allPosted ? '#22C55E' : nonePosted ? 'rgba(255,255,255,0.2)' : '#F5B300' }} aria-hidden="true">
                     {allPosted ? <Check className="size-4 text-white" strokeWidth={3} /> : <Camera className="size-[15px] text-white" strokeWidth={2.4} />}
@@ -388,6 +395,7 @@ export function PactAudienceSheet({
                     <span className="mt-1 block text-[11.5px] font-bold text-white/80">{ended ? 'Posted last day' : `Posted · Day ${currentDay}`}</span>
                   </span>
                 </div>
+                )}
                 <div className={tile} style={tileStyle}>
                   <span className="flex size-7 items-center justify-center rounded-full bg-white text-[var(--navy)]" aria-hidden="true">
                     {locked ? <Lock className="size-[15px]" strokeWidth={2.4} /> : inCircle && visibility !== 'public' && visibility !== 'private' ? <Users className="size-[15px]" strokeWidth={2.4} /> : visibility === 'private' ? <Heart className="size-[15px]" strokeWidth={2.4} /> : <Globe className="size-[15px]" strokeWidth={2.4} />}
@@ -414,7 +422,7 @@ export function PactAudienceSheet({
             </PageHero>
           </div>
 
-          <Section>{ended ? 'In this pact' : 'Who’s posted today'}</Section>
+          <Section>{ended || starts ? 'In this pact' : 'Who’s posted today'}</Section>
           {(() => {
             // The person who started it leads, on a card of its own; everyone who joined
             // follows under a labelled divider, so it's clear who set the pact up.
@@ -426,7 +434,7 @@ export function PactAudienceSheet({
               return (
                 <div key={person.id} className={`flex items-center gap-3 ${lead ? 'px-3.5 py-3' : 'px-5 py-2'}`}>
                   <span className="relative inline-flex shrink-0" style={{ width: 46, height: 46 }}>
-                    <span className="absolute inset-0 rounded-full" style={{ border: ended || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #16A34A' : '2px dashed #C9A227' }} aria-hidden="true" />
+                    <span className="absolute inset-0 rounded-full" style={{ border: ended || starts || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #16A34A' : '2px dashed #C9A227' }} aria-hidden="true" />
                     <span className="absolute" style={{ inset: 5 }}>
                       <PersonFace person={person} size={36} />
                     </span>
@@ -445,7 +453,7 @@ export function PactAudienceSheet({
                         </span>
                       )}
                     </div>
-                    {ended || !canViewMoments ? (
+                    {ended || starts || !canViewMoments ? (
                       <div className="text-[13px]" style={{ color: MUTED }}>{lead ? 'Set up this pact' : 'In the pact'}</div>
                     ) : didPost ? (
                       <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E6F4EA', color: '#15803D' }}>
@@ -466,7 +474,7 @@ export function PactAudienceSheet({
                   )}
                   {person.isYou && !didPost && isParticipant && !ended && (
                     <button type="button" onClick={onPost} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: NAVY, color: '#FFFFFF' }}>
-                      Post Day {currentDay}
+                      Post Day {starts ? 0 : currentDay}
                     </button>
                   )}
                 </div>
