@@ -234,7 +234,6 @@ export default function PactFeed({
         return (
         <div
           key={pact.id}
-          data-home-snap
           // The feed's 16 px padding is cancelled so a photo card runs edge to edge (cards without a photo keep a 6 px margin).
           className={`-mx-4 ${isNew ? 'pact-new-item' : 'pact-list-item'}`}
           style={isNew ? undefined : { animationDelay: `${Math.min(index, 8) * 40}ms` }}
