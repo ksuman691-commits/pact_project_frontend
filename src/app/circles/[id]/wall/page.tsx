@@ -18,6 +18,7 @@ import CircleCover from '@/components/circles/CircleCover';
 import EmptyTicket from '@/components/ui/EmptyTicket';
 import Panel from '@/components/ui/Panel';
 import { circleInitials } from '@/lib/circleInitials';
+import { lastDayOn } from '@/lib/pactEnded';
 
 /**
  * Public, no-login wall for a circle. Reachable by scanning the circle's QR
@@ -256,7 +257,7 @@ function PublicPactList({ pacts }: { pacts: CirclePublicWallPact[] }) {
             <div key={pact.id} className="px-4 py-3">
               <p className="text-[16px] font-bold leading-snug">{pact.title}</p>
               <p className="mt-0.5 text-[13.5px] text-[var(--muted)]">
-                {pact.participant_count} {pact.participant_count === 1 ? 'person' : 'people'} · ends {formatDay(pact.end_date)}
+                {pact.participant_count} {pact.participant_count === 1 ? 'person' : 'people'} · last day {lastDayOn(pact.end_date)}
               </p>
             </div>
           ))}

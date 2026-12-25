@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { lastDayOn } from '@/lib/pactEnded'
+import { canStillMiss, unitWord, type FinishRule } from '@/lib/finishRule'
+import { timeLeft } from '@/lib/timeLeft'
 
 /** Minutes left in today, in the pact's own time zone (a day closes at its midnight). */
 function minutesLeftToday(timeZone?: string | null): number | null {
@@ -34,19 +37,12 @@ function todayLabel(timeZone?: string | null): string {
   }
 }
 
-function shortDate(value?: string | null): string | null {
-  if (!value) return null
-  const date = new Date(`${String(value).slice(0, 10)}T12:00:00Z`)
-  if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(date)
-}
-
 type Props = {
   day: number
   totalDays: number
-  /** Days with a moment needed to finish (the 75% rule); the full length when every day counts. */
-  daysRequired: number
-  /** The pact's last day (YYYY-MM-DD). */
+  /** What finishing takes (lib/finishRule.ts); null when the pact has no finish rule. */
+  rule: FinishRule | null
+  /** The pact's end_date: the day after its last day. */
   endDate?: string | null
   timeZone?: string | null
   /** Nobody else is in it yet. */
@@ -58,20 +54,23 @@ type Props = {
  * The pact page before anyone has posted: which day is open, the three facts that matter,
  * and one button. The page above says who is in it and which day of the week this is.
  */
-export default function PostDayCard({ day, totalDays, daysRequired, endDate, timeZone, alone, onPost }: Props) {
+export default function PostDayCard({ day, totalDays, rule, endDate, timeZone, alone, onPost }: Props) {
   // A minute clock is enough; it only ever counts down to the pact's midnight.
   const [minutesLeft, setMinutesLeft] = useState(() => minutesLeftToday(timeZone))
   useEffect(() => {
     const timer = window.setInterval(() => setMinutesLeft(minutesLeftToday(timeZone)), 30_000)
     return () => window.clearInterval(timer)
   }, [timeZone])
-  const left = leftValue(minutesLeft)
+  const weekly = rule?.unit === 'week'
+  // An "Every week" pact stays open to the end of its pact week (or the pact, if that's sooner).
+  const daysMore = weekly ? Math.max(0, Math.min(Math.ceil(day / 7) * 7, totalDays) - day) : 0
+  const left = minutesLeft != null && daysMore > 0 ? timeLeft(new Date(Date.now() + minutesLeft * 60_000 + daysMore * 86_400_000).toISOString()) : leftValue(minutesLeft)
   const [today] = useState(() => todayLabel(timeZone))
-  const spare = Math.max(0, totalDays - daysRequired)
-  const lastDay = shortDate(endDate)
+  const spare = rule ? canStillMiss(rule, day) : 0
+  const lastDay = lastDayOn(endDate)
   const facts = [
-    left ? { value: left, label: 'left today', color: 'var(--dare)' } : null,
-    { value: `${spare} ${spare === 1 ? 'day' : 'days'}`, label: 'you can miss', color: '#FFFFFF' },
+    left ? { value: left, label: weekly ? 'left this week' : 'left today', color: 'var(--dare)' } : null,
+    { value: `${spare} ${unitWord(spare, rule?.unit ?? 'day')}`, label: 'you can miss', color: '#FFFFFF' },
     lastDay ? { value: lastDay, label: 'last day', color: '#FFFFFF' } : null,
   ].filter(Boolean) as { value: string; label: string; color: string }[]
 

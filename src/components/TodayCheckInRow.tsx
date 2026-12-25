@@ -25,12 +25,11 @@ import toast from 'react-hot-toast'
 import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleService, type DiscoverCircle } from '@/services/api'
 
-/** Hours left until the end of the pact's last day (local midnight after end_date). */
+/** Hours left until the end of the pact's last day: the midnight that starts end_date. */
 function hoursLeft(pact: TodayPact): number | null {
   if (!pact.end_date) return null
   const end = new Date(`${pact.end_date.slice(0, 10)}T00:00:00`)
   if (Number.isNaN(end.getTime())) return null
-  end.setDate(end.getDate() + 1)
   const hours = Math.floor((end.getTime() - Date.now()) / 3_600_000)
   return hours < 0 ? null : hours
 }
@@ -42,8 +41,9 @@ function endsLabel(hours: number): string {
   return `Ends in ${days} ${days === 1 ? 'day' : 'days'}`
 }
 
-/** "15h 12m", "48m": time left in today's window. */
+/** "15h 12m", "48m", or "5 days" on a weekly pact: time left in this window. */
 function leftLabel(ms: number): string {
+  if (ms >= 2 * 86_400_000) return `${Math.floor(ms / 86_400_000)} days`
   const hours = Math.floor(ms / 3_600_000)
   const minutes = Math.floor((ms % 3_600_000) / 60_000)
   return hours > 0 ? `${hours}h ${minutes}m` : `${Math.max(1, minutes)}m`
@@ -60,6 +60,9 @@ function useWindow(pact: TodayPact) {
     endsAt,
     ms,
     left: ms != null ? leftLabel(ms) : null,
+    // How long this window is: a day, or a week for an "Every week" pact.
+    span: (pact.weekly ? 7 : 1) * 86_400_000,
+    when: pact.weekly ? 'this week' : 'today',
     lastHours: ms != null && ms < 3 * 3_600_000,
     ends: ms == null && hours != null && hours < 24 ? endsLabel(hours) : null,
   }
@@ -86,7 +89,7 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
     <div
       className="cp-inline flex h-[60px] items-center gap-2.5 rounded-[24px] bg-[var(--navy)] pl-[18px] pr-2 text-white [--cp-inline-gap:3px] [--cp-r:24px]"
       role="group"
-      aria-label={`Check in: ${title}${w.left ? `, ${w.left} left today` : ''}`}
+      aria-label={`Check in: ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
     >
       <div className="min-w-0 flex-1">
         <Link href={`/pacts/${pact.id}`} className="block truncate text-[15.5px] font-bold leading-[19px] tracking-[-0.01em]">
@@ -130,11 +133,11 @@ function FoldedCheckIn({ pact, onCapture }: { pact: TodayPact; onCapture: (pact:
     <button
       type="button"
       onClick={() => onCapture(pact)}
-      aria-label={`Check in to ${title}${w.left ? `, ${w.left} left today` : ''}`}
+      aria-label={`Check in to ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
       className="flex h-11 w-full items-center gap-2 rounded-full bg-[var(--navy)] pl-1.5 pr-1 text-left text-white transition active:scale-[0.98]"
     >
       {w.ms != null ? (
-        <CircleWatch size={32} elapsed={1 - Math.min(1, w.ms / 86_400_000)} endsAt={w.endsAt} state="running" title={`${w.left} left to check in today`} />
+        <CircleWatch size={32} elapsed={1 - Math.min(1, w.ms / w.span)} endsAt={w.endsAt} state="running" title={`${w.left} left to check in ${w.when}`} />
       ) : (
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15">
           <CircleMark size={20} />

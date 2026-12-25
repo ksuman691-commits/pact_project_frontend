@@ -20,6 +20,10 @@ export interface JourneyPact {
   verdict: 'kept' | 'ended'
   posted: number
   rests: number
+  /** Progress in the pact's own unit (weeks for "Every week"); missing on older servers. */
+  finish_unit?: 'day' | 'week'
+  finish_done?: number
+  finish_total?: number
   dots: string
   private: boolean
 }
@@ -153,7 +157,7 @@ export default function JourneysTab({ username, signedIn = true }: { username: s
                       >
                         {pact.verdict === 'kept' ? 'Completed' : 'Not completed'}
                       </span>
-                      {shortDate(pact.start)} – {shortDate(pact.end)} · {pact.posted + pact.rests} of {pact.days}
+                      {shortDate(pact.start)} – {shortDate(pact.end)} · {pact.finish_unit === 'week' ? `${pact.finish_done} of ${pact.finish_total} weeks` : `${pact.posted + pact.rests} of ${pact.days}`}
                     </span>
                     <span className="mt-2 block">
                       <Dots dots={pact.dots} />

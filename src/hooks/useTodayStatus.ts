@@ -20,6 +20,8 @@ export interface TodayPact {
   total_days?: number | null
   /** You started it (not joined). */
   mine?: boolean
+  /** "Every week": posted_today means this pact week, and day_ends_at is when the week closes. */
+  weekly?: boolean
   /** When today's check-in closes: midnight in the pact's time zone (UTC ISO). */
   day_ends_at?: string | null
   /** Who nudged you on this pact today: "Priya and 2 others nudged you". */

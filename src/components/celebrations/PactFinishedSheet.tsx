@@ -9,6 +9,7 @@ import { useBackToClose } from '@/hooks/useBackToClose'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
 import { EASE, haptic } from '@/lib/motion'
 import { sharePactCard, type DayMark } from '@/lib/pactShareCard'
+import { unitWord, type FinishRule } from '@/lib/finishRule'
 
 export interface PactFinishedData {
   pactId: number
@@ -16,7 +17,8 @@ export interface PactFinishedData {
   kept: boolean
   daysPosted: number
   restDays: number
-  daysNeeded: number
+  /** What finishing took, in days or weeks. */
+  rule: FinishRule
   totalDays: number
   circleId: number | null
   circleName: string | null
@@ -53,8 +55,8 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
   const reduce = useReducedMotion()
   useBackToClose(true, onClose)
 
-  const counted = data.daysPosted + data.restDays
-  const share = Math.min(1, data.daysNeeded ? counted / data.daysNeeded : 0)
+  const { done: counted, needed, unit } = data.rule
+  const share = Math.min(1, needed ? counted / needed : 0)
 
   useEffect(() => {
     if (!data.kept) return
@@ -83,12 +85,12 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
   }
 
   // The small line above already says "Pact ended"; the heading gives the number instead of repeating it.
-  const heading = data.kept ? 'You kept it.' : `${counted} of ${data.daysNeeded} days.`
+  const heading = data.kept ? 'You kept it.' : `${counted} of ${needed} ${unitWord(needed, unit)}.`
   const days = (n: number, word = 'day') => `${n} ${word}${n === 1 ? '' : 's'}`
-  const posted = `${days(data.daysPosted)} posted${data.restDays ? ` and ${days(data.restDays, 'rest day')}` : ''}`
+  const posted = unit === 'week' ? `${days(counted, 'week')} posted` : `${days(data.daysPosted)} posted${data.restDays ? ` and ${days(data.restDays, 'rest day')}` : ''}`
   const line = data.kept
-    ? `${posted}; you needed ${data.daysNeeded}. ${data.circleName ? `Everyone in ${data.circleName} saw you do it.` : 'Every one of them was you showing up.'}`
-    : `${posted}; ${data.daysNeeded} needed to finish. Those days still count toward your CP Score. Go again while it's fresh.`
+    ? `${posted}; you needed ${needed}. ${data.circleName ? `Everyone in ${data.circleName} saw you do it.` : 'Every one of them was you showing up.'}`
+    : `${posted}; ${needed} needed to finish. Those ${unit}s still count toward your CP Score. Go again while it's fresh.`
 
   return (
     <div
@@ -138,15 +140,19 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
           {heading}
         </motion.h2>
         <p className="mt-2 line-clamp-2 text-center text-[17px] font-bold">{data.title}</p>
-        <p className="mt-0.5 text-center text-[12.5px] font-semibold" style={{ color: '#D4DBFA' }}>{days(data.totalDays)}{data.circleName ? ` · ${data.circleName}` : ''}</p>
+        <p className="mt-0.5 text-center text-[12.5px] font-semibold" style={{ color: '#D4DBFA' }}>{days(data.rule.total, unit)}{data.circleName ? ` · ${data.circleName}` : ''}</p>
         <p className="mx-auto mt-2 max-w-[310px] text-center text-[14px] leading-[1.4]" style={{ color: '#D4DBFA' }}>
           {line}
         </p>
 
         <div className="mt-6 flex gap-2.5">
-          <Stat value={data.daysPosted} label={data.daysPosted === 1 ? "Day posted" : "Days posted"} delay={0.8} />
+          {unit === 'week' ? (
+            <Stat value={counted} label={counted === 1 ? 'Week posted' : 'Weeks posted'} delay={0.8} />
+          ) : (
+            <Stat value={data.daysPosted} label={data.daysPosted === 1 ? 'Day posted' : 'Days posted'} delay={0.8} />
+          )}
           {data.restDays > 0 && <Stat value={data.restDays} label={data.restDays === 1 ? "Rest day" : "Rest days"} delay={0.9} />}
-          <Stat value={data.daysNeeded} label="Needed" delay={1} />
+          <Stat value={needed} label="Needed" delay={1} />
         </div>
 
         </div>

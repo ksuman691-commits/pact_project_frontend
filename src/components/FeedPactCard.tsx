@@ -39,7 +39,7 @@ import { syncPactLike } from '@/lib/syncPactLike';
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
-import { finishLine } from '@/lib/finishLine';
+import { finishLineFor, finishRule, unitWord } from '@/lib/finishRule';
 import { shareUrl } from '@/lib/siteUrl';
 
 // Support (the old swipe-right vote-support action) has been removed —
@@ -535,12 +535,13 @@ export default function FeedPactCard({
   const sameDayTiles = slideDay ? tiles.filter((tile) => Number(tile.day) === slideDay) : [];
   const positionInDay = activeProof ? sameDayTiles.findIndex((tile) => tile.id === activeProof.id) + 1 : 0;
   const totalDays = Number(pact.total_days ?? pact.duration_days ?? progressInfo?.totalDays ?? 0);
-  const restDays = Array.isArray(pact.rest_days) ? pact.rest_days.length : 0;
-  const finishedPact = pactEnded && (pact.status === 'completed' || Number(pact.days_completed ?? 0) + restDays >= Math.ceil(0.75 * Math.max(1, totalDays)));
+  // Days, or weeks on an "Every week" pact.
+  const rule = finishRule(pact);
+  const finishedPact = pactEnded && (pact.status === 'completed' || rule.done >= rule.needed);
   // The chip is always TODAY's progress, matching Home and the "Post Day N" button. The day of the
   // clip on screen is a separate, smaller "Posted Day N" chip, only when it adds something.
   const badgeText = pactEnded
-    ? `${finishedPact ? 'Finished' : endedShort(pact.end_date)}${totalDays ? ` · ${Math.min(totalDays, Number(pact.days_completed ?? 0) + restDays)} of ${totalDays} days` : ''}`
+    ? `${finishedPact ? 'Finished' : endedShort(pact.end_date)}${totalDays ? ` · ${Math.min(rule.total, rule.done)} of ${rule.total} ${unitWord(rule.total, rule.unit)}` : ''}`
     : dayNo
       ? `Day ${dayNo}${totalDays ? ` of ${totalDays}` : ''}`
       : null;
@@ -561,11 +562,14 @@ export default function FeedPactCard({
           const leftMs = Math.max(0, todayEndsAt - Date.now());
           const hours = Math.floor(leftMs / 3_600_000);
           const minutes = Math.floor((leftMs % 3_600_000) / 60_000);
+          const days = Math.floor(leftMs / 86_400_000);
           return {
             endsAt: todayEndsAt,
-            elapsed: 1 - Math.min(1, leftMs / 86_400_000),
+            elapsed: 1 - Math.min(1, leftMs / ((todayRow.weekly ? 7 : 1) * 86_400_000)),
+            // An "Every week" pact is done, or closes, for the week.
+            when: todayRow.weekly ? 'this week' : 'today',
             done: Boolean(todayRow.posted_today || postedToday),
-            leftLabel: hours > 0 ? `${hours}h ${minutes}m` : `${Math.max(1, minutes)}m`,
+            leftLabel: days >= 2 ? `${days} days` : hours > 0 ? `${hours}h ${minutes}m` : `${Math.max(1, minutes)}m`,
           };
         })()
       : null;
@@ -866,7 +870,7 @@ export default function FeedPactCard({
           elapsed={todayWatch.elapsed}
           endsAt={todayWatch.endsAt}
           state={todayWatch.done ? 'done' : 'running'}
-          title={todayWatch.done ? 'Checked in today' : `${todayWatch.leftLabel} left to check in today`}
+          title={todayWatch.done ? `Checked in ${todayWatch.when}` : `${todayWatch.leftLabel} left to check in ${todayWatch.when}`}
         >
           <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={30} />
         </CircleWatch>
@@ -888,7 +892,7 @@ export default function FeedPactCard({
           <div className={`truncate text-[13px] leading-[1.3] ${onPhoto ? 'text-[#D4DBFA]' : 'text-[var(--muted)]'}`}>
             {headerSub}
             {/* Home's Today strip already says the time left; elsewhere the card does. */}
-            {onPhoto && !edgeToEdge && todayWatch && !todayWatch.done && <span className="font-semibold text-[var(--dare)]"> · {todayWatch.leftLabel} left today</span>}
+            {onPhoto && !edgeToEdge && todayWatch && !todayWatch.done && <span className="font-semibold text-[var(--dare)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
           </div>
         )}
       </div>
@@ -896,17 +900,17 @@ export default function FeedPactCard({
   );
 
   // Days counted toward finishing (posted + rest days), for the progress line on the photo.
-  const finishNeeded = Number(pact.days_required ?? 0) || (totalDays ? Math.ceil(0.75 * totalDays) : 0);
-  const finishDone = Math.min(finishNeeded || Infinity, Number(pact.days_completed ?? 0) + restDays);
+  const finishNeeded = totalDays ? rule.needed : 0;
+  const finishDone = Math.min(finishNeeded || Infinity, rule.done);
   // One wording for the feed and the pact page; says "6 of 23 days posted" once finishing can't happen in the days left.
-  const finish = pactEnded ? null : finishLine({ needed: finishNeeded, done: finishDone, dayNo: dayNo || 1, totalDays, postedToday: Boolean(postedToday) });
+  const finish = pactEnded || !totalDays ? null : finishLineFor(pact, { dayNo: dayNo || 1, postedToday: Boolean(postedToday) });
   const progressShare = pactEnded
     ? (finishedPact ? 1 : totalDays ? Math.min(1, finishDone / Math.max(1, finishNeeded)) : 0)
     : totalDays ? Math.min(1, Math.max(0.02, dayNo / totalDays)) : 0;
   // A pact with no photo yet: its name, the day and one progress bar across the card.
   const pills = [
     pactEnded ? { text: finishedPact ? 'Completed' : endedShort(pact.end_date), tick: finishedPact, style: { background: finishedPact ? '#16A34A' : '#B42318', color: '#fff' } } : null,
-    todayWatch?.done ? { text: 'Done today', tick: true, style: { background: '#16A34A', color: '#fff' } } : null,
+    todayWatch?.done ? { text: `Done ${todayWatch.when}`, tick: true, style: { background: '#16A34A', color: '#fff' } } : null,
     watch ? { text: 'Watching', tick: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
     !watch && privateTag ? { text: privateTag, lock: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
   ].filter(Boolean) as { text: string; tick?: boolean; lock?: boolean; style: React.CSSProperties }[];
@@ -955,7 +959,7 @@ export default function FeedPactCard({
       }`}
     >
       {todayWatch.done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : null}
-      {todayWatch.done ? 'Done today' : `${todayWatch.leftLabel} left today`}
+      {todayWatch.done ? `Done ${todayWatch.when}` : `${todayWatch.leftLabel} left ${todayWatch.when}`}
     </span>
   ) : null;
   // Instagram-style dots under the photo: at most five, the window sliding with the swipe.
@@ -982,9 +986,9 @@ export default function FeedPactCard({
           </span>
         )
       : todayWatch && !todayWatch.done
-        ? `${todayWatch.leftLabel} left today`
+        ? `${todayWatch.leftLabel} left ${todayWatch.when}`
         : todayWatch?.done
-          ? 'Done today'
+          ? `Done ${todayWatch.when}`
           : null;
   const belowPhotoCaption = (
     <div className="px-3.5 pt-0.5">

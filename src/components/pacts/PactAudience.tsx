@@ -9,6 +9,7 @@ import OrbitRing from '@/components/circles/OrbitRing'
 import type { OrbitMember } from '@/components/circles/OrbitRing'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useCircles } from '@/hooks/useCircles'
+import { lastDayOn } from '@/lib/pactEnded'
 import { useFollowers } from '@/hooks/useFollows'
 
 const INK = '#17181D'
@@ -354,7 +355,7 @@ export function PactAudienceSheet({
         : memberView ? `Your moments here stay inside ${circleName}.` : `Only ${circleName} sees these moments.`
   const fmt = (value?: string | null) => (value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '')
   const from = fmt(pact?.start_date)
-  const to = fmt(pact?.end_date)
+  const to = lastDayOn(pact?.end_date)
   const allPosted = people.length > 0 && posted.length === people.length
   const nonePosted = posted.length === 0
 

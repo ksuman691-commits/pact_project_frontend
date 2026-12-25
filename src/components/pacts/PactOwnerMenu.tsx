@@ -11,6 +11,7 @@ import Sheet, { SheetButton, SheetGroup, SheetTiles, SheetTitle, sheetInput, she
 import { joinRequestService, pactService, suggestionService } from '@/services/api'
 import { downloadIcs, googleCalendarUrl } from '@/lib/calendar'
 import { cleanTopic } from '@/lib/topics'
+import { lastDayOn } from '@/lib/pactEnded'
 import { queryKeys } from '@/lib/queryKeys'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
 
@@ -38,14 +39,6 @@ const EXTEND_OPTIONS = [7, 14, 21, 30]
 
 function serverReason(error: any, fallback: string): string {
   return error?.response?.data?.detail && typeof error.response.data.detail === 'string' ? error.response.data.detail : fallback
-}
-
-function addDays(iso: string | null | undefined, days: number): string | null {
-  if (!iso) return null
-  const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`)
-  if (Number.isNaN(d.getTime())) return null
-  d.setDate(d.getDate() + days)
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 }
 
 /**
@@ -346,7 +339,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
             </div>
             <p className="px-1 text-[14px] font-semibold">
               {total ? `${total} → ${total + extra} days` : `+${extra} days`}
-              {addDays(pact.end_date, extra) ? ` · now ends ${addDays(pact.end_date, extra)}` : ''}
+              {lastDayOn(pact.end_date, extra) ? ` · last day ${lastDayOn(pact.end_date, extra)}` : ''}
             </p>
             <SheetButton onClick={saveExtend} disabled={busy}>{busy ? 'Adding…' : `Add ${extra} days`}</SheetButton>
           </>

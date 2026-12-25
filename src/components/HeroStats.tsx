@@ -89,8 +89,9 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
         {stats.map((stat, i) => {
           const body = (
             <>
-              {/* One row: small badge, the number, and the corner picture (or a chevron). */}
-              <span className="flex items-center gap-1.5">
+              {/* One row: small badge, the number, and the corner picture. A picture that doesn't fit
+                  wraps to a second line, which is out of sight: whole or not at all, never sliced. */}
+              <span className="flex h-6 flex-wrap items-center gap-x-1 gap-y-3 overflow-clip [overflow-clip-margin:4px]">
                 {/* Remounted when the numbers land, so the badge's own motion plays with the pop. */}
                 <span key={ready ? 'ready' : 'wait'} className="cp-badge-pop relative flex size-6 shrink-0 items-center justify-center">
                   <span className="flex scale-75">
@@ -103,7 +104,7 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
                     )}
                   </span>
                 </span>
-              <span className="flex flex-1 items-baseline gap-1">
+              <span className="flex min-w-0 max-w-[calc(100%-28px)] grow items-baseline gap-1">
                 {/* The number is never squeezed: on a narrow phone the corner picture gives way instead (it ran over "31"). */}
                 <span
                   className="shrink-0 text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums"
@@ -117,24 +118,13 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
                   </span>
                 )}
               </span>
-                {/* Every tile has the same chevron, so they all read as tappable; a picture sits before it. */}
-                <span className="flex min-w-0 items-center gap-0.5">
-                  {/* Clipped from the left when space is short, so a sparkline keeps its newest end.
-                      The fade (not a hard edge) means a shape that doesn't fit softens away
-                      instead of being sliced in half, like the second face of an avatar stack was. */}
-                  {stat.visual && (
-                    <span
-                      className="flex min-w-0 justify-end overflow-hidden pr-[3px]"
-                      style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, #000 10px)', maskImage: 'linear-gradient(to right, transparent, #000 10px)' }}
-                    >
-                      {stat.visual}
-                    </span>
-                  )}
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" strokeWidth={2.4} aria-hidden="true" />
-                </span>
+                {stat.visual && <span className="flex shrink-0">{stat.visual}</span>}
               </span>
-              <span className="mt-1.5 block truncate text-[12.5px] font-bold leading-tight" style={{ color: (stat.selected || stat.quiet) ? undefined : '#FFFFFF' }}>
-                {stat.label}
+              {/* Every tile has the same chevron, so they all read as tappable. It sits with the label:
+                  beside a two-digit number it ran into the tile's edge. */}
+              <span className="mt-1.5 flex items-center text-[12.5px] font-bold leading-tight" style={{ color: (stat.selected || stat.quiet) ? undefined : '#FFFFFF' }}>
+                <span className="min-w-0 truncate">{stat.label}</span>
+                <ChevronRight className="ml-0.5 size-3.5 shrink-0 opacity-60" strokeWidth={2.4} aria-hidden="true" />
               </span>
               {stat.sub && (
                 // One line, so the three tiles always line up.

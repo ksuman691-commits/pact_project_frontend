@@ -85,6 +85,7 @@ export function EmptyDay({
   notes = [],
   myNote = null,
   onNote,
+  weekly = false,
 }: {
   day: number
   total: number
@@ -96,10 +97,15 @@ export function EmptyDay({
   /** Notes people left on this day ("Fever. Back tomorrow."). */
   notes?: { name: string | null; text: string; mine: boolean }[]
   myNote?: string | null
+  /** An "Every week" pact: a quiet day in a week that's open or done isn't a rest day, just free. */
+  weekly?: boolean
   /** Set when I can write a note on this day. */
   onNote?: () => void
 }) {
-  const copy = EMPTY_COPY[state](day, Math.max(1, daysAway))
+  const copy =
+    weekly && state === 'rest'
+      ? { title: 'Nothing due', body: 'This pact asks for one moment a week.' }
+      : EMPTY_COPY[state](day, Math.max(1, daysAway))
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
   return (
     // pb-16: the caption no longer sits on the photo, so the empty day only clears the author pill.
@@ -132,7 +138,7 @@ export function EmptyDay({
           {myNote ? 'Edit your note' : 'Add a note for this day'}
         </button>
       )}
-      {chapter && <p className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">{chapterLine(chapter)}</p>}
+      {chapter && <p className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">{chapterLine(chapter, weekly)}</p>}
     </div>
   )
 }

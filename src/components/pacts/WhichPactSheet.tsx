@@ -16,12 +16,13 @@ function clock(iso?: string | null) {
 
 function subLine(pact: TodayPact) {
   if (pact.posted_today) {
+    if (pact.weekly) return 'Posted this week'
     const at = clock(pact.posted_at)
     return at ? `Posted at ${at}` : 'Posted today'
   }
   if (pact.nudged_by?.line) return pact.nudged_by.line
   const day = pact.day && pact.total_days ? `Day ${Math.min(pact.day, pact.total_days)} of ${pact.total_days}` : null
-  return [day, pact.circle_name].filter(Boolean).join(' · ') || 'Waiting for today'
+  return [day, pact.weekly ? 'Weekly' : null, pact.circle_name].filter(Boolean).join(' · ') || 'Waiting for today'
 }
 
 /**
@@ -63,7 +64,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
 
   return (
     <>
-      <SheetTitle sub={isLoading ? undefined : waiting.length ? `${waiting.length} left.${left ? ` Today ends in ${left}.` : ''}` : `All ${pacts.length} posted today. You can add more.`}>Post today&apos;s moment</SheetTitle>
+      <SheetTitle sub={isLoading ? undefined : waiting.length ? `${waiting.length} left.${left ? ` ${waiting[0].weekly ? 'This week' : 'Today'} ends in ${left}.` : ''}` : `All ${pacts.length} posted today. You can add more.`}>Post today&apos;s moment</SheetTitle>
       <ul className="divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white" aria-busy={isLoading}>
         {isLoading
           ? [0, 1, 2].map((i) => (
