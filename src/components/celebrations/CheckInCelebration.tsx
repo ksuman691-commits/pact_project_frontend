@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { useCountUp } from '@/components/pact-ui/useCountUp'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { fireConfetti, stopConfetti, type CheckInCelebrationData } from '@/lib/celebrations'
@@ -18,7 +19,7 @@ const AUTO_CLOSE_MS = 5000
  * the streak and the circle's progress when the server sent them.
  */
 export default function CheckInCelebration({ data, onClose }: { data: CheckInCelebrationData; onClose: () => void }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const day = data.day ?? null
   const [dayTarget, setDayTarget] = useState(day && day > 1 ? day - 1 : day ?? 0)
   const [streakTarget, setStreakTarget] = useState(data.streak?.before ?? 0)

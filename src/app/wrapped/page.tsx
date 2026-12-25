@@ -160,14 +160,14 @@ export default function WrappedPage() {
 
   if (isLoading || !user) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-[#17181D]">
+      <main id="main" className="flex min-h-dvh items-center justify-center bg-[#17181D]">
         <LogoSpinner size={20} />
       </main>
     )
   }
   if (isError || !data) {
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#17181D] px-8 text-center text-white">
+      <main id="main" className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#17181D] px-8 text-center text-white">
         <p className="text-[17px] font-bold">Couldn’t load your year.</p>
         <button type="button" onClick={() => void refetch()} className="h-11 rounded-full bg-white px-5 font-extrabold text-[#17181D]">Try again</button>
       </main>
@@ -175,7 +175,7 @@ export default function WrappedPage() {
   }
   if (data.empty) {
     return (
-      <main className="flex min-h-dvh flex-col justify-center gap-4 bg-[#17181D] px-8 text-white">
+      <main id="main" className="flex min-h-dvh flex-col justify-center gap-4 bg-[#17181D] px-8 text-white">
         <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.04em]">Nothing to wrap for {data.year} yet.</h1>
         <p className="text-[16px] text-white/75">Your year starts with one moment. What will you show up for?</p>
         <Link href="/pacts/create" className="mt-2 flex h-12 items-center justify-center rounded-full bg-[#FFD23F] font-extrabold text-[#17181D]">Start a pact</Link>
@@ -185,7 +185,7 @@ export default function WrappedPage() {
   }
 
   return (
-    <main
+    <main id="main"
       className="fixed inset-0 z-[90] flex select-none flex-col overflow-hidden px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(0.875rem,env(safe-area-inset-top))] transition-colors duration-300"
       style={{ background: tone.bg, color: tone.fg }}
       aria-label={`Your ${data.year}, card ${index + 1} of ${cards.length}`}

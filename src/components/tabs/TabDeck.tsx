@@ -360,7 +360,7 @@ export default function TabDeck() {
   }, [startMove])
 
   return (
-    <div ref={deckRef} className="cp-deck">
+    <div ref={deckRef} id="main" className="cp-deck">
       <div ref={trackRef} className="cp-deck-track">
         {TAB_HREFS.map((href, index) => {
           const open = index === deck.shown

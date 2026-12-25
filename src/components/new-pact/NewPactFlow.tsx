@@ -79,7 +79,9 @@ const shortLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateStri
 function lengthLabel(days: number, weekly: boolean) {
   return weekly && days % 7 === 0 ? `${days / 7} ${days === 7 ? 'week' : 'weeks'}` : `${days} days`
 }
-const FREQUENCIES: Frequency[] = ['Every day', 'Every morning', 'Every night', 'Weekdays', 'Every week']
+// No "Weekdays": it was saved as every day, so Saturday and Sunday counted as missed. It can come
+// back once the server knows which days a pact asks for.
+const FREQUENCIES: Frequency[] = ['Every day', 'Every morning', 'Every night', 'Every week']
 
 function localToday(): string {
   const now = new Date()

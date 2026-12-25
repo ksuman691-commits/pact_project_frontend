@@ -1059,7 +1059,7 @@ export default function PactMomentsDetail({
               />
             )}
             <div className="flex shrink-0 items-center gap-2">
-              <div ref={stripRef} className="relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1 scrollbar-hide" aria-label="Pact day strip. Press and hold, then slide, to move through the days.">
+              <div ref={stripRef} className="relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-0.5 py-1 scrollbar-hide" role="group" aria-label="Pact day strip. Press and hold, then slide, to move through the days.">
                 {(strip.length > 0 && dayZero.length > 0 ? [dayZeroTile(dayZero[0]), ...strip] : strip).map((entry) => {
                   const isToday = !visualDayEnded && entry.date === localToday
                   const isPast = entry.date < localToday
@@ -1389,7 +1389,7 @@ export default function PactMomentsDetail({
 
   if (waitingForMoments) {
     return (
-      <main className="min-h-[calc(100dvh-72px)] bg-[var(--paper)]" aria-busy="true">
+      <main id="main" className="min-h-[calc(100dvh-72px)] bg-[var(--paper)]" aria-busy="true">
         <div className="relative w-full overflow-hidden bg-[#111216] text-white" style={{ height: 'calc(100dvh - 72px)' }}>
           <div className="absolute inset-0 animate-pulse bg-[radial-gradient(120%_80%_at_30%_20%,#2A2C35_0%,#15161B_60%,#0E0F12_100%)]" />
           <div className="absolute inset-x-0 top-0 z-10 px-3" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
@@ -1404,7 +1404,7 @@ export default function PactMomentsDetail({
   }
 
   return (
-    <main className={`flex min-h-[calc(100dvh-72px)] flex-col bg-[var(--paper)] text-[var(--ink)] ${immersive ? 'pb-3' : 'px-4 pb-3 pt-2'}`}>
+    <main id="main" className={`flex min-h-[calc(100dvh-72px)] flex-col bg-[var(--paper)] text-[var(--ink)] ${immersive ? 'pb-3' : 'px-4 pb-3 pt-2'}`}>
       {heroEl}
       {/* pb-24: clearance for the floating BottomNav. The media card takes whatever height is left. */}
       <div className={`mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-2 pb-24 ${immersive ? 'px-4 pt-3' : ''}`}>

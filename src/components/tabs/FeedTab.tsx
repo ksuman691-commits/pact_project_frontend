@@ -141,7 +141,7 @@ export default function FeedTab() {
 
   return (
     <>
-      <div className="pact-flow pact-page-enter min-h-screen">
+      <main className="pact-flow pact-page-enter min-h-screen">
         {/* The page's own resting place, so the first card never pulls the top out of view. */}
         <div data-home-snap aria-hidden="true" className="h-0" />
         <WelcomeHeader
@@ -242,7 +242,7 @@ export default function FeedTab() {
 
         <CreatePactFlowModal isOpen={pactModalOpen} onClose={() => setPactModalOpen(false)} />
         <CreateDareModal isOpen={dareModalOpen} onClose={() => setDareModalOpen(false)} />
-      </div>
+      </main>
     </>
   )
 }

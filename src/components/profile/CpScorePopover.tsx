@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { ChevronDown, X } from 'lucide-react'
 import { CountUp } from '@/components/HeroStats'
 import { CP_METALS, cpMetal } from '@/components/hero/HeroBadges'
@@ -18,7 +19,7 @@ const FLAT = { background: '#F3EEE4', color: INK }
 
 /** The score as a metal ring that fills up when the pop-up opens. */
 function MetalRing({ score, size = 128 }: { score: number; size?: number }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const metal = CP_METALS[cpMetal(score)]
   const gid = useId().replace(/:/g, '')
   const target = Math.max(0, Math.min(100, score)) / 100
@@ -98,7 +99,7 @@ function Trend({ points }: { points: NonNullable<CpScore['trend']> }) {
 }
 
 function Stat({ label, value, tone, delay }: { label: string; value: React.ReactNode; tone: React.CSSProperties; delay: number }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 8 }}
@@ -136,7 +137,7 @@ export default function CpScorePopover({
   anchorKey: string
   fullHref: string
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const [pos, setPos] = useState<{ top: number; arrowX: number; maxH: number } | null>(null)
   const [breakdown, setBreakdown] = useState(false)
   const scrollRef = useRef<HTMLDivElement | null>(null)

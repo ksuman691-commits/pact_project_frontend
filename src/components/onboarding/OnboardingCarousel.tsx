@@ -66,7 +66,7 @@ export default function OnboardingCarousel() {
         </button>
       </header>
 
-      <main className="relative flex flex-1 items-center overflow-hidden px-8">
+      <main id="main" className="relative flex flex-1 items-center overflow-hidden px-8">
         <AnimatePresence initial={false} mode="wait" custom={direction}>
           <motion.div
             key={index}

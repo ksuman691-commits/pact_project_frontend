@@ -41,7 +41,7 @@ export default function DarePublicSharePage() {
   }, [dareId]);
 
   return (
-    <main className="min-h-screen bg-[var(--pact-bg)] text-[var(--pact-text)]">
+    <main id="main" className="min-h-screen bg-[var(--pact-bg)] text-[var(--pact-text)]">
       <TopBar />
 
       {loading ? (

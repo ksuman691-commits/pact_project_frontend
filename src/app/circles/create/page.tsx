@@ -93,8 +93,10 @@ function CreateCirclePageContent() {
 
 export default function CreateCirclePage() {
   return (
-    <Suspense fallback={null}>
-      <CreateCirclePageContent />
-    </Suspense>
+    <main id="main">
+      <Suspense fallback={null}>
+        <CreateCirclePageContent />
+      </Suspense>
+    </main>
   );
 }

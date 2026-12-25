@@ -1,71 +1,49 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { RotateCw, WifiOff } from 'lucide-react';
 import LogoMark from '@/components/LogoMark';
-import { RotateCw, AlertTriangle } from 'lucide-react';
+import { mayBeSignedIn } from '@/lib/session';
 
 /**
- * App-wide error boundary. Renders inside the root layout (BottomNav, toast
- * provider, etc. stay mounted) whenever a page or nested layout throws
- * during render — Next.js requires this to be a Client Component. Matches
- * the dark `.pact-flow` theme, same rationale as not-found.tsx.
+ * Shown when a page crashes. It sits inside the root layout, so it keeps the same look as the
+ * 404 page. A part of the app that couldn't be downloaded (offline, or an old copy after an
+ * update) lands here too: trying again then needs a fresh page, not a redraw.
  */
-export default function ErrorBoundary({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function ErrorBoundary({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const [signedIn, setSignedIn] = useState(false);
+  const [offline, setOffline] = useState(false);
   useEffect(() => {
-    console.error('[v0] Route error boundary caught:', error);
+    console.error('Page error:', error);
+    setSignedIn(mayBeSignedIn());
+    setOffline(!navigator.onLine);
   }, [error]);
+  const missingPart = error.name === 'ChunkLoadError' || /loading chunk|dynamically imported module|failed to load/i.test(error.message);
 
   return (
-    <div className="pact-flow flex min-h-dvh flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="mb-8 flex justify-center text-[var(--pact-text)]">
-        <LogoMark size={28} />
-      </div>
-
-      <div
-        className="pact-card mx-auto flex h-20 w-20 items-center justify-center rounded-full"
-        style={{ boxShadow: '0 0 0 1px var(--pact-hairline)' }}
-      >
-        <AlertTriangle className="h-9 w-9" style={{ color: 'var(--pact-gold)' }} />
-      </div>
-
-      <p className="mt-6 text-sm font-semibold " style={{ color: 'var(--pact-text-faint)' }}>
-        SOMETHING BROKE
+    <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-[var(--paper)] px-6 py-16 text-center text-[var(--ink)]">
+      <LogoMark size={24} className="mb-10" />
+      <span aria-hidden className="flex size-20 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[var(--navy)]">
+        {offline ? <WifiOff className="size-9" /> : <RotateCw className="size-9" />}
+      </span>
+      <h1 className="mt-6 text-[28px] font-extrabold tracking-tight">{offline ? "You're offline" : "This page didn't load"}</h1>
+      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[var(--muted)]">
+        {offline ? 'Check your connection, then try again.' : 'Something went wrong on our side. Your pacts and streaks are safe.'}
       </p>
-      <h1 className="mt-2 text-3xl font-black text-[var(--pact-text)]">Well, that&apos;s on us</h1>
-      <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--pact-text-dim)]">
-        An unexpected error interrupted this page. Your pacts and streaks are safe — try again, or head back to your feed.
-      </p>
-
-      {process.env.NODE_ENV === 'development' && (
-        <p className="mt-4 max-w-md break-words rounded-lg bg-[var(--pact-surface)] px-4 py-2 text-left text-xs text-[var(--pact-text-faint)]">
-          {error.message}
-        </p>
-      )}
-
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      {process.env.NODE_ENV === 'development' && <p className="mt-4 max-w-md break-words text-left text-[12px] text-[var(--muted)]">{error.message}</p>}
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
         <button
           type="button"
-          onClick={reset}
-          className=" inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition"
-          style={{ background: 'var(--navy)', color: '#fff' }}
+          onClick={() => (missingPart || offline ? window.location.reload() : reset())}
+          className="inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-7 text-[15px] font-bold text-white transition hover:bg-[var(--navy-hover)]"
         >
-          <RotateCw className="h-4 w-4" />
           Try again
         </button>
-        <Link
-          href="/feed"
-          className="pact-card inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[var(--pact-text)] transition"
-        >
-          Back to feed
+        <Link href={signedIn ? '/feed' : '/'} className="inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[15px] font-bold">
+          {signedIn ? 'Go to Home' : 'Go to the home page'}
         </Link>
       </div>
-    </div>
+    </main>
   );
 }

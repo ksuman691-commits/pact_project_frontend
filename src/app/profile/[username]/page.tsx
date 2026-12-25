@@ -155,7 +155,7 @@ export default function PublicProfilePage() {
 
   if (userByUsernameQuery.isLoading || isOwnProfile) {
     return (
-      <main className="min-h-screen px-4 pt-16" style={{ background: 'var(--paper)' }}>
+      <main id="main" className="min-h-screen px-4 pt-16" style={{ background: 'var(--paper)' }}>
         <div className="flex items-center gap-4">
           <div className="pact-shimmer size-[84px] rounded-full" />
           <div className="flex-1 space-y-2">
@@ -169,7 +169,7 @@ export default function PublicProfilePage() {
 
   if (!profileUser) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6 text-center text-[15px]" style={{ background: 'var(--paper)', color: MUTED }}>
+      <main id="main" className="flex min-h-screen items-center justify-center px-6 text-center text-[15px]" style={{ background: 'var(--paper)', color: MUTED }}>
         We couldn&apos;t find that profile.
       </main>
     );
@@ -194,7 +194,7 @@ export default function PublicProfilePage() {
     ) : null;
 
   return (
-    <main className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
+    <main id="main" className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
       <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={goBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />

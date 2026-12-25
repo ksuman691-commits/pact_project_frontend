@@ -94,7 +94,7 @@ export default function PublicProfilePage() {
   )
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] pb-16 text-[var(--ink)]">
+    <main id="main" className="min-h-screen bg-[var(--paper)] pb-16 text-[var(--ink)]">
       <section className="relative overflow-hidden rounded-b-[32px] bg-[#1F3A93] px-5 pb-6 pt-[max(1rem,env(safe-area-inset-top))] text-white">
         <svg viewBox="0 0 100 100" className="pointer-events-none absolute -right-24 -top-24 size-[340px]" aria-hidden="true">
           <path d={MARK_PATH} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="0.8" />

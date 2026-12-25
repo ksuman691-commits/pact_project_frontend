@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { Check, Send, X, Zap } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import CircleWatch from '@/components/brand/CircleWatch'
@@ -21,7 +22,7 @@ import type { Dare } from '@/types'
  * sees it the first time they open the dare after the yes; the doer sees it as they accept.
  */
 export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; side: DareOnSide; onClose: () => void; onGo: () => void }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const [burst, setBurst] = useState(false)
   useBackToClose(true, onClose)
 

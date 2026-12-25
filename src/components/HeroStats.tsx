@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { animate, useReducedMotion } from 'framer-motion'
+import { animate } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { ChevronRight } from 'lucide-react'
 
 export interface HeroStat {
@@ -41,7 +42,7 @@ interface HeroStatsProps {
 
 /** Counts up to the value the first time it's ready, and between values after that. */
 export function CountUp({ value, ready = true, delay = 0 }: { value: number; ready?: boolean; delay?: number }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const [shown, setShown] = useState(reduce ? value : 0)
   const from = useRef(reduce ? value : 0)
   useEffect(() => {
@@ -72,7 +73,7 @@ export function CountUp({ value, ready = true, delay = 0 }: { value: number; rea
 // On a coloured hero (navy for Pacts, red for Circles): the tile, its soft text, and the strong colour for a selected tile.
 const ON_COLOUR = {
   navy: { tile: '#2A4AAC', tileShadow: 'rgba(10,20,70,0.55)', soft: '#C7D0F7', strong: 'var(--navy)' },
-  circle: { tile: '#C42A2F', tileShadow: 'rgba(90,10,14,0.5)', soft: '#FFD9D6', strong: 'var(--circles-deep)' },
+  circle: { tile: '#C42A2F', tileShadow: 'rgba(90,10,14,0.5)', soft: '#FFE3E1', strong: 'var(--circles-deep)' },
 } as const
 
 export default function HeroStats({ tone, label, stats, action, ready = true }: HeroStatsProps) {

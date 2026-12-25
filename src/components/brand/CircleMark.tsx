@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { animate, useReducedMotion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
+import { tween } from '@/lib/tween'
 import { MARK_DARK, MARK_ON_DISC, MARK_RED, MARK_START, MARK_SWEEP, piePath } from '@/lib/circleMark'
 
 /*
@@ -102,7 +103,7 @@ export default function CircleMark({
   className,
   style,
 }: CircleMarkProps) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const r = variant === 'disc' ? 50 * MARK_ON_DISC : 50
   const startSweep = animation === 'draw' && !reduce ? 0 : MARK_SWEEP
   const [sweep, setSweep] = useState(startSweep)
@@ -122,9 +123,9 @@ export default function CircleMark({
     }
     let cancelled = false
     const controls: { stop: () => void }[] = []
-    const run = (from: number, to: number, duration: number, onUpdate: (v: number) => void, ease: any = easeOut) =>
+    const run = (from: number, to: number, duration: number, onUpdate: (v: number) => void, ease: 'linear' | [number, number, number, number] = easeOut) =>
       new Promise<void>((resolve) => {
-        controls.push(animate(from, to, { duration, ease, onUpdate, onComplete: () => resolve() }))
+        controls.push(tween(from, to, { duration, ease, onUpdate, onComplete: () => resolve() }))
       })
     const wait = (ms: number) => new Promise((res) => setTimeout(res, ms))
     ;(async () => {
@@ -238,7 +239,7 @@ export function MarkProgress({
   className?: string
   style?: CSSProperties
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const target = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0))
   const [shown, setShown] = useState(animateIn && !reduce ? 0 : target)
   const shownRef = useRef(shown)
@@ -248,7 +249,7 @@ export function MarkProgress({
       setShown(target)
       return
     }
-    const c = animate(shownRef.current, target, { duration: 0.7, ease: easeOut, onUpdate: setShown })
+    const c = tween(shownRef.current, target, { duration: 0.7, ease: easeOut, onUpdate: setShown })
     return () => c.stop()
   }, [target, reduce])
   return (

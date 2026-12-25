@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { RotateCcw, Share2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import CircleMark, { MarkProgress } from '@/components/brand/CircleMark'
@@ -29,7 +30,7 @@ export interface PactFinishedData {
 }
 
 function Stat({ value, label, delay }: { value: number; label: string; delay: number }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   return (
     <motion.div
       className="cp-inline flex flex-1 flex-col items-start rounded-[16px] px-3 py-2.5 [--cp-r:16px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px]"
@@ -52,7 +53,7 @@ function Stat({ value, label, delay }: { value: number; label: string; delay: nu
  * and the next step. No guilt either way.
  */
 export default function PactFinishedSheet({ data, onClose, onNext }: { data: PactFinishedData; onClose: () => void; onNext: () => void }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   useBackToClose(true, onClose)
 
   const { done: counted, needed, unit } = data.rule

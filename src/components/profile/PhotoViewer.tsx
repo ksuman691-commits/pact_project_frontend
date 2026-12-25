@@ -2,7 +2,8 @@
 
 import { lockScroll } from '@/lib/scrollLock'
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { Camera, X } from 'lucide-react'
 import BodyPortal from '@/components/BodyPortal'
 import { useBackToClose } from '@/hooks/useBackToClose'
@@ -31,7 +32,7 @@ export default function PhotoViewer(props: PhotoViewerProps) {
 }
 
 function Viewer({ url, name, username, onClose, onChange }: PhotoViewerProps & { url: string }) {
-  const still = useReducedMotion()
+  const still = useReduceMotion()
   const closeButton = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
   useEffect(() => {

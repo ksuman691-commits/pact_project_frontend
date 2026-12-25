@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 
 /*
  * Drawn badges for the coloured page tops. One sticker style throughout:
@@ -58,7 +58,7 @@ export function CheckBadge({ fill = '#22C55E' }: { fill?: string }) {
 
 /** value 0–100; the needle swings there from 0 when the badge appears. */
 export function GaugeBadge({ value }: { value: number | null }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const target = Math.max(0, Math.min(100, value ?? 0)) / 100
   const [shown, setShown] = useState(reduce ? target : 0)
   useEffect(() => {

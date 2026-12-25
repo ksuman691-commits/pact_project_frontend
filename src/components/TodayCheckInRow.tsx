@@ -93,7 +93,7 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
       aria-label={`Check in: ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
     >
       <div className="min-w-0 flex-1">
-        <Link href={`/pacts/${pact.id}`} className="block truncate text-[15.5px] font-bold leading-[19px] tracking-[-0.01em]">
+        <Link href={`/pacts/${pact.id}`} className="-my-[3px] block truncate py-[3px] text-[15.5px] font-bold leading-[19px] tracking-[-0.01em]">
           {title}
         </Link>
         <div className="mt-0.5 flex items-center text-[13px] font-semibold leading-4 text-[#D4DBFA]">

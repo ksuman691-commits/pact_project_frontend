@@ -4,30 +4,18 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
 import LogoMark from '@/components/LogoMark';
-import { useAuthStore } from '@/store/auth';
-import { hasSession } from '@/services/api';
+import { mayBeSignedIn } from '@/lib/session';
 
 /**
  * The 404 page. It used to speak only to signed-in people ("Back to feed", "Go to
  * profile", and the app's bottom bar). Now it asks who's here (site review item 10):
  * signed in → Home and Your profile; signed out → the home page and Sign in.
- * Until the session is known it shows the signed-out choices, which work for everyone.
  */
 export default function NotFoundView() {
-  const user = useAuthStore((s) => s.user);
-  const isInitialized = useAuthStore((s) => s.isInitialized);
-  // Read once on the client; false on the server, so the first paint matches the HTML.
-  const [maybeSignedIn, setMaybeSignedIn] = useState(false);
-  useEffect(() => {
-    let found = false;
-    try {
-      found = hasSession();
-    } catch {
-      found = false;
-    }
-    if (found) queueMicrotask(() => setMaybeSignedIn(true));
-  }, []);
-  const signedIn = !!user || (maybeSignedIn && !isInitialized);
+  // Read on the client; false on the server, so the first paint matches the HTML. Next.js puts this
+  // page's code on every page, so it must not import the auth store or the API client.
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => setSignedIn(mayBeSignedIn()), []);
 
   const primary = 'inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-7 text-[15px] font-bold text-white transition hover:bg-[var(--navy-hover)]';
   const secondary = 'inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[15px] font-bold text-[var(--ink)] transition hover:border-[var(--ink)]';

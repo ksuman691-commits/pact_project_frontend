@@ -26,7 +26,7 @@ import { shareUrl } from '@/lib/siteUrl';
 /** While the pact loads: the same full-screen dark frame the moment will fill, so nothing jumps. */
 function PactDetailSkeleton() {
   return (
-    <main className="min-h-[calc(100dvh-72px)] bg-[var(--paper)]" aria-busy="true" aria-label="Loading pact">
+    <main id="main" className="min-h-[calc(100dvh-72px)] bg-[var(--paper)]" aria-busy="true" aria-label="Loading pact">
       <div className="relative w-full overflow-hidden bg-[#111216]" style={{ height: 'calc(100dvh - 72px)' }}>
         <div className="absolute inset-0 animate-pulse bg-[radial-gradient(120%_80%_at_30%_20%,#2A2C35_0%,#15161B_60%,#0E0F12_100%)]" />
         <div className="absolute left-3 top-3 size-11 rounded-full bg-white/10" />

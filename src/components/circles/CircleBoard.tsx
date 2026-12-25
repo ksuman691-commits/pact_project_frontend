@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import Avatar from '@/components/Avatar'
 import { useCircleBoard, type BoardEntry, type BoardPeriod } from '@/hooks/useCircleBoard'
 import { SPRING } from '@/lib/motion'
@@ -74,7 +75,7 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
  * and your neighbours, then "See all". Rows slide to their new places when ranks change.
  */
 export default function CircleBoard({ circleId }: { circleId: number }) {
-  const reduce = useReducedMotion()
+  const reduce = useReduceMotion()
   const [period, setPeriod] = useState<BoardPeriod>('week')
   const [expanded, setExpanded] = useState(false)
   const { data, isLoading, isError } = useCircleBoard(circleId, period)

@@ -65,7 +65,7 @@ export default function CirclesPeoplePage() {
   }, [circles, memberQueries, user?.id]);
 
   return (
-    <main className="min-h-screen bg-[var(--pact-bg)] pb-28 text-[var(--pact-text)]">
+    <main id="main" className="min-h-screen bg-[var(--pact-bg)] pb-28 text-[var(--pact-text)]">
       <DetailPageHeader title="People" backHref="/circles" maxWidthClassName="max-w-2xl" />
       <div className="mx-auto max-w-2xl px-4 pb-10 pt-4">
         {isLoading ? (

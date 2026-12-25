@@ -67,7 +67,7 @@ export default function CpScorePage() {
   const { data, isLoading } = useCpScore(userId)
 
   return (
-    <main className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
+    <main id="main" className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
       <div className="mx-auto max-w-md">
         <header className="flex items-center gap-1 px-2 pt-3">
           <button type="button" onClick={goBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
