@@ -2,10 +2,10 @@
 
 import { lockScroll } from '@/lib/scrollLock'
 import MomentGif from '@/components/MomentGif'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronRight, Eye, Flag, Send, Trash2, X } from 'lucide-react'
+import { ChevronRight, Eye, Flag, Send, Trash2, VolumeX, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import DeleteMomentSheet from './DeleteMomentSheet'
 import ReportMomentSheet from './ReportMomentSheet'
@@ -28,12 +28,19 @@ interface StoryViewerProps {
   unavailable?: boolean
 }
 
+/** How long a photo stays before the next one (the owner's pick, 25 Dec 2026). Videos play to their end. */
+const PHOTO_MS = 20_000
+/** A photo or video that won't load moves on sooner. */
+const BROKEN_MS = 4_000
 const HOLD_MS = 220
+/** Everything drawn over the moment fades out while a finger holds it, like Instagram. */
+const OVER = 'transition-opacity duration-200 group-data-[held=true]:pointer-events-none group-data-[held=true]:opacity-0'
 const SEEN_AFTER_SECONDS = 1
 
 export default function StoryViewer({ open, onClose, stories, startIndex = 0, circleId, circleName, isLoading, unavailable }: StoryViewerProps) {
   const [index, setIndex] = useState(startIndex)
-  const [fraction, setFraction] = useState(0)
+  // `held`: a finger is on it. `paused`: the Pause button for keyboards and screen readers.
+  const [held, setHeld] = useState(false)
   const [paused, setPaused] = useState(false)
   const [broken, setBroken] = useState(false)
   const [viewersOpen, setViewersOpen] = useState(false)
@@ -45,15 +52,20 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   const [sentToChat, setSentToChat] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const [sendError, setSendError] = useState(false)
-  // Fill the screen like Instagram; a landscape photo or video is shown whole instead of cropped.
-  const [fitWhole, setFitWhole] = useState(false)
+  // The moment that has loaded (its timer starts then). It fills the screen like Instagram; a
+  // landscape one is shown whole instead of cropped.
+  const [loaded, setLoaded] = useState<{ id: number; wide: boolean } | null>(null)
+  // The video a phone would only start without sound (iPhones do, when no tap started it).
+  const [silentId, setSilentId] = useState<number | null>(null)
   const { user } = useAuthStore()
   const router = useRouter()
   const videoRef = useRef<HTMLVideoElement>(null)
   const holdTimer = useRef<number | null>(null)
   const heldRef = useRef(false)
-  // Time a photo has been on screen, for its progress bar and "seen".
-  const photoElapsed = useRef(0)
+  // Time this moment has been on screen, for its progress bar and "seen".
+  const elapsed = useRef(0)
+  const movedOn = useRef(false)
+  const barsRef = useRef<HTMLDivElement>(null)
   const markSeen = useMarkStorySeen()
   useBackToClose(open, onClose)
 
@@ -61,20 +73,31 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
     if (open) setIndex(Math.min(startIndex, Math.max(0, stories.length - 1)))
   }, [open, startIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const story = stories[index]
+  const storyId = story?.id
+  const photo = !!story && isPhotoStory(story)
+
+  // Before paint, so a new moment never flashes the last one's full bar.
+  useLayoutEffect(() => {
+    elapsed.current = 0
+    movedOn.current = false
+    barsRef.current?.style.setProperty('--done', '0')
+  }, [open, storyId])
+
   useEffect(() => {
-    setFraction(0)
     setBroken(false)
-    setFitWhole(false)
+    setHeld(false)
     setPaused(false)
     setViewersOpen(false)
     setComposing(false)
     setReplyText('')
     setSent(null)
     setSendError(false)
-  }, [index])
+  }, [open, storyId])
 
-  const story = stories[index]
-  const photo = !!story && isPhotoStory(story)
+  const ready = loaded != null && loaded.id === storyId
+  const fitWhole = ready && loaded.wide
+  const running = open && !held && !paused && !viewersOpen && !composing && !confirmDelete && !reporting && !deleting
   const isOwn = !!story && user?.id != null && story.user_id === user.id
   // Follow next to their name, like Instagram: shown until you follow them.
   const followUserId = open && story && !isOwn ? story.user_id : undefined
@@ -89,14 +112,14 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   const replies = viewersQuery.data?.replies ?? []
 
   const reportIfWatched = useCallback(() => {
-    if (!story) return
+    if (!story || broken) return
     if (photo) {
-      if (photoElapsed.current >= SEEN_AFTER_SECONDS * 1000) markSeen(story.id)
+      if (elapsed.current >= SEEN_AFTER_SECONDS * 1000) markSeen(story.id)
       return
     }
     const video = videoRef.current
     if (video && video.currentTime >= SEEN_AFTER_SECONDS) markSeen(story.id)
-  }, [markSeen, story, photo])
+  }, [markSeen, story, photo, broken])
 
   const close = useCallback(() => {
     reportIfWatched()
@@ -125,6 +148,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       reportIfWatched()
       const next = index + delta
       if (next < 0) {
+        elapsed.current = 0
         if (videoRef.current) videoRef.current.currentTime = 0
         return
       }
@@ -155,23 +179,59 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    if (paused || viewersOpen || composing || confirmDelete || reporting) video.pause()
-    else void video.play().catch(() => {})
-  }, [paused, viewersOpen, composing, confirmDelete, reporting, index])
+    if (!running) {
+      video.pause()
+      return
+    }
+    video.play().catch((error: unknown) => {
+      if ((error as DOMException)?.name !== 'NotAllowedError' || videoRef.current !== video) return
+      video.muted = true
+      setSilentId(storyId ?? null)
+      void video.play().catch(() => {})
+    })
+  }, [running, storyId])
 
-  // A photo stays up until you tap on (its bar shows full); it counts as seen after a second.
+  // The bar fills, then the next moment opens; after the last one the viewer closes. The clock
+  // waits while a photo loads and while anything has it paused. It writes to the bar directly, so
+  // the viewer isn't redrawn on every frame.
   useEffect(() => {
-    photoElapsed.current = 0
-  }, [index])
+    if (!running || storyId == null) return
+    let frame = 0
+    let last = performance.now()
+    const tick = (now: number) => {
+      // Capped: no frames come while the app is in the background, and that time doesn't count.
+      const step = Math.min(now - last, 250)
+      last = now
+      let done = 0
+      if (photo || broken) {
+        if (ready || broken) elapsed.current += step
+        done = elapsed.current / (broken ? BROKEN_MS : PHOTO_MS)
+        if (photo && !broken && elapsed.current >= SEEN_AFTER_SECONDS * 1000) markSeen(storyId)
+      } else {
+        const video = videoRef.current
+        const total = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : story?.duration_seconds || 0
+        if (video && total > 0) done = video.currentTime / total
+      }
+      barsRef.current?.style.setProperty('--done', String(Math.min(1, done)))
+      if ((photo || broken) && done >= 1) {
+        if (!movedOn.current) {
+          movedOn.current = true
+          go(1)
+        }
+        return
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [running, storyId, photo, broken, ready, go, markSeen, story?.duration_seconds])
+
+  // Fetch the next photo early, so its turn doesn't start with a black screen.
+  const upNext = open && ready ? stories[index + 1] : undefined
+  const upNextUrl = upNext && isPhotoStory(upNext) ? upNext.video_url : null
   useEffect(() => {
-    if (!open || !photo || broken) return
-    setFraction(1)
-    const timer = window.setTimeout(() => {
-      photoElapsed.current = SEEN_AFTER_SECONDS * 1000
-      if (story) markSeen(story.id)
-    }, SEEN_AFTER_SECONDS * 1000)
-    return () => window.clearTimeout(timer)
-  }, [open, photo, broken, index, markSeen, story])
+    if (upNextUrl) new window.Image().src = upNextUrl
+  }, [upNextUrl])
 
   const sendReaction = async (emoji: string) => {
     if (!story) return
@@ -202,19 +262,28 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
 
   if (!open) return null
 
-  const onPointerDown = () => {
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    // The release counts wherever the finger or mouse ends up, or the moment would stay paused.
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    if (holdTimer.current) window.clearTimeout(holdTimer.current)
     heldRef.current = false
     holdTimer.current = window.setTimeout(() => {
       heldRef.current = true
-      setPaused(true)
+      setHeld(true)
     }, HOLD_MS)
+  }
+
+  const onPointerCancel = () => {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current)
+    heldRef.current = false
+    setHeld(false)
   }
 
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
     if (holdTimer.current) window.clearTimeout(holdTimer.current)
     if (heldRef.current) {
       heldRef.current = false
-      setPaused(false)
+      setHeld(false)
       return
     }
     const rect = event.currentTarget.getBoundingClientRect()
@@ -224,14 +293,14 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   const emptyText = unavailable ? `${STORIES_COMING_SOON}.` : isLoading ? 'Loading moments…' : 'No moments yet today.'
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Moments" className="fixed inset-0 z-[90] flex flex-col bg-black text-[var(--paper)]">
+    <div role="dialog" aria-modal="true" aria-label="Moments" data-held={held} className="group fixed inset-0 z-[90] flex flex-col bg-black text-[var(--paper)]">
       {/* The moment fills the whole screen, edge to edge; the top bar and the reply bar float over it. */}
       {story ? (
         <div
           className="absolute inset-0 touch-none select-none overflow-hidden"
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => setPaused(false)}
+          onPointerCancel={onPointerCancel}
           onContextMenu={(event) => event.preventDefault()}
         >
           {broken ? (
@@ -244,7 +313,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               alt={`${story.name || 'Member'}'s moment`}
               draggable={false}
               className={`h-full w-full ${fitWhole ? 'object-contain' : 'object-cover'}`}
-              onLoad={(event) => setFitWhole(event.currentTarget.naturalWidth > event.currentTarget.naturalHeight)}
+              onLoad={(event) => setLoaded({ id: story.id, wide: event.currentTarget.naturalWidth > event.currentTarget.naturalHeight })}
               onError={() => setBroken(true)}
             />
           ) : (
@@ -255,12 +324,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               autoPlay
               playsInline
               className={`h-full w-full ${fitWhole ? 'object-contain' : 'object-cover'}`}
-              onLoadedMetadata={(event) => setFitWhole(event.currentTarget.videoWidth > event.currentTarget.videoHeight)}
-              onTimeUpdate={(event) => {
-                const v = event.currentTarget
-                const total = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : story.duration_seconds || 0
-                if (total > 0) setFraction(Math.min(1, v.currentTime / total))
-              }}
+              onLoadedMetadata={(event) => setLoaded({ id: story.id, wide: event.currentTarget.videoWidth > event.currentTarget.videoHeight })}
               onEnded={() => {
                 markSeen(story.id)
                 go(1)
@@ -268,7 +332,6 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               onError={() => setBroken(true)}
             />
           )}
-          {paused && <span className="sr-only">Paused</span>}
           {/* Shade top and bottom so the white text over the photo stays readable. */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/55 to-transparent" aria-hidden="true" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/65 to-transparent" aria-hidden="true" />
@@ -278,15 +341,15 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
         <div className="flex flex-1 items-center justify-center px-8 text-center text-[15px]">{emptyText}</div>
       )}
 
-      <div className="relative z-10 flex gap-1 px-2 pt-[max(0.5rem,env(safe-area-inset-top))]" aria-hidden="true">
+      <div ref={barsRef} className={`relative z-10 flex gap-1 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] ${OVER}`} aria-hidden="true">
         {stories.map((s, i) => (
           <span key={s.id} className="h-[2.5px] flex-1 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.35)' }}>
-            <span className="block h-full rounded-full bg-white" style={{ width: `${i < index ? 100 : i === index ? Math.round(fraction * 100) : 0}%` }} />
+            <span className="block h-full rounded-full bg-white !transition-none" style={{ transform: i < index ? 'none' : i === index ? 'translateX(calc((var(--done, 0) - 1) * 100%))' : 'translateX(-100%)' }} />
           </span>
         ))}
       </div>
 
-      <div className="relative z-10 flex items-center justify-between gap-2 py-2 pl-3 pr-1" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.45)' }}>
+      <div className={`relative z-10 flex items-center justify-between gap-2 py-2 pl-3 pr-1 ${OVER}`} style={{ textShadow: '0 1px 3px rgba(0,0,0,0.45)' }}>
         {/* Their photo and name are one link to their profile. */}
         {story && story.username && !isOwn ? (
           <div className="flex min-w-0 items-center gap-2">
@@ -325,6 +388,16 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           <span />
         )}
         <div className="flex min-w-0 shrink-0 items-center">
+          {/* Fingers hold the moment to pause it; this is the way for keyboards and screen readers. */}
+          {story && (
+            <button
+              type="button"
+              onClick={() => setPaused((was) => !was)}
+              className="sr-only focus-visible:not-sr-only focus-visible:mr-1 focus-visible:flex focus-visible:h-9 focus-visible:items-center focus-visible:rounded-full focus-visible:bg-white focus-visible:px-3 focus-visible:text-[13px] focus-visible:font-bold focus-visible:text-[#17181D]"
+            >
+              {paused ? 'Play' : 'Pause'}
+            </button>
+          )}
           {circleId != null && circleName && (
             <Link href={`/circles/${circleId}`} onClick={goTo(`/circles/${circleId}`)} className="mr-1 flex h-9 max-w-[120px] items-center gap-1.5 rounded-full px-1.5 text-[12px] font-semibold text-white" aria-label={`Open ${circleName}`}>
               <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-[8px] font-bold" style={{ border: '1.5px solid #fff' }} aria-hidden="true">
@@ -345,12 +418,32 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
         </div>
       </div>
 
+      {story && silentId === story.id && !broken && (
+        <div className={`relative z-10 px-3 ${OVER}`}>
+          <button
+            type="button"
+            onClick={() => {
+              const video = videoRef.current
+              if (video) {
+                video.muted = false
+                void video.play().catch(() => {})
+              }
+              setSilentId(null)
+            }}
+            className="flex h-10 items-center gap-1.5 rounded-full bg-black/55 px-3.5 text-[13px] font-bold text-white"
+          >
+            <VolumeX className="size-4" strokeWidth={2.4} aria-hidden="true" />
+            Tap for sound
+          </button>
+        </div>
+      )}
+
       {/* Fills the middle so the reply bar sits at the bottom. */}
       <div className="flex-1" aria-hidden="true" />
 
       {/* Which pact it's from: one quiet link above the reply bar. */}
       {story && !isOwn && story.pact_id != null && story.pact_title && (
-        <div className="relative z-10 px-4 pb-1" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
+        <div className={`relative z-10 px-4 pb-1 ${OVER}`} style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
           <Link href={`/pacts/${story.pact_id}`} onClick={goTo(`/pacts/${story.pact_id}`)} className="inline-flex min-h-[36px] max-w-full items-center gap-0.5 text-[14px] font-extrabold text-white">
             <span className="truncate">{story.pact_title}</span>
             <ChevronRight className="size-4 shrink-0" strokeWidth={2.8} aria-hidden="true" />
@@ -359,7 +452,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       )}
 
       {story && !isOwn && story.kind === 'wrapped' && (
-        <div className="relative z-10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+        <div className={`relative z-10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 ${OVER}`}>
           <Link href="/wrapped" onClick={goTo('/wrapped')} className="flex h-12 items-center justify-center rounded-full bg-[#FFD23F] text-[15px] font-extrabold text-[#17181D]">
             See your own {story.year ?? 'year'}
           </Link>
@@ -367,12 +460,16 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       )}
 
       {story && !isOwn && story.kind !== 'wrapped' && (
-        <div className="relative z-10 flex flex-col gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+        <div className={`relative z-10 flex flex-col gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 ${OVER}`}>
           {sendError && <div className="text-[12px]" style={{ color: '#F6B8B8' }}>Could not send. Try again.</div>}
           <div className="flex items-center gap-2">
             <input
               value={replyText}
-              onChange={(event) => setReplyText(event.target.value)}
+              onChange={(event) => {
+                setReplyText(event.target.value)
+                // A second reply is typed without leaving the box, so focus alone wouldn't pause it.
+                setComposing(true)
+              }}
               onFocus={() => setComposing(true)}
               onBlur={() => !replyText && setComposing(false)}
               onKeyDown={(event) => {
@@ -424,7 +521,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       )}
 
       {isOwn && (
-        <div className="relative z-10 flex items-center pr-2">
+        <div className={`relative z-10 flex items-center pr-2 ${OVER}`}>
         <button
           type="button"
           onClick={() => setViewersOpen(true)}
