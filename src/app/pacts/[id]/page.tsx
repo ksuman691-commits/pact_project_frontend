@@ -11,6 +11,7 @@ import PactMomentsDetail from '@/components/PactMomentsDetail';
 import TakenDownPact from '@/components/pacts/TakenDownPact';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet';
 import CommentsBottomSheet from '@/components/CommentsBottomSheet';
+import type { CommentPhoto } from '@/components/CommentSection';
 import { usePact, usePactProofs } from '@/hooks/usePacts';
 import { useAuthStore } from '@/store/auth';
 import { pactService } from '@/services/api';
@@ -47,6 +48,7 @@ export default function PactDetailPage() {
   const [storyCaptureOpen, setStoryCaptureOpen] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentsDay, setCommentsDay] = useState<number | null>(null);
+  const [commentsPhoto, setCommentsPhoto] = useState<CommentPhoto | null>(null);
   const [commentsAboveViewer, setCommentsAboveViewer] = useState(false);
   const [liveCommentCount, setLiveCommentCount] = useState<number | null>(null);
   const [focusCommentId, setFocusCommentId] = useState<number | null>(null);
@@ -112,6 +114,7 @@ export default function PactDetailPage() {
           type: moment.proof_type === 'video' ? 'video' : 'image',
           description: moment.caption || '',
           gif: moment.gif ?? null,
+          commentCount: Number(moment.comment_count ?? (moment.caption || moment.gif ? 1 : 0)),
           day: moment.day_number,
           uploadedAt: moment.uploaded_at || moment.created_at,
           userId: moment.submitted_by || moment.user_id,
@@ -328,7 +331,7 @@ export default function PactDetailPage() {
         // Go again starts a fresh pact through the normal flow, carrying over only the name.
         onRestart={() => router.push(`/pacts/create?note=${encodeURIComponent(pact.title || '')}`)}
         onShareRecap={() => void handleShareRecap()}
-        onComment={(aboveViewer = false, day = null) => { setCommentsAboveViewer(aboveViewer); setCommentsDay(day); setCommentsOpen(true) }}
+        onComment={(aboveViewer = false, day = null, photo = null) => { setCommentsAboveViewer(aboveViewer); setCommentsDay(day); setCommentsPhoto(photo); setCommentsOpen(true) }}
       />
       <StoryCaptureSheet
         isOpen={storyCaptureOpen && !isEnded}
@@ -354,6 +357,7 @@ export default function PactDetailPage() {
         askerName={String(pact.creator_full_name || pact.creator_username || 'They').split(/\s+/)[0]}
         creatorId={pact.creator_id ?? null}
         day={commentsDay}
+        photo={focusCommentId ? null : commentsPhoto}
       />
     </>
   );

@@ -869,11 +869,13 @@ export const socialService = {
   
   // Comments
   /** dayNumber: which day's moment it's about (left out: the latest moment; replies take their parent's). */
-  addComment: (pactId: number, text: string, parentId?: number | null, dayNumber?: number | null) =>
+  /** momentId: the photo or video it's written under. */
+  addComment: (pactId: number, text: string, parentId?: number | null, dayNumber?: number | null, momentId?: number | null) =>
     api.post(`/api/pacts/${pactId}/comments`, {
       text,
       ...(parentId ? { parent_id: parentId } : {}),
-      ...(!parentId && typeof dayNumber === 'number' ? { day_number: dayNumber } : {}),
+      ...(!parentId && momentId ? { moment_id: momentId } : {}),
+      ...(!parentId && !momentId && typeof dayNumber === 'number' ? { day_number: dayNumber } : {}),
     }),
   /** Days that have comments, newest first; day_number null = older comments ("Earlier"). */
   getCommentDays: (pactId: number) =>
@@ -900,9 +902,9 @@ export const socialService = {
     })),
   deleteComment: (pactId: number, commentId: number) =>
     api.delete(`/api/pacts/${pactId}/comments/${commentId}`),
-  /** day: only that day's comments (0 = "Earlier", comments from before days); left out: all. */
-  getComments: (pactId: number, skip = 0, limit = 20, sort: 'top' | 'newest' | 'oldest' = 'oldest', day?: number | null) =>
-    api.get(`/api/pacts/${pactId}/comments`, { params: { skip, limit, sort, ...(typeof day === 'number' ? { day } : {}) } }).then((response) => {
+  /** day: only that day's comments (0 = "Earlier", comments from before days); left out: all. momentId: only that photo's. */
+  getComments: (pactId: number, skip = 0, limit = 20, sort: 'top' | 'newest' | 'oldest' = 'oldest', day?: number | null, momentId?: number | null) =>
+    api.get(`/api/pacts/${pactId}/comments`, { params: { skip, limit, sort, ...(typeof day === 'number' ? { day } : {}), ...(momentId ? { moment_id: momentId } : {}) } }).then((response) => {
       const payload = response.data;
       const rows = Array.isArray(payload)
         ? payload

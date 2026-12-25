@@ -133,6 +133,8 @@ function getProofs(pact: any) {
           type: type === 'video' ? 'video' : 'image',
           description: proof?.caption || proof?.description || '',
           gif: proof?.gif ?? null,
+          commentCount: typeof proof?.comment_count === 'number' ? proof.comment_count : null,
+          latestComment: proof?.latest_comment ?? null,
           uploadedAt: proof?.uploaded_at || proof?.created_at || null,
           uploader: proof?.uploader || proof?.username || null,
           uploaderName: proof?.full_name || proof?.uploader_full_name || proof?.name || null,
@@ -296,6 +298,8 @@ export default function FeedPactCard({
   // reports back the real total from its own paginated query via this
   // callback, so the badge/label self-correct without a page reload.
   const [liveCommentCount, setLiveCommentCount] = useState<number | null>(null);
+  // The same, per photo: {photo id: comments on it}.
+  const [photoCounts, setPhotoCounts] = useState<Record<number, number>>({});
   const [exitDirection, setExitDirection] = useState<VoteDirection | null>(null);
   const [isVoting, setIsVoting] = useState(false);
   // Tracks whether this specific card fired the join confetti, so the
@@ -396,7 +400,7 @@ export default function FeedPactCard({
     const serverIds = new Set(serverProofs.map((proof: any) => proof?.id));
     const local = pendingMoments
       .filter((moment) => !serverIds.has(moment.id))
-      .map((moment) => ({ id: moment.id, url: moment.url, type: moment.type, description: moment.caption, gif: moment.gif, uploadedAt: moment.uploadedAt, uploader: moment.uploader, uploaderName: moment.uploaderName, day: undefined }));
+      .map((moment) => ({ id: moment.id, url: moment.url, type: moment.type, description: moment.caption, gif: moment.gif, commentCount: moment.caption || moment.gif ? 1 : 0, latestComment: null, uploadedAt: moment.uploadedAt, uploader: moment.uploader, uploaderName: moment.uploaderName, day: undefined }));
     return local.length ? [...local, ...serverProofs] : serverProofs;
   }, [pendingMoments, serverProofs]);
   useEffect(() => {
@@ -406,6 +410,15 @@ export default function FeedPactCard({
   // One tile list for the hero and the carousel.
   const tiles = useMemo(() => buildGalleryTiles(shownProofs), [shownProofs]);
   const activeProof = tiles[activeProofIndex] ?? tiles[0] ?? null;
+  // Comments belong to the photo on screen, so the count and the lines under it follow the swipe.
+  // Null: no photo here, or a server that doesn't count per photo yet.
+  const photoCommentCount = activeProof && typeof activeProof.id === 'number' && typeof activeProof.commentCount === 'number' ? photoCounts[activeProof.id] ?? activeProof.commentCount : null;
+  const shownCommentCount = photoCommentCount ?? commentCount;
+  const [commentsAll, setCommentsAll] = useState(false);
+  const openComments = (all = false) => {
+    setCommentsAll(all);
+    setCommentSheetOpen(true);
+  };
   const isExiting = exitDirection !== null;
   const resolvedDetailHref = detailHref || `/pacts/${pact.id}`;
   // The feed-list endpoint (/api/pacts) never returns a participants array,
@@ -504,7 +517,9 @@ export default function FeedPactCard({
     ? `New moment · ${postedAgo(watch.latest_moment_at) ?? 'just now'}`
     : momentStory
       ? [audienceLabel, postedAgo(momentStory.created_at)].filter(Boolean).join(' · ')
-      : [audienceLabel, postedAt].filter(Boolean).join(' · ') || pactCategoryLabel;
+      // With a photo, the time sits on the photo next to whoever posted it: up here it read as the
+      // creator's, even when someone else in the pact had posted.
+      : [audienceLabel, tiles.length > 0 ? null : postedAt].filter(Boolean).join(' · ') || pactCategoryLabel;
   // Today's day comes from the server (the pact's own calendar day, the same number Home shows). The old
   // phone-side guess, rounding elapsed time, is only for payloads that don't carry it yet.
   const serverDay = pact.current_day != null ? Number(pact.current_day) : null;
@@ -822,7 +837,7 @@ export default function FeedPactCard({
   const fullBleed = edgeToEdge && immersive && !chromeless;
   const momentAuthor = momentStory ? (user?.id != null && momentStory.user_id === user.id ? 'You' : momentStory.name || 'Member') : null;
   const likeLabelCount = likeCount > 0 ? formatCompactCount(likeCount) : null;
-  const chatLabelCount = commentCount > 0 ? formatCompactCount(commentCount) : null;
+  const chatLabelCount = shownCommentCount > 0 ? formatCompactCount(shownCommentCount) : null;
 
   const hasMenu = uploadAllowed || (deletableMoment && pact.id != null) || canReport;
   const kebab = (onPhoto: boolean) => !hasMenu ? null : (
@@ -985,7 +1000,7 @@ export default function FeedPactCard({
   const progressRight = pactEnded ? badgeText : starts ? badgeText : dayNo && totalDays ? `Day ${dayNo}/${totalDays}` : null;
   const progressLeft = pactEnded
     ? null
-    : showMomentum
+    : showMomentum && !starts
       ? (
           <span className="inline-flex items-center gap-1">
             <Flame className="size-3.5" strokeWidth={2.6} fill="#FDBA74" color="#F97316" aria-hidden="true" />
@@ -1042,7 +1057,7 @@ export default function FeedPactCard({
           {(progressLeft || finish) && (
             <div className="mt-1 flex justify-between gap-2 text-[12px] font-medium text-[var(--muted)]">
               <span className="truncate">{progressLeft}</span>
-              {finish && <span className="shrink-0">{finish.short}</span>}
+              {finish && <span className="shrink-0">{starts ? `Post ${rule.needed} of ${rule.total} ${unitWord(rule.total, rule.unit)}` : finish.short}</span>}
             </div>
           )}
         </>
@@ -1111,7 +1126,7 @@ export default function FeedPactCard({
         </span>
         {likeLabelCount}
       </button>
-      <button type="button" onClick={() => setCommentSheetOpen(true)} aria-label="open chat" className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
+      <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
         <MessageCircle className="h-[23px] w-[23px]" strokeWidth={2} />
         {chatLabelCount}
       </button>
@@ -1146,7 +1161,7 @@ export default function FeedPactCard({
         </span>
         {likeLabelCount}
       </button>
-      <button type="button" onClick={() => setCommentSheetOpen(true)} aria-label="open chat" className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
+      <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
         <MessageCircle className="h-[23px] w-[23px]" strokeWidth={2} />
         {chatLabelCount}
       </button>
@@ -1307,9 +1322,11 @@ export default function FeedPactCard({
                 creatorName={String(creatorAvatarName || creatorLabel || '')}
                 creatorId={pact.creator_id ?? null}
                 question={pact.moment_question ?? null}
+                photo={photoCommentCount != null ? { poster: slideWho || 'Someone', note: activeProof?.description || null, latest: activeProof?.latestComment ?? null, id: Number(activeProof?.id) } : null}
                 topComment={pact.top_comment ?? null}
-                commentCount={commentCount}
-                onOpenComments={() => setCommentSheetOpen(true)}
+                commentCount={shownCommentCount}
+                pactCommentCount={commentCount}
+                onOpenComments={openComments}
                 // The time is already on the photo's pill; say it once.
                 postedAgo={tiles.length > 0 && (slideDay != null || slideWho) && slideWhen ? null : postedAgo(activeProof?.uploadedAt ?? momentStory?.created_at ?? null)}
               />
@@ -1364,6 +1381,8 @@ export default function FeedPactCard({
         isOpen={commentSheetOpen}
         onClose={() => setCommentSheetOpen(false)}
         onCountChange={setLiveCommentCount}
+        photo={photoCommentCount != null && activeProof ? { id: Number(activeProof.id), count: photoCommentCount, all: commentsAll, label: `${slideWho === 'You' ? 'Your' : `${slideWho || 'Someone'}'s`} ${activeProof.type === 'video' ? 'video' : 'photo'}${slideDay != null ? ` · Day ${slideDay}` : ''}` } : null}
+        onPhotoCountChange={(id, count) => setPhotoCounts((prev) => ({ ...prev, [id]: count }))}
         question={pact.moment_question ?? null}
         askerName={isOwnPact ? 'You' : String(creatorAvatarName || creatorLabel || 'They').split(/\s+/)[0]}
         creatorId={pact.creator_id ?? null}

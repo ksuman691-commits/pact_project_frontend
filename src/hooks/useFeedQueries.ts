@@ -60,11 +60,11 @@ export function useUserJoinedPacts(userId: number) {
   });
 }
 
-export function usePactComments(pactId: number, sort: 'top' | 'newest' | 'oldest' = 'oldest', enabled = true, day?: number | null) {
+export function usePactComments(pactId: number, sort: 'top' | 'newest' | 'oldest' = 'oldest', enabled = true, day?: number | null, momentId?: number | null) {
   return useInfiniteQuery({
-    queryKey: [...queryKeys.pacts.comments(pactId), sort, day ?? 'all'],
+    queryKey: [...queryKeys.pacts.comments(pactId), sort, day ?? 'all', momentId ?? 'pact'],
     queryFn: ({ pageParam = 0 }) =>
-      socialService.getComments(pactId, pageParam, ITEMS_PER_PAGE, sort, day),
+      socialService.getComments(pactId, pageParam, ITEMS_PER_PAGE, sort, day, momentId),
     getNextPageParam: (lastPage, pages) =>
       lastPage.data?.length === ITEMS_PER_PAGE ? pages.length * ITEMS_PER_PAGE : undefined,
     initialPageParam: 0,
