@@ -37,6 +37,8 @@ import DayShareSheet from '@/components/pacts/DayShareSheet'
 import BodyPortal from '@/components/BodyPortal'
 import { feelingLabel, formatMetric } from '@/lib/pactStory'
 import { startsWhen } from '@/lib/startsWhen'
+import PhotoPager, { type PagerSlide } from '@/components/pacts/PhotoPager'
+import PhotoTalk from '@/components/pacts/PhotoTalk'
 import MomentGif from '@/components/MomentGif'
 import { dayNoteService } from '@/lib/api/dayNotes'
 import { metricUnit } from '@/lib/pactStory'
@@ -65,7 +67,8 @@ type Props = {
   onRestart: () => void
   onShareRecap: () => void
   /** day: the day on screen, so a new comment belongs to it and its comments come first. */
-  onComment: (aboveViewer?: boolean, day?: number | null) => void
+  /** photo: the one on screen, whose comments to open (all: start on the whole pact's). */
+  onComment: (aboveViewer?: boolean, day?: number | null, photo?: { id: number; count: number; label: string; all?: boolean } | null) => void
   viewerId?: number | string
   isParticipant: boolean
   canJoin: boolean
@@ -377,8 +380,7 @@ export default function PactMomentsDetail({
     enabled: Boolean(pact?.id) && !(Boolean(pact?.media_locked) && pact?.can_view_media === false),
     staleTime: 60_000,
   })
-  const notesToday = (dayNotes.data ?? []).filter((n) => n.day_number === shownDay)
-  const myNote = notesToday.find((n) => String(n.user_id) === String(viewerId))?.text ?? null
+  const myNote = (dayNotes.data ?? []).find((n) => n.day_number === shownDay && String(n.user_id) === String(viewerId))?.text ?? null
   const unit = metricUnit(pact?.title)
   // The creator's feeling and number per day (their story), for the All days charts and Day 1 vs today.
   const perDay = useMemo(() => {
@@ -430,6 +432,7 @@ export default function PactMomentsDetail({
   const goToDay = (target: number, momentId: number | string | null = null) => {
     const day = Math.max(firstDay, Math.min(total, target))
     const first = momentId ?? orderedMoments.find((moment) => moment.day === day)?.id ?? null
+    setReach((r) => Math.max(r, day))
     setSelectedDay(day)
     setSelectedMomentId(first)
     const index = first != null ? displayMoments.findIndex((moment) => moment.id === first) : -1
@@ -466,6 +469,7 @@ export default function PactMomentsDetail({
   }
   goToDayRef.current = (day: number) => {
     const first = orderedMoments.find((moment) => moment.day === day)?.id ?? null
+    setReach((r) => Math.max(r, day))
     setSelectedDay(day)
     setSelectedMomentId(first)
   }
@@ -546,30 +550,32 @@ export default function PactMomentsDetail({
     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
   }, [selectedDay, shownDay])
   const swipeRef = useRef<{ x: number; y: number; at: number } | null>(null)
-  // Whether the photo on the full-screen hero is taller than wide (wide ones fit inside, over a blur).
-  const [heroTall, setHeroTall] = useState<boolean | null>(null)
-  useEffect(() => setHeroTall(null), [current?.id])
   const lastSwipeAt = useRef(0)
-  const momentAgo = (() => {
-    if (current?.day == null) return null
+  // The furthest day opened so far: a day still to come joins the pager once it's picked in the strip.
+  const [reach, setReach] = useState(0)
+  // "Today", "Yesterday" or "3 days ago" for a moment; null when it has no day.
+  const agoOf = (moment: Moment | undefined) => {
+    if (moment?.day == null) return null
     // Day 0 can be any day before the start: say the date, not a count from Day 1.
-    if (current.day === 0) {
-      const at = new Date(current.uploadedAt || '')
+    if (moment.day === 0) {
+      const at = new Date(moment.uploadedAt || '')
       if (Number.isNaN(at.getTime()) || at.toDateString() === new Date().toDateString()) return 'Today'
       return at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
     }
-    const diff = currentDay - current.day
+    const diff = currentDay - moment.day
     return diff <= 0 ? 'Today' : diff === 1 ? 'Yesterday' : `${diff} days ago`
-  })()
+  }
+  const momentAgo = agoOf(current)
   const caption = current?.description || (current?.day != null && current.day !== currentDay && momentAgo !== 'Today' ? (momentAgo === 'Yesterday' ? "Yesterday's moment" : `Moment from ${momentAgo}`) : "Today's moment")
-  // Under the name on the photo: "Today", "Yesterday" or "3 days ago", plus the time when it's today.
-  const momentWhen = (() => {
-    if (!current) return ''
-    const at = current.uploadedAt ? new Date(current.uploadedAt) : null
+  // On the photo, after the name: the time when it's today's, otherwise how long ago.
+  const whenOf = (moment: Moment, short = false) => {
+    const ago = agoOf(moment)
+    const at = moment.uploadedAt ? new Date(moment.uploadedAt) : null
     const time = at && !Number.isNaN(at.getTime()) ? at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase() : null
-    if (momentAgo === 'Today' || !momentAgo) return time ? `Today · ${time}` : 'Today'
-    return momentAgo
-  })()
+    if (ago === 'Today' || !ago) return time ? (short ? time : `Today · ${time}`) : 'Today'
+    return ago
+  }
+  const momentWhen = current ? whenOf(current) : ''
   // Sharing a day: never for locked pacts; in circle pacts only your own moments (no one else's face leaves the circle).
   const mineOnScreen = current != null && viewerId != null && String(current.userId) === String(viewerId)
   const dayShareable = Boolean(current?.url) && current?.type !== 'video' && !pact?.media_locked && (pact?.visibility !== 'circle_only' || mineOnScreen)
@@ -796,18 +802,45 @@ export default function PactMomentsDetail({
   // other moments; scroll down for the day strip and the rest.
   const immersive = hasMoments && !lockedForMe && (!presentationEnded || watchingRecap) && (Boolean(current?.url) || pickedEmptyDay)
   const waitingForMoments = momentsLoading && !hasMoments && !lockedForMe && !presentationEnded
+  // One slide per photo, in the order they were posted, so a swipe always shows the next one, like the
+  // feed card. A day with nothing posted is a slide too (missed, rest, today still open). It ends today.
+  const slides: PagerSlide[] = useMemo(() => {
+    const slideOf = (m: Moment): PagerSlide => ({ key: `m${m.id}`, day: m.day ?? null, momentId: m.id, url: m.url, video: m.type === 'video', alt: m.description || `Day ${m.day ?? ''} moment` })
+    const shown = orderedMoments.filter((m) => m.url)
+    if (recapMode) return shown.map(slideOf)
+    const out = shown.filter((m) => m.day == null).map(slideOf)
+    const last = Math.max(starts ? 0 : visualDayEnded ? total : currentDay, reach, ...shown.map((m) => m.day ?? 0))
+    for (let d = firstDay; d <= last; d += 1) {
+      const ofDay = shown.filter((m) => m.day === d)
+      if (ofDay.length) out.push(...ofDay.map(slideOf))
+      else out.push({ key: `d${d}`, day: d, momentId: null })
+    }
+    return out
+  }, [orderedMoments, recapMode, starts, visualDayEnded, total, currentDay, reach, firstDay])
+  const onSlide = (slide: PagerSlide) => {
+    lastSwipeAt.current = Date.now()
+    setSelectedDay(slide.day)
+    setSelectedMomentId(slide.momentId)
+    const index = slide.momentId != null ? displayMoments.findIndex((moment) => moment.id === slide.momentId) : -1
+    if (index >= 0) setActiveIndex(index)
+  }
   const glassChip = 'flex h-7 items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[12px] font-extrabold text-white'
   const glass = { background: 'rgba(0,0,0,0.32)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' } as React.CSSProperties
   const heroEl = immersive ? (
     <section
       aria-label={`${cleanTitle(pact?.title)}: moments`}
-      className="cp-inline-bottom relative w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black text-white [--cp-r:30px] [--cp-inline-z:15]"
+      className="cp-inline-bottom relative !mb-0 w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black text-white [--cp-r:30px] [--cp-inline-z:15]"
       // About 60% of the screen: the photo leads, and what it's about sits right under it.
       style={{ height: 'min(calc(100dvh - 72px), max(360px, 60dvh))', WebkitTouchCallout: 'none' }}
       onClick={(event) => {
         // A tap on the photo (not on its buttons, not the end of a swipe) opens it full screen.
         if ((event.target as HTMLElement).closest('button, a, input, textarea, [role="menu"], [role="dialog"]')) return
         if (Date.now() - lastSwipeAt.current < 450) return
+        // The left and right edges step through the photos; the middle opens the one on screen.
+        const box = event.currentTarget.getBoundingClientRect()
+        const x = (event.clientX - box.left) / box.width
+        const y = (event.clientY - box.top) / box.height
+        if (y > 0.3 && y < 0.66 && (x < 0.18 || x > 0.82)) return stepMoment(x < 0.5 ? -1 : 1)
         if (current?.url) openViewer()
       }}
       onContextMenu={(event) => event.preventDefault()}
@@ -836,52 +869,52 @@ export default function PactMomentsDetail({
           event.preventDefault()
         }
       }}
-      onTouchStart={(event) => {
-        const touch = event.touches[0]
-        swipeRef.current = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, at: performance.now() } : null
-      }}
-      onTouchEnd={(event) => {
-        const start = swipeRef.current
-        swipeRef.current = null
-        const touch = event.changedTouches[0]
-        if (!start || !touch) return
-        const dx = touch.clientX - start.x
-        const dy = touch.clientY - start.y
-        const flick = Math.abs(dx) / Math.max(1, performance.now() - start.at) > 0.3
-        if (Math.abs(dx) < Math.abs(dy) * 1.2 || (Math.abs(dx) < 40 && !(flick && Math.abs(dx) >= 24))) return
-        lastSwipeAt.current = Date.now()
-        stepDay(dx < 0 ? 1 : -1)
-      }}
     >
-      {!current ? (
-        <EmptyDay
-          day={shownDay}
-          total={total}
-          state={storyDay?.state ?? (shownDay > currentDay ? 'future' : 'missed')}
-          date={storyDay?.date ?? null}
-          daysAway={shownDay - currentDay}
-          chapter={chapterOf(chapterList, shownDay)}
-          canPost={isParticipant && !isEnded && shownDay === currentDay}
-          notes={notesToday.map((n) => ({ name: n.name, text: n.text, mine: String(n.user_id) === String(viewerId) }))}
-          myNote={myNote}
-          weekly={weeklyPact}
-          onNote={isParticipant && shownDay <= currentDay && storyDay?.state !== 'future' ? () => setNoteOpen(true) : undefined}
-        />
-      ) : current.type === 'video' ? (
-        <AutoPlayVideo key={current.id} src={current.url as string} soundButtonClassName="right-3 top-[168px]" className="absolute inset-0 size-full object-cover" />
-      ) : (
-        <>
-          {/* A blurred copy fills the edges when a wide photo fits inside the screen. */}
-          {heroTall === false && <SafePhoto key={`bg-${current.id}`} src={current.url as string} className="scale-110 object-cover opacity-60 blur-2xl" />}
-          <SafePhoto
-            key={current.id}
-            src={current.url as string}
-            alt={caption}
-            onShape={setHeroTall}
-            className={heroTall === false ? 'object-contain' : 'object-cover'}
-          />
-        </>
-      )}
+      <PhotoPager
+        slides={slides}
+        activeKey={current ? `m${current.id}` : `d${shownDay}`}
+        onChange={onSlide}
+        renderEmpty={(slide) => {
+          const d = slide.day ?? shownDay
+          const entry = story[d - 1]
+          const notes = (dayNotes.data ?? []).filter((n) => n.day_number === d)
+          return (
+            <EmptyDay
+              day={d}
+              total={total}
+              state={entry?.state ?? (d > currentDay ? 'future' : 'missed')}
+              date={entry?.date ?? null}
+              daysAway={d - currentDay}
+              chapter={chapterOf(chapterList, d)}
+              canPost={isParticipant && !isEnded && d === currentDay}
+              notes={notes.map((n) => ({ name: n.name, text: n.text, mine: String(n.user_id) === String(viewerId) }))}
+              myNote={notes.find((n) => String(n.user_id) === String(viewerId))?.text ?? null}
+              weekly={weeklyPact}
+              onNote={isParticipant && d <= currentDay && entry?.state !== 'future' ? () => setNoteOpen(true) : undefined}
+            />
+          )
+        }}
+        renderOver={(slide) => {
+          const moment = orderedMoments.find((m) => m.id === slide.momentId)
+          if (!moment) return null
+          const mine = viewerId != null && String(moment.userId ?? '') === String(viewerId)
+          const name = mine ? 'You' : moment.authorName || moment.username || 'Someone'
+          return (
+            <div className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`}>
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" />
+              {moment.gif && <MomentGif name={moment.gif} size={104} lazy={false} className="absolute bottom-14 right-3" />}
+              <span className="absolute bottom-4 left-4 flex h-9 max-w-[calc(100%-32px)] items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[13px] font-bold text-white" style={glass}>
+                <Avatar name={moment.authorName || moment.username || 'You'} avatarUrl={moment.avatarUrl} size={28} />
+                {moment.day != null && <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[11.5px] font-extrabold text-[var(--ink)]">Day {moment.day}</span>}
+                <span className="truncate">
+                  <span className="font-extrabold">{name}</span>
+                  <span className="text-white/85"> · {whenOf(moment, true)}</span>
+                </span>
+              </span>
+            </div>
+          )
+        }}
+      />
       {flash && (
         <div key={flash.key} className="pact-day-flash pointer-events-none absolute inset-x-0 top-[34%] z-20 flex flex-col items-center text-center text-white" aria-live="polite">
           <span className="text-[52px] font-extrabold leading-none tracking-[-0.04em] [text-shadow:0_2px_18px_rgba(0,0,0,0.55)]">Day {flash.day}</span>
@@ -890,7 +923,6 @@ export default function PactMomentsDetail({
       )}
 
       <div className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`} />
-      <div className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`} />
 
       {/* Top: back, one small chip (audience and day), menu. Nothing else covers the photo. */}
       <div className={`absolute inset-x-0 top-0 z-20 px-2 transition-opacity duration-200 ${chromeHidden ? 'pointer-events-none opacity-0' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
@@ -925,33 +957,14 @@ export default function PactMomentsDetail({
         </div>
       </div>
 
-      {(displayMoments.length > 1 || total > 1) && (
+      {/* For screen readers and keyboards; a finger swipes. */}
+      {slides.length > 1 && (
         <>
-          <button type="button" aria-label="Previous moment or day" onClick={() => stepMoment(-1)} className="absolute bottom-[34%] left-0 top-[30%] z-10 w-[22%]" />
-          <button type="button" aria-label="Next moment or day" onClick={() => stepMoment(1)} className="absolute bottom-[34%] right-0 top-[30%] z-10 w-[22%]" />
+          <button type="button" onClick={() => stepMoment(-1)} className="sr-only">Previous photo or day</button>
+          <button type="button" onClick={() => stepMoment(1)} className="sr-only">Next photo or day</button>
         </>
       )}
-
-      {/* On the photo, only who posted and when, the day's dots and a comeback sticker.
-          The title, the day, who showed up and the actions sit under the photo. */}
-      {current?.gif && <MomentGif name={current.gif} size={104} lazy={false} className={`pointer-events-none absolute bottom-16 right-3 z-[15] transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`} />}
-      <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-3 pb-3 transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`}>
-        {current && (
-          <span className="flex h-8 min-w-0 max-w-[60%] items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[12px] font-bold text-white" style={glass}>
-            <Avatar name={current.authorName || current.username || 'You'} avatarUrl={current.avatarUrl} size={24} />
-            <span className="truncate">
-              <span className="font-extrabold">{current.authorName || current.username || 'You'}</span>
-              <span className="text-white/80"> · {momentWhen}</span>
-            </span>
-          </span>
-        )}
-        {currentDayMoments.length > 1 && (
-          <span className="mb-3 flex flex-1 justify-center gap-[5px]" role="img" aria-label={`Moment ${positionInDay + 1} of ${currentDayMoments.length} on Day ${shownDay}`}>
-            {currentDayMoments.map((moment, index) => (
-              <span key={moment.id} className="size-[7px] rounded-full" style={{ background: index === positionInDay ? '#FFFFFF' : 'rgba(255,255,255,0.5)' }} />
-            ))}
-          </span>
-        )}
+      <div className={`pointer-events-none absolute right-3 z-20 transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`} style={{ top: 'calc(max(0.5rem, env(safe-area-inset-top)) + 56px)' }}>
         {storyDay?.comebackAfter != null && (
           <span
             className="ml-auto flex shrink-0 -rotate-3 items-center gap-1 rounded-[12px] px-2.5 py-1 text-[12px] font-extrabold"
@@ -1280,14 +1293,19 @@ export default function PactMomentsDetail({
         </section>
     </>
   )
+  // The comments belong to the photo on screen; with none (an empty day), to the pact.
+  const pactComments = Number(pact?.comment_count ?? 0)
+  const photo = immersive && typeof current?.id === 'number' ? { id: current.id, count: Number(current.commentCount ?? 0), label: `${mineOnScreen ? 'Your' : `${String(current.authorName || current.username || 'Someone').split(/\s+/)[0]}'s`} ${current.type === 'video' ? 'video' : 'photo'}${current.day != null ? ` · Day ${current.day}` : ''}` } : null
+  const commentsShown = photo ? photo.count : pactComments
+  const openComments = (aboveViewer = false, all = false) => onComment(aboveViewer, starts ? 0 : Math.min(shownDay, currentDay), photo ? { ...photo, all } : null)
   const actionsEl = (
     <>
         {!presentationEnded && !lockedForMe && (hasMoments || isParticipant) && (
           <div className="-mx-1 -mt-1 flex shrink-0 items-center gap-1">
             <LikeButton variant="row" pactId={Number(pact.id)} count={Number(pact?.like_count ?? 0)} liked={Boolean(pact?.is_liked_by_me)} />
-            <button type="button" onClick={() => onComment(false, starts ? 0 : Math.min(shownDay, currentDay))} aria-label={`Comments, ${Number(pact?.comment_count ?? 0)}`} className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
+            <button type="button" onClick={() => openComments()} aria-label={`Comments, ${commentsShown}`} className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
               <MessageCircle className="h-[23px] w-[23px]" strokeWidth={2} />
-              {Number(pact?.comment_count ?? 0) > 0 && Number(pact?.comment_count ?? 0)}
+              {commentsShown > 0 && commentsShown}
             </button>
             <button type="button" onClick={() => (dayCard || thenNow ? setShareOpen(true) : void sharePact())} aria-label="Share" className="flex h-11 w-10 items-center justify-center text-[var(--ink)] transition active:scale-95">
               <Share className="h-[21px] w-[21px]" strokeWidth={2} />
@@ -1367,23 +1385,44 @@ export default function PactMomentsDetail({
 
   const heroMetaEl = immersive ? (
     <div className="flex shrink-0 flex-col">
+      {/* A dot per photo of the day on screen, under the photo where they don't cover it. */}
+      {currentDayMoments.length > 1 && (
+        <div className="-mt-0.5 mb-2 flex items-center justify-center gap-[5px]" role="img" aria-label={`Photo ${positionInDay + 1} of ${currentDayMoments.length} on Day ${shownDay}`}>
+          {currentDayMoments.length <= 8
+            ? currentDayMoments.map((moment, index) => (
+                <span key={moment.id} className="h-[7px] rounded-full transition-all duration-200" style={{ width: index === positionInDay ? 18 : 7, background: index === positionInDay ? 'var(--navy)' : '#CFC9BD' }} />
+              ))
+            : <span className="text-[12.5px] font-extrabold tabular-nums text-[var(--muted)]">{positionInDay + 1} of {currentDayMoments.length}</span>}
+        </div>
+      )}
       {actionsEl}
-      <h1 className="mt-0.5 line-clamp-2 text-[20px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[var(--ink)]">{cleanTitle(pact?.title)}</h1>
+      <h1 className="mt-0.5 line-clamp-2 text-[21px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[var(--ink)]">{cleanTitle(pact?.title)}</h1>
       {starts ? (
-        <p className="mt-1.5 flex items-center gap-1.5 text-[14px] font-bold text-[var(--ink)]">
-          {shownDay === 0 && <span className="rounded-[8px] bg-[var(--card-muted)] px-2 py-[3px] text-[12px] font-extrabold">Day 0</span>}
-          Starts {starts} · {total} days
+        <p className="mt-0.5 text-[14px] font-semibold text-[var(--muted)]">
+          <span className="font-extrabold text-[var(--ink)]">Starts {starts}</span> · Post {rule.needed} of {rule.total} {unitWord(rule.total, rule.unit)} to finish
         </p>
       ) : (
-      <DayLine tone="light" hideComeback className="mt-1.5" day={shownDay} total={total} story={storyDay} feeling={current?.feeling ?? null} metric={current?.metric ?? null} unit={unit} />
+        <>
+          <DayLine tone="light" hideComeback className="mt-1.5" day={shownDay} total={total} story={storyDay} feeling={current?.feeling ?? null} metric={current?.metric ?? null} unit={unit} />
+          {finish?.long && <p className="mt-1 text-[13.5px] font-semibold text-[var(--muted)]">{finish.long}</p>}
+        </>
       )}
-      {showedUpOnDay.members > 1 && (shownDay > 0 || showedUpOnDay.people.length > 0) && (
+      {photo && (
+        <PhotoTalk
+          pactId={Number(pact.id)}
+          momentId={photo.id}
+          poster={mineOnScreen ? 'You' : String(current?.authorName || current?.username || 'Someone').split(/\s+/)[0]}
+          note={current?.description || null}
+          count={photo.count}
+          pactCount={pactComments}
+          me={viewerId != null ? Number(viewerId) : null}
+          onOpen={(all) => openComments(false, all)}
+        />
+      )}
+      {/* Who else posted that day; for one person on Day 0 the photo already says it. */}
+      {showedUpOnDay.members > 1 && (shownDay > 0 || showedUpOnDay.people.length > 1) && (
         <ShowedUpRow tone="light" people={showedUpOnDay.people} members={showedUpOnDay.members} day={shownDay} currentId={current?.id ?? null} onPick={(id) => goToDay(shownDay, id)} />
       )}
-      {(() => {
-        const line = [current?.description || null, finish?.long ?? null].filter(Boolean).join(' · ')
-        return line ? <p className="mt-1 line-clamp-2 text-[13px] leading-[1.4] text-[var(--muted)]">{line}</p> : null
-      })()}
     </div>
   ) : null
 
@@ -1564,14 +1603,14 @@ export default function PactMomentsDetail({
           likeCount={Number(pact?.like_count ?? 0)}
           liked={Boolean(pact?.is_liked_by_me)}
           totalDays={total}
-          commentCount={Number(pact?.comment_count ?? 0)}
+          commentCount={commentsShown}
           onClose={() => setViewerOpen(false)}
           onIndexChange={(index) => {
             setActiveIndex(index)
             setSelectedDay(orderedMoments[index]?.day ?? null)
             setSelectedMomentId(orderedMoments[index]?.id ?? null)
           }}
-          onComment={() => onComment(true, starts ? 0 : Math.min(shownDay, currentDay))}
+          onComment={() => openComments(true)}
         />
       )}
     </main>

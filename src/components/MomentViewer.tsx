@@ -21,6 +21,8 @@ export interface ViewerMoment {
   description?: string
   /** The GIF added to it (lib/gifs.ts). */
   gif?: string | null
+  /** Comments on this photo, its note and replies included. */
+  commentCount?: number
   day?: number
   uploadedAt?: string
   username?: string

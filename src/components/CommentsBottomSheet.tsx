@@ -3,7 +3,7 @@
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import CommentSection from './CommentSection';
+import CommentSection, { type CommentPhoto } from './CommentSection';
 import type { MomentQuestion } from '@/services/api';
 import { cleanTitle } from '@/lib/titleCase';
 import { useBackToClose } from '@/hooks/useBackToClose';
@@ -26,6 +26,9 @@ interface CommentsBottomSheetProps {
   creatorId?: number | null;
   /** The day on screen: new comments belong to it, and its comments come first. */
   day?: number | null;
+  /** The photo on screen: the sheet opens on its comments. */
+  photo?: CommentPhoto | null;
+  onPhotoCountChange?: (momentId: number, count: number) => void;
 }
 
 /**
@@ -46,6 +49,8 @@ export default function CommentsBottomSheet({
   askerName,
   creatorId = null,
   day = null,
+  photo = null,
+  onPhotoCountChange,
 }: CommentsBottomSheetProps) {
   useBackToClose(isOpen, onClose);
   const keyboard = useKeyboardInset(isOpen);
@@ -88,7 +93,7 @@ export default function CommentsBottomSheet({
             <div className="relative flex shrink-0 items-center justify-center px-12 pb-2 pt-1.5">
               <div className="min-w-0 text-center">
                 <div className="text-[17px] font-extrabold tracking-[-0.01em]">Comments</div>
-                {pactTitle && <div className="truncate text-[13px] font-medium" style={{ color: '#5A5C63' }}>{cleanTitle(pactTitle)}</div>}
+                {(photo || pactTitle) && <div className="truncate text-[13px] font-medium" style={{ color: '#5A5C63' }}>{photo ? photo.label : cleanTitle(pactTitle ?? '')}</div>}
               </div>
               <button type="button" onClick={onClose} aria-label="Close comments" className="absolute right-1.5 top-0 flex size-11 items-center justify-center">
                 <X className="size-5" strokeWidth={2.2} />
@@ -104,6 +109,8 @@ export default function CommentsBottomSheet({
               askerName={askerName}
               creatorId={creatorId}
               day={day}
+              photo={photo}
+              onPhotoCountChange={onPhotoCountChange}
             />
           </motion.div>
         </>

@@ -6,12 +6,18 @@ import AutoPlayVideo from '@/components/media/AutoPlayVideo';
 import MomentGif from '@/components/MomentGif';
 import ProofCarousel from './ProofCarousel';
 
+/** The newest comment under one photo. */
+export type PhotoComment = { id: number; user_id: number; username: string; full_name?: string | null; text: string };
+
 interface Proof {
   id: number;
   url: string;
   type: 'image' | 'video';
   description?: string;
   gif?: string | null;
+  /** Comments on this photo; null when the server doesn't say. */
+  commentCount?: number | null;
+  latestComment?: PhotoComment | null;
   uploadedAt?: string;
   uploader?: string;
   /** The poster's display name, when the server sends one. */
@@ -25,6 +31,9 @@ export interface GalleryTile {
   type: 'image' | 'video';
   description?: string;
   gif?: string | null;
+  /** Comments on this photo; null when the server doesn't say. */
+  commentCount?: number | null;
+  latestComment?: PhotoComment | null;
   uploadedAt?: string;
   uploader?: string;
   uploaderName?: string;
@@ -41,6 +50,8 @@ export function buildGalleryTiles(proofs: Proof[]): GalleryTile[] {
       type: proof.type,
       description: proof.description,
       gif: proof.gif,
+      commentCount: proof.commentCount,
+      latestComment: proof.latestComment,
       uploadedAt: proof.uploadedAt,
       uploader: proof.uploader,
       uploaderName: proof.uploaderName,
