@@ -131,7 +131,7 @@ export default function OrbitRing({
         )}
       </span>
       {center}
-      <span className="cp-orbit-spin absolute inset-0" style={{ animationDuration: duration }} aria-hidden="true">
+      <span className="cp-orbit-spin pointer-events-none absolute inset-0" style={{ animationDuration: duration }} aria-hidden="true">
         {faces.map((member, i) => (
           <span
             key={member.user_id ?? i}
