@@ -8,12 +8,14 @@ import WhichPactSheet from '@/components/pacts/WhichPactSheet'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
+import { startsWhen } from '@/lib/startsWhen'
 
 /**
  * The camera button: one tap to post today's moment. It sits raised in the
  * middle of the bottom nav, with a badge counting pacts still waiting today.
  * With one pact waiting it opens the camera straight away; with more, it asks
- * which pact first (waiting ones on top). With no pacts it starts a new one.
+ * which pact first (waiting ones on top). When none has started yet it posts Day 0.
+ * With no pacts it starts a new one.
  */
 export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () => void }) {
   const router = useRouter()
@@ -45,8 +47,8 @@ export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () =>
 
   const open = () => {
     if (isLoading) return
-    // Only a pact that hasn't started: its page says when it does.
-    if (pacts.length === 0 && upcoming.length > 0) return router.push(`/pacts/${upcoming[0].id}`)
+    // Nothing running yet: what's posted now is Day 0.
+    if (pacts.length === 0 && upcoming.length > 0) return upcoming.length === 1 ? setCapture(upcoming[0]) : setPicking(true)
     if (pacts.length === 0) return onCreatePact ? onCreatePact() : router.push('/pacts/create')
     if (waiting.length === 1) return setCapture(waiting[0])
     if (pacts.length === 1) return setCapture(pacts[0])
@@ -81,7 +83,7 @@ export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () =>
         }}
       />
 
-      {mounted && capture && createPortal(<StoryCaptureSheet isOpen onClose={() => setCapture(null)} pactId={Number(capture.id)} pactTitle={capture.title} notePrompt={dayNotePromptFor(capture)} metricUnit={metricUnit(capture?.title)} />, document.body)}
+      {mounted && capture && createPortal(<StoryCaptureSheet isOpen onClose={() => setCapture(null)} pactId={Number(capture.id)} pactTitle={capture.title} starts={startsWhen(capture)} notePrompt={dayNotePromptFor(capture)} metricUnit={metricUnit(capture?.title)} />, document.body)}
     </>
   )
 }

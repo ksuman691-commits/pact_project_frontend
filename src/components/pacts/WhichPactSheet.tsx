@@ -8,6 +8,7 @@ import { closeThenNavigate } from '@/hooks/useBackToClose'
 import { useMyPacts } from '@/hooks/useMyPacts'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
 import { timeLeft } from '@/lib/timeLeft'
+import { startsWhen } from '@/lib/startsWhen'
 
 function clock(iso?: string | null) {
   const at = iso ? new Date(iso) : null
@@ -15,6 +16,8 @@ function clock(iso?: string | null) {
 }
 
 function subLine(pact: TodayPact) {
+  const starts = startsWhen(pact)
+  if (starts) return `Starts ${starts} · posts as Day 0`
   if (pact.posted_today) {
     if (pact.weekly) return 'Posted this week'
     const at = clock(pact.posted_at)
@@ -27,7 +30,8 @@ function subLine(pact: TodayPact) {
 
 /**
  * Which pact is this moment for? The one list behind the camera button, "1 of 5" on Home and
- * your own face in the Moments row: waiting pacts first (soonest to close on top), done ones last.
+ * your own face in the Moments row: waiting pacts first (soonest to close on top), then done ones, then those that haven't
+ * started (posting there is Day 0).
  */
 export default function WhichPactSheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (pact: TodayPact) => void }) {
   return (
@@ -39,7 +43,7 @@ export default function WhichPactSheet({ open, onClose, onPick }: { open: boolea
 
 function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPact) => void }) {
   const router = useRouter()
-  const { pacts, isLoading } = useTodayStatus()
+  const { pacts, upcoming, isLoading } = useTodayStatus()
   const mine = useMyPacts()
   // The last photo of each pact, so you recognise it before you read it.
   const photos = useMemo(() => {
@@ -50,10 +54,11 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
 
   const closes = (p: TodayPact) => (p.day_ends_at ? Date.parse(p.day_ends_at) : Infinity)
   const waiting = pacts.filter((p) => !p.posted_today).sort((a, b) => closes(a) - closes(b))
-  const ordered = [...waiting, ...pacts.filter((p) => p.posted_today)]
+  const soonest = [...upcoming].sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)))
+  const ordered = [...waiting, ...pacts.filter((p) => p.posted_today), ...soonest]
   const left = waiting.length ? timeLeft(waiting[0].day_ends_at) : null
 
-  if (!isLoading && pacts.length === 0) {
+  if (!isLoading && ordered.length === 0) {
     return (
       <>
         <SheetTitle sub="Start one, then post your first moment to it.">No pact is running</SheetTitle>
@@ -64,7 +69,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
 
   return (
     <>
-      <SheetTitle sub={isLoading ? undefined : waiting.length ? `${waiting.length} left.${left ? ` ${waiting[0].weekly ? 'This week' : 'Today'} ends in ${left}.` : ''}` : `All ${pacts.length} posted today. You can add more.`}>Post today&apos;s moment</SheetTitle>
+      <SheetTitle sub={isLoading ? undefined : pacts.length === 0 ? "None has started yet, so it goes up as Day 0." : waiting.length ? `${waiting.length} left.${left ? ` ${waiting[0].weekly ? 'This week' : 'Today'} ends in ${left}.` : ''}` : `All ${pacts.length} posted today. You can add more.`}>{!isLoading && pacts.length === 0 ? 'Post a moment' : <>Post today&apos;s moment</>}</SheetTitle>
       <ul className="divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white" aria-busy={isLoading}>
         {isLoading
           ? [0, 1, 2].map((i) => (
@@ -79,7 +84,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
                 <li key={pact.id}>
                   <button type="button" onClick={() => onPick(pact)} aria-label={`${pact.posted_today ? 'Add another moment to' : 'Post to'} ${pact.title}`} className="flex min-h-[66px] w-full items-center gap-3 px-2.5 py-2 text-left active:bg-[var(--card-muted)]">
                     <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E8ECF7] text-[16px] font-extrabold tabular-nums text-[var(--navy)]">
-                      {pact.day ? `D${pact.day}` : null}
+                      {pact.day ? `D${pact.day}` : startsWhen(pact) ? 'D0' : null}
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={photo} alt="" className="absolute inset-0 size-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />

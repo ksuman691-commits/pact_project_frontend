@@ -10,7 +10,7 @@ import WhichPactSheet from '@/components/pacts/WhichPactSheet'
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Camera, Check, ChevronRight } from 'lucide-react'
+import { Camera, Check } from 'lucide-react'
 import StreakChip from '@/components/StreakChip'
 import { STORIES_ENABLED } from '@/lib/stories'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
@@ -79,18 +79,23 @@ function Flame() {
   )
 }
 
-/** A check-in slide: the pact, the time left today, its place in today's list, and a small Check in. */
+/**
+ * A check-in slide: the pact, the time left today, its place in today's list, and a small Check in.
+ * A pact that hasn't started looks the same, but says when it starts and posts Day 0.
+ */
 function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; place: string | null; onCapture: (pact: TodayPact) => void; onSeeAll: () => void }) {
   const w = useWindow(pact)
   const title = cleanTitle(pact.title)
   const dayLabel = dayLabelOf(pact)
-  const nudge = pact.nudged_by?.count ? pact.nudged_by.line : null
-  const time = w.left ? `${w.left} left` : w.ends
+  const starts = startsWhen(pact)
+  const nudge = !starts && pact.nudged_by?.count ? pact.nudged_by.line : null
+  const time = starts ? `Starts ${starts}` : w.left ? `${w.left} left` : w.ends
+  const lastHours = !starts && w.lastHours
   return (
     <div
       className="cp-inline flex h-[60px] items-center gap-2.5 rounded-[24px] bg-[var(--navy)] pl-[18px] pr-2 text-white [--cp-inline-gap:3px] [--cp-r:24px]"
       role="group"
-      aria-label={`Check in: ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
+      aria-label={starts ? `${title}, starts ${starts}` : `Check in: ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
     >
       <div className="min-w-0 flex-1">
         <Link href={`/pacts/${pact.id}`} className="-my-[3px] block truncate py-[3px] text-[15.5px] font-bold leading-[19px] tracking-[-0.01em]">
@@ -101,10 +106,10 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
             <span className="truncate text-[var(--dare)]">{nudge}</span>
           ) : (
             <>
-              {time && <span className={`shrink-0 tabular-nums ${w.lastHours ? 'text-[var(--dare)]' : ''}`}>{time}</span>}
+              {time && <span className={`shrink-0 tabular-nums ${lastHours ? 'text-[var(--dare)]' : ''}`}>{time}</span>}
               {time && (place || dayLabel) && <span className="shrink-0 whitespace-pre"> · </span>}
               {place ? (
-                <button type="button" onClick={onSeeAll} aria-label={`${place}: see all of today's pacts`} className="cp-hit relative min-w-0 truncate" style={{ ['--cp-hit' as string]: '12px' }}>
+                <button type="button" onClick={onSeeAll} aria-label={`${place}: see ${starts ? 'all your pacts' : "all of today's pacts"}`} className="cp-hit relative min-w-0 truncate" style={{ ['--cp-hit' as string]: '12px' }}>
                   {place}
                 </button>
               ) : (
@@ -117,35 +122,38 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
       <button
         type="button"
         onClick={() => onCapture(pact)}
-        aria-label={`Check in to ${title}`}
+        aria-label={starts ? `${pact.posted_today ? 'Add another Day 0 moment to' : 'Post Day 0 to'} ${title}` : `Check in to ${title}`}
         className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--dare)] px-[18px] text-[14.5px] font-bold text-[var(--ink)] transition active:scale-[0.96]"
       >
-        Check in
+        {!starts ? 'Check in' : pact.posted_today ? 'Add' : 'Post Day 0'}
       </button>
     </div>
   )
 }
 
-/** The folded bar's check-in: the time left on the pact that closes next, and the camera. */
+/** The folded bar's check-in: the time left on the pact that closes next (or "Day 0" before it starts), and the camera. */
 function FoldedCheckIn({ pact, onCapture }: { pact: TodayPact; onCapture: (pact: TodayPact) => void }) {
   const w = useWindow(pact)
   const title = cleanTitle(pact.title)
+  const starts = startsWhen(pact)
   return (
     <button
       type="button"
       onClick={() => onCapture(pact)}
-      aria-label={`Check in to ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
+      aria-label={starts ? `Post Day 0 to ${title}, starts ${starts}` : `Check in to ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
       className="flex h-11 w-full items-center gap-2 rounded-full bg-[var(--navy)] pl-1.5 pr-1 text-left text-white transition active:scale-[0.98]"
     >
-      {w.ms != null ? (
+      {w.ms != null && !starts ? (
         <CircleWatch size={32} elapsed={1 - Math.min(1, w.ms / w.span)} endsAt={w.endsAt} state="running" title={`${w.left} left to check in ${w.when}`} />
       ) : (
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15">
           <CircleMark size={20} />
         </span>
       )}
-      <span className={`min-w-0 flex-1 truncate text-[14.5px] font-bold tabular-nums ${w.lastHours ? 'text-[var(--dare)]' : ''}`}>
-        {w.left ? (
+      <span className={`min-w-0 flex-1 truncate text-[14.5px] font-bold tabular-nums ${w.lastHours && !starts ? 'text-[var(--dare)]' : ''}`}>
+        {starts ? (
+          'Day 0'
+        ) : w.left ? (
           <>
             {w.left}
             <span className="max-[389px]:hidden"> left</span>
@@ -206,19 +214,6 @@ function DoneSlide({ count, streak, onAdd }: { count: number; streak: number; on
   )
 }
 
-/** Nothing to check in to yet: the first pact to start, and when. */
-function UpcomingCard({ pact }: { pact: TodayPact }) {
-  return (
-    <Link href={`/pacts/${pact.id}`} className="flex h-[60px] items-center gap-3 rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] px-4">
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-extrabold text-[var(--ink)]">{pact.title}</span>
-        <span className="block truncate text-[12.5px] text-[var(--muted)]">Starts {startsWhen(pact)}</span>
-      </span>
-      <ChevronRight className="size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
-    </Link>
-  )
-}
-
 /** A circle run by CirclePact, suggested in the strip: red like the Circles tab, one tap to join. */
 function CircleSlide({ circle }: { circle: DiscoverCircle }) {
   const router = useRouter()
@@ -265,7 +260,7 @@ function CircleSlide({ circle }: { circle: DiscoverCircle }) {
 /**
  * Home's slim Today strip: one 60px slide at a time, swiped sideways, with the next slide
  * peeking in. First the pacts still waiting for today's check-in (closing soonest first),
- * or one "all checked in" slide, then open circles run by CirclePact to join. Nothing sits
+ * or one "all checked in" slide, or the pacts that haven't started when none is running, then open circles run by CirclePact to join. Nothing sits
  * under it (22 Dec 2026): "1 of 2" inside the slide opens the full list, and the streak is
  * in that list and round your photo.
  */
@@ -352,6 +347,8 @@ export default function TodayCheckInRow({
     .sort((a, b) => (Number.isFinite(closesAt(a)) ? closesAt(a) : Infinity) - (Number.isFinite(closesAt(b)) ? closesAt(b) : Infinity))
   const done = pacts.filter((p) => p.posted_today)
   const ordered = [...waiting, ...done]
+  // Nothing running yet: the pacts still to start take the card, the one that starts first at the front.
+  const early = pacts.length === 0 ? [...upcoming].sort((a, b) => String(a.start_date).localeCompare(String(b.start_date))) : []
   // Setup steps (first pact, photo, circle) sit under the card.
   const setup = useSetupSteps(pacts.length + upcoming.length)
   const showFirst = setup.steps.includes('first')
@@ -366,7 +363,11 @@ export default function TodayCheckInRow({
     }
   }
 
-  const addMoment = () => (ordered.length === 1 ? capture(ordered[0]) : setListOpen(true))
+  const addMoment = () => {
+    const choices = early.length > 0 ? early : ordered
+    if (choices.length === 1) capture(choices[0])
+    else setListOpen(true)
+  }
 
   const setupRail =
     setup.steps.length === 0 ? null : (
@@ -397,12 +398,7 @@ export default function TodayCheckInRow({
         <>
           <div className="pact-shimmer h-[60px] rounded-[24px]" aria-hidden="true" />
         </>
-      ) : pacts.length === 0 && upcoming.length > 0 ? (
-        <>
-          <UpcomingCard pact={upcoming[0]} />
-          {setupRail}
-        </>
-      ) : pacts.length === 0 && !showFirst ? (
+      ) : pacts.length === 0 && early.length === 0 && !showFirst ? (
         <>
           <div className="flex items-center gap-2 px-0.5">
             <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">Today</h2>
@@ -424,14 +420,14 @@ export default function TodayCheckInRow({
           </div>
           {setupRail}
         </>
-      ) : pacts.length === 0 ? (
+      ) : pacts.length === 0 && early.length === 0 ? (
         setupRail
       ) : (
         <>
           <h2 className="sr-only">Today</h2>
           <TodayStrip
-            waiting={waiting}
-            total={pacts.length}
+            waiting={early.length > 0 ? early : waiting}
+            total={early.length || pacts.length}
             streak={streak}
             suggestions={suggestions}
             onCapture={capture}
@@ -445,12 +441,12 @@ export default function TodayCheckInRow({
       {between}
 
       <HomeFoldedBar onCreatePact={onCreatePact} onCreateDare={onCreateDare} notificationCount={notificationCount} onNotificationsClick={onNotificationsClick}>
-        {waiting.length > 0 ? <FoldedCheckIn pact={waiting[0]} onCapture={capture} /> : pacts.length > 0 ? <FoldedDone count={pacts.length} onAdd={addMoment} /> : null}
+        {waiting.length > 0 || early.length > 0 ? <FoldedCheckIn pact={waiting[0] ?? early[0]} onCapture={capture} /> : pacts.length > 0 ? <FoldedDone count={pacts.length} onAdd={addMoment} /> : null}
       </HomeFoldedBar>
 
       <WhichPactSheet open={listOpen} onClose={() => setListOpen(false)} onPick={capture} />
       {capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
+        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} starts={startsWhen(capturePact)} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
       )}
       <StoryViewer open={viewingOwn} onClose={() => setViewingOwn(false)} stories={moments.myStories} />
       <StoryViewer open={viewing !== null} onClose={() => setViewing(null)} stories={viewing?.stories ?? []} circleId={viewing?.circleId} circleName={viewing?.circleName} />
