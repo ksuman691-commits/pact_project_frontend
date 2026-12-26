@@ -118,7 +118,7 @@ export default function FeedTab() {
   }, [category, paidOnly, isOpen])
 
 
-  // Home's frozen top: scrolls stop under the folded bar, and cards settle there (globals.css).
+  // Home's frozen top: anything scrolled to stops under the folded bar (globals.css).
   // Before paint, so a swipe that lands here is already in place.
   useLayoutEffect(() => {
     if (!isOpen) return
@@ -142,8 +142,6 @@ export default function FeedTab() {
   return (
     <>
       <main className="pact-flow pact-page-enter min-h-screen">
-        {/* The page's own resting place, so the first card never pulls the top out of view. */}
-        <div data-home-snap aria-hidden="true" className="h-0" />
         <WelcomeHeader
           userName={user?.full_name || user?.username || ''}
           avatarUrl={user?.avatar_url || null}
