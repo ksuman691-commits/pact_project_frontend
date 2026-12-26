@@ -72,25 +72,25 @@ export default function PostDayCard({ day, totalDays, rule, endDate, timeZone, a
   const spare = rule ? canStillMiss(rule, day) : 0
   const lastDay = lastDayOn(endDate)
   const facts = [
-    left && !starts ? { value: left, label: weekly ? 'left this week' : 'left today', color: 'var(--dare)' } : null,
-    { value: `${spare} ${unitWord(spare, rule?.unit ?? 'day')}`, label: 'you can miss', color: '#FFFFFF' },
-    lastDay ? { value: lastDay, label: 'last day', color: '#FFFFFF' } : null,
+    left && !starts ? { value: left, label: weekly ? 'left this week' : 'left today', color: 'var(--navy)' } : null,
+    { value: `${spare} ${unitWord(spare, rule?.unit ?? 'day')}`, label: 'you can miss', color: 'var(--ink)' },
+    lastDay ? { value: lastDay, label: 'last day', color: 'var(--ink)' } : null,
   ].filter(Boolean) as { value: string; label: string; color: string }[]
 
   return (
-    <div className="cp-inline flex flex-col items-center rounded-[26px] bg-[var(--navy)] px-5 pb-5 pt-[30px] text-center text-white [--cp-inline-gap:4px] [--cp-r:26px]">
-      {today && <p className="text-[15px] font-semibold text-[#D4DBFA]">{today}</p>}
-      <h2 className="mt-1.5 text-balance text-[clamp(32px,10.2vw,40px)] font-extrabold leading-[1.05] tracking-[-0.04em] text-white">{starts ? `Starts ${starts}` : day === 1 ? `${slot(1, weekly)} starts today` : `${slot(day, weekly)} is open`}</h2>
-      <p className="mt-2 text-[15.5px] leading-snug">{starts ? `${slot(1, weekly)} opens then. Anything you post before it is Day 0.` : weekly ? 'One photo or short video this week is all it takes.' : alone ? 'One photo or a short video is all it takes.' : 'Nobody has posted yet. Be first.'}</p>
+    <div className="flex flex-col items-center rounded-[26px] bg-[var(--pacts-bg)] px-5 pb-5 pt-[30px] text-center text-[var(--ink)]">
+      {today && <p className="text-[13.5px] font-semibold text-[var(--muted)]">{today}</p>}
+      <h2 className="mt-1.5 text-balance text-[clamp(32px,10.2vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em]">{starts ? `Starts ${starts}` : day === 1 ? `${slot(1, weekly)} starts today` : `${slot(day, weekly)} is open`}</h2>
+      <p className="mt-2 text-[14px] leading-snug">{starts ? `${slot(1, weekly)} opens then. Anything you post before it is Day 0.` : weekly ? 'One photo or short video this week is all it takes.' : alone ? 'One photo or a short video is all it takes.' : 'Nobody has posted yet. Be first.'}</p>
       <dl className="mb-6 mt-6 grid w-full" style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}>
         {facts.map((fact, i) => (
-          <div key={fact.label} className={`flex flex-col-reverse px-1 ${i ? 'border-l border-white/30' : ''}`}>
-            <dt className="text-[13px] leading-snug text-[#D4DBFA]">{fact.label}</dt>
-            <dd className="whitespace-nowrap text-[clamp(18px,5.6vw,22px)] font-extrabold leading-[1.2] tracking-[-0.03em] tabular-nums" style={{ color: fact.color }}>{fact.value}</dd>
+          <div key={fact.label} className={`flex flex-col-reverse px-1 ${i ? 'border-l border-black/25' : ''}`}>
+            <dt className="text-[12.5px] leading-snug text-[var(--muted)]">{fact.label}</dt>
+            <dd className="whitespace-nowrap text-[clamp(18px,5.6vw,22px)] font-extrabold leading-[1.2] tracking-[-0.015em] tabular-nums" style={{ color: fact.color }}>{fact.value}</dd>
           </div>
         ))}
       </dl>
-      <button type="button" onClick={onPost} className="relative z-[4] h-[52px] w-full rounded-full bg-white text-[16px] font-bold text-[var(--navy)] transition active:scale-[0.98]">
+      <button type="button" onClick={onPost} className="relative z-[4] h-[52px] w-full rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.98]">
         {weekly && !starts ? `Post ${slot(day, true).toLowerCase()}` : `Post Day ${starts ? 0 : day}`}
       </button>
     </div>

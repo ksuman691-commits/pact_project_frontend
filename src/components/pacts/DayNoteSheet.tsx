@@ -59,7 +59,7 @@ export default function DayNoteSheet({
           className={`${sheetInput} block resize-none py-3 leading-snug`}
         />
         {/* The count only once it matters. */}
-        <p className="mt-1 min-h-[18px] px-1 text-right text-[13px] tabular-nums text-[var(--muted)]">{text.length >= 150 ? `${200 - text.length} left` : ''}</p>
+        <p className="mt-1 min-h-[18px] px-1 text-right text-[12.5px] tabular-nums text-[var(--muted)]">{text.length >= 150 ? `${200 - text.length} left` : ''}</p>
       </div>
       <SheetButton tone={text.trim() ? 'primary' : 'danger'} disabled={busy || (!text.trim() && !initial)} onClick={() => void save()}>
         {busy ? 'Saving…' : text.trim() || !initial ? 'Save note' : 'Remove note'}

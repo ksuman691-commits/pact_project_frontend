@@ -35,7 +35,7 @@ export function TickBadge({ size }: { size: number }) {
         right: offset,
         bottom: offset,
         background: 'var(--navy)',
-        boxShadow: '0 0 0 2px #F4EFE4',
+        boxShadow: '0 0 0 2px #FFFFFF',
       }}
     >
       <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 10 10" fill="none">
@@ -55,7 +55,7 @@ export default function Seat({ name, avatarUrl, size = 40, lit = false, classNam
         className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full"
         style={{
           background: lit ? 'var(--navy)' : 'var(--card)',
-          border: lit ? '2px solid var(--paper)' : '1.5px solid var(--seat-border)',
+          border: lit ? '2px solid var(--paper)' : '0.5px solid var(--seat-border)',
         }}
       >
         {avatarUrl && !failed ? (

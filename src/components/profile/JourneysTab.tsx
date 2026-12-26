@@ -47,7 +47,7 @@ export function useJourneys(username?: string | null) {
   })
 }
 
-const CELL: Record<string, string> = { p: '#E5363B', r: '#FFD23F', m: '#D9D2C2', '-': '#ECE6D8' }
+const CELL: Record<string, string> = { p: '#E5363B', r: '#FFE08A', m: '#E3E6EB', '-': '#ECEEF2' }
 
 function shortDate(iso: string) {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00`)
@@ -99,7 +99,7 @@ function Dots({ dots }: { dots: string }) {
         <i
           key={i}
           className="block rounded-full"
-          style={{ width: size, height: size, background: c === 'p' ? '#E5363B' : c === 'r' ? '#FFD23F' : 'transparent', boxShadow: c === 'm' ? 'inset 0 0 0 1.5px #B8AF9C' : undefined }}
+          style={{ width: size, height: size, background: c === 'p' ? '#E5363B' : c === 'r' ? '#FFE08A' : 'transparent', boxShadow: c === 'm' ? 'inset 0 0 0 0.75px #9CA2AD' : undefined }}
         />
       ))}
     </span>
@@ -109,16 +109,16 @@ function Dots({ dots }: { dots: string }) {
 export default function JourneysTab({ username, signedIn = true }: { username: string; signedIn?: boolean }) {
   const { data, isLoading, isError } = useJourneys(username)
   if (isLoading) return <div className="h-40 animate-pulse rounded-[22px] bg-[var(--card)]" />
-  if (isError || !data) return <p className="px-1 text-[14px] text-[var(--muted)]">Couldn’t load the journeys. Pull to try again.</p>
+  if (isError || !data) return <p className="px-1 text-[13px] text-[var(--muted)]">Couldn’t load the journeys. Pull to try again.</p>
 
   return (
     <div className="flex flex-col gap-3.5">
       <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--card)] p-4">
         <div className="flex items-baseline gap-2">
-          <span className="text-[40px] font-extrabold leading-none tracking-[-0.04em] text-[var(--ink)]">{data.days_shown_up}</span>
-          <span className="text-[15px] font-bold text-[var(--ink)]">{data.days_shown_up === 1 ? 'day' : 'days'} shown up</span>
+          <span className="text-[33px] font-extrabold leading-none tracking-[-0.02em] text-[var(--ink)]">{data.days_shown_up}</span>
+          <span className="text-[13.5px] font-bold text-[var(--ink)]">{data.days_shown_up === 1 ? 'day' : 'days'} shown up</span>
         </div>
-        <p className="mt-1 text-[13px] font-semibold text-[var(--muted)]">
+        <p className="mt-1 text-[12.5px] font-semibold text-[var(--muted)]">
           {data.finished ? `${data.kept} of ${data.finished} ${data.finished === 1 ? 'pact' : 'pacts'} kept` : 'No finished pacts yet'}
           {!data.owner && ' · Everyone pacts'}
         </p>
@@ -133,7 +133,7 @@ export default function JourneysTab({ username, signedIn = true }: { username: s
       </section>
 
       {data.pacts.length === 0 ? (
-        <p className="px-1 text-[14px] text-[var(--muted)]">{data.owner ? 'Finish a pact and its story lives here.' : 'No finished Everyone pacts yet.'}</p>
+        <p className="px-1 text-[13px] text-[var(--muted)]">{data.owner ? 'Finish a pact and its story lives here.' : 'No finished Everyone pacts yet.'}</p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {data.pacts.map((pact) => {
@@ -148,7 +148,7 @@ export default function JourneysTab({ username, signedIn = true }: { username: s
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       {pact.private && <Lock className="size-3.5 shrink-0 text-[var(--muted)]" strokeWidth={2.6} aria-label="Only you or your circle" />}
-                      <span className="truncate text-[15.5px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">{cleanTitle(pact.title)}</span>
+                      <span className="truncate text-[14px] font-extrabold tracking-[-0.005em] text-[var(--ink)]">{cleanTitle(pact.title)}</span>
                     </span>
                     <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold text-[var(--muted)]">
                       <span

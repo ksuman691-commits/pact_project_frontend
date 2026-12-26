@@ -188,11 +188,11 @@ export default function FeedTab() {
           <div className="max-w-md mx-auto px-4 pb-4">
             <FeaturedDareCard dare={featuredDare} />
             <nav aria-label="Dares" className="scrollbar-hide -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
-              <Link href="/dares" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-3 text-[13px] font-bold text-white">
+              <Link href="/dares" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-3 text-[12.5px] font-bold text-white">
                 Your dares
                 {pendingDares > 0 && <span className="rounded-full bg-[var(--dare)] px-1.5 text-[11px] leading-[18px] text-[var(--ink)]">{pendingDares > 9 ? '9+' : pendingDares}</span>}
               </Link>
-              <Link href="/dares?tab=discover" className="flex h-9 shrink-0 items-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-3 text-[13px] font-bold text-[var(--ink)]">
+              <Link href="/dares?tab=discover" className="flex h-9 shrink-0 items-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-3 text-[12.5px] font-bold text-[var(--ink)]">
                 Discover
               </Link>
             </nav>
@@ -211,14 +211,14 @@ export default function FeedTab() {
         <div className="max-w-md mx-auto pb-28 px-4" id="pact-feed-shell">
           {paidOnly && (
             <div className="mb-3 flex items-center justify-between gap-3 rounded-[18px] border border-[var(--line)] bg-[var(--card)] px-4 py-3">
-              <p className="flex min-w-0 items-center gap-2 text-[14px] font-extrabold text-[var(--ink)]">
+              <p className="flex min-w-0 items-center gap-2 text-[13px] font-extrabold text-[var(--ink)]">
                 <Lock className="size-4 shrink-0 text-[var(--navy)]" strokeWidth={2.4} aria-hidden="true" />
                 <span className="truncate">Pay to watch</span>
               </p>
               <button
                 type="button"
                 onClick={() => router.replace(category === 'all' ? '/feed' : `/feed?category=${encodeURIComponent(category)}`)}
-                className="flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-[13px] font-extrabold text-[var(--navy)]"
+                className="flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold text-[var(--navy)]"
               >
                 Show all <X className="size-4" strokeWidth={2.4} aria-hidden="true" />
               </button>

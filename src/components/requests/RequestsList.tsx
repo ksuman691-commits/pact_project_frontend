@@ -22,10 +22,10 @@ function Group({ title, right, children }: { title: string; right?: ReactNode; c
   return (
     <div role="group" aria-label={title}>
       <div className="mb-2 flex items-baseline justify-between px-1">
-        <h2 className="text-[16px] font-extrabold tracking-[-0.015em]">{title}</h2>
+        <h2 className="text-[14.5px] font-extrabold tracking-[-0.0075em]">{title}</h2>
         {right}
       </div>
-      <ul className="divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">{children}</ul>
+      <ul className="divide-y divide-[#ECEEF2] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">{children}</ul>
     </div>
   )
 }
@@ -38,8 +38,8 @@ function Row({ person, title, sub, href, action, below }: { person?: { full_name
         <Link href={href} className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar name={person?.full_name || person?.username || 'Someone'} avatarUrl={person?.avatar_url} size={44} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15.5px] font-bold leading-snug">{title}</span>
-            <span className="line-clamp-2 break-words text-[13px] leading-snug text-[var(--muted)]">{sub}</span>
+            <span className="block truncate text-[14px] font-bold leading-snug">{title}</span>
+            <span className="line-clamp-2 break-words text-[12.5px] leading-snug text-[var(--muted)]">{sub}</span>
           </span>
         </Link>
         {action}
@@ -54,7 +54,7 @@ function YesNo({ name, yes, no, busy, onYes, onNo }: { name: string; yes: string
   const round = 'flex size-11 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-50'
   return (
     <span className="flex shrink-0 gap-1.5">
-      <button type="button" disabled={busy} onClick={onNo} aria-label={`${no}: ${name}`} className={`${round} bg-[#E8E2D4]`}>
+      <button type="button" disabled={busy} onClick={onNo} aria-label={`${no}: ${name}`} className={`${round} bg-[#ECEEF2]`}>
         <X className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
       </button>
       <button type="button" disabled={busy} onClick={onYes} aria-label={`${yes}: ${name}`} className={`${round} bg-[var(--navy)] text-white`}>
@@ -136,8 +136,8 @@ export function RequestsList() {
       <div className="flex flex-col items-center px-5 pt-[14vh] text-center">
         {failed ? (
           <>
-            <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.03em]">Requests didn&apos;t load</h2>
-            <button type="button" onClick={() => void refresh()} className="mt-4 h-11 rounded-full bg-[#E8E2D4] px-5 text-[15px] font-bold">
+            <h2 className="text-[19px] font-extrabold leading-tight tracking-[-0.015em]">Requests didn&apos;t load</h2>
+            <button type="button" onClick={() => void refresh()} className="mt-4 h-11 rounded-full bg-[#ECEEF2] px-5 text-[13.5px] font-bold">
               Try again
             </button>
           </>
@@ -147,8 +147,8 @@ export function RequestsList() {
               <circle cx="50" cy="50" r="48" fill={MARK_RED} />
               <path d="m30 52 14 14 27-30" fill="none" stroke="#FFFFFF" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <h2 className="mt-4 text-[24px] font-extrabold leading-[1.15] tracking-[-0.03em]">You&apos;re all caught up</h2>
-            <p className="mt-2 max-w-[320px] text-[15.5px] leading-[1.45] text-[var(--muted)]">When someone asks to join a circle, watch a pact, or says they tipped you, it lands here.</p>
+            <h2 className="mt-4 text-[20px] font-extrabold leading-[1.15] tracking-[-0.015em]">You&apos;re all caught up</h2>
+            <p className="mt-2 max-w-[320px] text-[14px] leading-[1.45] text-[var(--muted)]">When someone asks to join a circle, watch a pact, or says they tipped you, it lands here.</p>
           </>
         )}
       </div>
@@ -189,14 +189,14 @@ export function RequestsList() {
                 action={paid ? undefined : <YesNo name={name} yes="Let them watch" no="Not now" busy={busy === key} onYes={() => void actWatch(row, 'approve')} onNo={() => void actWatch(row, 'deny')} />}
                 below={
                   <>
-                    {row.note && <p className="mt-2 break-words rounded-[14px] bg-[var(--card-muted)] px-3 py-2 text-[14px] leading-snug">{row.note}</p>}
+                    {row.note && <p className="mt-2 break-words rounded-[14px] bg-[var(--card-muted)] px-3 py-2 text-[13px] leading-snug">{row.note}</p>}
                     {/* Money: the two answers are spelled out. */}
                     {paid && (
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button type="button" disabled={busy === key} onClick={() => void actWatch(row, 'deny')} className="h-11 rounded-full bg-[#E8E2D4] text-[14px] font-bold disabled:opacity-50">
+                        <button type="button" disabled={busy === key} onClick={() => void actWatch(row, 'deny')} className="h-11 rounded-full bg-[#ECEEF2] text-[13px] font-bold disabled:opacity-50">
                           Didn&apos;t arrive
                         </button>
-                        <button type="button" disabled={busy === key} onClick={() => void actWatch(row, 'approve')} className="h-11 rounded-full bg-[var(--navy)] text-[14px] font-bold text-white disabled:opacity-50">
+                        <button type="button" disabled={busy === key} onClick={() => void actWatch(row, 'approve')} className="h-11 rounded-full bg-[var(--navy)] text-[13px] font-bold text-white disabled:opacity-50">
                           Got {amount}, let in
                         </button>
                       </div>
@@ -213,7 +213,7 @@ export function RequestsList() {
         <Group
           title="Tips to confirm"
           right={
-            <Link href="/profile/tips/inbox" className="-my-3 flex h-11 items-center text-[14px] font-bold text-[var(--navy)]">
+            <Link href="/profile/tips/inbox" className="-my-3 flex h-11 items-center text-[13px] font-bold text-[var(--navy)]">
               All tips
             </Link>
           }
@@ -226,7 +226,7 @@ export function RequestsList() {
               sub={`Look for ${tip.code} in your UPI app`}
               href="/profile/tips/inbox"
               action={
-                <button type="button" disabled={busy === `t${tip.id}`} onClick={() => void actTip(tip)} aria-label={`Got ${first(tip.tipper)}'s tip`} className="h-11 shrink-0 rounded-full bg-[#E8ECF7] px-4 text-[14px] font-bold text-[var(--navy)] disabled:opacity-50">
+                <button type="button" disabled={busy === `t${tip.id}`} onClick={() => void actTip(tip)} aria-label={`Got ${first(tip.tipper)}'s tip`} className="h-11 shrink-0 rounded-full bg-[#E8ECF7] px-4 text-[13px] font-bold text-[var(--pacts-ink)] disabled:opacity-50">
                   Got it
                 </button>
               }

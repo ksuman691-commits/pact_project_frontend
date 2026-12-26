@@ -4,8 +4,8 @@ import { MarkProgress } from '@/components/brand/CircleMark';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
-const LINE = '#DCD3C1';
-const NAVY = '#1F3A93';
+const LINE = '#CDD1D8';
+const NAVY = '#456BDD';
 const GREEN = '#2E7D5B';
 const RED = '#E5363B';
 
@@ -21,8 +21,8 @@ function StreakVisual() {
             className="cp-in cp-in-pop flex h-8 flex-1 items-center justify-center rounded-full"
             style={{
               animationDelay: `${0.1 + i * 0.06}s`,
-              background: d === 'done' ? GREEN : d === 'back' ? NAVY : d === 'rest' ? '#E7E1D4' : 'transparent',
-              border: d === 'missed' ? `1.5px dashed ${MUTED}` : 'none',
+              background: d === 'done' ? GREEN : d === 'back' ? NAVY : d === 'rest' ? '#ECEEF2' : 'transparent',
+              border: d === 'missed' ? `0.5px dashed ${MUTED}` : 'none',
               color: d === 'rest' || d === 'missed' ? MUTED : '#fff',
             }}
           >
@@ -61,7 +61,7 @@ function CircleVisual() {
                 animationDelay: `${0.1 + i * 0.07}s`,
                 left: 31 + Math.cos(a) * 31,
                 top: 31 + Math.sin(a) * 31,
-                background: done ? c : '#C9C3B6',
+                background: done ? c : '#CDD1D8',
                 boxShadow: done ? `0 0 0 2px var(--paper), 0 0 0 3.5px ${GREEN}` : '0 0 0 2px var(--paper)',
               }}
             >
@@ -71,7 +71,7 @@ function CircleVisual() {
         })}
       </div>
       <div>
-        <div className="text-[22px] font-extrabold leading-none" style={{ color: INK }}>5 of 6</div>
+        <div className="text-[19px] font-extrabold leading-none" style={{ color: INK }}>5 of 6</div>
         <div className="mt-1 text-[12.5px] leading-snug" style={{ color: MUTED }}>showed up this week in <b style={{ color: INK }}>Book club</b></div>
       </div>
     </div>
@@ -89,7 +89,7 @@ function DareVisual() {
         <span className="text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: '#F4A7A9' }}>Priya dared you</span>
         <MarkProgress value={3 / 7} size={20} color={RED} track="rgba(255,255,255,0.18)" />
       </div>
-      <div className="mt-1.5 text-[15px] font-extrabold leading-snug">No sugar for 7 days</div>
+      <div className="mt-1.5 text-[13.5px] font-extrabold leading-snug">No sugar for 7 days</div>
       <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold">
         Reward: dinner on me 🍜
       </div>
@@ -125,8 +125,8 @@ export default function Features() {
               <Visual />
             </Reveal>
           </div>
-          <h3 className="mt-5 text-[18px] font-extrabold" style={{ color: INK }}>{title}</h3>
-          <p className="mt-1.5 text-[14.5px] leading-relaxed" style={{ color: MUTED }}>{body}</p>
+          <h3 className="mt-5 text-[16px] font-extrabold" style={{ color: INK }}>{title}</h3>
+          <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>{body}</p>
         </article>
       ))}
     </div>

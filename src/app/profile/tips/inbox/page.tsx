@@ -9,8 +9,8 @@ import type { TipRecord } from '@/lib/api/tips'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
-const LINE = '#DCD3C1'
+const NAVY = '#456BDD'
+const LINE = '#CDD1D8'
 
 function ago(value: string | null) {
   if (!value) return ''
@@ -24,7 +24,7 @@ function ago(value: string | null) {
 function Face({ tip }: { tip: TipRecord }) {
   const name = tip.tipper?.full_name || tip.tipper?.username || '?'
   return (
-    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[15px] font-extrabold" style={{ background: INK, color: '#FFFFFF' }}>
+    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13.5px] font-extrabold" style={{ background: INK, color: '#FFFFFF' }}>
       {tip.tipper?.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={tip.tipper.avatar_url} alt="" className="size-full object-cover" />
@@ -59,28 +59,28 @@ export default function TipInboxPage() {
 
   return (
     <main id="main" className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
-      <header className="sticky top-0 z-30 flex h-14 items-center px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
+      <header className="sticky top-0 z-30 flex h-14 items-center px-2" style={{ background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={goBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />
         </button>
-        <div className="flex-1 text-center text-[16px] font-bold" style={{ color: INK }}>Tips received</div>
+        <div className="flex-1 text-center text-[14.5px] font-bold" style={{ color: INK }}>Tips received</div>
         <span className="size-11" />
       </header>
 
       <div className="mx-auto max-w-md px-4">
-        <div className="mt-2 rounded-[20px] px-4 py-4" style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}>
-          <div className="text-[13px] font-bold" style={{ color: MUTED }}>Confirmed so far</div>
-          <div className="mt-1 text-[30px] font-extrabold tracking-[-0.03em]" style={{ color: INK }}>₹{(data?.confirmed_total ?? 0).toLocaleString('en-IN')}</div>
-          <div className="mt-1 text-[13px] leading-snug" style={{ color: MUTED }}>
+        <div className="mt-2 rounded-[20px] px-4 py-4" style={{ background: 'var(--card)', border: `0.5px solid ${LINE}` }}>
+          <div className="text-[12.5px] font-bold" style={{ color: MUTED }}>Confirmed so far</div>
+          <div className="mt-1 text-[25px] font-extrabold tracking-[-0.015em]" style={{ color: INK }}>₹{(data?.confirmed_total ?? 0).toLocaleString('en-IN')}</div>
+          <div className="mt-1 text-[12.5px] leading-snug" style={{ color: MUTED }}>
             Only tips you confirm count on your pacts and profile. Check the code in the payment note in your UPI app before you confirm.
           </div>
         </div>
 
-        <div className="mt-6 text-[15px] font-extrabold" style={{ color: INK }}>To confirm{waiting.length ? ` · ${waiting.length}` : ''}</div>
+        <div className="mt-6 text-[13.5px] font-extrabold" style={{ color: INK }}>To confirm{waiting.length ? ` · ${waiting.length}` : ''}</div>
         {isLoading ? (
           <div className="pact-shimmer mt-3 h-[120px] rounded-[20px]" aria-hidden="true" />
         ) : waiting.length === 0 ? (
-          <div className="mt-3 rounded-[20px] px-5 py-7 text-center text-[14px]" style={{ border: `1.5px dashed ${LINE}`, color: MUTED }}>
+          <div className="mt-3 rounded-[20px] px-5 py-7 text-center text-[13px]" style={{ border: `0.5px dashed ${LINE}`, color: MUTED }}>
             Nothing waiting. When someone says they tipped you, it shows up here.
           </div>
         ) : (
@@ -88,14 +88,14 @@ export default function TipInboxPage() {
             {waiting.map((tip) => {
               const name = tip.tipper?.full_name || tip.tipper?.username || 'Someone'
               return (
-                <div key={tip.id} className="rounded-[20px] p-4" style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}>
+                <div key={tip.id} className="rounded-[20px] p-4" style={{ background: 'var(--card)', border: `0.5px solid ${LINE}` }}>
                   <div className="flex items-center gap-3">
                     <Face tip={tip} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[15px] font-extrabold" style={{ color: INK }}>
+                      <div className="truncate text-[13.5px] font-extrabold" style={{ color: INK }}>
                         {name} {tip.amount ? `· ₹${tip.amount}` : ''}
                       </div>
-                      <div className="truncate text-[13px]" style={{ color: MUTED }}>
+                      <div className="truncate text-[12.5px]" style={{ color: MUTED }}>
                         {tip.pact_title ? `${tip.pact_title} · ` : ''}
                         {ago(tip.claimed_at)}
                       </div>
@@ -103,10 +103,10 @@ export default function TipInboxPage() {
                     <span className="shrink-0 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: '#E8ECF7', color: NAVY }}>{tip.code}</span>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'reject')} className="h-11 rounded-full text-[14px] font-bold disabled:opacity-60" style={{ background: '#FBF8F1', color: INK, border: `1px solid ${LINE}` }}>
+                    <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'reject')} className="h-11 rounded-full text-[13px] font-bold disabled:opacity-60" style={{ background: '#FFFFFF', color: INK, border: `0.5px solid ${LINE}` }}>
                       Didn&apos;t arrive
                     </button>
-                    <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'confirm')} className="h-11 rounded-full text-[14px] font-extrabold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
+                    <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'confirm')} className="h-11 rounded-full text-[13px] font-extrabold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
                       Received
                     </button>
                   </div>
@@ -118,13 +118,13 @@ export default function TipInboxPage() {
 
         {resolved.length > 0 && (
           <>
-            <div className="mt-7 text-[15px] font-extrabold" style={{ color: INK }}>Earlier</div>
+            <div className="mt-7 text-[13.5px] font-extrabold" style={{ color: INK }}>Earlier</div>
             <div className="mt-2 flex flex-col">
               {resolved.map((tip) => (
                 <div key={tip.id} className="flex min-h-14 items-center gap-3 py-1.5">
                   <Face tip={tip} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14.5px] font-bold" style={{ color: INK }}>
+                    <div className="truncate text-[13px] font-bold" style={{ color: INK }}>
                       {tip.tipper?.full_name || tip.tipper?.username} {tip.amount ? `· ₹${tip.amount}` : ''}
                     </div>
                     <div className="truncate text-[12.5px]" style={{ color: MUTED }}>{tip.code} · {ago(tip.resolved_at)}</div>

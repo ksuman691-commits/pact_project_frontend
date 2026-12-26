@@ -208,7 +208,7 @@ export default function NotificationsPage() {
             <button type="button" onClick={goBack} aria-label="Back" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--ink)]">
               <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
             </button>
-            <h1 className="min-w-0 flex-1 truncate text-[20px] font-extrabold tracking-[-0.02em] text-[var(--ink)]">Notifications</h1>
+            <h1 className="min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">Notifications</h1>
             <div className="flex items-center gap-2">
               <Link
                 href="/notifications/preferences"
@@ -240,8 +240,8 @@ export default function NotificationsPage() {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className="h-10 rounded-full px-4 text-[14px] font-bold"
-                style={tab === id ? { background: '#17181D', color: '#FFFFFF', border: '1px solid #17181D' } : { background: 'var(--card)', color: '#17181D', border: '1px solid var(--hairline)' }}
+                className="h-10 rounded-full px-4 text-[13px] font-bold"
+                style={tab === id ? { background: '#17181D', color: '#FFFFFF', border: '0.5px solid #17181D' } : { background: 'var(--card)', color: '#17181D', border: '0.5px solid var(--hairline)' }}
               >
                 {label}
               </button>
@@ -283,7 +283,7 @@ export default function NotificationsPage() {
                               <button type="button" onClick={() => void openRow(row)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                                 <RowAvatar row={row} />
                                 <span className="min-w-0 flex-1">
-                                  <span className="block text-[14.5px] leading-[1.4] text-[var(--ink)]">
+                                  <span className="block text-[13px] leading-[1.4] text-[var(--ink)]">
                                     {row.kind === 'other' ? (
                                       <>
                                         <b>{row.source.title}</b>
@@ -304,20 +304,20 @@ export default function NotificationsPage() {
                             </div>
                             {canRespondInline ? (
                               <div className="ml-14 mt-2 flex gap-2">
-                                <button onClick={() => acceptFollow.mutate(pendingFollowId)} disabled={acceptFollow.isPending || rejectFollow.isPending} className="h-9 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white disabled:opacity-60">
+                                <button onClick={() => acceptFollow.mutate(pendingFollowId)} disabled={acceptFollow.isPending || rejectFollow.isPending} className="h-9 rounded-full bg-[var(--navy)] px-4 text-[12.5px] font-bold text-white disabled:opacity-60">
                                   Accept
                                 </button>
-                                <button onClick={() => rejectFollow.mutate(pendingFollowId)} disabled={acceptFollow.isPending || rejectFollow.isPending} className="h-9 rounded-full border border-[var(--hairline)] px-4 text-[13px] font-bold text-[var(--ink)] disabled:opacity-60">
+                                <button onClick={() => rejectFollow.mutate(pendingFollowId)} disabled={acceptFollow.isPending || rejectFollow.isPending} className="h-9 rounded-full border border-[var(--hairline)] px-4 text-[12.5px] font-bold text-[var(--ink)] disabled:opacity-60">
                                   Decline
                                 </button>
                               </div>
                             ) : null}
                             {pendingInvite ? (
                               <div className="ml-14 mt-2 flex gap-2">
-                                <button onClick={() => answerInvite(pendingInvite, true)} disabled={acceptInvite.isPending || declineInvite.isPending} className="h-9 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white disabled:opacity-60">
+                                <button onClick={() => answerInvite(pendingInvite, true)} disabled={acceptInvite.isPending || declineInvite.isPending} className="h-9 rounded-full bg-[var(--navy)] px-4 text-[12.5px] font-bold text-white disabled:opacity-60">
                                   Accept
                                 </button>
-                                <button onClick={() => answerInvite(pendingInvite, false)} disabled={acceptInvite.isPending || declineInvite.isPending} className="h-9 rounded-full border border-[var(--hairline)] px-4 text-[13px] font-bold text-[var(--ink)] disabled:opacity-60">
+                                <button onClick={() => answerInvite(pendingInvite, false)} disabled={acceptInvite.isPending || declineInvite.isPending} className="h-9 rounded-full border border-[var(--hairline)] px-4 text-[12.5px] font-bold text-[var(--ink)] disabled:opacity-60">
                                   Decline
                                 </button>
                               </div>
@@ -325,9 +325,9 @@ export default function NotificationsPage() {
                             {row.source.subtype === 'missed_day' && row.source.related_user_id ? (
                               <div className="ml-14 mt-2">
                                 {nudged.has(row.source.id) ? (
-                                  <span className="cp-pop-in inline-flex h-9 items-center rounded-full bg-[#E6F2EA] px-4 text-[13px] font-bold text-[#22663F]">Nudged ✓</span>
+                                  <span className="cp-pop-in inline-flex h-9 items-center rounded-full bg-[#E6F2EA] px-4 text-[12.5px] font-bold text-[#22663F]">Nudged ✓</span>
                                 ) : (
-                                  <button onClick={() => void nudge(row.source)} className="h-9 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white">
+                                  <button onClick={() => void nudge(row.source)} className="h-9 rounded-full bg-[var(--navy)] px-4 text-[12.5px] font-bold text-white">
                                     Nudge {String(row.source.title || '').split(' ')[0]}
                                   </button>
                                 )}
@@ -335,7 +335,7 @@ export default function NotificationsPage() {
                             ) : null}
                             {wantsReview ? (
                               <div className="ml-14 mt-2">
-                                <button onClick={() => void openRow(row)} className="h-9 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white">
+                                <button onClick={() => void openRow(row)} className="h-9 rounded-full bg-[var(--ink)] px-4 text-[12.5px] font-bold text-white">
                                   Review Payment
                                 </button>
                               </div>

@@ -241,9 +241,9 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
           <>
             <SheetTitle sub={`A reminder every ${pact.proof_submission_frequency === 'weekly' ? 'week' : 'day'} until the pact ends. We never read your calendar.`}>Add to your calendar</SheetTitle>
             <SheetGroup>
-              <label className="flex min-h-[60px] items-center justify-between gap-3 px-4 text-[15.5px] font-bold">
+              <label className="flex min-h-[60px] items-center justify-between gap-3 px-4 text-[14px] font-bold">
                 Remind me at
-                <input type="time" value={time} onChange={(e) => setTime(e.target.value || '07:00')} className="h-11 rounded-[12px] bg-[#E8ECF7] px-3 text-[16px] font-bold text-[var(--navy)]" />
+                <input type="time" value={time} onChange={(e) => setTime(e.target.value || '07:00')} className="h-11 rounded-[12px] bg-[#E8ECF7] px-3 text-[14.5px] font-bold text-[var(--pacts-ink)]" />
               </label>
             </SheetGroup>
             <div className="flex flex-col gap-2">
@@ -252,7 +252,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setSheet(null)}
-                className="flex h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] text-[16px] font-bold text-white"
+                className="flex h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white"
               >
                 Google Calendar
               </a>
@@ -291,7 +291,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
             {topicList.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {topicList.map((t) => (
-                  <button key={t} type="button" onClick={() => setTopicList((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[14.5px] font-bold text-white">
+                  <button key={t} type="button" onClick={() => setTopicList((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white">
                     #{t} <X className="size-4" aria-hidden="true" />
                   </button>
                 ))}
@@ -332,13 +332,13 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
                   role="radio"
                   aria-checked={extra === n}
                   onClick={() => setExtra(n)}
-                  className={`h-[60px] rounded-[18px] text-[18px] font-extrabold tabular-nums tracking-[-0.02em] ${extra === n ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+                  className={`h-[60px] rounded-[18px] text-[16px] font-extrabold tabular-nums tracking-[-0.01em] ${extra === n ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
                 >
                   +{n}
                 </button>
               ))}
             </div>
-            <p className="px-1 text-[14px] font-semibold">
+            <p className="px-1 text-[13px] font-semibold">
               {total ? `${total} → ${total + extra} days` : `+${extra} days`}
               {lastDayOn(pact.end_date, extra) ? ` · last day ${lastDayOn(pact.end_date, extra)}` : ''}
             </p>

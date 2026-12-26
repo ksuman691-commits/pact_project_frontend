@@ -1,5 +1,5 @@
-const TRACK = '#E7E1D3'
-const NAVY = '#1F3A93'
+const TRACK = '#ECEEF2'
+const NAVY = '#456BDD'
 
 /** The CP Score ring: a navy arc for the score out of 100, the number in the middle. */
 export default function ScoreRing({ score, size = 84, stroke = 10, label = 'of 100' }: { score: number | null; size?: number; stroke?: number; label?: string }) {
@@ -16,7 +16,7 @@ export default function ScoreRing({ score, size = 84, stroke = 10, label = 'of 1
         )}
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-extrabold leading-none tracking-[-0.04em]" style={{ fontSize: big ? 60 : size * 0.33, color: '#17181D' }}>
+        <span className="font-extrabold leading-none tracking-[-0.02em]" style={{ fontSize: big ? 60 : size * 0.33, color: '#17181D' }}>
           {score == null ? '–' : value}
         </span>
         {label ? <span className="font-bold" style={{ fontSize: big ? 13 : 10.5, marginTop: big ? 4 : 2, color: '#5A5C63' }}>{label}</span> : null}

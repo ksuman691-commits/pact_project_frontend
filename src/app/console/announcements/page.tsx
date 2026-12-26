@@ -116,7 +116,7 @@ function Announcements() {
     }
   };
 
-  const input = 'mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[14.5px] outline-none focus:border-[var(--ink)]';
+  const input = 'mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--ink)]';
 
   return (
     <>
@@ -124,16 +124,16 @@ function Announcements() {
       <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-[18px]">
           <label className="block">
-            <span className="text-[13px] font-bold">Title</span>
+            <span className="text-[12.5px] font-bold">Title</span>
             <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} placeholder="Dare of the day is back at 6 am" className={input} />
           </label>
           <label className="mt-3 block">
-            <span className="text-[13px] font-bold">Message</span>
+            <span className="text-[12.5px] font-bold">Message</span>
             <textarea value={message} onChange={(e) => setMessage(e.target.value.slice(0, 240))} rows={2} placeholder="One or two short lines" className={`${input} resize-none`} />
             <span className="mt-0.5 block text-right text-[11.5px] text-[#8A8C93]">{message.length}/240</span>
           </label>
           <label className="mt-1 block">
-            <span className="text-[13px] font-bold">Opens</span>
+            <span className="text-[12.5px] font-bold">Opens</span>
             <select value={link} onChange={(e) => setLink(e.target.value as AnnouncementLink)} className={input}>
               {LINKS.map((l) => (
                 <option key={l.key} value={l.key}>
@@ -143,11 +143,11 @@ function Announcements() {
             </select>
           </label>
           <fieldset className="mt-3.5">
-            <legend className="text-[13px] font-bold">Who gets it</legend>
+            <legend className="text-[12.5px] font-bold">Who gets it</legend>
             {AUDIENCES.map((a) => (
-              <label key={a.key} className={`mt-1.5 flex cursor-pointer items-center gap-2.5 rounded-[12px] bg-white px-3 py-2.5 ${audience === a.key ? 'border-2 border-[var(--ink)]' : 'border border-[var(--hairline)]'}`}>
+              <label key={a.key} className={`mt-1.5 flex cursor-pointer items-center gap-2.5 rounded-[12px] bg-white px-3 py-2.5 ${audience === a.key ? 'border border-[var(--ink)]' : 'border border-[var(--hairline)]'}`}>
                 <input type="radio" name="audience" checked={audience === a.key} onChange={() => setAudience(a.key)} className="accent-[var(--ink)]" />
-                <b className="flex-1 text-[14px]">{a.label}</b>
+                <b className="flex-1 text-[13px]">{a.label}</b>
                 {audience === a.key && size && <span className="text-[12.5px] text-[var(--muted)]">{fmt(size.people)} people</span>}
               </label>
             ))}
@@ -170,7 +170,7 @@ function Announcements() {
                   ? 'Pick a city to see how many people get it.'
                   : '…'}
             </span>
-            <button type="button" disabled={!ready} onClick={() => setConfirming(true)} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[14.5px] font-bold text-white disabled:opacity-40">
+            <button type="button" disabled={!ready} onClick={() => setConfirming(true)} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
               Send to {fmt(size?.in_app ?? 0)} people…
             </button>
           </div>
@@ -180,16 +180,16 @@ function Announcements() {
         </div>
       </div>
 
-      <div className="mt-6 text-[13px] font-bold text-[var(--muted)]">Sent before</div>
+      <div className="mt-6 text-[12.5px] font-bold text-[var(--muted)]">Sent before</div>
       {history === null ? (
         <div className="mt-2 h-[120px] animate-pulse rounded-[18px] bg-[var(--card)]" />
       ) : history.length === 0 ? (
-        <div className="mt-2 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-6 text-center text-[14px] text-[var(--muted)]">Nothing sent yet.</div>
+        <div className="mt-2 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-6 text-center text-[13px] text-[var(--muted)]">Nothing sent yet.</div>
       ) : (
         <div className="mt-2 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-          <table className="w-full min-w-[520px] border-collapse text-[14px]">
+          <table className="w-full min-w-[520px] border-collapse text-[13px]">
             <thead>
-              <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+              <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                 <th className="px-3.5 py-2.5">Announcement</th>
                 <th className="px-3.5 py-2.5">Sent</th>
                 <th className="px-3.5 py-2.5">Reach</th>
@@ -197,7 +197,7 @@ function Announcements() {
             </thead>
             <tbody>
               {history.map((a) => (
-                <tr key={a.id} className="border-t border-[#E6DFD0]">
+                <tr key={a.id} className="border-t border-[#E3E6EB]">
                   <td className="px-3.5 py-3">
                     <b>{a.title}</b>
                     <span className="block text-[12.5px] text-[var(--muted)]">
@@ -205,7 +205,7 @@ function Announcements() {
                     </span>
                   </td>
                   <td className="px-3.5 py-3 text-[var(--muted)]">{shortDate(a.created_at)}</td>
-                  <td className="px-3.5 py-3 text-[13px] text-[var(--muted)]">
+                  <td className="px-3.5 py-3 text-[12.5px] text-[var(--muted)]">
                     {fmt(a.in_app)} sent · {fmt(a.pushed)} pushed · {fmt(a.opened)} opened
                   </td>
                 </tr>
@@ -221,17 +221,17 @@ function Announcements() {
       {confirming && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(23,24,29,.45)] p-4" role="dialog" aria-modal="true" aria-labelledby="send-title">
           <div className="w-full max-w-[440px] rounded-[22px] bg-[var(--paper)] p-6">
-            <h2 id="send-title" className="text-[22px] font-bold tracking-[-0.03em]">
+            <h2 id="send-title" className="text-[19px] font-bold tracking-[-0.015em]">
               Send to {fmt(size?.in_app ?? 0)} people?
             </h2>
-            <p className="mt-1 text-[14px] leading-[1.45] text-[var(--muted)]">
+            <p className="mt-1 text-[13px] leading-[1.45] text-[var(--muted)]">
               “{title.trim()}” goes to their notifications now, and as a push to the {fmt(size?.push ?? 0)} who allow it. It can’t be taken back.
             </p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirming(false)} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold">
+              <button type="button" onClick={() => setConfirming(false)} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
                 Cancel
               </button>
-              <button type="button" disabled={busy} onClick={() => void send()} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[14.5px] font-bold text-white disabled:opacity-40">
+              <button type="button" disabled={busy} onClick={() => void send()} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
                 {busy ? 'Sending…' : 'Send'}
               </button>
             </div>

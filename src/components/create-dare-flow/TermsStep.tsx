@@ -33,7 +33,7 @@ export default function TermsStep() {
   const overMax = draft.rewardAmount != null && draft.rewardAmount > REWARD_MAX;
 
   const amountBtn = (on: boolean) =>
-    `h-10 min-w-0 flex-1 whitespace-nowrap rounded-full px-0.5 text-[14px] font-bold max-[359px]:text-[12.5px] transition active:scale-[0.97] ${on ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--ink)]'}`;
+    `h-10 min-w-0 flex-1 whitespace-nowrap rounded-full px-0.5 text-[13px] font-bold max-[359px]:text-[12.5px] transition active:scale-[0.97] ${on ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--ink)]'}`;
 
   const setCustomAmount = (raw: string) => {
     const digits = raw.replace(/\D/g, '').slice(0, 3);
@@ -46,12 +46,12 @@ export default function TermsStep() {
   return (
     <>
       <div className="pact-step-enter flex flex-1 flex-col px-5">
-        <h2 className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]">{everyone ? 'Ready to send?' : 'Put something on it?'}</h2>
-        <p className="mt-1.5 text-[14.5px] leading-[1.4] text-[var(--muted)]">{everyone ? `Anyone on CirclePact can take it for the next ${draft.respondByHours} hour${draft.respondByHours === 1 ? '' : 's'}.` : moneyPaused ? 'Optional.' : draft.rewardAmount ? `You pay ${count > 1 ? 'each person who does it' : first} over UPI, only after you see the proof and mark it done. They never pay anything.` : 'Optional. Never offer money for anything risky, harmful or against the law.'}</p>
+        <h2 className="text-[22px] font-bold leading-[1.1] tracking-[-0.015em] text-[var(--ink)]">{everyone ? 'Ready to send?' : 'Put something on it?'}</h2>
+        <p className="mt-1.5 text-[13px] leading-[1.4] text-[var(--muted)]">{everyone ? `Anyone on CirclePact can take it for the next ${draft.respondByHours} hour${draft.respondByHours === 1 ? '' : 's'}.` : moneyPaused ? 'Optional.' : draft.rewardAmount ? `You pay ${count > 1 ? 'each person who does it' : first} over UPI, only after you see the proof and mark it done. They never pay anything.` : 'Optional. Never offer money for anything risky, harmful or against the law.'}</p>
 
         <div className="mt-3">
           {everyone ? (
-            <p className="text-[14px] leading-[1.45] text-[var(--muted)]">
+            <p className="text-[13px] leading-[1.45] text-[var(--muted)]">
               Open dares have no reward. Keep it safe: strangers will do this, so nothing risky, harmful or against the law.
             </p>
           ) : (
@@ -60,7 +60,7 @@ export default function TermsStep() {
               <PausedNote text={moneyPaused} />
             ) : (
               <>
-                <div className="flex gap-1 rounded-full bg-[var(--card)] p-1" style={{ boxShadow: 'inset 0 0 0 1px var(--line)' }} role="group" aria-label="Reward amount">
+                <div className="flex gap-1 rounded-full bg-[var(--card)] p-1" style={{ boxShadow: 'inset 0 0 0 0.75px var(--line)' }} role="group" aria-label="Reward amount">
                   <button type="button" aria-pressed={draft.rewardAmount == null && !otherOpen} className={amountBtn(draft.rewardAmount == null && !otherOpen)} onClick={() => { setCustom(''); setOtherOpen(false); updateDraft({ rewardAmount: null }); }}>
                     None
                   </button>
@@ -77,7 +77,7 @@ export default function TermsStep() {
                   </button>
                 </div>
                 {otherOpen && (
-                  <label className="mt-2 flex h-12 items-center gap-2 rounded-full bg-[var(--card)] px-4 text-[15px]" style={{ boxShadow: 'inset 0 0 0 1.5px var(--ink)' }}>
+                  <label className="mt-2 flex h-12 items-center gap-2 rounded-full bg-[var(--card)] px-4 text-[13.5px]" style={{ boxShadow: 'inset 0 0 0 0.75px var(--ink)' }}>
                     <span className="font-semibold text-[var(--muted)]">₹</span>
                     <input
                       autoFocus
@@ -90,7 +90,7 @@ export default function TermsStep() {
                     />
                   </label>
                 )}
-                {overMax && <p className="mt-2 text-center text-[13px] font-semibold" style={{ color: '#B3261E' }}>The most you can offer is ₹{REWARD_MAX}.</p>}
+                {overMax && <p className="mt-2 text-center text-[12.5px] font-semibold" style={{ color: '#B3261E' }}>The most you can offer is ₹{REWARD_MAX}.</p>}
               </>
             )}
           </div>

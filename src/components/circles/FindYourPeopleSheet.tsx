@@ -11,12 +11,14 @@ import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleInitials } from '@/lib/circleInitials'
 import { circleService, type DiscoverCircle } from '@/services/api'
 
-const RED = '#E5363B'
-const RED_DEEP = '#C42B30'
-const RED_TINT = '#FDECEC'
+/** Circles: butter, with ink on it. */
+const BUTTER = 'var(--circles)'
+const INK_BUTTON = '#17181D'
+const WARM = '#6B4E00'
+const TINT = '#FFF4D3'
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const LINE = '#E7DFD0'
+const LINE = '#ECEEF2'
 /** A thin white line round the sheet's curved top, crisp against the dimmed page. Gold would be '#FFC72C'. */
 const EDGE = '#FFFFFF'
 
@@ -67,8 +69,8 @@ function socialLine(circle: DiscoverCircle): { text: React.ReactNode; warm: bool
 function CircleTile({ circle }: { circle: DiscoverCircle }) {
   return (
     <span
-      className={`relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full font-extrabold ${circle.icon_emoji && !circle.photo_url ? 'text-[26px]' : 'text-[17px]'}`}
-      style={{ background: RED_TINT, color: RED_DEEP, boxShadow: `0 0 0 2px #FFFFFF, 0 0 0 3.5px ${circle.is_official ? RED : '#F3C9CA'}` }}
+      className={`relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full font-extrabold ${circle.icon_emoji && !circle.photo_url ? 'text-[22px]' : 'text-[15px]'}`}
+      style={{ background: TINT, color: WARM, boxShadow: `0 0 0 2px #FFFFFF, 0 0 0 2.75px ${circle.is_official ? INK_BUTTON : '#F2DFA3'}` }}
       aria-hidden="true"
     >
       {circle.photo_url ? (
@@ -89,7 +91,7 @@ function Highlight({ text, term }: { text: string; term: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded-[4px] bg-[#FDECEC] px-0.5 text-[#C42A2F]">{text.slice(at, at + t.length)}</mark>
+      <mark className="rounded-[4px] bg-[var(--circles)] px-0.5 text-[var(--ink)]">{text.slice(at, at + t.length)}</mark>
       {text.slice(at + t.length)}
     </>
   )
@@ -107,21 +109,21 @@ function CircleRow({ circle, joined, joining, showBadge, term = '', onJoin, onOp
           <CircleTile circle={circle} />
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-              <span className="truncate text-[16.5px] font-extrabold leading-tight tracking-[-0.025em]" style={{ color: INK }}><Highlight text={circle.name} term={term} /></span>
+              <span className="truncate text-[14.5px] font-extrabold leading-tight tracking-[-0.0125em]" style={{ color: INK }}><Highlight text={circle.name} term={term} /></span>
               {circle.is_official && showBadge && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[2px] text-[13px] font-bold" style={{ background: RED, color: '#FFFFFF' }}>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[2px] text-[12.5px] font-bold" style={{ background: BUTTER, color: 'var(--ink)' }}>
                   <Sparkles className="size-3" strokeWidth={2.6} aria-hidden="true" />
                   CirclePact
                 </span>
               )}
             </span>
             {circle.description && (
-              <span className="mt-1 line-clamp-2 text-[13.5px] leading-[1.4]" style={{ color: MUTED }}>{circle.description}</span>
+              <span className="mt-1 line-clamp-2 text-[12.5px] leading-[1.4]" style={{ color: MUTED }}>{circle.description}</span>
             )}
           </span>
         </button>
         {joined ? (
-          <button type="button" onClick={onOpen} className="relative z-[1] inline-flex h-10 shrink-0 items-center gap-1 rounded-full border-[1.5px] bg-white px-3.5 text-[13.5px] font-extrabold" style={{ borderColor: '#16A34A', color: '#15803D' }}>
+          <button type="button" onClick={onOpen} className="relative z-[1] inline-flex h-10 shrink-0 items-center gap-1 rounded-full border bg-white px-3.5 text-[12.5px] font-extrabold" style={{ borderColor: '#16A34A', color: '#15803D' }}>
             <Check className="size-4" strokeWidth={3} aria-hidden="true" />
             Open
           </button>
@@ -130,16 +132,16 @@ function CircleRow({ circle, joined, joining, showBadge, term = '', onJoin, onOp
             type="button"
             onClick={onJoin}
             disabled={joining}
-            className="relative z-[1] h-10 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold text-white shadow-[0_4px_12px_rgba(229,54,59,0.28)] transition active:scale-95 disabled:opacity-60"
-            style={{ background: RED }}
+            className="relative z-[1] h-10 shrink-0 rounded-full px-4 text-[12.5px] font-extrabold text-[var(--circles)] transition active:scale-95 disabled:opacity-60"
+            style={{ background: INK_BUTTON }}
           >
             {joining ? 'Joining…' : 'Join'}
           </button>
         )}
       </div>
-      <div className="mt-2.5 flex items-center gap-2 border-t pt-2.5" style={{ borderColor: '#F1EBDF' }}>
+      <div className="mt-2.5 flex items-center gap-2 border-t pt-2.5" style={{ borderColor: '#F1F3F6' }}>
         <Faces people={faces} />
-        <span className="min-w-0 truncate text-[12.5px] font-semibold" style={{ color: line.warm ? RED_DEEP : MUTED }}>{line.text}</span>
+        <span className="min-w-0 truncate text-[12.5px] font-semibold" style={{ color: line.warm ? WARM : MUTED }}>{line.text}</span>
       </div>
     </li>
   )
@@ -198,7 +200,7 @@ function saveRecent(term: string): string[] {
 function Label({ children, tone = MUTED, action }: { children: React.ReactNode; tone?: string; action?: React.ReactNode }) {
   return (
     <div className="mb-2.5 flex items-center justify-between px-1">
-      <h3 className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: tone }}>{children}</h3>
+      <h3 className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: tone }}>{children}</h3>
       {action}
     </div>
   )
@@ -312,22 +314,22 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
       <div role="dialog" aria-modal="true" aria-label="Find your people" className="fixed inset-0 z-[90] flex items-end justify-center">
         <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
         <div
-          className={`cp-sheet-rise relative flex w-full max-w-md flex-col overflow-hidden rounded-t-[28px] border-[1.5px] border-b-0 transition-[max-height,height] duration-300 ${searchMode ? 'h-[94vh] max-h-[94vh]' : 'max-h-[94vh]'}`}
-          style={{ background: '#F6F1E7', borderColor: EDGE, boxShadow: '0 -10px 30px rgba(15,16,20,0.25)' }}
+          className={`cp-sheet-rise relative flex w-full max-w-md flex-col overflow-hidden rounded-t-[28px] border border-b-0 transition-[max-height,height] duration-300 ${searchMode ? 'h-[94vh] max-h-[94vh]' : 'max-h-[94vh]'}`}
+          style={{ background: '#F7F8FA', borderColor: EDGE, boxShadow: '0 -10px 30px rgba(15,16,20,0.25)' }}
         >
           {/* Solid red top, in the Circles colour, edged by a thin white line round the curves. */}
-          <header className="relative shrink-0 px-5 pb-5 pt-5 text-white" style={{ background: RED }}>
+          <header className="relative shrink-0 px-5 pb-5 pt-5 text-[var(--ink)]" style={{ background: BUTTER }}>
             {/* The title folds away while searching, so results get the room. */}
             <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${searchMode ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`} aria-hidden={searchMode || undefined}>
               <div className="overflow-hidden">
                 <div className="flex items-start justify-between gap-3 pb-4">
                   <div className="min-w-0">
-                    <h2 className="text-[30px] font-extrabold leading-[1] tracking-[-0.045em] text-white">Find your people!</h2>
-                    <p className="mt-2.5 max-w-[300px] text-[15px] font-medium leading-[1.4] text-white">
+                    <h2 className="text-[25px] font-extrabold leading-[1] tracking-[-0.0225em]">Find your people!</h2>
+                    <p className="mt-2.5 max-w-[300px] text-[13.5px] font-medium leading-[1.4]">
                       Who do you want to show up with? Join an open circle, post your first moment, and they&apos;ll keep you going.
                     </p>
                   </div>
-                  <button type="button" onClick={onClose} aria-label="Close" tabIndex={searchMode ? -1 : 0} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white">
+                  <button type="button" onClick={onClose} aria-label="Close" tabIndex={searchMode ? -1 : 0} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/60">
                     <X className="size-5" strokeWidth={2.4} />
                   </button>
                 </div>
@@ -343,7 +345,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                   if (query.trim()) pick(query)
                 }}
               >
-                <Search className="size-[18px] shrink-0" style={{ color: searchMode ? RED : MUTED }} strokeWidth={2.4} aria-hidden="true" />
+                <Search className="size-[18px] shrink-0" style={{ color: searchMode ? INK_BUTTON : MUTED }} strokeWidth={2.4} aria-hidden="true" />
                 {/* 16px text: smaller makes iPhone Safari zoom the page when the box is tapped. */}
                 <input
                   ref={inputRef}
@@ -365,13 +367,13 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                 {typingAhead && query.trim() ? (
                   <Loader2 className="size-4 shrink-0 animate-spin" style={{ color: MUTED }} aria-label="Searching" />
                 ) : query ? (
-                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQuery(''); setDebounced(''); inputRef.current?.focus() }} aria-label="Clear search" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#EFEAE0]" style={{ color: MUTED }}>
+                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQuery(''); setDebounced(''); inputRef.current?.focus() }} aria-label="Clear search" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#F1F3F6]" style={{ color: MUTED }}>
                     <X className="size-3.5" strokeWidth={2.6} />
                   </button>
                 ) : null}
               </form>
               {searchMode && (
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={leaveSearch} className="shrink-0 px-1.5 text-[15px] font-bold text-white">
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={leaveSearch} className="shrink-0 px-1.5 text-[13.5px] font-bold text-[var(--ink)]">
                   Cancel
                 </button>
               )}
@@ -386,7 +388,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                   <section>
                     <Label
                       action={
-                        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { try { localStorage.removeItem(RECENT_KEY) } catch { /* ignore */ } setRecent([]) }} className="text-[12.5px] font-bold" style={{ color: RED_DEEP }}>
+                        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { try { localStorage.removeItem(RECENT_KEY) } catch { /* ignore */ } setRecent([]) }} className="text-[12.5px] font-bold" style={{ color: WARM }}>
                           Clear
                         </button>
                       }
@@ -395,10 +397,10 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                     </Label>
                     <ul className="overflow-hidden rounded-[18px] border bg-white" style={{ borderColor: LINE }}>
                       {recent.map((text) => (
-                        <li key={text} className="border-b last:border-b-0" style={{ borderColor: '#F1EBDF' }}>
+                        <li key={text} className="border-b last:border-b-0" style={{ borderColor: '#F1F3F6' }}>
                           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(text)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
                             <Clock3 className="size-4 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
-                            <span className="min-w-0 flex-1 truncate text-[15px] font-semibold" style={{ color: INK }}>{text}</span>
+                            <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold" style={{ color: INK }}>{text}</span>
                             <ArrowUpLeft className="size-4 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
                           </button>
                         </li>
@@ -415,7 +417,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                           type="button"
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={() => pick(t.q)}
-                          className="h-10 rounded-full border bg-white px-4 text-[14.5px] font-bold transition active:scale-95"
+                          className="h-10 rounded-full border bg-white px-4 text-[13px] font-bold transition active:scale-95"
                           style={{ borderColor: LINE, color: INK }}
                         >
                           {t.label}
@@ -426,7 +428,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                 </section>
                 {runByUs.length > 0 && (
                   <section>
-                    <Label tone={RED_DEEP}>
+                    <Label tone={WARM}>
                       <Sparkles className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
                       Run by CirclePact
                     </Label>
@@ -442,23 +444,23 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
               </ul>
             ) : discover.isError ? (
               <div className="rounded-[22px] border bg-white p-5 text-center" style={{ borderColor: LINE }}>
-                <p className="text-[16px] font-extrabold" style={{ color: INK }}>Couldn&apos;t load circles</p>
-                <button type="button" onClick={() => void discover.refetch()} className="mt-3 h-10 rounded-full px-5 text-[14px] font-extrabold text-white" style={{ background: RED }}>
+                <p className="text-[14.5px] font-extrabold" style={{ color: INK }}>Couldn&apos;t load circles</p>
+                <button type="button" onClick={() => void discover.refetch()} className="mt-3 h-10 rounded-full px-5 text-[13px] font-extrabold text-[var(--circles)]" style={{ background: INK_BUTTON }}>
                   Try again?
                 </button>
               </div>
             ) : circles.length === 0 ? (
               <div className="rounded-[22px] border bg-white px-5 py-6 text-center" style={{ borderColor: LINE }}>
-                <p className="text-[17px] font-extrabold tracking-[-0.02em]" style={{ color: INK }}>
+                <p className="text-[15px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>
                   {searching ? `No open circles for “${term}” yet` : 'No open circles yet'}
                 </p>
-                <p className="mt-1.5 text-[14px] leading-snug" style={{ color: MUTED }}>
+                <p className="mt-1.5 text-[13px] leading-snug" style={{ color: MUTED }}>
                   {searching ? 'Why not start one? Open circles show up here for everyone.' : 'Be the first! Start one and invite your people.'}
                 </p>
                 {searching && (
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
                     {TRY.filter((t) => t.q !== term.toLowerCase()).slice(0, 4).map((t) => (
-                      <button key={t.q} type="button" onClick={() => pick(t.q)} className="h-9 rounded-full border bg-white px-3.5 text-[13.5px] font-bold" style={{ borderColor: LINE, color: INK }}>
+                      <button key={t.q} type="button" onClick={() => pick(t.q)} className="h-9 rounded-full border bg-white px-3.5 text-[12.5px] font-bold" style={{ borderColor: LINE, color: INK }}>
                         {t.label}
                       </button>
                     ))}
@@ -476,7 +478,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
               <div className="flex flex-col gap-6">
                 {official.length > 0 && (
                   <section>
-                    <Label tone={RED_DEEP}>
+                    <Label tone={WARM}>
                       <Sparkles className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
                       Run by CirclePact
                     </Label>
@@ -496,12 +498,12 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                 the sheet's own Back cancelled the trip and you landed on Circles again. Now one
                 button, which waits for the sheet to close and then opens New circle. */}
             <div className="mt-7 flex flex-col items-center gap-2.5 pb-2">
-              <p className="text-[13.5px] font-semibold" style={{ color: MUTED }}>Don&apos;t see yours?</p>
+              <p className="text-[12.5px] font-semibold" style={{ color: MUTED }}>Don&apos;t see yours?</p>
               <button
                 type="button"
                 onClick={() => closeThenNavigate(onClose, () => router.push('/circles/create'))}
-                className="cp-inline flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-extrabold text-white transition active:scale-[0.97] [--cp-r:24px]"
-                style={{ background: RED, boxShadow: '0 8px 20px -10px rgba(229,54,59,0.7)' }}
+                className="flex h-12 items-center gap-2 rounded-full px-6 text-[13.5px] font-extrabold text-[var(--circles)] transition active:scale-[0.97]"
+                style={{ background: INK_BUTTON }}
               >
                 <Plus className="size-[18px]" strokeWidth={2.8} aria-hidden="true" />
                 Create a circle

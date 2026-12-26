@@ -28,7 +28,7 @@ export default function AppBanner() {
   const text = data?.banner;
   if (!text || dismissed === text) return null;
   return (
-    <div role="status" className="relative z-[60] bg-[var(--ink)] px-4 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] text-[13px] leading-[1.4] text-white">
+    <div role="status" className="relative z-[60] bg-[var(--ink)] px-4 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] text-[12.5px] leading-[1.4] text-white">
       <div className="mx-auto flex max-w-md items-start gap-2">
         <span className="min-w-0 flex-1">{text}</span>
         <button

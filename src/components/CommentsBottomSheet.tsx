@@ -92,17 +92,17 @@ export default function CommentsBottomSheet({
             role="dialog"
             aria-label="Comments"
           >
-            <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full" style={{ background: '#D9D2C2' }} />
+            <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full" style={{ background: '#E3E6EB' }} />
             <div className="relative flex shrink-0 items-center justify-center px-12 pb-2 pt-1.5">
               <div className="min-w-0 text-center">
-                <div className="text-[17px] font-extrabold tracking-[-0.01em]">Comments</div>
-                {(photo || pactTitle) && <div className="truncate text-[13px] font-medium" style={{ color: '#5A5C63' }}>{photo ? photo.label : cleanTitle(pactTitle ?? '')}</div>}
+                <div className="text-[15px] font-extrabold tracking-[-0.005em]">Comments</div>
+                {(photo || pactTitle) && <div className="truncate text-[12.5px] font-medium" style={{ color: '#5A5C63' }}>{photo ? photo.label : cleanTitle(pactTitle ?? '')}</div>}
               </div>
               <button type="button" onClick={onClose} aria-label="Close comments" className="absolute right-1.5 top-0 flex size-11 items-center justify-center">
                 <X className="size-5" strokeWidth={2.2} />
               </button>
             </div>
-            <div className="h-px shrink-0" style={{ background: '#E4DCCB' }} />
+            <div className="h-px shrink-0" style={{ background: '#E3E6EB' }} />
             <CommentSection
               pactId={pactId}
               initialCount={commentCount}

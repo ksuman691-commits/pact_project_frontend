@@ -63,7 +63,7 @@ export default function FeaturedDareCard({ dare }: FeaturedDareCardProps) {
       >
         <Zap className="pointer-events-none absolute -right-7 -top-4 h-36 w-36 opacity-[0.08]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
         <div className="relative flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold">
+          <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-bold">
             {dare.is_official ? <CircleMark size={14} /> : <Zap className="h-3.5 w-3.5 shrink-0" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
             <span className="truncate">{dare.is_official ? 'CirclePact dare of the day' : 'Featured dare'}</span>
           </span>
@@ -73,8 +73,8 @@ export default function FeaturedDareCard({ dare }: FeaturedDareCardProps) {
             </span>
           )}
         </div>
-        <h2 className="relative mt-3 line-clamp-3 text-balance text-[24px] font-bold leading-[1.15] tracking-[-0.02em]">{dare.title}</h2>
-        <div className="relative mt-3 flex items-center justify-between gap-3 text-[13px]">
+        <h2 className="relative mt-3 line-clamp-3 text-balance text-[20px] font-bold leading-[1.15] tracking-[-0.01em]">{dare.title}</h2>
+        <div className="relative mt-3 flex items-center justify-between gap-3 text-[12.5px]">
           <span className="font-semibold">
             {live > 0 ? `${live.toLocaleString()} live with the dare` : 'Be the first to take it'}
           </span>
@@ -86,19 +86,19 @@ export default function FeaturedDareCard({ dare }: FeaturedDareCardProps) {
               type="button"
               onClick={() => claim.mutate(dare.id)}
               disabled={claim.isPending}
-              className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--ink)] text-[15px] font-bold text-white transition active:scale-[0.98] disabled:opacity-60"
+              className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--ink)] text-[13.5px] font-bold text-white transition active:scale-[0.98] disabled:opacity-60"
             >
               {claim.isPending ? 'Accepting…' : 'Accept dare'}
             </button>
           ) : (
-            <button type="button" onClick={open} className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--ink)] text-[15px] font-bold text-white transition active:scale-[0.98]">
+            <button type="button" onClick={open} className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--ink)] text-[13.5px] font-bold text-white transition active:scale-[0.98]">
               {dare.state === 'completed' ? 'Done. See your proof' : dare.my_recipient_status ? 'Post proof' : 'See dare'}
             </button>
           )}
           <button
             type="button"
             onClick={() => setSendOpen(true)}
-            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--ink)] text-[15px] font-bold text-[var(--ink)] transition active:scale-[0.98]"
+            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--ink)] text-[13.5px] font-bold text-[var(--ink)] transition active:scale-[0.98]"
           >
             <Send className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
             Dare a friend

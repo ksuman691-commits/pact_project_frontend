@@ -34,7 +34,7 @@ function Switch({ on, label, onChange, disabled }: { on: boolean; label: string;
       onClick={onChange}
       disabled={disabled}
       className="flex h-[30px] w-[50px] shrink-0 rounded-full p-[3px] transition-colors disabled:opacity-50"
-      style={{ background: on ? 'var(--navy)' : '#CFC6B3', justifyContent: on ? 'flex-end' : 'flex-start' }}
+      style={{ background: on ? 'var(--navy)' : '#CDD1D8', justifyContent: on ? 'flex-end' : 'flex-start' }}
     >
       <span className="h-6 w-6 rounded-full bg-white shadow-sm" />
     </button>
@@ -125,11 +125,11 @@ export default function NotificationPreferencesPage() {
         return (
           <div className="flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5" style={{ background: '#E8F2EC', color: '#1F5E3A' }}>
             <Check className="h-[18px] w-[18px] shrink-0" strokeWidth={2.4} aria-hidden="true" />
-            <span className="flex-1 text-[13.5px] font-bold">On for this phone</span>
-            <button type="button" onClick={() => void sendTest()} disabled={testing} className="h-9 rounded-full border px-3 text-[13px] font-extrabold disabled:opacity-60" style={{ borderColor: '#9CC7AE' }}>
+            <span className="flex-1 text-[12.5px] font-bold">On for this phone</span>
+            <button type="button" onClick={() => void sendTest()} disabled={testing} className="h-9 rounded-full border px-3 text-[12.5px] font-extrabold disabled:opacity-60" style={{ borderColor: '#9CC7AE' }}>
               {testing ? 'Sending…' : 'Send a test'}
             </button>
-            <button type="button" onClick={() => void turnOff()} disabled={busy} className="h-9 px-1.5 text-[13px] font-bold underline-offset-2 hover:underline disabled:opacity-60">
+            <button type="button" onClick={() => void turnOff()} disabled={busy} className="h-9 px-1.5 text-[12.5px] font-bold underline-offset-2 hover:underline disabled:opacity-60">
               Turn off
             </button>
           </div>
@@ -137,35 +137,35 @@ export default function NotificationPreferencesPage() {
       case 'off':
         return (
           <div className="flex items-center gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3">
-            <span className="flex-1 text-[13.5px] leading-snug text-[var(--ink)]">
+            <span className="flex-1 text-[12.5px] leading-snug text-[var(--ink)]">
               <span className="font-bold">Off for this phone.</span> Turn on to get the reminders below.
             </span>
-            <button type="button" onClick={() => void turnOn()} disabled={busy} className="h-10 shrink-0 rounded-full bg-[var(--navy)] px-4 text-[13.5px] font-extrabold text-white disabled:opacity-60">
+            <button type="button" onClick={() => void turnOn()} disabled={busy} className="h-10 shrink-0 rounded-full bg-[var(--navy)] px-4 text-[12.5px] font-extrabold text-white disabled:opacity-60">
               {busy ? 'Turning on…' : 'Turn on'}
             </button>
           </div>
         );
       case 'blocked':
         return (
-          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[13.5px] leading-snug">
+          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[12.5px] leading-snug">
             <span className="font-bold">Blocked on this phone.</span> Allow notifications for CirclePact in your browser or phone settings, then come back here.
           </p>
         );
       case 'needs-install':
         return (
-          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[13.5px] leading-snug">
+          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[12.5px] leading-snug">
             <span className="font-bold">On iPhone, add CirclePact to your Home Screen first.</span> In Safari tap Share, then Add to Home Screen, open it from there and turn reminders on.
           </p>
         );
       case 'server-off':
         return (
-          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[13.5px] leading-snug text-[var(--muted)]">
+          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[12.5px] leading-snug text-[var(--muted)]">
             Phone notifications are being set up. Your choices below are saved and apply as soon as they&apos;re live.
           </p>
         );
       default:
         return (
-          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[13.5px] leading-snug text-[var(--muted)]">
+          <p className="rounded-2xl border border-[var(--hairline)] bg-[var(--card)] px-3.5 py-3 text-[12.5px] leading-snug text-[var(--muted)]">
             This browser can&apos;t show notifications. Open CirclePact in Chrome, or install it to your Home Screen.
           </p>
         );
@@ -183,14 +183,14 @@ export default function NotificationPreferencesPage() {
         <section className="mb-0 flex flex-col rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]" aria-label="Check-in reminders">
           <div className="flex items-center gap-3 p-3.5">
             <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-extrabold">Daily reminder</span>
-              <span className="text-[13px] leading-snug text-[var(--muted)]">Only when a pact is still waiting for today&apos;s moment.</span>
+              <span className="text-[13.5px] font-extrabold">Daily reminder</span>
+              <span className="text-[12.5px] leading-snug text-[var(--muted)]">Only when a pact is still waiting for today&apos;s moment.</span>
             </span>
             <Switch on={prefs.daily_reminder} label="Daily reminder" onChange={() => void save({ daily_reminder: !prefs.daily_reminder })} />
           </div>
           {prefs.daily_reminder && (
             <div className="flex flex-col gap-1.5 px-3.5 pb-3.5">
-              <span id="remind-at-label" className="text-[13px] font-bold text-[var(--muted)]">
+              <span id="remind-at-label" className="text-[12.5px] font-bold text-[var(--muted)]">
                 Remind me at
               </span>
               <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="remind-at-label">
@@ -203,7 +203,7 @@ export default function NotificationPreferencesPage() {
                       role="radio"
                       aria-checked={on}
                       onClick={() => !on && void save({ reminder_hour: option.hour })}
-                      className={`h-11 rounded-full text-[14px] ${on ? 'border-[1.5px] border-[var(--navy)] bg-[#E8ECF7] font-extrabold text-[var(--navy)]' : 'border border-[var(--hairline)] bg-white font-bold text-[var(--ink)]'}`}
+                      className={`h-11 rounded-full text-[13px] ${on ? 'border border-[var(--navy)] bg-[#E8ECF7] font-extrabold text-[var(--pacts-ink)]' : 'border border-[var(--hairline)] bg-white font-bold text-[var(--ink)]'}`}
                     >
                       {option.label}
                     </button>
@@ -212,11 +212,11 @@ export default function NotificationPreferencesPage() {
               </div>
             </div>
           )}
-          <div className="mx-3.5 h-px bg-[#E6E1D6]" />
+          <div className="mx-3.5 h-px bg-[#ECEEF2]" />
           <div className="flex items-center gap-3 p-3.5">
             <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-extrabold">Last call at 9 pm</span>
-              <span className="text-[13px] leading-snug text-[var(--muted)]">Only when missing today would end the pact or leave no days to spare.</span>
+              <span className="text-[13.5px] font-extrabold">Last call at 9 pm</span>
+              <span className="text-[12.5px] leading-snug text-[var(--muted)]">Only when missing today would end the pact or leave no days to spare.</span>
             </span>
             <Switch on={prefs.last_call} label="Last call" onChange={() => void save({ last_call: !prefs.last_call })} />
           </div>
@@ -226,16 +226,16 @@ export default function NotificationPreferencesPage() {
         <section className="mb-0 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]" aria-label="From your circles">
           <div className="flex items-center gap-3 p-3.5">
             <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-extrabold">Nudges</span>
-              <span className="text-[13px] leading-snug text-[var(--muted)]">When someone in a circle nudges you.</span>
+              <span className="text-[13.5px] font-extrabold">Nudges</span>
+              <span className="text-[12.5px] leading-snug text-[var(--muted)]">When someone in a circle nudges you.</span>
             </span>
             <Switch on={prefs.circle_nudges} label="Nudges" onChange={() => void save({ circle_nudges: !prefs.circle_nudges })} />
           </div>
-          <div className="mx-3.5 h-px bg-[#E6E1D6]" />
+          <div className="mx-3.5 h-px bg-[#ECEEF2]" />
           <div className="flex items-center gap-3 p-3.5">
             <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-extrabold">New pacts</span>
-              <span className="text-[13px] leading-snug text-[var(--muted)]">When someone starts a pact in one of your circles. At most 3 a day.</span>
+              <span className="text-[13.5px] font-extrabold">New pacts</span>
+              <span className="text-[12.5px] leading-snug text-[var(--muted)]">When someone starts a pact in one of your circles. At most 3 a day.</span>
             </span>
             <Switch on={prefs.circle_pacts} label="New pacts in your circles" onChange={() => void save({ circle_pacts: !prefs.circle_pacts })} />
           </div>
@@ -245,8 +245,8 @@ export default function NotificationPreferencesPage() {
         <section className="mb-0 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]" aria-label="On your pacts">
           <div className="flex items-center gap-3 p-3.5">
             <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-extrabold">Comments and replies</span>
-              <span className="text-[13px] leading-snug text-[var(--muted)]">Comments on your pacts and replies to your comments. A busy pact shows as one notification.</span>
+              <span className="text-[13.5px] font-extrabold">Comments and replies</span>
+              <span className="text-[12.5px] leading-snug text-[var(--muted)]">Comments on your pacts and replies to your comments. A busy pact shows as one notification.</span>
             </span>
             <Switch on={prefs.comments} label="Comments and replies" onChange={() => void save({ comments: !prefs.comments })} />
           </div>

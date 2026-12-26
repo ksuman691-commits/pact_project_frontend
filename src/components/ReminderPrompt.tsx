@@ -113,7 +113,7 @@ export default function ReminderPrompt() {
   const nextDay = preview?.day ? preview.day + (preview.weekly ? 7 : 1) : null
   return (
     <Sheet open onClose={close} label="Turn on check-in reminders" locked={busy}>
-      <div className="flex items-center gap-2 px-1 text-[14px] font-bold text-[#22663F]">
+      <div className="flex items-center gap-2 px-1 text-[13px] font-bold text-[#22663F]">
         <span className="flex size-6 items-center justify-center rounded-full bg-[#2E7D4F] text-white">
           <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
         </span>
@@ -127,8 +127,8 @@ export default function ReminderPrompt() {
             <CircleMark size={24} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-bold leading-snug">{nextDay ? `${slot(nextDay, preview?.weekly ?? false)}: ${preview.title}` : preview.title}</span>
-            <span className="block truncate text-[13px] text-[var(--muted)]">Add {preview.weekly ? 'this week' : 'today'}&apos;s photo or video</span>
+            <span className="block truncate text-[13.5px] font-bold leading-snug">{nextDay ? `${slot(nextDay, preview?.weekly ?? false)}: ${preview.title}` : preview.title}</span>
+            <span className="block truncate text-[12.5px] text-[var(--muted)]">Add {preview.weekly ? 'this week' : 'today'}&apos;s photo or video</span>
           </span>
         </div>
       )}
@@ -145,7 +145,7 @@ export default function ReminderPrompt() {
                 role="radio"
                 aria-checked={on}
                 onClick={() => setHour(option.hour)}
-                className={`h-12 rounded-[16px] border text-[15px] font-bold ${on ? 'border-[var(--navy)] bg-[var(--navy)] text-white' : 'border-[var(--hairline)] bg-white'}`}
+                className={`h-12 rounded-[16px] border text-[13.5px] font-bold ${on ? 'border-[var(--navy)] bg-[var(--navy)] text-white' : 'border-[var(--hairline)] bg-white'}`}
               >
                 {option.label}
               </button>

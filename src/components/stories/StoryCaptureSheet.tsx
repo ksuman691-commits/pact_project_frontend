@@ -554,20 +554,20 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           </button>
         </header>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-          <p className="text-[15px] font-semibold" style={{ color: 'rgba(255,255,255,0.8)' }} aria-live="polite">
+          <p className="text-[13.5px] font-semibold" style={{ color: 'rgba(255,255,255,0.8)' }} aria-live="polite">
             {slowOpen ? 'The camera is taking a while.' : 'Opening camera…'}
           </p>
           {slowOpen && (
             <div className="flex w-full max-w-[260px] flex-col gap-2.5">
               {hasPhoneCamera() && (
-                <button type="button" onClick={() => pickFrom(lockMode === 'video' ? phoneVideoRef : phonePhotoRef)} className="h-12 rounded-full bg-white text-[15px] font-extrabold text-[var(--ink)]">
+                <button type="button" onClick={() => pickFrom(lockMode === 'video' ? phoneVideoRef : phonePhotoRef)} className="h-12 rounded-full bg-white text-[13.5px] font-extrabold text-[var(--ink)]">
                   Use your phone&apos;s camera
                 </button>
               )}
-              <button type="button" onClick={() => pickFrom(cameraInputRef)} className="h-12 rounded-full bg-white text-[15px] font-semibold text-[var(--ink)]">
+              <button type="button" onClick={() => pickFrom(cameraInputRef)} className="h-12 rounded-full bg-white text-[13.5px] font-semibold text-[var(--ink)]">
                 Choose from gallery
               </button>
-              <button type="button" onClick={() => { setSlowOpen(false); void openLiveCamera() }} className="h-12 rounded-full text-[15px] font-semibold text-white" style={{ border: '1px solid rgba(255,255,255,0.4)' }}>
+              <button type="button" onClick={() => { setSlowOpen(false); void openLiveCamera() }} className="h-12 rounded-full text-[13.5px] font-semibold text-white" style={{ border: '0.5px solid rgba(255,255,255,0.4)' }}>
                 Try again
               </button>
             </div>
@@ -612,7 +612,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
         {/* The drawn camera (look + effect) sits over the raw video once it's running. */}
         <canvas ref={pipeline.canvasRef} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: pipeline.ready ? 1 : 0 }} aria-hidden="true" />
         {lookToast && (
-          <div key={lookToast.key} className="cp-look-toast pointer-events-none absolute inset-x-0 top-[38%] text-center text-[34px] font-bold tracking-[-0.03em]" style={{ textShadow: '0 2px 14px rgba(0,0,0,0.45)' }} aria-live="polite">
+          <div key={lookToast.key} className="cp-look-toast pointer-events-none absolute inset-x-0 top-[38%] text-center text-[28px] font-bold tracking-[-0.015em]" style={{ textShadow: '0 2px 14px rgba(0,0,0,0.45)' }} aria-live="polite">
             {lookToast.name}
           </div>
         )}
@@ -631,7 +631,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           </button>
           <div className="flex min-w-0 flex-1 flex-col items-center pt-1 text-center" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
             <LogoMark size={20} tone="cream" />
-            {pactTitle && <div className="mt-1 max-w-full truncate text-[13px] font-semibold" style={{ color: 'rgba(244,239,228,0.92)' }}>{pactTitle}</div>}
+            {pactTitle && <div className="mt-1 max-w-full truncate text-[12.5px] font-semibold" style={{ color: 'rgba(255,255,255,0.92)' }}>{pactTitle}</div>}
             {streak > 0 && (
               <div className="mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-extrabold" style={{ background: 'rgba(255,255,255,0.18)', color: '#FFFFFF' }}>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3 6-3 10a4 4 0 0 0 8 0c0-2-1-3-1-5 3 2 5 5 5 8a9 9 0 0 1-18 0c0-6 6-8 9-13z" /></svg>
@@ -663,7 +663,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               effectStatus={pipeline.effectStatus}
             />
           )}
-          <p className="text-[14px] font-semibold tabular-nums" aria-live="polite" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
+          <p className="text-[13px] font-semibold tabular-nums" aria-live="polite" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
             {recording ? `${Math.ceil(STORY_MAX_SECONDS - elapsed)} s left` : notice ? notice : effectId !== 'none' && pipeline.effectStatus === 'loading' ? 'Loading effects… first time only.' : effectId !== 'none' && pipeline.effectStatus === 'error' ? "Effects couldn't load here. Looks still work." : effectId !== 'none' && pipeline.effectStatus === 'ready' && !pipeline.faceFound ? 'Point the camera at a face.' : mode === 'photo' ? 'Tap to take a photo.' : silent && !recording ? 'No sound: CirclePact can\'t use the microphone.' : `Tap to record. Stops at ${STORY_MAX_SECONDS} seconds.`}
           </p>
           <div className="flex w-full items-center justify-between px-9">
@@ -720,7 +720,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                   role="radio"
                   aria-checked={mode === option}
                   onClick={() => setMode(option)}
-                  className="h-9 rounded-full px-4 text-[13.5px] font-extrabold"
+                  className="h-9 rounded-full px-4 text-[12.5px] font-extrabold"
                   style={mode === option ? { background: '#FFFFFF', color: '#17181D' } : { color: '#FFFFFF' }}
                 >
                   {option === 'photo' ? 'Photo' : 'Video'}
@@ -729,7 +729,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             </div>
           )}
           {onSkip && !recording && (
-            <button type="button" onClick={() => { stopStream(); onSkip() }} className="min-h-11 px-4 text-[14px] font-bold underline underline-offset-4" style={{ color: '#FFFFFF', textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
+            <button type="button" onClick={() => { stopStream(); onSkip() }} className="min-h-11 px-4 text-[13px] font-bold underline underline-offset-4" style={{ color: '#FFFFFF', textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
               Skip, Start Without Day 1
             </button>
           )}
@@ -765,7 +765,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           </button>
           <div className="min-w-0" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
             <p className="text-[12px] font-bold text-white/75">{phase === 'done' ? 'Posted to' : 'Posting to'}</p>
-            <p className="truncate text-[17px] font-extrabold tracking-[-0.02em]">{pactTitle || 'Your pact'}</p>
+            <p className="truncate text-[15px] font-extrabold tracking-[-0.01em]">{pactTitle || 'Your pact'}</p>
           </div>
           {!photo && (
             <span className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums text-white/90" style={glass}>
@@ -780,16 +780,16 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               <span className="flex size-16 items-center justify-center rounded-full" style={{ background: '#16A34A', boxShadow: '0 0 0 6px rgba(22,163,74,0.25)' }}>
                 <Check className="size-8 text-white" strokeWidth={3} aria-hidden="true" />
               </span>
-              <p className="text-[20px] font-extrabold">Moment posted</p>
-              <p className="-mt-2 text-[14px] text-white/80">{starts ? `Posted as Day 0. Day 1 starts ${starts}.` : 'Today counts for this pact.'}</p>
+              <p className="text-[17px] font-extrabold">Moment posted</p>
+              <p className="-mt-2 text-[13px] text-white/80">{starts ? `Posted as Day 0. Day 1 starts ${starts}.` : 'Today counts for this pact.'}</p>
               {proofId && <AskCirclePanel pactId={pactId} proofId={proofId} dark />}
-              <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)]">
+              <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[14.5px] font-extrabold text-[var(--navy)]">
                 Done
               </button>
             </div>
           ) : busy ? (
             <div className="flex flex-col gap-2.5" aria-live="polite">
-              <p className="text-[15px] font-bold">
+              <p className="text-[13.5px] font-bold">
                 {phase === 'requesting' ? 'Getting ready…' : phase === 'uploading' ? `Uploading · ${Math.round(progress * 100)}%` : 'Saving your moment…'}
               </p>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/20">
@@ -799,7 +799,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           ) : (
             <div className="flex flex-col gap-3">
               {permissionError ? (
-                <div role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>
+                <div role="alert" className="rounded-[16px] px-4 py-3 text-[13px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>
                   <p>Join this pact to post a moment.</p>
                   <div className="mt-3 flex gap-3">
                     {canJoin && onJoin && <button type="button" onClick={async () => { const joined = await onJoin(); if (joined && clip) await post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, gif, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null }) }} className="h-11 flex-1 rounded-full bg-[var(--navy)] text-sm font-bold text-white">Join this pact</button>}
@@ -807,7 +807,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                   </div>
                 </div>
               ) : phase === 'error' && error ? (
-                <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{error}</p>
+                <p role="alert" className="rounded-[16px] px-4 py-3 text-[13px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{error}</p>
               ) : null}
               {gif && !permissionError && (
                 // Sits where it will sit on the posted photo.
@@ -839,7 +839,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               )}
               {notePrompt && metricUnit && !permissionError && (
                 <label className="flex h-12 items-center gap-2 rounded-full px-4" style={glass}>
-                  <span className="flex-1 text-[15px] font-semibold text-white/80">Today’s {metricUnit} (optional)</span>
+                  <span className="flex-1 text-[13.5px] font-semibold text-white/80">Today’s {metricUnit} (optional)</span>
                   <input
                     value={metric}
                     onChange={(e) => setMetric(e.target.value.replace(/[^0-9.,]/g, '').slice(0, 7))}
@@ -868,7 +868,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                     onClick={() => setGifsOpen((open) => !open)}
                     aria-expanded={gifsOpen}
                     aria-label={gifsOpen ? 'Close GIFs' : 'Add a GIF'}
-                    className="flex h-12 w-[62px] shrink-0 items-center justify-center rounded-full text-[15px] font-extrabold"
+                    className="flex h-12 w-[62px] shrink-0 items-center justify-center rounded-full text-[13.5px] font-extrabold"
                     style={gifsOpen ? { background: '#fff', color: 'var(--navy)' } : glass}
                   >
                     GIF
@@ -876,10 +876,10 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                 </div>
               )}
               {phase === 'error' && error && !permissionError && !retryable ? (
-                <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[16px] font-extrabold text-[var(--ink)]">Close</button>
+                <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[14.5px] font-extrabold text-[var(--ink)]">Close</button>
               ) : !permissionError && (
                 <div className="flex gap-3">
-                  <button type="button" onClick={retake} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[16px] font-bold text-white" style={glass}>
+                  <button type="button" onClick={retake} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[14.5px] font-bold text-white" style={glass}>
                     <RotateCcw className="size-[18px]" aria-hidden="true" />
                     Retake
                   </button>
@@ -893,7 +893,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                       }
                       void post({ blob: clip.blob, contentType: clip.contentType, durationSeconds: clip.duration, caption: note, gif, metricValue: metricValue != null && Number.isFinite(metricValue) && metricValue >= 0 ? metricValue : null })
                     }}
-                    className="flex h-14 flex-[1.4] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)] disabled:opacity-50"
+                    className="flex h-14 flex-[1.4] items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-extrabold text-[var(--navy)] disabled:opacity-50"
                     style={{ boxShadow: '0 10px 24px -10px rgba(0,0,0,0.6)' }}
                   >
                     <Check className="size-5" strokeWidth={3} aria-hidden="true" />
@@ -925,12 +925,12 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
         {phoneInputs}
         {showSteps && steps.length > 0 ? (
           <>
-            <SheetTitle right={<button type="button" onClick={() => setShowSteps(false)} className="-my-2.5 h-11 shrink-0 px-1 text-[15px] font-bold text-[var(--navy)]">Back</button>}>Turn on the camera</SheetTitle>
+            <SheetTitle right={<button type="button" onClick={() => setShowSteps(false)} className="-my-2.5 h-11 shrink-0 px-1 text-[13.5px] font-bold text-[var(--navy)]">Back</button>}>Turn on the camera</SheetTitle>
             <SheetGroup>
               {steps.map((item) => (
-                <div key={item.text} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 text-[15px] font-semibold">
+                <div key={item.text} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 text-[13.5px] font-semibold">
                   <span className="min-w-0 break-words">{item.text}</span>
-                  {item.tap && <span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#E8ECF7] px-2.5 text-[14px] font-bold text-[var(--navy)]">{item.tap}</span>}
+                  {item.tap && <span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#E8ECF7] px-2.5 text-[13px] font-bold text-[var(--pacts-ink)]">{item.tap}</span>}
                 </div>
               ))}
             </SheetGroup>
@@ -940,10 +940,10 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           <>
             <PactTicket title={pactTitle || 'Your moment'} left={day} right={todayPact && !todayPact.posted_today ? leftUntil(todayPact.day_ends_at) : null} />
             {notice && (
-              <p role="alert" className="rounded-[16px] px-4 py-3 text-[14px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{notice}</p>
+              <p role="alert" className="rounded-[16px] px-4 py-3 text-[13px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{notice}</p>
             )}
             <SheetTiles tiles={tiles} tall />
-            <div className="flex min-h-11 items-center justify-between gap-3 px-1 text-[14px]">
+            <div className="flex min-h-11 items-center justify-between gap-3 px-1 text-[13px]">
               <span className="text-[var(--muted)]" aria-live="polite">{checking ? 'Getting it ready…' : cameraFail ?? ''}</span>
               {inPageSupported && !checking && (
                 <button type="button" onClick={() => (steps.length > 0 ? setShowSteps(true) : void openLiveCamera())} className="-my-1 h-11 shrink-0 font-bold text-[var(--navy)]">

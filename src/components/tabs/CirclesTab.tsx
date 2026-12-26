@@ -164,24 +164,24 @@ export default function CirclesTab() {
             </div>
           ) : circlesQuery.isError ? (
             <EmptyTicket className="m-3" tone="over" title="Couldn't load your circles" body="They're safe. Check your internet and try again.">
-              <button type="button" onClick={() => circlesQuery.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+              <button type="button" onClick={() => circlesQuery.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
                 Try again
               </button>
             </EmptyTicket>
           ) : visible.length === 0 ? (
             circles.length === 0 ? (
               <EmptyTicket className="m-3" tone="circle" animateKey={membershipFilter} title="Better with people watching" body="A circle is a small group that sees each other's check-ins. Start one with friends, or find people working on the same thing.">
-                <Link href="/circles/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+                <Link href="/circles/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
                   <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
                   Start a circle
                 </Link>
-                <button type="button" onClick={() => setConnectModalOpen(true)} className="h-11 px-4 text-[14.5px] font-bold text-[var(--navy)] underline underline-offset-4">
+                <button type="button" onClick={() => setConnectModalOpen(true)} className="h-11 px-4 text-[13px] font-bold text-[var(--navy)] underline underline-offset-4">
                   Or join an open circle
                 </button>
               </EmptyTicket>
             ) : (
               <EmptyTicket className="m-3" tone="circle" animateKey={membershipFilter} title="No circles here">
-                <button type="button" onClick={() => setMembershipFilter('all')} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-bold">
+                <button type="button" onClick={() => setMembershipFilter('all')} className="h-12 rounded-full border border-[var(--ink)] px-6 text-[13.5px] font-bold">
                   Show all circles
                 </button>
               </EmptyTicket>

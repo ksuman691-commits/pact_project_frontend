@@ -14,30 +14,37 @@
   /* ---- Classic palette v2 (hand-made restyle, supersedes v1 hex values —
      token NAMES kept stable so every component/page that already
      references var(--navy) etc. re-themes automatically) ---- */
-  --paper: #F4EFE4;
-  --card: #FBF8F1;
-  --card-muted: #F0EBDF;
+  --paper: #FFFFFF;
+  --card: #FFFFFF;
+  --card-muted: #F5F6F8;
   --ink: #17181D;
   --ink-soft: #17181D;
   --muted: #5A5C63;
-  --navy: #1F3A93;
+  /* The one blue for buttons, links and marks. Large blue areas use --pacts-bg with ink text. */
+  --navy: #456BDD;
   --like: #E11D48;
-  --navy-hover: #142766;
-  /* Dares: yellow on ink. Navy stays for pacts and check-ins. */
-  --dare: #FFD23F;
-  --dare-deep: #F5B800;
-  /* One colour per tab: Pacts bright blue, Circles red (Dares yellow above). */
+  --navy-hover: #3558C4;
+  /* One light shade per tab, always with ink text on it, and a paler one for the row under the top
+     (owner, 26 Dec 2026: colour set 3, with a lighter blue). Pacts pale blue, Circles honey, Dares orange.
+     Muted grey and red text do not read on the orange: use ink there. */
+  --pacts-bg: #E9F0FF;
+  --pacts-soft: #F8FAFF;
+  --circles: #FFD054;
+  --circles-soft: #FFF4D3;
+  --dare: #F98A3C;
+  --dare-soft: #FFEBDC;
+  /* The stronger step of each, for small marks that would be lost in the light one. */
+  --circles-deep: #E0A500;
+  --dare-deep: #E8691A;
+  /* Small blue marks: today's segment, the open tab. */
   --pacts: #2F6BFF;
   /* Home's round New pact and Dare buttons: stronger than the tab colours, with an ink edge. */
-  --pact-btn: #1747FF;
-  --dare-btn: #FFC400;
-  --pacts-ink: #1F4FD1;
-  /* A touch deeper than the logo's #E5363B, so white text on it is readable (4.6:1, was 4.27). */
-  --circles: #DE2F34;
-  --circles-deep: #C42A2F;
-  --hairline: #DCD3C1;
-  --hairline-soft: #DCD3C1;
-  --seat-border: #CFC5B0;
+  --pact-btn: #456BDD;
+  --dare-btn: #F98A3C;
+  --pacts-ink: #3559CF;
+  --hairline: #CDD1D8;
+  --hairline-soft: #CDD1D8;
+  --seat-border: #C3C8D0;
   --dash: var(--seat-border);
   --witness-empty: var(--seat-border);
   --tan: var(--hairline);
@@ -49,6 +56,8 @@
   --photo-frame: var(--card);
   /* Posted / checked-in confirmation. The only non-navy accent, used for check marks. */
   --success: #2E7D5B;
+  /* Time is short: readable on white and on every light shade. */
+  --warn-ink: #B3261E;
 
   /* ---- Legacy light-theme variables, repointed ---- */
   --primary: var(--navy);
@@ -361,12 +370,12 @@ section + section {
 
 .pact-flow .pact-surface {
   background: var(--pact-surface);
-  border: 1px solid var(--pact-hairline);
+  border: 0.5px solid var(--pact-hairline);
 }
 
 .pact-flow .pact-tile {
   background: var(--pact-surface);
-  border: 1px solid var(--pact-hairline);
+  border: 0.5px solid var(--pact-hairline);
   transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
@@ -464,12 +473,12 @@ section + section {
    with .pact-tile above. */
 .pact-card {
   background: var(--card);
-  border: 1px solid var(--hairline);
+  border: 0.5px solid var(--hairline);
 }
 
 .pact-flow .pact-card {
   background: var(--pact-surface);
-  border: 1px solid var(--pact-hairline);
+  border: 0.5px solid var(--pact-hairline);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
@@ -517,7 +526,7 @@ section + section {
   isolation: isolate;
 }
 .pact-shimmer {
-  background: #ECE6D8;
+  background: #ECEEF2;
 }
 .pact-shimmer::after,
 .cp-media-loading::before {
@@ -723,7 +732,7 @@ section + section {
 /* One visible keyboard focus ring everywhere (mouse and touch taps don't show it). Controls that
    draw their own ring with Tailwind focus-visible:ring keep theirs. */
 :where(a, button, [role='button'], [role='tab'], [role='radio'], summary, input, select, textarea, [tabindex]:not([tabindex='-1'])):focus-visible {
-  outline: 2.5px solid var(--navy, #1F3A93);
+  outline: 2.5px solid var(--navy, #456BDD);
   outline-offset: 2px;
 }
 
@@ -1052,7 +1061,7 @@ main:focus { outline: none; }
   content: '';
   position: absolute;
   inset: var(--cp-inline-gap, 3px);
-  border: var(--cp-inline-w, 1.5px) solid var(--cp-inline-color, rgba(255, 255, 255, 0.95));
+  border: 0.75px solid var(--cp-inline-color, rgba(255, 255, 255, 0.8));
   border-radius: max(0px, calc(var(--cp-r, 22px) - var(--cp-inline-gap, 3px)));
   pointer-events: none;
   z-index: var(--cp-inline-z, 3);
@@ -1127,7 +1136,7 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
 .cp-tight .pact-card {
   margin: 0 !important;
   border: 0;
-  border-bottom: 1px solid #17181D;
+  border-bottom: 0.5px solid #17181D;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
@@ -1143,3 +1152,10 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
 }
 /* The bars around a white tab go white too. */
 html[data-white-tab], html[data-white-tab] body { background: #FFFFFF; }
+
+/* Thin, even icons everywhere (owner, 26 Dec 2026). Screens set their own weights (2 to 3.4) over the
+   years; these rules win over the attribute. The tiny ones stay a little heavier so they still read. */
+svg.lucide[stroke-width^="2"] { stroke-width: 1.7; }
+svg.lucide[stroke-width^="3"] { stroke-width: 2.3; }
+svg.lucide.size-2\.5, svg.lucide.size-3, svg.lucide.size-3\.5 { stroke-width: 2.1; }
+svg.lucide[stroke-width="0"] { stroke-width: 0; }

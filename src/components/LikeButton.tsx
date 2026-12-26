@@ -79,7 +79,7 @@ export default function LikeButton({ pactId, count = 0, liked: initialLiked = fa
         onClick={() => void toggle()}
         aria-label={liked ? 'Unlike this pact' : 'Like this pact'}
         aria-pressed={liked}
-        className={`flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold transition active:scale-95 ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${className}`}
+        className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition active:scale-95 ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${className}`}
       >
         <Heart className="h-6 w-6" strokeWidth={2} fill={liked ? 'var(--like)' : 'none'} />
         {likeCount > 0 && likeCount}

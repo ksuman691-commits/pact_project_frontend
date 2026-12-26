@@ -23,7 +23,7 @@ export default function MultiDayNudge({ sourceText, onDismiss }: MultiDayNudgePr
   return (
     <div
       className="pact-step-enter mt-3 flex items-start gap-3 rounded-2xl p-3.5"
-      style={{ background: 'var(--pact-surface)', border: '1px solid var(--pact-hairline)' }}
+      style={{ background: 'var(--pact-surface)', border: '0.5px solid var(--pact-hairline)' }}
       role="status"
     >
       <CalendarDays className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--pact-gold)' }} />

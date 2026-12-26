@@ -2,7 +2,7 @@ import { AppHosts, AppTop } from '@/components/app/AppShell';
 import AppPullToRefresh from '@/components/AppPullToRefresh';
 import '@/styles/globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Inter_Tight } from 'next/font/google';
+import { Figtree } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 import InAppNavigationTracker from '@/components/InAppNavigationTracker';
 import QueryProvider from '@/providers/QueryProvider';
@@ -10,14 +10,15 @@ import { SITE_URL } from '@/lib/siteUrl';
 import { DESCRIPTION, HOME_TITLE, PROMISE } from '@/lib/brand';
 import SkipLink from '@/components/SkipLink';
 
-// "Classic" redesign type system v2 — ONE family site-wide (Inter Tight),
+// "Classic" redesign type system v2 — ONE family site-wide (Figtree since 26 Dec 2026: rounder and easier to read small),
 // used for every role (headings, body, buttons, nav, the wordmark logo).
 // Kept under the pre-existing --font-pact-* variable names so every
 // .pact-flow surface (create-pact/create-circle wizards) inherits it
 // automatically without needing per-component edits.
-const interTight = Inter_Tight({
+// The variable file: every weight from 300 to 900 in one small download.
+const figtree = Figtree({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: 'variable',
   variable: '--font-pact-display',
 });
 
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F4EFE4',
+  themeColor: '#FFFFFF',
   width: 'device-width',
   initialScale: 1,
 };
@@ -57,7 +58,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-paper">
       <body
-        className={`${interTight.variable} font-sans bg-paper text-ink antialiased`}
+        className={`${figtree.variable} font-sans bg-paper text-ink antialiased`}
       >
         <SkipLink />
         <QueryProvider>

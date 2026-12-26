@@ -54,7 +54,7 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
 
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-[17px] font-extrabold tracking-[-0.02em]" style={{ color: INK }}>{circle?.name}</span>
+          <span className="truncate text-[15px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>{circle?.name}</span>
           {isPrivate && (
             // The word, not just a lock, so it's clear what the icon means.
             <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={{ background: '#F0F1F3', color: MUTED }}>
@@ -63,7 +63,7 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
             </span>
           )}
         </span>
-        <span className="flex items-center gap-1.5 text-[13.5px] leading-snug" style={{ color: MUTED }}>
+        <span className="flex items-center gap-1.5 text-[12.5px] leading-snug" style={{ color: MUTED }}>
           {activity.known && total > 0 && active > 0 && (
             active >= total ? <CircleMark size={14} animation="close" /> : <MarkProgress value={active / total} size={14} track="#DADCE0" />
           )}
@@ -71,7 +71,7 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
         </span>
         <span className="mt-0.5 flex flex-wrap gap-1.5">
           {live != null && (
-            <span className="rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={live > 0 ? { background: '#E3E8F8', color: '#1F3A93' } : { background: '#F0F1F3', color: INK }}>
+            <span className="rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={live > 0 ? { background: '#E3E8F8', color: 'var(--pacts-ink)' } : { background: '#F0F1F3', color: INK }}>
               {live} live {live === 1 ? 'pact' : 'pacts'}
             </span>
           )}

@@ -22,9 +22,9 @@ export default function ConsentNotice({
   return (
     <section
       aria-labelledby={`${idPrefix}-heading`}
-      className="rounded-[14px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-4 text-[13px] leading-snug text-[var(--ink-soft)]"
+      className="rounded-[14px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-4 text-[12.5px] leading-snug text-[var(--ink-soft)]"
     >
-      <h2 id={`${idPrefix}-heading`} className="m-0 text-[15px] font-semibold text-[var(--ink)]">
+      <h2 id={`${idPrefix}-heading`} className="m-0 text-[13.5px] font-semibold text-[var(--ink)]">
         How we use your data
       </h2>
 

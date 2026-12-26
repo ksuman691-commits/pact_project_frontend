@@ -57,7 +57,7 @@ export default function ConsoleSignIn() {
     }
   };
 
-  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[16px] text-[var(--ink)] outline-none focus:border-[var(--ink)]';
+  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--ink)]';
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
@@ -67,30 +67,30 @@ export default function ConsoleSignIn() {
       <div className="w-full max-w-[400px] rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] p-7">
         {!challenge ? (
           <form onSubmit={submitPassword}>
-            <h1 className="text-[26px] font-bold tracking-[-0.035em]">Team sign in</h1>
-            <p className="mt-1.5 text-[14.5px] leading-[1.45] text-[var(--muted)]">For the CirclePact team only. Your app account won&apos;t work here.</p>
-            {expired && <p className="mt-3 rounded-[12px] bg-[var(--card-muted)] px-3 py-2 text-[13.5px] font-semibold">You were signed out. Sign in again.</p>}
-            <label className="mt-5 block text-[13.5px] font-bold">
+            <h1 className="text-[22px] font-bold tracking-[-0.0175em]">Team sign in</h1>
+            <p className="mt-1.5 text-[13px] leading-[1.45] text-[var(--muted)]">For the CirclePact team only. Your app account won&apos;t work here.</p>
+            {expired && <p className="mt-3 rounded-[12px] bg-[var(--card-muted)] px-3 py-2 text-[12.5px] font-semibold">You were signed out. Sign in again.</p>}
+            <label className="mt-5 block text-[12.5px] font-bold">
               Work email
               <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
             </label>
-            <label className="mt-3.5 block text-[13.5px] font-bold">
+            <label className="mt-3.5 block text-[12.5px] font-bold">
               Password
               <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
             </label>
-            {error && <p className="mt-3 text-[13.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
-            <button type="submit" disabled={busy} className="mt-5 h-[50px] w-full rounded-full bg-[var(--ink)] text-[16px] font-bold text-white disabled:opacity-50">
+            {error && <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
+            <button type="submit" disabled={busy} className="mt-5 h-[50px] w-full rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-white disabled:opacity-50">
               {busy ? 'Checking…' : 'Continue'}
             </button>
-            <p className="mt-3.5 text-center text-[13px] text-[var(--muted)]">Forgot your password? Ask the owner to send a new invite.</p>
+            <p className="mt-3.5 text-center text-[12.5px] text-[var(--muted)]">Forgot your password? Ask the owner to send a new invite.</p>
           </form>
         ) : (
           <div>
-            <button type="button" onClick={() => { setChallenge(null); setError(null); }} className="text-[13.5px] font-semibold text-[var(--muted)]">
+            <button type="button" onClick={() => { setChallenge(null); setError(null); }} className="text-[12.5px] font-semibold text-[var(--muted)]">
               ← {email}
             </button>
-            <h1 className="mt-3.5 text-[26px] font-bold tracking-[-0.035em]">{useBackup ? 'Use a backup code' : 'Enter your code'}</h1>
-            <p className="mt-1.5 text-[14.5px] leading-[1.45] text-[var(--muted)]">
+            <h1 className="mt-3.5 text-[22px] font-bold tracking-[-0.0175em]">{useBackup ? 'Use a backup code' : 'Enter your code'}</h1>
+            <p className="mt-1.5 text-[13px] leading-[1.45] text-[var(--muted)]">
               {useBackup ? 'Type one of the backup codes you saved when you set up. Each works once.' : 'Open your authenticator app and type the 6-digit code for CirclePact Console.'}
             </p>
             <div className="mt-5">
@@ -100,16 +100,16 @@ export default function ConsoleSignIn() {
                 <CodeInput value={code} onChange={setCode} onComplete={(v) => void submitCode(v)} disabled={busy} />
               )}
             </div>
-            {error && <p className="mt-3 text-[13.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
+            {error && <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
             <button
               type="button"
               disabled={busy || (useBackup ? backup.trim().length < 8 : code.length !== 6)}
               onClick={() => void submitCode()}
-              className="mt-5 h-[50px] w-full rounded-full bg-[var(--ink)] text-[16px] font-bold text-white disabled:opacity-40"
+              className="mt-5 h-[50px] w-full rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-white disabled:opacity-40"
             >
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
-            <p className="mt-3.5 text-center text-[13px] text-[var(--muted)]">
+            <p className="mt-3.5 text-center text-[12.5px] text-[var(--muted)]">
               {useBackup ? (
                 <button type="button" onClick={() => setUseBackup(false)} className="font-bold text-[var(--navy)]">Use the authenticator instead</button>
               ) : (

@@ -17,10 +17,10 @@ import { countsWeeks, slot, slotOf } from '@/lib/pactWhen'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const LINE = '#DCD3C1'
-const CARD = '#FBF8F1'
-const TRACK = '#E8E2D4'
-const NAVY = '#1F3A93'
+const LINE = '#CDD1D8'
+const CARD = '#FFFFFF'
+const TRACK = '#ECEEF2'
+const NAVY = '#456BDD'
 
 export interface SectionTab {
   id: string
@@ -40,7 +40,7 @@ export function SectionTabs({ tabs, active, onChange }: { tabs: SectionTab[]; ac
             role="tab"
             aria-selected={on}
             onClick={() => onChange(tab.id)}
-            className="h-11 text-[14px] font-bold transition-colors"
+            className="h-11 text-[13px] font-bold transition-colors"
             style={{ color: on ? INK : MUTED, boxShadow: on ? `inset 0 -2.5px 0 ${INK}` : undefined }}
           >
             {tab.label}
@@ -95,15 +95,15 @@ export function MomentsGrid({ userId, emptyText }: { userId: number; emptyText: 
   if (query.isError) {
     return (
       <div className="flex flex-col items-start gap-3 px-4 py-6">
-        <p className="text-[14px]" style={{ color: MUTED }}>Couldn&apos;t load moments.</p>
-        <button type="button" onClick={() => void query.refetch()} className="h-10 rounded-full px-5 text-[14px] font-bold text-white" style={{ background: NAVY }}>
+        <p className="text-[13px]" style={{ color: MUTED }}>Couldn&apos;t load moments.</p>
+        <button type="button" onClick={() => void query.refetch()} className="h-10 rounded-full px-5 text-[13px] font-bold text-white" style={{ background: NAVY }}>
           Try again
         </button>
       </div>
     )
   }
   if (moments.length === 0) {
-    return <p className="px-4 py-10 text-center text-[14px]" style={{ color: MUTED }}>{emptyText}</p>
+    return <p className="px-4 py-10 text-center text-[13px]" style={{ color: MUTED }}>{emptyText}</p>
   }
   return (
     <>
@@ -120,7 +120,7 @@ export function MomentsGrid({ userId, emptyText }: { userId: number; emptyText: 
             type="button"
             onClick={() => void query.fetchNextPage()}
             disabled={query.isFetchingNextPage}
-            className="h-10 rounded-full border px-5 text-[14px] font-bold disabled:opacity-60"
+            className="h-10 rounded-full border px-5 text-[13px] font-bold disabled:opacity-60"
             style={{ borderColor: LINE, background: CARD, color: INK }}
           >
             {query.isFetchingNextPage ? 'Loading…' : 'Show more'}
@@ -137,7 +137,7 @@ function MomentTile({ moment }: { moment: Moment }) {
   const src = video ? moment.video_url : moment.proof_url
   const label = [moment.day_number != null ? slot(moment.day_number, countsWeeks(moment)) : null, moment.pact_title].filter(Boolean).join(' · ')
   return (
-    <Link href={`/pacts/${moment.pact_id}`} className="relative block aspect-[3/4] overflow-hidden" style={{ background: '#3B3328' }} aria-label={`${label}, ${postedAgo(moment.uploaded_at) ?? ''}`}>
+    <Link href={`/pacts/${moment.pact_id}`} className="relative block aspect-[3/4] overflow-hidden" style={{ background: '#3F4148' }} aria-label={`${label}, ${postedAgo(moment.uploaded_at) ?? ''}`}>
       {src && !broken ? (
         video ? (
           <video src={`${src}#t=0.1`} muted playsInline preload="metadata" className="size-full object-cover" onError={() => setBroken(true)} aria-hidden="true" />
@@ -148,7 +148,7 @@ function MomentTile({ moment }: { moment: Moment }) {
       ) : null}
       <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.6))' }} aria-hidden="true" />
       {isToday(moment.uploaded_at) && (
-        <span className="absolute left-1.5 top-1.5 rounded-full px-1.5 py-[2px] text-[11px] font-extrabold" style={{ background: '#FFD23F', color: INK }}>
+        <span className="absolute left-1.5 top-1.5 rounded-full px-1.5 py-[2px] text-[11px] font-extrabold" style={{ background: '#FFE08A', color: INK }}>
           Today
         </span>
       )}
@@ -198,7 +198,7 @@ export function ProfilePactRow({ pact, ownerId, live }: { pact: any; ownerId: nu
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{pact.title}</span>
+          <span className="block truncate text-[13.5px] font-bold" style={{ color: INK }}>{pact.title}</span>
           <span className="block truncate text-[12.5px] first-letter:uppercase" style={{ color: MUTED }}>{sub}</span>
           {live && total > 0 && (
             <span className="mt-1.5 block h-1 overflow-hidden rounded-full" style={{ background: TRACK }} aria-hidden="true">
@@ -242,8 +242,8 @@ export function ProfilePactList({
         type="button"
         onClick={() => setWhich(id)}
         aria-pressed={on}
-        className="h-8 rounded-full px-3 text-[13px] font-bold"
-        style={on ? { background: INK, color: '#FFFFFF' } : { background: CARD, color: INK, border: `1px solid ${LINE}` }}
+        className="h-8 rounded-full px-3 text-[12.5px] font-bold"
+        style={on ? { background: INK, color: '#FFFFFF' } : { background: CARD, color: INK, border: `0.5px solid ${LINE}` }}
       >
         {label} · {count}
       </button>
@@ -259,7 +259,7 @@ export function ProfilePactList({
       {list.length === 0 ? (
         <div className="pt-2">{which === 'active' ? emptyActive : emptyEnded}</div>
       ) : (
-        <ul className="divide-y" style={{ borderColor: '#E8E0CF' }}>
+        <ul className="divide-y" style={{ borderColor: '#ECEEF2' }}>
           {list.map((pact) => (
             <ProfilePactRow key={pact.id} pact={pact} ownerId={ownerId} live={which === 'active'} />
           ))}
@@ -297,7 +297,7 @@ export function PrivatePills() {
   const wrappedYear = now.getMonth() === 11 ? now.getFullYear() : now.getFullYear() - 1
   if (requests === 0 && !wrappedOpen) return null
 
-  const pill = 'flex h-11 shrink-0 items-center rounded-full border px-4 text-[14px] font-bold'
+  const pill = 'flex h-11 shrink-0 items-center rounded-full border px-4 text-[13px] font-bold'
   return (
     <div className="flex items-center gap-2">
       {requests > 0 && (
@@ -306,11 +306,11 @@ export function PrivatePills() {
         </Link>
       )}
       {wrappedOpen && (
-        <Link href="/wrapped" className={pill} style={{ borderColor: INK, background: INK, color: '#FFD23F' }}>
+        <Link href="/wrapped" className={pill} style={{ borderColor: INK, background: INK, color: '#FFE08A' }}>
           Your {wrappedYear}
         </Link>
       )}
-      <span className="min-w-0 truncate text-[13px]" style={{ color: MUTED }}>Only you see {requests > 0 && wrappedOpen ? 'these' : 'this'}</span>
+      <span className="min-w-0 truncate text-[12.5px]" style={{ color: MUTED }}>Only you see {requests > 0 && wrappedOpen ? 'these' : 'this'}</span>
     </div>
   )
 }

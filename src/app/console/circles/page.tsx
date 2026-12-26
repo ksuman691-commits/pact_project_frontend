@@ -57,13 +57,13 @@ function Circles() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by name or id"
-          className="h-11 w-full max-w-[320px] rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] outline-none focus:border-[var(--ink)]"
+          className="h-11 w-full max-w-[320px] rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] outline-none focus:border-[var(--ink)]"
         />
         <button
           type="button"
           aria-pressed={onlyOfficial}
           onClick={() => setOnlyOfficial((v) => !v)}
-          className={`h-11 rounded-full px-4 text-[14px] font-bold ${onlyOfficial ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+          className={`h-11 rounded-full px-4 text-[13px] font-bold ${onlyOfficial ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
         >
           Run by CirclePact
         </button>
@@ -71,12 +71,12 @@ function Circles() {
       {rows === null ? (
         <div className="mt-4 h-[240px] animate-pulse rounded-[18px] bg-[var(--card)]" aria-busy="true" />
       ) : rows.length === 0 ? (
-        <div className="mt-4 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[14.5px] text-[var(--muted)]">No circles found.</div>
+        <div className="mt-4 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[13px] text-[var(--muted)]">No circles found.</div>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-          <table className="w-full min-w-[560px] border-collapse text-[14px]">
+          <table className="w-full min-w-[560px] border-collapse text-[13px]">
             <thead>
-              <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+              <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                 <th className="px-3.5 py-2.5">Circle</th>
                 <th className="px-3.5 py-2.5">Members</th>
                 <th className="px-3.5 py-2.5">Mode</th>
@@ -85,7 +85,7 @@ function Circles() {
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} className="border-t border-[#E6DFD0]">
+                <tr key={c.id} className="border-t border-[#E3E6EB]">
                   <td className="px-3.5 py-3">
                     <b>{c.name}</b>
                     <span className="block text-[12.5px] text-[var(--muted)]">
@@ -97,7 +97,7 @@ function Circles() {
                   <td className="px-3.5 py-3">
                     <span className="flex flex-wrap gap-1">
                       {c.is_official && <Pill bg="#17181D">CirclePact</Pill>}
-                      {c.is_big ? <Pill bg="var(--navy)">Big</Pill> : <Pill bg="#ECE6D8" fg="#5A5C63">Friends</Pill>}
+                      {c.is_big ? <Pill bg="var(--navy)">Big</Pill> : <Pill bg="#ECEEF2" fg="#5A5C63">Friends</Pill>}
                     </span>
                   </td>
                   <td className="px-3.5 py-3 text-right">
@@ -106,7 +106,7 @@ function Circles() {
                         type="button"
                         disabled={busy === c.id}
                         onClick={() => void toggle(c)}
-                        className="h-9 rounded-full border border-[var(--hairline)] bg-white px-3.5 text-[13px] font-bold disabled:opacity-40"
+                        className="h-9 rounded-full border border-[var(--hairline)] bg-white px-3.5 text-[12.5px] font-bold disabled:opacity-40"
                       >
                         {c.is_official ? 'Unmark' : 'Mark as ours'}
                       </button>

@@ -139,7 +139,7 @@ function Panel({ onClose, label, children, footer, layer = 'normal' }: Omit<Shee
         }}
       >
         <div className="flex h-7 shrink-0 cursor-grab touch-none items-start justify-center pt-2.5" onPointerDown={(e) => drag.start(e)} aria-hidden="true">
-          <span className="h-1 w-9 rounded-full bg-[#D9D2C2]" />
+          <span className="h-1 w-9 rounded-full bg-[#E3E6EB]" />
         </div>
         <div
           className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto overscroll-contain px-4"
@@ -161,8 +161,8 @@ export function SheetTitle({ children, sub, right }: { children: ReactNode; sub?
   return (
     <div className="flex items-start justify-between gap-3 px-1">
       <div className="min-w-0">
-        <h2 className="break-words text-[20px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[var(--ink)]">{children}</h2>
-        {sub && <p className="mt-1 text-[14px] leading-[1.4] text-[var(--muted)]">{sub}</p>}
+        <h2 className="break-words text-[17px] font-extrabold leading-[1.2] tracking-[-0.0125em] text-[var(--ink)]">{children}</h2>
+        {sub && <p className="mt-1 text-[13px] leading-[1.4] text-[var(--muted)]">{sub}</p>}
       </div>
       {right}
     </div>
@@ -173,9 +173,9 @@ export function SheetTitle({ children, sub, right }: { children: ReactNode; sub?
 export function SheetGroup({ title, note, children, role, label }: { title?: string; note?: ReactNode; children: ReactNode; role?: string; label?: string }) {
   return (
     <div>
-      {title && <h3 className="mb-2 px-1 text-[15px] font-extrabold tracking-[-0.01em]">{title}</h3>}
-      <div role={role} aria-label={label} className="divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">{children}</div>
-      {note && <p className="mt-2 px-1 text-[13px] leading-snug text-[var(--muted)]">{note}</p>}
+      {title && <h3 className="mb-2 px-1 text-[13.5px] font-extrabold tracking-[-0.005em]">{title}</h3>}
+      <div role={role} aria-label={label} className="divide-y divide-[#ECEEF2] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">{children}</div>
+      {note && <p className="mt-2 px-1 text-[12.5px] leading-snug text-[var(--muted)]">{note}</p>}
     </div>
   )
 }
@@ -183,7 +183,7 @@ export function SheetGroup({ title, note, children, role, label }: { title?: str
 const BUTTON = {
   primary: { background: 'var(--navy)', color: '#FFFFFF' },
   danger: { background: '#B42318', color: '#FFFFFF' },
-  quiet: { background: '#E8E2D4', color: 'var(--ink)' },
+  quiet: { background: '#ECEEF2', color: 'var(--ink)' },
   dare: { background: 'var(--ink)', color: 'var(--dare)' },
 } as const
 
@@ -193,7 +193,7 @@ export function SheetButton({ tone = 'primary', className = '', ...rest }: { ton
     <button
       type="button"
       {...rest}
-      className={`flex h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[16px] font-bold transition active:scale-[0.98] disabled:opacity-45 ${className}`}
+      className={`flex h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[14.5px] font-bold transition active:scale-[0.98] disabled:opacity-45 ${className}`}
       style={BUTTON[tone]}
     />
   )
@@ -218,7 +218,7 @@ export function SheetTiles({ tiles, tall = false }: { tiles: SheetTile[]; tall?:
           type="button"
           onClick={tile.onClick}
           disabled={tile.disabled}
-          className={`flex flex-col items-center justify-center gap-[7px] rounded-[20px] border text-[14.5px] font-bold transition active:scale-[0.97] disabled:opacity-50 [&>svg]:size-6 ${tall ? 'h-[88px]' : 'h-[76px]'}`}
+          className={`flex flex-col items-center justify-center gap-[7px] rounded-[20px] border text-[13px] font-bold transition active:scale-[0.97] disabled:opacity-50 [&>svg]:size-6 ${tall ? 'h-[88px]' : 'h-[76px]'}`}
           style={tile.solid ? { background: 'var(--navy)', borderColor: 'var(--navy)', color: '#FFFFFF' } : { background: '#FFFFFF', borderColor: 'var(--hairline)', color: 'var(--ink)' }}
         >
           {tile.icon}
@@ -229,17 +229,17 @@ export function SheetTiles({ tiles, tall = false }: { tiles: SheetTile[]; tall?:
   )
 }
 
-/** The pact, as a navy ticket with the thin white line inside its curve. */
+/** The pact, as a light blue ticket. */
 export function PactTicket({ title, left, right }: { title: string; left?: ReactNode; right?: ReactNode }) {
   return (
-    <div className="cp-inline rounded-[22px] bg-[var(--navy)] px-[18px] pb-[18px] pt-4 text-white [--cp-inline-gap:4px] [--cp-r:22px]">
+    <div className="rounded-[22px] bg-[var(--pacts-bg)] px-[18px] pb-[18px] pt-4 text-[var(--ink)]">
       {(left || right) && (
-        <div className="mb-1.5 flex min-h-6 items-center justify-between gap-3 text-[13.5px] font-semibold">
+        <div className="mb-1.5 flex min-h-6 items-center justify-between gap-3 text-[12.5px] font-semibold">
           <span>{left}</span>
           {right && <span className="shrink-0 rounded-full bg-[var(--dare)] px-2.5 py-[3px] font-bold tabular-nums text-[var(--ink)]">{right}</span>}
         </div>
       )}
-      <p className="line-clamp-3 break-words text-[25px] font-extrabold leading-[1.1] tracking-[-0.03em]">{title}</p>
+      <p className="line-clamp-3 break-words text-[21px] font-extrabold leading-[1.1] tracking-[-0.015em]">{title}</p>
     </div>
   )
 }
@@ -248,15 +248,15 @@ export function PactTicket({ title, left, right }: { title: string; left?: React
 export function SheetChoices<T extends string>({ label, value, options, onChange }: { label: string; value: T | null; options: readonly { id: T; label: string; hint?: string }[]; onChange: (id: T) => void }) {
   const name = useId()
   return (
-    <div role="radiogroup" aria-label={label} className="divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">
+    <div role="radiogroup" aria-label={label} className="divide-y divide-[#ECEEF2] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">
       {options.map((option) => (
         <label key={option.id} className="flex min-h-[60px] cursor-pointer items-center gap-3 px-4 py-2.5 has-[:focus-visible]:shadow-[inset_0_0_0_2px_var(--navy)]">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15.5px] font-bold leading-snug">{option.label}</span>
-            {option.hint && <span className="block text-[13px] leading-snug text-[var(--muted)]">{option.hint}</span>}
+            <span className="block text-[14px] font-bold leading-snug">{option.label}</span>
+            {option.hint && <span className="block text-[12.5px] leading-snug text-[var(--muted)]">{option.hint}</span>}
           </span>
           <input type="radio" name={name} value={option.id} checked={value === option.id} onChange={() => onChange(option.id)} className="sr-only" />
-          <span aria-hidden="true" className="size-[22px] shrink-0 rounded-full bg-white" style={{ border: value === option.id ? '7px solid var(--navy)' : '1.5px solid #8A8C93' }} />
+          <span aria-hidden="true" className="size-[22px] shrink-0 rounded-full bg-white" style={{ border: value === option.id ? '7px solid var(--navy)' : '0.5px solid #8A8C93' }} />
         </label>
       ))}
     </div>
@@ -264,5 +264,5 @@ export function SheetChoices<T extends string>({ label, value, options, onChange
 }
 
 /** The text boxes inside sheets. */
-export const sheetInput = 'w-full rounded-[16px] border border-[var(--hairline)] bg-white px-4 text-[16px] text-[var(--ink)] !outline-none placeholder:text-[#7A7C83] focus:border-[var(--navy)] focus:shadow-[inset_0_0_0_1px_var(--navy)] disabled:opacity-60'
-export const sheetLabel = 'mb-1.5 block px-1 text-[13.5px] font-bold text-[var(--muted)]'
+export const sheetInput = 'w-full rounded-[16px] border border-[var(--hairline)] bg-white px-4 text-[16px] text-[var(--ink)] !outline-none placeholder:text-[#7A7C83] focus:border-[var(--navy)] focus:shadow-[inset_0_0_0_0.75px_var(--navy)] disabled:opacity-60'
+export const sheetLabel = 'mb-1.5 block px-1 text-[12.5px] font-bold text-[var(--muted)]'

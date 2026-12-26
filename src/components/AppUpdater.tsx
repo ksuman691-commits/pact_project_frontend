@@ -100,11 +100,11 @@ export default function AppUpdater() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="pointer-events-auto flex h-11 items-center gap-2 rounded-full bg-[var(--navy)] pl-4 pr-1.5 text-[14px] font-bold text-white"
-        style={{ boxShadow: '0 0 0 2px #17181D, 0 8px 20px rgba(0,0,0,0.25)' }}
+        className="pointer-events-auto flex h-11 items-center gap-2 rounded-full bg-[var(--navy)] pl-4 pr-1.5 text-[13px] font-bold text-white"
+        style={{ boxShadow: '0 0 0 0.75px #17181D, 0 8px 20px rgba(0,0,0,0.25)' }}
       >
         A new version of CirclePact is ready
-        <span className="flex h-8 items-center rounded-full bg-white px-3 text-[13px] font-extrabold text-[var(--navy)]">Update</span>
+        <span className="flex h-8 items-center rounded-full bg-white px-3 text-[12.5px] font-extrabold text-[var(--navy)]">Update</span>
       </button>
     </div>
   )

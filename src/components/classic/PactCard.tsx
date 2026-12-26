@@ -85,17 +85,17 @@ export function ActivePactCard({ pact }: { pact: any }) {
         )}
 
         <div>
-          <h3 className="pr-24 text-balance text-[26px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">{pact.title}</h3>
-          {subtitle && <p className="mt-1.5 pr-24 text-[14px] text-[var(--muted)]">{subtitle}</p>}
+          <h3 className="pr-24 text-balance text-[22px] font-bold leading-[1.08] tracking-[-0.015em] text-[var(--ink)]">{pact.title}</h3>
+          {subtitle && <p className="mt-1.5 pr-24 text-[13px] text-[var(--muted)]">{subtitle}</p>}
         </div>
 
-        <p className="text-[16px] font-medium text-[var(--ink)]">
+        <p className="text-[14.5px] font-medium text-[var(--ink)]">
           Day {dayNumber} of {total}. {missedSentence}
         </p>
 
         <TallyGrid days={buildDays(total, completed, missed)} />
 
-        <p className="text-[14px] text-[var(--ink-soft)]">
+        <p className="text-[13px] text-[var(--ink-soft)]">
           {proofToday
             ? `Today's proof went in at ${new Date(proofAt!).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })}.`
             : 'No proof yet today.'}
@@ -109,7 +109,7 @@ export function ActivePactCard({ pact }: { pact: any }) {
                   {pact.witnesses.slice(0, 3).map((w: any, i: number) => (
                     <div
                       key={w.user_id ?? w.id ?? i}
-                      className="flex h-[26px] w-[26px] items-center justify-center overflow-hidden rounded-full border-[1.5px] text-[10px] font-semibold"
+                      className="flex h-[26px] w-[26px] items-center justify-center overflow-hidden rounded-full border text-[10px] font-semibold"
                       style={
                         i === 0
                           ? { background: 'var(--navy)', borderColor: 'var(--card)', color: 'var(--card)' }
@@ -122,14 +122,14 @@ export function ActivePactCard({ pact }: { pact: any }) {
                     </div>
                   ))}
                 </div>
-                <span className="truncate text-[13px] text-[var(--muted)]">
+                <span className="truncate text-[12.5px] text-[var(--muted)]">
                   {pact.witnesses.length} witness{pact.witnesses.length === 1 ? '' : 'es'}
                 </span>
               </div>
             ) : (
               <span />
             )}
-            {pact.time_left_label && <span className="shrink-0 pl-3 text-[13px] font-semibold text-[var(--navy)]">{pact.time_left_label}</span>}
+            {pact.time_left_label && <span className="shrink-0 pl-3 text-[12.5px] font-semibold text-[var(--navy)]">{pact.time_left_label}</span>}
           </div>
         ) : null}
       </div>
@@ -143,13 +143,13 @@ export function BrokenPactCard({ pact }: { pact: any }) {
   return (
     <div className="px-1 py-2">
       {pact.circle_name && <CircleChip circleId={pact.circle_id} circleName={pact.circle_name} variant="muted" />}
-      <h3 className="text-[18px] font-semibold text-[var(--ink-soft)]">{pact.title}</h3>
-      <p className="mt-1 text-[14px] text-[var(--muted)]">
+      <h3 className="text-[16px] font-semibold text-[var(--ink-soft)]">{pact.title}</h3>
+      <p className="mt-1 text-[13px] text-[var(--muted)]">
         Broken on day {brokenDay}. You kept {completed} and missed the rest. It stays on your record.
       </p>
       <Link
         href="/pacts/create"
-        className="mt-3 inline-flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-5 text-[14px] font-semibold text-[var(--navy)]"
+        className="mt-3 inline-flex h-11 items-center rounded-full border border-[var(--navy)] px-5 text-[13px] font-semibold text-[var(--navy)]"
       >
         Start it again
       </Link>
@@ -164,8 +164,8 @@ export function FinishedPactRow({ pact }: { pact: any }) {
       {pact.circle_name && (
         <CircleChip circleId={pact.circle_id} circleName={pact.circle_name} variant="muted" className="mb-1" />
       )}
-      <h3 className="text-[18px] font-semibold text-[var(--ink)]">{pact.title}</h3>
-      <p className="mt-1 text-[14px] text-[var(--muted)]">
+      <h3 className="text-[16px] font-semibold text-[var(--ink)]">{pact.title}</h3>
+      <p className="mt-1 text-[13px] text-[var(--muted)]">
         Finished. You kept {Math.min(completed, total)} of {total} days.
       </p>
     </Link>
@@ -188,12 +188,12 @@ export function DarePactCard({ dare }: { dare: any }) {
   return (
     <Link href={`/dares/${dare.id}`} className="block px-1 py-2">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[13px] font-semibold text-[var(--card)]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[12.5px] font-semibold text-[var(--card)]">
           {initials(recipientName || dare.title)}
         </div>
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-[var(--ink)]">{first} hasn&apos;t answered your dare</p>
-          <p className="text-[13px] text-[var(--muted)]">
+          <p className="text-[13.5px] font-semibold text-[var(--ink)]">{first} hasn&apos;t answered your dare</p>
+          <p className="text-[12.5px] text-[var(--muted)]">
             {dare.title}
             {/* Nobody has accepted yet, so the clock that's running is the one to answer. */}
             {respondHours !== null && respondHours > 0 ? ` · ${describeHours(respondHours)} left to answer` : ''}
@@ -201,7 +201,7 @@ export function DarePactCard({ dare }: { dare: any }) {
         </div>
       </div>
       {windowClosed && (
-        <p className="pl-[52px] pt-2 text-[14px] text-[var(--warn-text)]">
+        <p className="pl-[52px] pt-2 text-[13px] text-[var(--warn-text)]">
           The window to reply closed {describeHours(respondHours!)} ago.
         </p>
       )}

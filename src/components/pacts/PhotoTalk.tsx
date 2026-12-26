@@ -11,7 +11,7 @@ const nameOf = (c: Pick<PactComment, 'full_name' | 'username'>) => String(c.full
 
 function Line({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <p className="line-clamp-3 break-words text-[14.5px] leading-[1.4] text-[var(--ink)]">
+    <p className="line-clamp-3 break-words text-[13px] leading-[1.4] text-[var(--ink)]">
       <span className="font-extrabold">{name}</span> {children}
     </p>
   )
@@ -50,7 +50,7 @@ export default function PhotoTalk({
   // The note has its own line; under it the two newest comments, in the order they were said.
   const latest = (data ?? []).filter((c) => c.proof_id == null).slice(0, 2).reverse()
   const said = (note ? 1 : 0) + latest.length
-  const more = 'flex min-h-11 shrink-0 items-center text-[13.5px] font-extrabold text-[var(--navy)]'
+  const more = 'flex min-h-11 shrink-0 items-center text-[12.5px] font-extrabold text-[var(--navy)]'
   return (
     <Panel
       tone="talk"
@@ -84,7 +84,7 @@ export default function PhotoTalk({
             ))}
           </div>
         )}
-        <button type="button" onClick={() => onOpen()} className="h-11 w-full truncate rounded-full border border-[var(--hairline)] bg-[var(--card)] px-4 text-left text-[14.5px] text-[var(--muted)]">
+        <button type="button" onClick={() => onOpen()} className="h-11 w-full truncate rounded-full border border-[var(--hairline)] bg-[var(--card)] px-4 text-left text-[13px] text-[var(--muted)]">
           Comment on this {video ? 'video' : 'photo'}
         </button>
       </div>

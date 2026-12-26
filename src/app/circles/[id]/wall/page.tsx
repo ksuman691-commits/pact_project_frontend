@@ -90,7 +90,7 @@ export default function CirclePublicWallPage() {
           {hasPublicContent(circle) ? (
             <>
               {circle.proofs ? <ProofGallery proofs={circle.proofs} /> : <PublicPactList pacts={circle.pacts} />}
-              <p className="mt-10 text-[13px] text-[var(--muted)]">
+              <p className="mt-10 text-[12.5px] text-[var(--muted)]">
                 Only photos a member chose to make public appear here. Nothing is added automatically.
               </p>
             </>
@@ -108,7 +108,7 @@ function TopBar({ signedIn }: { signedIn: boolean }) {
     <header className="mx-auto flex w-full max-w-md items-center justify-between px-6 py-4">
       <LogoMark size={18} />
       {!signedIn && (
-        <Link href="/auth/login" className="text-[14px] font-semibold text-[var(--navy)]">
+        <Link href="/auth/login" className="text-[13px] font-semibold text-[var(--navy)]">
           Sign in
         </Link>
       )}
@@ -140,7 +140,7 @@ function MiniRing({ circle }: { circle: CirclePublicWallSummary }) {
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
         <circle cx="50" cy="50" r="40" fill="none" stroke="var(--hairline)" strokeWidth="1.6" />
       </svg>
-      <div className="absolute inset-[16%] flex items-center justify-center overflow-hidden rounded-full bg-[var(--card)] text-[15px] font-bold text-[var(--navy)]">
+      <div className="absolute inset-[16%] flex items-center justify-center overflow-hidden rounded-full bg-[var(--card)] text-[13.5px] font-bold text-[var(--navy)]">
         {circle.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={circle.photo_url} alt="" className="h-full w-full object-cover" />
@@ -168,13 +168,13 @@ function WallHeader({ circle, isMember, signedIn }: { circle: CirclePublicWallSu
         <MiniRing circle={circle} />
       </div>
       <div className="min-w-0">
-        <h1 className="text-[28px] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">{circle.name}</h1>
-        <p className="mt-1.5 text-[13.5px] text-[var(--muted)]">{subtitle}</p>
+        <h1 className="text-[24px] font-bold leading-[1.08] tracking-[-0.015em] [text-wrap:balance]">{circle.name}</h1>
+        <p className="mt-1.5 text-[12.5px] text-[var(--muted)]">{subtitle}</p>
       </div>
-      {circle.description && <p className="whitespace-pre-line text-[15px] leading-relaxed text-[var(--ink-soft)]">{circle.description}</p>}
+      {circle.description && <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-[var(--ink-soft)]">{circle.description}</p>}
       <Link
         href={joinHref}
-        className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] px-6 text-[16px] font-semibold text-[var(--card)] transition-colors hover:bg-[var(--navy-hover)]"
+        className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] px-6 text-[14.5px] font-semibold text-[var(--card)] transition-colors hover:bg-[var(--navy-hover)]"
       >
         {action}
       </Link>
@@ -206,7 +206,7 @@ function ProofGallery({ proofs }: { proofs: CirclePublicWallProof[] }) {
   }, [proofs]);
 
   if (proofs.length === 0) {
-    return <p className="mt-10 text-[14px] text-[var(--muted)]">No public proofs yet.</p>;
+    return <p className="mt-10 text-[13px] text-[var(--muted)]">No public proofs yet.</p>;
   }
   return (
     <div className="mt-10 flex flex-col gap-10">
@@ -221,7 +221,7 @@ function Columns({ title, proofs }: { title: string; proofs: CirclePublicWallPro
   const right = proofs.filter((_, i) => i % 2 === 1);
   return (
     <section>
-      <h2 className="text-[20px] font-bold tracking-[-0.025em]">{title}</h2>
+      <h2 className="text-[17px] font-bold tracking-[-0.0125em]">{title}</h2>
       <div className="mt-4 flex gap-2.5">
         <div className="flex min-w-0 flex-1 flex-col gap-[18px]">{left.map((p) => <Tile key={p.id} proof={p} />)}</div>
         <div className="flex min-w-0 flex-1 flex-col gap-[18px] pt-7">{right.map((p) => <Tile key={p.id} proof={p} />)}</div>
@@ -237,7 +237,7 @@ function Tile({ proof }: { proof: CirclePublicWallProof }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={proof.image_url} alt={`Proof for ${proof.pact_title}`} loading="lazy" className="block h-auto w-full rounded-[3px] bg-[var(--tan)]" />
       <figcaption className="mt-2">
-        <p className="text-[14px] font-semibold leading-tight">{proof.pact_title}</p>
+        <p className="text-[13px] font-semibold leading-tight">{proof.pact_title}</p>
         <p className="mt-0.5 text-[12px] text-[var(--muted)]">
           {[proof.member_name, formatDay(proof.submitted_at)].filter(Boolean).join(' · ')}
         </p>
@@ -255,8 +255,8 @@ function PublicPactList({ pacts }: { pacts: CirclePublicWallPact[] }) {
     <Panel title="Public pacts" className="mt-8">
           {pacts.map((pact) => (
             <div key={pact.id} className="px-4 py-3">
-              <p className="text-[16px] font-bold leading-snug">{pact.title}</p>
-              <p className="mt-0.5 text-[13.5px] text-[var(--muted)]">
+              <p className="text-[14.5px] font-bold leading-snug">{pact.title}</p>
+              <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">
                 {pact.participant_count} {pact.participant_count === 1 ? 'person' : 'people'} · last day {lastDayOn(pact.end_date)}
               </p>
             </div>

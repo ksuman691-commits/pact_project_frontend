@@ -44,11 +44,11 @@ function Pill({ children, bg, fg = '#fff' }: { children: React.ReactNode; bg: st
 
 const STATE_PILL: Record<ScheduleDay['state'], [string, string, string]> = {
   live: ['Live now', '#2E8B57', '#fff'],
-  scheduled: ['Scheduled', '#1F3A93', '#fff'],
+  scheduled: ['Scheduled', '#456BDD', '#fff'],
   empty: ['Empty', '#F3D9D6', RED],
-  ended: ['Ended', '#D9D6CF', '#5A5C63'],
-  ended_early: ['Ended early', '#D9D6CF', '#5A5C63'],
-  none: ['No dare', '#E6E1D6', '#8A8C93'],
+  ended: ['Ended', '#E3E6EB', '#5A5C63'],
+  ended_early: ['Ended early', '#E3E6EB', '#5A5C63'],
+  none: ['No dare', '#ECEEF2', '#8A8C93'],
 };
 
 function Button({
@@ -68,7 +68,7 @@ function Button({
     <button
       type="button"
       {...rest}
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-bold transition active:scale-[0.98] disabled:opacity-40 ${small ? 'h-8 px-3 text-[13px]' : 'h-11 px-4 text-[14.5px]'} ${style[kind]} ${rest.className ?? ''}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-bold transition active:scale-[0.98] disabled:opacity-40 ${small ? 'h-8 px-3 text-[12.5px]' : 'h-11 px-4 text-[13px]'} ${style[kind]} ${rest.className ?? ''}`}
     >
       {children}
     </button>
@@ -95,7 +95,7 @@ function TabBar({ tab, setTab, counts, creator }: { tab: Tab; setTab: (t: Tab) =
           aria-selected={tab === id}
           type="button"
           onClick={() => setTab(id)}
-          className={`flex h-[34px] items-center rounded-full px-3.5 text-[13.5px] font-bold ${tab === id ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+          className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${tab === id ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
         >
           {label}
         </button>
@@ -136,7 +136,7 @@ function Schedule({ days, onPick, onChanged }: { days: ScheduleDay[]; onPick: (d
   return (
     <>
       {emptyWeek.length > 0 && (
-        <div className="mt-3.5 rounded-[14px] border border-[#EBC3BF] bg-[#FBEAE8] px-3.5 py-3 text-[14px]">
+        <div className="mt-3.5 rounded-[14px] border border-[#EBC3BF] bg-[#FBEAE8] px-3.5 py-3 text-[13px]">
           <b style={{ color: RED }}>
             {emptyWeek.length} empty {emptyWeek.length === 1 ? 'day' : 'days'}
           </b>{' '}
@@ -144,9 +144,9 @@ function Schedule({ days, onPick, onChanged }: { days: ScheduleDay[]; onPick: (d
         </div>
       )}
       <div className="mt-3.5 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-        <table className="w-full border-collapse text-[14px]">
+        <table className="w-full border-collapse text-[13px]">
           <thead>
-            <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+            <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
               <th className="px-3.5 py-2.5">Day</th>
               <th className="px-3.5 py-2.5">Status</th>
               <th className="px-3.5 py-2.5">Dare</th>
@@ -159,7 +159,7 @@ function Schedule({ days, onPick, onChanged }: { days: ScheduleDay[]; onPick: (d
               const [label, bg, fg] = STATE_PILL[day.state];
               const ran = day.state === 'live' || day.state === 'ended' || day.state === 'ended_early';
               return (
-                <tr key={day.date} className="border-t border-[#E6DFD0]">
+                <tr key={day.date} className="border-t border-[#E3E6EB]">
                   <td className="w-[150px] whitespace-nowrap px-3.5 py-3 font-bold">{dayLabel(day)}</td>
                   <td className="w-[110px] px-3.5 py-3">
                     <Pill bg={bg} fg={fg}>
@@ -167,7 +167,7 @@ function Schedule({ days, onPick, onChanged }: { days: ScheduleDay[]; onPick: (d
                     </Pill>
                   </td>
                   <td className="px-3.5 py-3">{day.title ?? <span className="text-[#8A8C93]">Nothing scheduled. The app shows no dare of the day.</span>}</td>
-                  <td className="whitespace-nowrap px-3.5 py-3 text-[13px] text-[var(--muted)]">{ran ? `${day.joined} in · ${day.took} took it` : ''}</td>
+                  <td className="whitespace-nowrap px-3.5 py-3 text-[12.5px] text-[var(--muted)]">{ran ? `${day.joined} in · ${day.took} took it` : ''}</td>
                   <td className="whitespace-nowrap px-3.5 py-3 text-right">
                     {day.state === 'live' && (
                       <Button kind="ghost" small disabled={busy === day.dare_id} onClick={() => void act(day, 'end')}>
@@ -235,10 +235,10 @@ function PickDialog({ day, approved, onClose, onDone }: { day: ScheduleDay; appr
       <div className="max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-[22px] bg-[var(--paper)] p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="pick-title" className="text-[22px] font-bold tracking-[-0.03em]">
+            <h2 id="pick-title" className="text-[19px] font-bold tracking-[-0.015em]">
               {swapping ? `Swap the dare for ${shortDay(day.date)}` : `Pick a dare for ${shortDay(day.date)}`}
             </h2>
-            <p className="mt-1 text-[14px] text-[var(--muted)]">{byHand ? 'Write it the way it will appear in the app.' : 'Only approved dares are listed. Each one is used once.'}</p>
+            <p className="mt-1 text-[13px] text-[var(--muted)]">{byHand ? 'Write it the way it will appear in the app.' : 'Only approved dares are listed. Each one is used once.'}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--muted)]">
             <X className="size-5" />
@@ -248,40 +248,40 @@ function PickDialog({ day, approved, onClose, onDone }: { day: ScheduleDay; appr
         {byHand ? (
           <div className="mt-4 space-y-3">
             <label className="block">
-              <span className="text-[13px] font-bold">Dare</span>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[14.5px]" />
+              <span className="text-[12.5px] font-bold">Dare</span>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px]" />
             </label>
             <label className="block">
-              <span className="text-[13px] font-bold">What counts</span>
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[14.5px]" />
+              <span className="text-[12.5px] font-bold">What counts</span>
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px]" />
             </label>
           </div>
         ) : (
           <>
             <label className="mt-4 flex h-11 items-center gap-2 rounded-[12px] border border-[var(--hairline)] bg-white px-3">
               <Search className="size-4 text-[#8A8C93]" aria-hidden="true" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search approved dares" className="h-full flex-1 bg-transparent text-[14px] outline-none" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search approved dares" className="h-full flex-1 bg-transparent text-[13px] outline-none" />
             </label>
             <div className="mt-2.5 max-h-[300px] overflow-y-auto rounded-[14px] border border-[var(--hairline)] bg-[var(--card)]">
-              {free.length === 0 && <p className="px-4 py-5 text-[14px] text-[var(--muted)]">No approved dares left. Approve a draft, or write one by hand.</p>}
+              {free.length === 0 && <p className="px-4 py-5 text-[13px] text-[var(--muted)]">No approved dares left. Approve a draft, or write one by hand.</p>}
               {free.map((d) => (
-                <label key={d.id} className={`flex cursor-pointer items-center gap-3 border-b border-[#E6DFD0] px-3.5 py-3 last:border-b-0 ${picked === d.id ? 'bg-[#FFF6D6]' : ''}`}>
+                <label key={d.id} className={`flex cursor-pointer items-center gap-3 border-b border-[#E3E6EB] px-3.5 py-3 last:border-b-0 ${picked === d.id ? 'bg-[#FFF6D6]' : ''}`}>
                   <input type="radio" name="pick" checked={picked === d.id} onChange={() => setPicked(d.id)} className="size-4 accent-[var(--ink)]" />
                   <span className="min-w-0 flex-1">
-                    <b className="block text-[14.5px]">{d.title}</b>
+                    <b className="block text-[13px]">{d.title}</b>
                     <span className="block text-[12.5px] capitalize text-[var(--muted)]">
                       {d.category}
                       {d.created_by_name ? ` · ${d.created_by_name}` : ''}
                     </span>
                   </span>
-                  {d.source === 'ai_generated' && <Pill bg="#E8EDFA" fg="#1F3A93">AI suggestion</Pill>}
+                  {d.source === 'ai_generated' && <Pill bg="#E8EDFA" fg="#456BDD">AI suggestion</Pill>}
                 </label>
               ))}
             </div>
           </>
         )}
 
-        <div className="mt-3 flex items-center gap-2 text-[13.5px] text-[var(--muted)]">
+        <div className="mt-3 flex items-center gap-2 text-[12.5px] text-[var(--muted)]">
           Proof:
           {(['photo', 'video'] as Proof[]).map((p) => (
             <button key={p} type="button" onClick={() => setProof(p)} className={`h-8 rounded-full px-3 font-bold capitalize ${proof === p ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white text-[var(--ink)]'}`}>
@@ -328,17 +328,17 @@ function RejectDialog({ draft, onClose, onDone }: { draft: Draft; onClose: () =>
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="reject-title">
       <div className="w-full max-w-[460px] rounded-[22px] bg-[var(--paper)] p-6 shadow-2xl">
-        <h2 id="reject-title" className="text-[22px] font-bold tracking-[-0.03em]">
+        <h2 id="reject-title" className="text-[19px] font-bold tracking-[-0.015em]">
           Reject “{draft.title}”
         </h2>
-        <p className="mt-1 text-[14px] text-[var(--muted)]">One line on why. {draft.created_by_name ?? 'The writer'} sees it on their draft.</p>
+        <p className="mt-1 text-[13px] text-[var(--muted)]">One line on why. {draft.created_by_name ?? 'The writer'} sees it on their draft.</p>
         <input
           autoFocus
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           maxLength={300}
           placeholder="Too close to last week's dare."
-          className="mt-4 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[14.5px]"
+          className="mt-4 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px]"
         />
         <div className="mt-5 flex justify-end gap-2">
           <Button kind="ghost" onClick={onClose}>
@@ -377,31 +377,31 @@ function DraftEditor({ draft, onClose, onDone }: { draft: Draft | null; onClose:
     <div className="fixed inset-0 z-40 flex justify-end bg-black/30" role="dialog" aria-modal="true" aria-labelledby="draft-title">
       <div className="flex h-full w-full max-w-[460px] flex-col border-l border-[var(--hairline)] bg-[var(--paper)] p-6 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="draft-title" className="text-[22px] font-bold tracking-[-0.03em]">
+          <h2 id="draft-title" className="text-[19px] font-bold tracking-[-0.015em]">
             {draft ? 'Edit draft' : 'New draft'}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-[var(--muted)]">
             <X className="size-5" />
           </button>
         </div>
-        <p className="mt-1 text-[13.5px] text-[var(--muted)]">Write it the way it will appear in the app.</p>
+        <p className="mt-1 text-[12.5px] text-[var(--muted)]">Write it the way it will appear in the app.</p>
         <label className="mt-4 block">
-          <span className="text-[13px] font-bold">Dare</span>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Plank for 2 minutes" className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[14.5px]" />
+          <span className="text-[12.5px] font-bold">Dare</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Plank for 2 minutes" className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px]" />
         </label>
         <label className="mt-3.5 block">
-          <span className="text-[13px] font-bold">What counts</span>
+          <span className="text-[12.5px] font-bold">What counts</span>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
             placeholder="One unbroken plank, any form. Show the timer in the photo or video."
-            className="mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[14.5px]"
+            className="mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px]"
           />
         </label>
         <label className="mt-3.5 block">
-          <span className="text-[13px] font-bold">Category</span>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[14.5px] capitalize">
+          <span className="text-[12.5px] font-bold">Category</span>
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px] capitalize">
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -409,7 +409,7 @@ function DraftEditor({ draft, onClose, onDone }: { draft: Draft | null; onClose:
             ))}
           </select>
         </label>
-        <div className="mt-4 rounded-[12px] border border-[#F0DC8E] bg-[#FFF6D6] px-3 py-2.5 text-[13px] leading-[1.45]">
+        <div className="mt-4 rounded-[12px] border border-[#F0DC8E] bg-[#FFF6D6] px-3 py-2.5 text-[12.5px] leading-[1.45]">
           Before you send: nothing dangerous, no food or fasting challenges, no money, no real people or brands.
         </div>
         <div className="mt-auto flex justify-end gap-2 pt-6">
@@ -442,7 +442,7 @@ function DraftTable({ drafts, creator, approvedTab, onChanged, onEdit }: { draft
   };
   if (drafts.length === 0) {
     return (
-      <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[14.5px] text-[var(--muted)]">
+      <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[13px] text-[var(--muted)]">
         {approvedTab ? 'Nothing approved yet.' : creator ? 'No drafts yet. Write your first one.' : 'Nothing waiting for review.'}
       </div>
     );
@@ -450,9 +450,9 @@ function DraftTable({ drafts, creator, approvedTab, onChanged, onEdit }: { draft
   return (
     <>
       <div className="mt-3.5 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-        <table className="w-full border-collapse text-[14px]">
+        <table className="w-full border-collapse text-[13px]">
           <thead>
-            <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+            <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
               <th className="px-3.5 py-2.5">{approvedTab ? 'Dare' : 'Draft'}</th>
               {!creator && <th className="px-3.5 py-2.5">By</th>}
               <th className="px-3.5 py-2.5">{creator || approvedTab ? 'Status' : 'Source'}</th>
@@ -462,7 +462,7 @@ function DraftTable({ drafts, creator, approvedTab, onChanged, onEdit }: { draft
           </thead>
           <tbody>
             {drafts.map((d) => (
-              <tr key={d.id} className="border-t border-[#E6DFD0]">
+              <tr key={d.id} className="border-t border-[#E3E6EB]">
                 <td className="px-3.5 py-3">
                   <b>{d.title}</b>
                   <span className="block text-[12.5px] capitalize text-[var(--muted)]">{d.category}</span>
@@ -476,18 +476,18 @@ function DraftTable({ drafts, creator, approvedTab, onChanged, onEdit }: { draft
                 <td className="px-3.5 py-3">
                   {creator || approvedTab ? (
                     d.status === 'draft' ? (
-                      <Pill bg="#E8EDFA" fg="#1F3A93">Waiting for review</Pill>
+                      <Pill bg="#E8EDFA" fg="#456BDD">Waiting for review</Pill>
                     ) : d.status === 'rejected' ? (
                       <Pill bg="#FBEAE8" fg={RED}>Rejected</Pill>
                     ) : d.used_on ? (
-                      <Pill bg="#E6E1D6" fg="#5A5C63">On {shortDay(d.used_on)}</Pill>
+                      <Pill bg="#ECEEF2" fg="#5A5C63">On {shortDay(d.used_on)}</Pill>
                     ) : (
                       <Pill bg="#2E8B57">Ready to schedule</Pill>
                     )
                   ) : d.source === 'ai_generated' ? (
-                    <Pill bg="#E8EDFA" fg="#1F3A93">AI suggestion</Pill>
+                    <Pill bg="#E8EDFA" fg="#456BDD">AI suggestion</Pill>
                   ) : (
-                    <Pill bg="#EEE8DA" fg="var(--ink)">Hand-written</Pill>
+                    <Pill bg="#ECEEF2" fg="var(--ink)">Hand-written</Pill>
                   )}
                 </td>
                 <td className="whitespace-nowrap px-3.5 py-3 text-[var(--muted)]">{ago(d.created_at)}</td>
@@ -572,8 +572,8 @@ function Studio() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-bold tracking-[-0.04em]">Dare studio</h1>
-          <p className="mt-1 text-[14.5px] text-[var(--muted)]">
+          <h1 className="text-[25px] font-bold tracking-[-0.02em]">Dare studio</h1>
+          <p className="mt-1 text-[13px] text-[var(--muted)]">
             {creator
               ? 'Your drafts. Staff review them and pick days.'
               : tab === 'schedule'

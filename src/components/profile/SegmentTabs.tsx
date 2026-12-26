@@ -22,8 +22,8 @@ export default function SegmentTabs({ tabs, active, onChange, className = '' }: 
             role="tab"
             aria-selected={on}
             onClick={() => onChange(tab.id)}
-            className="h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-bold transition active:scale-[0.97]"
-            style={on ? { background: '#17181D', color: '#FFFFFF', border: '1px solid #17181D' } : { background: '#FBF8F1', color: '#17181D', border: '1px solid #DCD3C1' }}
+            className="h-9 shrink-0 rounded-full px-3.5 text-[12.5px] font-bold transition active:scale-[0.97]"
+            style={on ? { background: '#17181D', color: '#FFFFFF', border: '0.5px solid #17181D' } : { background: '#FFFFFF', color: '#17181D', border: '0.5px solid #CDD1D8' }}
           >
             {tab.label}
             {typeof tab.count === 'number' && <span style={{ opacity: on ? 0.7 : 0.55 }}> · {tab.count}</span>}

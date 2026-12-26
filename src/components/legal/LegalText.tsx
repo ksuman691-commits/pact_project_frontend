@@ -19,7 +19,7 @@ function inline(text: string): React.ReactNode[] {
 export default function LegalText({ source }: { source: string }) {
   const blocks = source.trim().split(/\n\s*\n/);
   return (
-    <div className="space-y-3 text-[15px] leading-relaxed text-ink-soft">
+    <div className="space-y-3 text-[13.5px] leading-relaxed text-ink-soft">
       {blocks.map((block, i) => {
         const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
         const out: React.ReactNode[] = [];
@@ -36,7 +36,7 @@ export default function LegalText({ source }: { source: string }) {
         for (const line of lines) {
           if (line.startsWith('## ')) {
             flush();
-            out.push(<h2 key={`h${out.length}`} className="pt-4 text-[17px] font-extrabold text-ink">{line.slice(3)}</h2>);
+            out.push(<h2 key={`h${out.length}`} className="pt-4 text-[15px] font-extrabold text-ink">{line.slice(3)}</h2>);
           } else if (line.startsWith('- ')) {
             bullets.push(line.slice(2));
           } else {

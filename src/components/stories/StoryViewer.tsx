@@ -309,7 +309,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           onContextMenu={(event) => event.preventDefault()}
         >
           {broken ? (
-            <p className="flex h-full items-center justify-center px-8 text-center text-[15px]">This {photo ? 'photo' : 'video'} couldn&apos;t load. Tap to go on.</p>
+            <p className="flex h-full items-center justify-center px-8 text-center text-[13.5px]">This {photo ? 'photo' : 'video'} couldn&apos;t load. Tap to go on.</p>
           ) : photo ? (
             <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -353,7 +353,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           {story.gif && <MomentGif name={story.gif} size={104} lazy={false} className="pointer-events-none absolute bottom-[26%] right-4" />}
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-center px-8 text-center text-[15px]">{emptyText}</div>
+        <div className="flex flex-1 items-center justify-center px-8 text-center text-[13.5px]">{emptyText}</div>
       )}
 
       <div ref={barsRef} className={`relative z-10 flex gap-1 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] ${OVER}`} aria-hidden="true">
@@ -371,7 +371,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
             <Link href={`/profile/${encodeURIComponent(story.username)}`} onClick={goTo(`/profile/${encodeURIComponent(story.username)}`)} className="flex min-w-0 items-center gap-2.5">
               <RingFace name={story.name} imageUrl={story.avatar_url} size={32} />
               <span className="min-w-0">
-                <span className="block truncate text-[14px] font-bold text-white">{story.name || 'Member'}</span>
+                <span className="block truncate text-[13px] font-bold text-white">{story.name || 'Member'}</span>
                 {postedAgo(story.created_at) && <span className="block text-[12px] text-white/80">{postedAgo(story.created_at)}</span>}
               </span>
             </Link>
@@ -384,7 +384,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
                   setFollowTapped(followUserId)
                   requestFollow.mutate(followUserId, { onError: () => setFollowTapped(null) })
                 }}
-                className="flex h-8 shrink-0 items-center rounded-lg border border-white/80 px-3 text-[13px] font-bold text-white transition active:scale-95 disabled:border-white/40 disabled:text-white/70"
+                className="flex h-8 shrink-0 items-center rounded-lg border border-white/80 px-3 text-[12.5px] font-bold text-white transition active:scale-95 disabled:border-white/40 disabled:text-white/70"
                 style={{ textShadow: 'none' }}
               >
                 {followRequested ? 'Requested' : 'Follow'}
@@ -395,7 +395,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           <div className="flex min-w-0 items-center gap-2.5">
             <RingFace name={story.name} imageUrl={story.avatar_url} size={32} />
             <span className="min-w-0">
-              <span className="block truncate text-[14px] font-bold text-white">{story.name || 'Member'}</span>
+              <span className="block truncate text-[13px] font-bold text-white">{story.name || 'Member'}</span>
               {postedAgo(story.created_at) && <span className="block text-[12px] text-white/80">{postedAgo(story.created_at)}</span>}
             </span>
           </div>
@@ -408,14 +408,14 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
             <button
               type="button"
               onClick={() => setPaused((was) => !was)}
-              className="sr-only focus-visible:not-sr-only focus-visible:mr-1 focus-visible:flex focus-visible:h-9 focus-visible:items-center focus-visible:rounded-full focus-visible:bg-white focus-visible:px-3 focus-visible:text-[13px] focus-visible:font-bold focus-visible:text-[#17181D]"
+              className="sr-only focus-visible:not-sr-only focus-visible:mr-1 focus-visible:flex focus-visible:h-9 focus-visible:items-center focus-visible:rounded-full focus-visible:bg-white focus-visible:px-3 focus-visible:text-[12.5px] focus-visible:font-bold focus-visible:text-[#17181D]"
             >
               {paused ? 'Play' : 'Pause'}
             </button>
           )}
           {circleId != null && circleName && (
             <Link href={`/circles/${circleId}`} onClick={goTo(`/circles/${circleId}`)} className="mr-1 flex h-9 max-w-[120px] items-center gap-1.5 rounded-full px-1.5 text-[12px] font-semibold text-white" aria-label={`Open ${circleName}`}>
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-[8px] font-bold" style={{ border: '1.5px solid #fff' }} aria-hidden="true">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full text-[8px] font-bold" style={{ border: '0.5px solid #fff' }} aria-hidden="true">
                 {monogram(circleName)}
               </span>
               <span className="truncate">{circleName}</span>
@@ -445,7 +445,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               }
               setSilentId(null)
             }}
-            className="flex h-10 items-center gap-1.5 rounded-full bg-black/55 px-3.5 text-[13px] font-bold text-white"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-black/55 px-3.5 text-[12.5px] font-bold text-white"
           >
             <VolumeX className="size-4" strokeWidth={2.4} aria-hidden="true" />
             Tap for sound
@@ -478,7 +478,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
 
       {story && !isOwn && story.kind === 'wrapped' && (
         <div className={`relative z-10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 ${OVER}`}>
-          <Link href="/wrapped" onClick={goTo('/wrapped')} className="flex h-12 items-center justify-center rounded-full bg-[#FFD23F] text-[15px] font-extrabold text-[#17181D]">
+          <Link href="/wrapped" onClick={goTo('/wrapped')} className="flex h-12 items-center justify-center rounded-full bg-[#FFE08A] text-[13.5px] font-extrabold text-[#17181D]">
             See your own {story.year ?? 'year'}
           </Link>
         </div>
@@ -519,7 +519,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
                     type="button"
                     onClick={() => void sendReaction(emoji)}
                     aria-label={`React ${emoji}`}
-                    className={`flex size-11 items-center justify-center rounded-full text-[22px] transition active:scale-90 ${sent === emoji ? 'bg-white/20' : ''}`}
+                    className={`flex size-11 items-center justify-center rounded-full text-[19px] transition active:scale-90 ${sent === emoji ? 'bg-white/20' : ''}`}
                   >
                     {emoji}
                   </button>
@@ -554,7 +554,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           className="flex min-h-[56px] items-center gap-3 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 text-left"
         >
           <Eye className="h-5 w-5" aria-hidden="true" />
-          <span className="text-[14px] font-semibold">
+          <span className="text-[13px] font-semibold">
             {viewersQuery.isLoading ? 'Views' : viewers.length === 0 ? 'No views yet' : `${viewers.length} ${viewers.length === 1 ? 'view' : 'views'}`}
           </span>
           {viewers.length > 0 && (
@@ -601,13 +601,13 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           <button type="button" aria-label="Close viewers" className="absolute inset-0 bg-black/50" onClick={() => setViewersOpen(false)} />
           <div className="relative mx-auto flex max-h-[65vh] w-full max-w-md flex-col rounded-t-[16px] bg-[var(--paper)] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 text-[var(--ink)]">
             <div className="flex items-center justify-between pb-2">
-              <h3 className="text-[17px] font-bold tracking-[-0.01em]">Viewed by {viewers.length}</h3>
+              <h3 className="text-[15px] font-bold tracking-[-0.005em]">Viewed by {viewers.length}</h3>
               <button type="button" onClick={() => setViewersOpen(false)} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full">
                 <X className="h-5 w-5" />
               </button>
             </div>
             {viewers.length === 0 ? (
-              <div className="py-6 text-[14px] text-[var(--muted)]">Nobody has watched this yet. People in your circle will show up here.</div>
+              <div className="py-6 text-[13px] text-[var(--muted)]">Nobody has watched this yet. People in your circle will show up here.</div>
             ) : (
               <ul className="flex flex-col overflow-y-auto">
                 {viewers.map((v) => (
@@ -617,7 +617,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
                       <Link href={`/profile/${encodeURIComponent(v.username)}`} onClick={goTo(`/profile/${encodeURIComponent(v.username)}`)} className="flex min-w-0 flex-1 items-center gap-3">
                         <RingFace name={v.name} imageUrl={v.avatar_url} size={40} />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[15px] font-semibold">{v.name || v.username}</div>
+                          <div className="truncate text-[13.5px] font-semibold">{v.name || v.username}</div>
                           <div className="truncate text-[12.5px] text-[var(--muted)]">@{v.username}</div>
                         </div>
                       </Link>
@@ -625,11 +625,11 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
                       <>
                         <RingFace name={v.name} imageUrl={v.avatar_url} size={40} />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[15px] font-semibold">{v.name || 'Member'}</div>
+                          <div className="truncate text-[13.5px] font-semibold">{v.name || 'Member'}</div>
                         </div>
                       </>
                     )}
-                    {v.reaction && <span className="shrink-0 text-[20px]" aria-label={`Reacted ${v.reaction}`}>{v.reaction}</span>}
+                    {v.reaction && <span className="shrink-0 text-[17px]" aria-label={`Reacted ${v.reaction}`}>{v.reaction}</span>}
                     <span className="shrink-0 text-[12px] text-[var(--muted)]">{postedAgo(v.viewed_at) || ''}</span>
                   </li>
                 ))}
@@ -637,11 +637,11 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
             )}
             {replies.length > 0 && (
               <div className="mt-3 flex flex-col gap-2 border-t border-[var(--hairline)] pt-3">
-                <h4 className="text-[13px] font-bold text-[var(--muted)]">Replies</h4>
+                <h4 className="text-[12.5px] font-bold text-[var(--muted)]">Replies</h4>
                 {replies.map((r) => (
                   <div key={r.id} className="flex items-start gap-2.5">
                     <RingFace name={r.name} imageUrl={r.avatar_url} size={28} />
-                    <div className="min-w-0 flex-1 text-[14px]">
+                    <div className="min-w-0 flex-1 text-[13px]">
                       <span className="font-semibold">{(r.name || 'Member').split(' ')[0]}</span>{' '}
                       <span>{r.text}</span>
                     </div>

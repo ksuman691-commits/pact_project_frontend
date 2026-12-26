@@ -139,7 +139,7 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
 
   const more = (k: SearchKind, n: number) =>
     kind === 'all' && n >= 5 ? (
-      <button type="button" onClick={() => setKind(k)} className="-my-2 h-11 pl-4 text-[14px] font-bold text-[var(--navy)]">
+      <button type="button" onClick={() => setKind(k)} className="-my-2 h-11 pl-4 text-[13px] font-bold text-[var(--navy)]">
         See all
       </button>
     ) : undefined
@@ -252,7 +252,7 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
               }}
               placeholder={kind === 'people' ? 'People' : kind === 'pacts' ? 'Pacts or #topics' : kind === 'circles' ? 'Circles' : 'People, pacts, circles'}
             />
-            <button type="button" onClick={onClose} className="h-11 shrink-0 px-2.5 text-[15px] font-bold text-[var(--navy)]">
+            <button type="button" onClick={onClose} className="h-11 shrink-0 px-2.5 text-[13.5px] font-bold text-[var(--navy)]">
               Cancel
             </button>
           </div>
@@ -270,7 +270,7 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
                       role="tab"
                       aria-selected={kind === k}
                       onClick={() => setKind(k)}
-                      className={`flex h-10 shrink-0 items-center rounded-full border px-4 text-[14px] font-bold ${kind === k ? 'border-[var(--ink)] bg-[var(--ink)] text-white' : 'border-[var(--hairline)] bg-white'}`}
+                      className={`flex h-10 shrink-0 items-center rounded-full border px-4 text-[13px] font-bold ${kind === k ? 'border-[var(--ink)] bg-[var(--ink)] text-white' : 'border-[var(--hairline)] bg-white'}`}
                     >
                       {label}
                     </button>
@@ -309,10 +309,10 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
 function Empty({ title, body, button, onClick }: { title: string; body: string; button?: string; onClick: () => void }) {
   return (
     <div className="flex flex-col items-center px-4 pt-10 text-center">
-      <p className="break-words text-[20px] font-extrabold leading-tight tracking-[-0.025em]">{title}</p>
-      <p className="mt-1.5 text-[14.5px] text-[var(--muted)]">{body}</p>
+      <p className="break-words text-[17px] font-extrabold leading-tight tracking-[-0.0125em]">{title}</p>
+      <p className="mt-1.5 text-[13px] text-[var(--muted)]">{body}</p>
       {button && (
-        <button type="button" onClick={onClick} className="mt-5 h-11 rounded-full bg-[#E8E2D4] px-5 text-[15px] font-bold">
+        <button type="button" onClick={onClick} className="mt-5 h-11 rounded-full bg-[#ECEEF2] px-5 text-[13.5px] font-bold">
           {button}
         </button>
       )}
@@ -350,7 +350,7 @@ function Landing({
         <SearchSection
           title="Recent"
           right={
-            <button type="button" onClick={() => onKeep([])} className="-my-2 h-11 pl-4 text-[14px] font-semibold text-[var(--muted)]">
+            <button type="button" onClick={() => onKeep([])} className="-my-2 h-11 pl-4 text-[13px] font-semibold text-[var(--muted)]">
               Clear
             </button>
           }
@@ -360,7 +360,7 @@ function Landing({
               <li key={r} className="flex h-11 items-center">
                 <button type="button" onClick={() => onPick(r)} className="flex h-full min-w-0 flex-1 items-center gap-3 px-0.5 text-left">
                   <Clock className="size-[18px] shrink-0 text-[var(--muted)]" strokeWidth={2.1} aria-hidden="true" />
-                  <span className="truncate text-[15.5px] font-semibold">{r}</span>
+                  <span className="truncate text-[14px] font-semibold">{r}</span>
                 </button>
                 <button type="button" aria-label={`Remove ${r}`} onClick={() => onKeep(recents.filter((x) => x !== r))} className="-mr-3 flex size-11 shrink-0 items-center justify-center text-[var(--muted)]">
                   <X className="size-4" strokeWidth={2.3} />
@@ -380,10 +380,10 @@ function Landing({
                 <li key={p.id} className="flex w-[108px] shrink-0 flex-col items-center rounded-[20px] border border-[var(--hairline)] bg-white px-2 pt-3.5">
                   <button type="button" onClick={() => onOpen(`/profile/${encodeURIComponent(p.username)}`)} aria-label={`${p.name}, in ${p.circle}`} className="flex w-full flex-col items-center">
                     <Avatar name={p.name} avatarUrl={p.avatarUrl} size={48} />
-                    <span className="mt-2 w-full truncate text-center text-[14px] font-bold leading-snug">{first(p.name)}</span>
+                    <span className="mt-2 w-full truncate text-center text-[13px] font-bold leading-snug">{first(p.name)}</span>
                     <span className="w-full truncate text-center text-[12.5px] text-[var(--muted)]">{p.circle}</span>
                   </button>
-                  <button type="button" onClick={() => void quick.follow(p.id)} disabled={asked || quick.isBusy('follow', p.id)} aria-label={asked ? `Requested to follow ${p.name}` : `Follow ${p.name}`} className={`h-11 w-full text-[14px] font-bold ${asked ? 'text-[var(--muted)]' : 'text-[var(--navy)]'}`}>
+                  <button type="button" onClick={() => void quick.follow(p.id)} disabled={asked || quick.isBusy('follow', p.id)} aria-label={asked ? `Requested to follow ${p.name}` : `Follow ${p.name}`} className={`h-11 w-full text-[13px] font-bold ${asked ? 'text-[var(--muted)]' : 'text-[var(--navy)]'}`}>
                     {asked ? 'Requested' : 'Follow'}
                   </button>
                 </li>
@@ -415,7 +415,7 @@ function Landing({
       )}
 
       {recents.length === 0 && people.length === 0 && pacts.length === 0 && !suggested.isLoading && (
-        <p className="px-0.5 pt-1 text-[15px] leading-relaxed text-[var(--muted)]">A friend&apos;s name, something you want to do, or a #topic.</p>
+        <p className="px-0.5 pt-1 text-[13.5px] leading-relaxed text-[var(--muted)]">A friend&apos;s name, something you want to do, or a #topic.</p>
       )}
     </div>
   )

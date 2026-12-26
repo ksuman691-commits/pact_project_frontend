@@ -25,8 +25,8 @@ export default function TakenDownPact({ title, takenDown }: { title: string; tak
           label="Taken down"
           top={
             <div className="px-4 pb-5 pt-4">
-              <p className="text-[14px] font-bold">Taken down · only you can see it</p>
-              <h1 className="mt-1 break-words text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em]">{title}</h1>
+              <p className="text-[13px] font-bold">Taken down · only you can see it</p>
+              <h1 className="mt-1 break-words text-[24px] font-extrabold leading-[1.1] tracking-[-0.0175em]">{title}</h1>
             </div>
           }
         >
@@ -38,12 +38,12 @@ export default function TakenDownPact({ title, takenDown }: { title: string; tak
         </Ticket>
         <a
           href={`mailto:${SUPPORT_EMAIL}?subject=${subject}`}
-          className="mt-4 flex min-h-[56px] flex-col items-center justify-center rounded-full border-[1.5px] border-[var(--ink)] text-[15.5px] font-extrabold leading-tight text-[var(--ink)]"
+          className="mt-4 flex min-h-[56px] flex-col items-center justify-center rounded-full border border-[var(--ink)] text-[14px] font-extrabold leading-tight text-[var(--ink)]"
         >
           Think this is wrong? Write to us
-          <span className="text-[13px] font-medium text-[var(--muted)]">{SUPPORT_EMAIL}</span>
+          <span className="text-[12.5px] font-medium text-[var(--muted)]">{SUPPORT_EMAIL}</span>
         </a>
-        <Link href="/pacts/create" className="mt-2.5 flex h-[52px] items-center justify-center rounded-full bg-[var(--navy)] text-[15.5px] font-extrabold text-white">
+        <Link href="/pacts/create" className="mt-2.5 flex h-[52px] items-center justify-center rounded-full bg-[var(--navy)] text-[14px] font-extrabold text-white">
           Start a new pact
         </Link>
       </main>
@@ -56,8 +56,8 @@ function Fact({ icon, title, text }: { icon: React.ReactNode; title: string; tex
     <li className="flex gap-3">
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--muted)] text-white" aria-hidden="true">{icon}</span>
       <span className="min-w-0 pt-[5px]">
-        <b className="block text-[16px] font-bold leading-[1.3]">{title}</b>
-        <span className="mt-0.5 block break-words text-[14px] leading-[1.4] text-[var(--muted)]">{text}</span>
+        <b className="block text-[14.5px] font-bold leading-[1.3]">{title}</b>
+        <span className="mt-0.5 block break-words text-[13px] leading-[1.4] text-[var(--muted)]">{text}</span>
       </span>
     </li>
   );

@@ -12,13 +12,13 @@ import HeroMark from '@/components/brand/HeroMark'
 
 const INK = '#17181D'
 
-/** Yellow for dares, navy for pacts, red for circles: each flow wears its tab's colour. */
+/** Orange for dares, blue for pacts, honey for circles: each flow wears its tab's shade, with ink on it. */
 export type FlowTone = 'dare' | 'navy' | 'circle'
 
 export function StepTrack({ tone, steps, current }: { tone: FlowTone; steps: string[]; current: number }) {
   const dare = tone === 'dare'
-  const onColour = dare ? INK : '#FFFFFF'
-  const offColour = dare ? 'rgba(23,24,29,0.55)' : 'rgba(255,255,255,0.6)'
+  const onColour = INK
+  const offColour = tone === 'navy' ? 'rgba(23,24,29,0.66)' : 'rgba(23,24,29,0.82)'
   return (
     <ol className="flex items-center justify-center gap-1.5 max-[359px]:gap-1" aria-label={`Step ${current + 1} of ${steps.length}`}>
       {steps.map((label, i) => {
@@ -32,10 +32,10 @@ export function StepTrack({ tone, steps, current }: { tone: FlowTone; steps: str
               className="flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-bold transition-colors max-[359px]:px-2"
               style={
                 now
-                  ? { background: dare ? INK : '#FFFFFF', color: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles-deep)' : 'var(--navy)', boxShadow: `0 0 0 1.5px ${INK}` }
+                  ? { background: tone === 'navy' ? 'var(--navy)' : INK, color: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : '#FFFFFF' }
                   : done
-                    ? { color: onColour, boxShadow: `inset 0 0 0 1.5px ${dare ? INK : 'rgba(255,255,255,0.7)'}` }
-                    : { color: offColour, boxShadow: `inset 0 0 0 1.5px ${dare ? 'rgba(23,24,29,0.25)' : 'rgba(255,255,255,0.3)'}` }
+                    ? { color: onColour, boxShadow: `inset 0 0 0 0.75px ${INK}` }
+                    : { color: offColour, boxShadow: 'inset 0 0 0 0.75px rgba(23,24,29,0.25)' }
               }
             >
               {done ? <Check className="size-3" strokeWidth={3.2} aria-hidden="true" /> : <span className="tabular-nums">{i + 1}</span>}
@@ -76,21 +76,19 @@ export default function FlowHero({
 }) {
   const dare = tone === 'dare'
   const roundBtn = 'flex size-10 shrink-0 items-center justify-center rounded-full transition active:scale-95'
-  const btnStyle: React.CSSProperties = dare
-    ? { background: 'rgba(255,255,255,0.55)', color: INK, boxShadow: `inset 0 0 0 1.5px ${INK}` }
-    : { background: 'rgba(255,255,255,0.12)', color: '#FFFFFF', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.45)' }
+  const btnStyle: React.CSSProperties = { background: 'rgba(255,255,255,0.6)', color: INK, boxShadow: `inset 0 0 0 0.75px ${INK}` }
   return (
     <section
-      className={`relative isolate shrink-0 ${fill ? '!mb-0 flex grow flex-col' : ''} overflow-hidden rounded-b-[30px] px-4 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] ${dare ? 'text-[var(--ink)]' : 'text-white'}`}
-      style={{ background: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--navy)' }}
+      className={`relative isolate shrink-0 ${fill ? '!mb-0 flex grow flex-col' : ''} overflow-hidden rounded-b-[30px] px-4 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] text-[var(--ink)]`}
+      style={{ background: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--pacts-bg)' }}
     >
       <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={smallMark ? { right: -58, top: -66 } : { right: -70, top: -78 }}>
         <span className="cp-hero-float block">
           <HeroMark
             size={smallMark ? 132 : 200}
-            color={dare ? '#FFC414' : tone === 'circle' ? '#EF5256' : '#2A4CB0'}
-            stroke={dare ? INK : 'rgba(255,255,255,0.55)'}
-            ringColor={dare ? 'rgba(23,24,29,0.16)' : 'rgba(255,255,255,0.16)'}
+            color={dare ? '#FFA766' : tone === 'circle' ? '#FFDE85' : '#D9E5FF'}
+            stroke="rgba(23,24,29,0.3)"
+            ringColor="rgba(23,24,29,0.1)"
           />
         </span>
       </span>
@@ -121,7 +119,7 @@ export default function FlowHero({
 export function FlowLabel({ children, hint }: { children: React.ReactNode; hint?: React.ReactNode }) {
   return (
     <div className="mb-2 flex items-baseline justify-between gap-3">
-      <span className="text-[14px] font-bold text-[var(--ink)]">{children}</span>
+      <span className="text-[13px] font-bold text-[var(--ink)]">{children}</span>
       {hint && <span className="text-[12.5px] text-[var(--muted)]">{hint}</span>}
     </div>
   )
@@ -143,7 +141,7 @@ export function Segmented<T extends string | number>({
 }) {
   const dare = tone === 'dare'
   return (
-    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full bg-[var(--card)] p-1" style={{ boxShadow: 'inset 0 0 0 1px var(--line)' }}>
+    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full bg-[var(--card)] p-1" style={{ boxShadow: 'inset 0 0 0 0.75px var(--line)' }}>
       {options.map((o) => {
         const on = o.value === value
         return (
@@ -153,8 +151,8 @@ export function Segmented<T extends string | number>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className="h-10 flex-1 rounded-full px-2 text-[14px] font-bold transition active:scale-[0.97]"
-            style={on ? { background: dare ? INK : tone === 'circle' ? 'var(--circles)' : 'var(--navy)', color: dare ? 'var(--dare)' : '#FFFFFF' } : { color: 'var(--ink)' }}
+            className="h-10 flex-1 rounded-full px-2 text-[13px] font-bold transition active:scale-[0.97]"
+            style={on ? { background: tone === 'navy' ? 'var(--navy)' : INK, color: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : '#FFFFFF' } : { color: 'var(--ink)' }}
           >
             {o.label}
           </button>

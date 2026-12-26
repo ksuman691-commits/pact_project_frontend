@@ -16,8 +16,8 @@ export function PageHeader({ title, sub, right }: { title: string; sub: React.Re
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[30px] font-bold tracking-[-0.04em]">{title}</h1>
-        <p className="mt-1 text-[14.5px] text-[var(--muted)]">{sub}</p>
+        <h1 className="text-[25px] font-bold tracking-[-0.02em]">{title}</h1>
+        <p className="mt-1 text-[13px] text-[var(--muted)]">{sub}</p>
       </div>
       {right}
     </div>
@@ -28,7 +28,7 @@ export function Tile({ label, value, sub, href, warn }: { label: string; value: 
   const body = (
     <>
       <div className="text-[12.5px] font-semibold text-[var(--muted)]">{label}</div>
-      <div className="mt-0.5 text-[28px] font-bold tracking-[-0.03em] tabular-nums" style={warn ? { color: RED } : undefined}>
+      <div className="mt-0.5 text-[24px] font-bold tracking-[-0.015em] tabular-nums" style={warn ? { color: RED } : undefined}>
         {value}
       </div>
       {sub && <div className="mt-0.5 text-[12.5px] text-[var(--muted)]">{sub}</div>}

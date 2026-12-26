@@ -119,17 +119,17 @@ export default function SetupSlide({
 
   return (
     <li
-      className="cp-inline relative flex shrink-0 snap-start flex-col rounded-[20px] pb-3 pl-3.5 pr-2.5 pt-2.5 text-white [--cp-r:20px]"
-      style={{ width: fullWidth ? '100%' : width, background: blue ? 'var(--navy)' : 'var(--ink)' }}
+      className="relative flex shrink-0 snap-start flex-col rounded-[20px] pb-3 pl-3.5 pr-2.5 pt-2.5 text-[var(--ink)]"
+      style={{ width: fullWidth ? '100%' : width, background: blue ? 'var(--pacts-bg)' : 'var(--card-muted)' }}
       aria-label={copy.title}
     >
-      <div className="flex min-h-6 items-center gap-1.5 text-[12px] font-semibold" style={{ color: blue ? '#D4DBFA' : '#B9BBC2' }}>
+      <div className="flex min-h-6 items-center gap-1.5 text-[12px] font-semibold" style={{ color: 'var(--muted)' }}>
         <span>
           {count > 1 ? `Get set up · ${position} of ${count}` : 'Get set up'}
         </span>
         <span className="flex-1" />
         {!blue && (
-          <button type="button" onClick={() => onSnooze(step)} className="cp-hit relative flex h-6 items-center pr-1 text-[12.5px] font-semibold" style={{ ['--cp-hit' as string]: '10px', color: '#B9BBC2' }}>
+          <button type="button" onClick={() => onSnooze(step)} className="cp-hit relative flex h-6 items-center pr-1 text-[12.5px] font-semibold" style={{ ['--cp-hit' as string]: '10px', color: 'var(--muted)' }}>
             Not now
           </button>
         )}
@@ -138,20 +138,20 @@ export default function SetupSlide({
         {blue ? (
           <CircleWatch size={36} elapsed={0} state="running" />
         ) : (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-white/70" aria-hidden="true">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--ink)]" aria-hidden="true">
             {step === 'photo' ? <Plus className="size-5" strokeWidth={2.4} /> : <Users className="size-5" strokeWidth={2.2} />}
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[16px] font-bold tracking-[-0.015em]">{copy.title}</div>
-          <p className="mt-px truncate text-[12.5px]" style={{ color: blue ? '#D4DBFA' : '#B9BBC2' }}>{copy.sub}</p>
+          <div className="truncate text-[14.5px] font-bold tracking-[-0.0075em]">{copy.title}</div>
+          <p className="mt-px truncate text-[12.5px]" style={{ color: 'var(--muted)' }}>{copy.sub}</p>
         </div>
         <button
           type="button"
           onClick={act}
           disabled={uploading}
-          className="flex h-11 shrink-0 items-center rounded-full px-4 text-[15px] font-bold transition active:scale-[0.97] disabled:opacity-60"
-          style={blue ? { background: '#FFFFFF', color: 'var(--navy)' } : { background: 'var(--dare)', color: 'var(--ink)' }}
+          className="flex h-11 shrink-0 items-center rounded-full px-4 text-[13.5px] font-bold transition active:scale-[0.97] disabled:opacity-60"
+          style={{ background: 'var(--navy)', color: '#FFFFFF' }}
         >
           {uploading ? 'Adding…' : copy.cta}
         </button>

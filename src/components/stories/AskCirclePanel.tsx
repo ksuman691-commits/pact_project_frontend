@@ -30,8 +30,8 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
   const ink = dark ? '#FFFFFF' : '#17181D'
   const muted = dark ? 'rgba(255,255,255,0.75)' : '#5B5E6B'
   const field = dark
-    ? { background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.28)', color: '#FFFFFF' }
-    : { background: '#FFFFFF', border: '1px solid rgba(23,24,29,0.14)', color: '#17181D' }
+    ? { background: 'rgba(255,255,255,0.14)', border: '0.5px solid rgba(255,255,255,0.28)', color: '#FFFFFF' }
+    : { background: '#FFFFFF', border: '0.5px solid rgba(23,24,29,0.14)', color: '#17181D' }
 
   const ready = question.trim().length > 0 && (!withAnswers || (answers[0].trim() && answers[1].trim()))
 
@@ -53,7 +53,7 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
 
   if (asked) {
     return (
-      <p className="flex items-center justify-center gap-1.5 text-[14px] font-bold" style={{ color: ink }} aria-live="polite">
+      <p className="flex items-center justify-center gap-1.5 text-[13px] font-bold" style={{ color: ink }} aria-live="polite">
         <Check className="size-4" strokeWidth={3} aria-hidden="true" />
         Asked: {asked}
       </p>
@@ -65,8 +65,8 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-extrabold"
-        style={dark ? { background: 'rgba(255,255,255,0.16)', color: '#FFFFFF' } : { border: '1.5px solid #1F3A93', color: '#1F3A93' }}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[13.5px] font-extrabold"
+        style={dark ? { background: 'rgba(255,255,255,0.16)', color: '#FFFFFF' } : { border: '0.5px solid #456BDD', color: '#456BDD' }}
       >
         <HelpCircle className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
         Ask your circle
@@ -76,7 +76,7 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
 
   return (
     <div className="w-full text-left">
-      <label htmlFor="ask-q" className="text-[14px] font-extrabold" style={{ color: ink }}>Ask your circle</label>
+      <label htmlFor="ask-q" className="text-[13px] font-extrabold" style={{ color: ink }}>Ask your circle</label>
       <p className="text-[12.5px]" style={{ color: muted }}>It shows under your photo. A question gets people talking.</p>
       <input
         id="ask-q"
@@ -85,7 +85,7 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
         onChange={(event) => setQuestion(event.target.value)}
         maxLength={140}
         placeholder="Lake loop or the hill tomorrow?"
-        className="mt-2 h-11 w-full rounded-[14px] px-3.5 text-[15px] font-semibold focus:outline-none"
+        className="mt-2 h-11 w-full rounded-[14px] px-3.5 text-[13.5px] font-semibold focus:outline-none"
         style={field}
         autoFocus
       />
@@ -110,9 +110,9 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
           ))}
         </div>
       )}
-      <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[13.5px] font-bold" style={{ color: ink }}>
+      <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[12.5px] font-bold" style={{ color: ink }}>
         Let people tap an answer
-        <input type="checkbox" checked={withAnswers} onChange={(event) => setWithAnswers(event.target.checked)} className="size-5 accent-[#1F3A93]" />
+        <input type="checkbox" checked={withAnswers} onChange={(event) => setWithAnswers(event.target.checked)} className="size-5 accent-[#456BDD]" />
       </label>
       {withAnswers && (
         <div className="grid grid-cols-2 gap-2">
@@ -125,22 +125,22 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
               maxLength={24}
               placeholder={index === 0 ? 'Lake' : 'Hill'}
               aria-label={`Answer ${index + 1}`}
-              className="h-10 rounded-full px-3.5 text-[14px] font-bold focus:outline-none"
+              className="h-10 rounded-full px-3.5 text-[13px] font-bold focus:outline-none"
               style={field}
             />
           ))}
         </div>
       )}
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="h-12 flex-1 rounded-full text-[15px] font-bold" style={{ color: ink, ...(dark ? { background: 'rgba(255,255,255,0.12)' } : { border: '1px solid rgba(23,24,29,0.14)' }) }}>
+        <button type="button" onClick={() => setOpen(false)} className="h-12 flex-1 rounded-full text-[13.5px] font-bold" style={{ color: ink, ...(dark ? { background: 'rgba(255,255,255,0.12)' } : { border: '0.5px solid rgba(23,24,29,0.14)' }) }}>
           Not now
         </button>
         <button
           type="button"
           onClick={() => void save()}
           disabled={!ready || saving}
-          className="flex h-12 flex-[1.4] items-center justify-center rounded-full text-[15px] font-extrabold disabled:opacity-50"
-          style={dark ? { background: '#FFFFFF', color: '#1F3A93' } : { background: '#1F3A93', color: '#FFFFFF' }}
+          className="flex h-12 flex-[1.4] items-center justify-center rounded-full text-[13.5px] font-extrabold disabled:opacity-50"
+          style={dark ? { background: '#FFFFFF', color: '#456BDD' } : { background: '#456BDD', color: '#FFFFFF' }}
         >
           {saving ? <Loader className="size-4 animate-spin" /> : 'Ask'}
         </button>

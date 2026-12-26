@@ -81,23 +81,23 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md grow flex-col rounded-[28px] bg-white px-[18px] py-[18px] text-[var(--ink)]" style={{ boxShadow: '0 0 0 1.5px #17181D, 0 4px 0 rgba(10,20,70,0.45)' }}>
+    <div className="mx-auto flex w-full max-w-md grow flex-col rounded-[28px] bg-white px-[18px] py-[18px] text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px #17181D, 0 4px 0 rgba(53,89,207,0.18)' }}>
       <div className="flex items-center gap-2">
-        <p className="flex shrink-0 items-center gap-1.5 text-[15px] font-bold text-[var(--navy)]">
+        <p className="flex shrink-0 items-center gap-1.5 text-[13.5px] font-bold text-[var(--navy)]">
           <CircleMark size={16} />
           I will
         </p>
-        {audience && <span className="ml-auto min-w-0 truncate rounded-full bg-[#E8EDFA] px-2.5 py-1 text-[12.5px] font-bold text-[var(--navy)]">{audience}</span>}
+        {audience && <span className="ml-auto min-w-0 truncate rounded-full bg-[#E8EDFA] px-2.5 py-1 text-[12.5px] font-bold text-[var(--pacts-ink)]">{audience}</span>}
       </div>
 
       <WriteBox tone="paper" value={text} onChange={onText} max={PACT_TEXT_MAX} placeholder="Tap here and write your pact" label="Your pact" typing={typing} boxRef={boxRef} />
 
-      {topics.length > 0 && <p className="mt-1 truncate text-[14px] font-bold text-[var(--navy)]">{topics.map((t) => `#${t}`).join(' ')}</p>}
+      {topics.length > 0 && <p className="mt-1 truncate text-[13px] font-bold text-[var(--navy)]">{topics.map((t) => `#${t}`).join(' ')}</p>}
 
-      {hint && !written && !typing && <p className="mt-1 text-[14px] leading-snug text-[var(--muted)]">{hint}</p>}
+      {hint && !written && !typing && <p className="mt-1 text-[13px] leading-snug text-[var(--muted)]">{hint}</p>}
 
       {occasion && (
-        <div className="mt-2 flex items-center gap-2 rounded-full bg-[#E8EDFA] pl-3.5 text-[13px] font-bold text-[var(--navy)]">
+        <div className="mt-2 flex items-center gap-2 rounded-full bg-[#E8EDFA] pl-3.5 text-[12.5px] font-bold text-[var(--pacts-ink)]">
           <span className="min-w-0 flex-1 truncate">
             #{occasion.topic} · {occasion.when}
           </span>
@@ -110,14 +110,14 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
       {!written && !typing && !occasion && starter ? (
         // An occasion (New Year, say) leads the ideas: its words, its dates, their pact.
         <div className="mt-2">
-          <p className="text-[14.5px] font-bold text-[var(--navy)]">{starter.prompt}</p>
+          <p className="text-[13px] font-bold text-[var(--navy)]">{starter.prompt}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {starter.examples.slice(0, 3).map((example, i) => (
-              <button key={example} type="button" onClick={() => onStarter(starter, example)} className={`min-h-11 rounded-full border-[1.5px] border-[#A9B4D6] px-4 text-[14.5px] font-semibold active:scale-95 ${i === 2 ? '[@media(max-height:800px)]:hidden' : ''}`}>
+              <button key={example} type="button" onClick={() => onStarter(starter, example)} className={`min-h-11 rounded-full border border-[#B9C6E8] px-4 text-[13px] font-semibold active:scale-95 ${i === 2 ? '[@media(max-height:800px)]:hidden' : ''}`}>
                 {example}
               </button>
             ))}
-            <button type="button" onClick={() => onStarter(starter)} className="min-h-11 rounded-full border-[1.5px] border-[var(--navy)] px-4 text-[14.5px] font-bold text-[var(--navy)] active:scale-95">
+            <button type="button" onClick={() => onStarter(starter)} className="min-h-11 rounded-full border border-[var(--navy)] px-4 text-[13px] font-bold text-[var(--navy)] active:scale-95">
               {starter.pact_start ? `Write mine for ${dayName(starter.pact_start)}` : 'Write mine'}
             </button>
           </div>
@@ -128,7 +128,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
         !occasion && (
           <div className={`mt-2 flex flex-col items-start gap-2 ${withPeople || hint ? '[@media(max-height:860px)]:hidden' : ''}`}>
             {QUICK_IDEAS.map((idea, i) => (
-              <button key={idea} type="button" onClick={() => onText(idea)} className={`min-h-11 rounded-full border-[1.5px] border-[#A9B4D6] px-4 text-[14.5px] font-semibold active:scale-95 ${IDEA_FITS[i]}`}>
+              <button key={idea} type="button" onClick={() => onText(idea)} className={`min-h-11 rounded-full border border-[#B9C6E8] px-4 text-[13px] font-semibold active:scale-95 ${IDEA_FITS[i]}`}>
                 {capital(idea)}
               </button>
             ))}
@@ -138,11 +138,11 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
 
       {/* On a short phone an occasion's own ideas take Shuffle's place, so the rules stay in sight. */}
       <div className={`mt-2 flex items-center justify-between gap-3 ${!written && !typing && !occasion && starter ? '[@media(max-height:800px)]:hidden' : ''}`}>
-        <button type="button" onClick={shuffle} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[14.5px] font-bold text-white active:scale-95">
+        <button type="button" onClick={shuffle} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white active:scale-95">
           <Shuffle className="size-4" strokeWidth={2.4} aria-hidden="true" />
           {written ? 'Shuffle again' : 'Shuffle a pact'}
         </button>
-        <span className="text-[13px] font-semibold tabular-nums text-[var(--muted)]">
+        <span className="text-[12.5px] font-semibold tabular-nums text-[var(--muted)]">
           {text.length}/{PACT_TEXT_MAX}
         </span>
       </div>
@@ -152,8 +152,8 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
           <TearLine tone="paper" />
           {/* What the picks below add up to, in one plain sentence. */}
           <div className="mb-2.5" aria-live="polite">
-            <h2 className="text-[15.5px] font-extrabold leading-tight tracking-[-0.01em] text-[var(--navy)]">{plan.title}</h2>
-            <p className="mt-0.5 text-[13px] font-medium leading-snug text-[var(--muted)]">{plan.body}</p>
+            <h2 className="text-[14px] font-extrabold leading-tight tracking-[-0.005em] text-[var(--navy)]">{plan.title}</h2>
+            <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-[var(--muted)]">{plan.body}</p>
           </div>
           <div className="flex flex-col gap-2">
             <RuleRow tone="paper" fit name="Post" label="How often you post" value={rules.frequency} options={EVERY} onChange={rules.onFrequency} />
@@ -175,9 +175,9 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
                   }}
                   onBlur={() => setOther(null)}
                   placeholder="45"
-                  className="min-w-0 flex-1 bg-transparent text-[16px] font-bold outline-none focus-visible:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-[14.5px] font-bold outline-none focus-visible:outline-none"
                 />
-                <span className="text-[14.5px] font-bold text-[var(--muted)]">days, up to 365</span>
+                <span className="text-[13px] font-bold text-[var(--muted)]">days, up to 365</span>
               </label>
             ) : (
               <RuleRow
@@ -195,7 +195,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
               />
             )}
             {rules.deadline && !occasion && rules.deadline.days !== rules.days && (
-              <button type="button" onClick={() => rules.onDays(rules.deadline!.days)} className="min-h-11 self-start text-[14px] font-bold text-[var(--navy)] underline underline-offset-4">
+              <button type="button" onClick={() => rules.onDays(rules.deadline!.days)} className="min-h-11 self-start text-[13px] font-bold text-[var(--navy)] underline underline-offset-4">
                 Make it end on {rules.deadline.label} ({rules.deadline.days} days)
               </button>
             )}

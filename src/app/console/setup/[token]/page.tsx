@@ -87,7 +87,7 @@ export default function ConsoleSetup() {
     setSaved(true);
   };
 
-  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[16px] text-[var(--ink)] outline-none focus:border-[var(--ink)]';
+  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--ink)]';
   const steps: { id: Step; label: string }[] = [
     { id: 'password', label: '1 · Set a password' },
     { id: 'authenticator', label: '2 · Connect your authenticator' },
@@ -101,8 +101,8 @@ export default function ConsoleSetup() {
         <ConsoleBrand size={22} />
         {dead ? (
           <div className="mt-6 rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] p-7">
-            <h1 className="text-[24px] font-bold tracking-[-0.035em]">This link doesn&apos;t work any more</h1>
-            <p className="mt-2 text-[15px] text-[var(--muted)]">{dead}</p>
+            <h1 className="text-[20px] font-bold tracking-[-0.0175em]">This link doesn&apos;t work any more</h1>
+            <p className="mt-2 text-[13.5px] text-[var(--muted)]">{dead}</p>
           </div>
         ) : !info ? (
           <div className="mt-6 h-[320px] rounded-[24px] pact-shimmer" aria-busy="true" />
@@ -112,7 +112,7 @@ export default function ConsoleSetup() {
               {steps.map((s, i) => (
                 <li key={s.id} className="flex flex-col gap-1.5" aria-current={i === at ? 'step' : undefined}>
                   <span className="h-1 rounded-full" style={{ background: i <= at ? 'var(--ink)' : 'var(--hairline)' }} />
-                  <span className={`text-[13px] ${i === at ? 'font-bold' : 'font-semibold text-[var(--muted)]'}`}>{s.label}</span>
+                  <span className={`text-[12.5px] ${i === at ? 'font-bold' : 'font-semibold text-[var(--muted)]'}`}>{s.label}</span>
                 </li>
               ))}
             </ol>
@@ -120,21 +120,21 @@ export default function ConsoleSetup() {
             <section className="mt-4 rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] p-7">
               {step === 'password' && (
                 <form onSubmit={savePassword} className="max-w-[400px]">
-                  <h1 className="text-[26px] font-bold tracking-[-0.035em]">Welcome, {info.name.split(' ')[0]}</h1>
-                  <p className="mt-1.5 text-[14.5px] leading-[1.5] text-[var(--muted)]">
+                  <h1 className="text-[22px] font-bold tracking-[-0.0175em]">Welcome, {info.name.split(' ')[0]}</h1>
+                  <p className="mt-1.5 text-[13px] leading-[1.5] text-[var(--muted)]">
                     Set a password for <b className="text-[var(--ink)]">{info.email}</b>. Use at least 12 characters; a few words strung together works well.
                   </p>
                   <input type="email" value={info.email} autoComplete="username" readOnly hidden />
-                  <label className="mt-5 block text-[13.5px] font-bold">
+                  <label className="mt-5 block text-[12.5px] font-bold">
                     New password
                     <input type="password" autoComplete="new-password" required minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
                   </label>
-                  <label className="mt-3.5 block text-[13.5px] font-bold">
+                  <label className="mt-3.5 block text-[12.5px] font-bold">
                     Type it again
                     <input type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} className={field} />
                   </label>
-                  {error && <p className="mt-3 text-[13.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
-                  <button type="submit" disabled={busy || password.length < 12} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[15px] font-bold text-white disabled:opacity-40">
+                  {error && <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
+                  <button type="submit" disabled={busy || password.length < 12} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
                     {busy ? 'Saving…' : 'Continue'}
                   </button>
                 </form>
@@ -143,11 +143,11 @@ export default function ConsoleSetup() {
               {step === 'authenticator' && (
                 <div className="flex flex-wrap items-start gap-7">
                   <div className="min-w-0 flex-[1_1_280px]">
-                    <h1 className="text-[26px] font-bold tracking-[-0.035em]">Connect your authenticator</h1>
-                    <p className="mt-2 text-[14.5px] leading-[1.5] text-[var(--muted)]">
+                    <h1 className="text-[22px] font-bold tracking-[-0.0175em]">Connect your authenticator</h1>
+                    <p className="mt-2 text-[13px] leading-[1.5] text-[var(--muted)]">
                       You&apos;ll need a code from it every time you sign in. Use Google Authenticator, Microsoft Authenticator or Authy on your phone.
                     </p>
-                    <ol className="mt-4 list-decimal space-y-1 pl-5 text-[15px]">
+                    <ol className="mt-4 list-decimal space-y-1 pl-5 text-[13.5px]">
                       <li>Open the app and tap <b>Add</b> or <b>+</b>.</li>
                       <li>Scan the code{' '}<span className="hidden sm:inline">on the right</span><span className="sm:hidden">below</span>.</li>
                       <li>Type the 6-digit code it shows.</li>
@@ -155,8 +155,8 @@ export default function ConsoleSetup() {
                     <div className="mt-5 max-w-[360px]">
                       <CodeInput value={code} onChange={setCode} onComplete={(v) => void confirm(v)} disabled={busy} label="Code from your app" />
                     </div>
-                    {error && <p className="mt-3 text-[13.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
-                    <button type="button" disabled={busy || code.length !== 6} onClick={() => void confirm()} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[15px] font-bold text-white disabled:opacity-40">
+                    {error && <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
+                    <button type="button" disabled={busy || code.length !== 6} onClick={() => void confirm()} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
                       {busy ? 'Checking…' : 'Confirm'}
                     </button>
                   </div>
@@ -166,9 +166,9 @@ export default function ConsoleSetup() {
                       <img src={qr} alt="QR code to add CirclePact Console to your authenticator app" width={200} height={200} className="rounded-[16px] border border-[var(--hairline)] bg-white p-2.5" />
                     )}
                     {showKey ? (
-                      <code className="break-all rounded-[10px] bg-white px-3 py-2 text-center font-mono text-[13px] tracking-[0.08em]">{secret?.match(/.{1,4}/g)?.join(' ')}</code>
+                      <code className="break-all rounded-[10px] bg-white px-3 py-2 text-center font-mono text-[12.5px] tracking-[0.08em]">{secret?.match(/.{1,4}/g)?.join(' ')}</code>
                     ) : (
-                      <button type="button" onClick={() => setShowKey(true)} className="h-9 rounded-full border border-[var(--hairline)] px-3 text-[13px] font-semibold">
+                      <button type="button" onClick={() => setShowKey(true)} className="h-9 rounded-full border border-[var(--hairline)] px-3 text-[12.5px] font-semibold">
                         Can&apos;t scan? Show the key
                       </button>
                     )}
@@ -178,17 +178,17 @@ export default function ConsoleSetup() {
 
               {step === 'backup' && (
                 <div>
-                  <h1 className="text-[26px] font-bold tracking-[-0.035em]">Save your backup codes</h1>
-                  <p className="mt-2 max-w-[520px] text-[14.5px] leading-[1.5] text-[var(--muted)]">
+                  <h1 className="text-[22px] font-bold tracking-[-0.0175em]">Save your backup codes</h1>
+                  <p className="mt-2 max-w-[520px] text-[13px] leading-[1.5] text-[var(--muted)]">
                     If you lose your phone, each of these gets you in once. Keep them somewhere safe, like a password manager. You won&apos;t see them again.
                   </p>
-                  <ul className="mt-5 grid max-w-[420px] grid-cols-2 gap-2 font-mono text-[16px] tracking-[0.06em]">
+                  <ul className="mt-5 grid max-w-[420px] grid-cols-2 gap-2 font-mono text-[14.5px] tracking-[0.06em]">
                     {codes.map((c) => (
                       <li key={c} className="rounded-[10px] bg-white px-3 py-2 text-center">{c}</li>
                     ))}
                   </ul>
                   <div className="mt-5 flex flex-wrap gap-2.5">
-                    <button type="button" onClick={download} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] px-5 text-[15px] font-bold">
+                    <button type="button" onClick={download} className="h-12 rounded-full border border-[var(--ink)] px-5 text-[13.5px] font-bold">
                       Download as a file
                     </button>
                     <button
@@ -201,23 +201,23 @@ export default function ConsoleSetup() {
                           /* the download still works */
                         }
                       }}
-                      className="h-12 rounded-full border-[1.5px] border-[var(--ink)] px-5 text-[15px] font-bold"
+                      className="h-12 rounded-full border border-[var(--ink)] px-5 text-[13.5px] font-bold"
                     >
                       Copy
                     </button>
                   </div>
-                  <label className="mt-5 flex items-center gap-2.5 text-[15px] font-semibold">
+                  <label className="mt-5 flex items-center gap-2.5 text-[13.5px] font-semibold">
                     <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="size-5 accent-[var(--ink)]" />
                     I&apos;ve saved them somewhere safe
                   </label>
-                  <button type="button" disabled={!saved} onClick={() => router.replace('/console')} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[15px] font-bold text-white disabled:opacity-40">
+                  <button type="button" disabled={!saved} onClick={() => router.replace('/console')} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
                     Go to the console
                   </button>
                 </div>
               )}
             </section>
             {step !== 'backup' && (
-              <p className="mt-3.5 px-1 text-[13px] text-[var(--muted)]">
+              <p className="mt-3.5 px-1 text-[12.5px] text-[var(--muted)]">
                 Invited as <b className="text-[var(--ink)]">{ROLE_LABEL[info.role]}</b>. This link works once and expires 24 hours after it was sent.
               </p>
             )}

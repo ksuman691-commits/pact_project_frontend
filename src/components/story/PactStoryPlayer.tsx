@@ -149,7 +149,7 @@ export default function PactStoryPlayer({
             onContextMenu={(e) => e.preventDefault()}
           />
           {!assets && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[var(--navy)] text-[15px] font-extrabold text-white">Getting your story ready…</div>
+            <div className="absolute inset-0 flex items-center justify-center bg-[var(--navy)] text-[13.5px] font-extrabold text-white">Getting your story ready…</div>
           )}
           <button type="button" onClick={onClose} aria-label="Close the story" className="absolute right-3 top-6 z-10 flex size-10 items-center justify-center rounded-full bg-black/40 text-white">
             <X className="size-5" />
@@ -170,8 +170,8 @@ export default function PactStoryPlayer({
                 <button
                   type="button"
                   onClick={() => setVideoOpen(true)}
-                  className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[16px] bg-[var(--dare)] text-[16px] font-extrabold text-[var(--ink)]"
-                  style={{ boxShadow: '0 0 0 2px #17181D' }}
+                  className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[16px] bg-[var(--dare)] text-[14.5px] font-extrabold text-[var(--ink)]"
+                  style={{ boxShadow: '0 0 0 0.75px #17181D' }}
                 >
                   <Video className="size-5" aria-hidden="true" />
                   Save as video
@@ -184,12 +184,12 @@ export default function PactStoryPlayer({
                     clock.current.t = 0
                     setEnded(false)
                   }}
-                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[14px] bg-white text-[15px] font-extrabold text-[var(--ink)]"
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[14px] bg-white text-[13.5px] font-extrabold text-[var(--ink)]"
                 >
                   <RotateCcw className="size-4" aria-hidden="true" />
                   Watch again
                 </button>
-                <button type="button" onClick={() => void shareLink()} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[14px] bg-white/15 text-[15px] font-extrabold text-white">
+                <button type="button" onClick={() => void shareLink()} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[14px] bg-white/15 text-[13.5px] font-extrabold text-white">
                   <Share2 className="size-4" aria-hidden="true" />
                   Share link
                 </button>

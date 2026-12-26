@@ -3,8 +3,8 @@ import { MarkProgress } from '@/components/brand/CircleMark';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
-const LINE = '#DCD3C1';
-const NAVY = '#1F3A93';
+const LINE = '#CDD1D8';
+const NAVY = '#456BDD';
 const GREEN = '#2E7D5B';
 
 /**
@@ -16,12 +16,12 @@ export default function HeroPreview() {
   const days: ('done' | 'rest' | 'today' | 'later')[] = ['done', 'done', 'rest', 'done', 'today', 'later', 'later'];
   return (
     <figure className="relative mx-auto w-full max-w-[330px]" aria-label="Example: Ananya's pact, Run 3 km every morning, Day 5 of 7, posted 8 minutes ago in the Morning runners circle.">
-      <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] opacity-70 blur-2xl" style={{ background: 'radial-gradient(60% 50% at 50% 40%, rgba(31,58,147,0.16), transparent 70%)' }} />
-      <div aria-hidden className="overflow-hidden rounded-[26px] shadow-[0_18px_50px_rgba(23,24,29,0.18)]" style={{ background: 'var(--card)', border: `1px solid ${LINE}` }}>
+      <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] opacity-70 blur-2xl" style={{ background: 'radial-gradient(60% 50% at 50% 40%, rgba(53,89,207,0.16), transparent 70%)' }} />
+      <div aria-hidden className="overflow-hidden rounded-[26px] shadow-[0_18px_50px_rgba(23,24,29,0.18)]" style={{ background: 'var(--card)', border: `0.5px solid ${LINE}` }}>
         <div className="flex items-center gap-2.5 px-4 pt-4">
-          <span className="flex size-9 items-center justify-center rounded-full text-[14px] font-bold text-white" style={{ background: NAVY }}>A</span>
+          <span className="flex size-9 items-center justify-center rounded-full text-[13px] font-bold text-white" style={{ background: NAVY }}>A</span>
           <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-bold" style={{ color: INK }}>Ananya</div>
+            <div className="text-[13px] font-bold" style={{ color: INK }}>Ananya</div>
             <div className="text-[12px]" style={{ color: MUTED }}>Morning runners · 8 min ago</div>
           </div>
           <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: '#FFF1E6', color: '#C2410C' }}>
@@ -42,16 +42,16 @@ export default function HeroPreview() {
           </span>
         </div>
         <div className="px-4 pb-4 pt-3">
-          <div className="text-[17px] font-extrabold" style={{ color: INK }}>Run 3 km every morning</div>
+          <div className="text-[15px] font-extrabold" style={{ color: INK }}>Run 3 km every morning</div>
           <div className="mt-3 flex items-center gap-1.5">
             {days.map((d, i) => (
               <span
                 key={i}
                 className={`${d === 'today' ? 'cp-hero-tick ' : ''}flex h-7 flex-1 items-center justify-center rounded-full text-[11px] font-bold`}
                 style={{
-                  background: d === 'done' || d === 'today' ? GREEN : d === 'rest' ? '#E7E1D4' : 'transparent',
+                  background: d === 'done' || d === 'today' ? GREEN : d === 'rest' ? '#ECEEF2' : 'transparent',
                   color: d === 'done' || d === 'today' ? '#fff' : MUTED,
-                  border: d === 'later' ? `1.5px dashed ${LINE}` : 'none',
+                  border: d === 'later' ? `0.5px dashed ${LINE}` : 'none',
                 }}
               >
                 {d === 'done' || d === 'today' ? <Check className="size-3.5" strokeWidth={3} /> : d === 'rest' ? <Moon className="size-3.5" /> : i + 1}
@@ -76,7 +76,7 @@ export default function HeroPreview() {
       <div
         aria-hidden
         className="cp-hero-note absolute right-0 top-[40%] flex max-w-[210px] items-start gap-2 rounded-[16px] px-3 py-2.5 shadow-[0_10px_30px_rgba(23,24,29,0.16)] sm:-right-4 lg:-right-10"
-        style={{ background: '#fff', border: `1px solid ${LINE}` }}
+        style={{ background: '#fff', border: `0.5px solid ${LINE}` }}
       >
         <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold text-white" style={{ background: '#7C3AED' }}>P</span>
         <span className="text-[12.5px] leading-snug" style={{ color: INK }}>

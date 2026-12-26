@@ -40,18 +40,18 @@ function Users() {
   return (
     <>
       <PageHeader title="Users" sub="Find someone by name, @username or email." />
-      <label className="mt-4 flex h-12 items-center gap-2.5 rounded-[14px] border-[1.5px] border-[var(--ink)] bg-white px-3.5">
+      <label className="mt-4 flex h-12 items-center gap-2.5 rounded-[14px] border border-[var(--ink)] bg-white px-3.5">
         <Search className="size-4 text-[var(--muted)]" aria-hidden="true" />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, @username or email" aria-label="Find someone" className="h-full flex-1 bg-transparent text-[15px] outline-none focus-visible:outline-none" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, @username or email" aria-label="Find someone" className="h-full flex-1 bg-transparent text-[13.5px] outline-none focus-visible:outline-none" />
         {rows && <span className="text-[12.5px] text-[var(--muted)]">{rows.length === 25 ? '25+ found' : `${rows.length} found`}</span>}
       </label>
-      {error && <p className="mt-3 text-[13.5px] font-semibold" style={{ color: RED }}>{error}</p>}
-      {rows && rows.length === 0 && <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[14.5px] text-[var(--muted)]">Nobody matches “{q.trim()}”.</div>}
+      {error && <p className="mt-3 text-[12.5px] font-semibold" style={{ color: RED }}>{error}</p>}
+      {rows && rows.length === 0 && <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[13px] text-[var(--muted)]">Nobody matches “{q.trim()}”.</div>}
       {rows && rows.length > 0 && (
         <div className="mt-3.5 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-          <table className="w-full border-collapse text-[14px]">
+          <table className="w-full border-collapse text-[13px]">
             <thead>
-              <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+              <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                 <th className="px-3.5 py-2.5">Person</th>
                 <th className="px-3.5 py-2.5">Joined</th>
                 <th className="px-3.5 py-2.5">Last seen</th>
@@ -61,7 +61,7 @@ function Users() {
             </thead>
             <tbody>
               {rows.map((p) => (
-                <tr key={p.id} className="border-t border-[#E6DFD0] hover:bg-[#F6F1E6]">
+                <tr key={p.id} className="border-t border-[#E3E6EB] hover:bg-[#F7F8FA]">
                   <td className="px-3.5 py-2.5">
                     <Link href={`/console/users/${p.id}`} className="flex items-center gap-2.5">
                       <Avatar name={p.name} avatarUrl={p.avatar_url} size={32} />

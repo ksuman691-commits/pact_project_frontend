@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { usePendingDareCount } from '@/hooks/usePendingDareCount'
@@ -22,20 +21,20 @@ import { useGlideTarget } from '@/lib/tabGlide'
  * Circles red, Pacts blue, Dares yellow with an ink edge), so there are no
  * overlapping fills to leave jagged seams.
  */
-const ICON = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, shapeRendering: 'geometricPrecision' }
+const ICON = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, shapeRendering: 'geometricPrecision' }
 const OFF = '#3D3F46'
 
 function HomeIcon({ on }: { on: boolean }) {
   return (
-    <svg {...ICON} stroke={on ? '#1F3A93' : OFF}>
-      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill={on ? 'rgba(31,58,147,0.16)' : 'none'} />
+    <svg {...ICON} stroke={on ? '#456BDD' : OFF}>
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill={on ? 'rgba(53,89,207,0.16)' : 'none'} />
     </svg>
   )
 }
 function CirclesIcon({ on }: { on: boolean }) {
-  const fill = on ? 'rgba(229,54,59,0.14)' : 'none'
+  const fill = on ? 'var(--circles-deep)' : 'none'
   return (
-    <svg {...ICON} stroke={on ? '#E5363B' : OFF}>
+    <svg {...ICON} stroke={on ? '#17181D' : OFF}>
       <circle cx="9" cy="12" r="6" fill={fill} />
       <circle cx="15" cy="12" r="6" fill={fill} />
     </svg>
@@ -55,20 +54,18 @@ function PactsIcon({ on }: { on: boolean }) {
 function DaresIcon({ on, flicker }: { on: boolean; flicker: boolean }) {
   return (
     <svg {...ICON} stroke={on ? '#17181D' : OFF} className={flicker ? 'cp-zap' : undefined}>
-      <path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z" fill={on ? '#FFD23F' : 'none'} />
+      <path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z" fill={on ? 'var(--dare-deep)' : 'none'} />
     </svg>
   )
 }
 
 const authItems = [
   { href: '/feed', label: 'Home', color: 'var(--navy)' },
-  { href: '/circles', label: 'Circles', color: 'var(--circles-deep)' },
+  { href: '/circles', label: 'Circles', color: 'var(--ink)' },
   { href: '/pacts', label: 'Pacts', color: 'var(--pacts-ink)' },
-  // Yellow text is unreadable on the cream bar, so the Dares label stays ink.
+  // Yellow and orange words are hard to read on white, so those two labels stay ink.
   { href: '/dares', label: 'Dares', color: 'var(--ink)' },
 ]
-
-const WHITE_TABS = ['/circles', '/pacts', '/dares']
 
 export default function BottomNav() {
   const pathname = usePathname()
@@ -96,15 +93,6 @@ export default function BottomNav() {
     // floating tab bar was drawn on top of it, so nobody could type.
     /^\/pacts\/[^/]+\/chat(\/|$)/.test(pathname || '')
 
-  // Circles, Pacts and Dares are white, edge to edge, with thin black lines: the bars around them
-  // (this one, and the phone's own at the top) match while one of them is open.
-  const white = WHITE_TABS.includes(glideTarget ?? pathname ?? '')
-  useEffect(() => {
-    document.documentElement.toggleAttribute('data-white-tab', white)
-    const bar = document.querySelector('meta[name="theme-color"]')
-    bar?.setAttribute('content', white ? '#FFFFFF' : '#F4EFE4')
-  }, [white])
-
   // Shares the Dares page's "my dares" query; off on signed-out and hidden
   // routes (asking while signed out 401s and loops through sign-in).
   const pendingForYouCount = usePendingDareCount(!isHiddenRoute)
@@ -122,10 +110,8 @@ export default function BottomNav() {
     <nav
       className="fixed inset-x-0 bottom-0 z-40 flex border-t"
       style={{
-        // The ring round the camera is cut out of the page's colour.
-        ...(white ? { ['--paper' as string]: '#FFFFFF' } : {}),
-        background: white ? '#FFFFFF' : 'var(--card)',
-        borderColor: white ? '#17181D' : 'var(--hairline)',
+        background: '#FFFFFF',
+        borderColor: 'var(--ink)',
         paddingBottom: 'max(14px, env(safe-area-inset-bottom))',
         paddingTop: '8px',
         paddingLeft: '8px',
@@ -169,7 +155,7 @@ export default function BottomNav() {
             <span
               className="text-[12px] leading-none"
               style={{
-                color: active ? item.color : '#3D3C39',
+                color: active ? item.color : '#3F4148',
                 fontWeight: active ? 800 : 600,
               }}
             >

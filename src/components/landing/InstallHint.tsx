@@ -36,7 +36,7 @@ export default function InstallHint() {
       <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--paper)] text-[var(--navy)]">
         <Smartphone className="size-5" />
       </span>
-      <div className="min-w-0 flex-1 text-[14px] leading-relaxed text-[var(--muted)]">
+      <div className="min-w-0 flex-1 text-[13px] leading-relaxed text-[var(--muted)]">
         <p className="font-bold text-[var(--ink)]">No download needed</p>
         {promptEvent ? (
           <>
@@ -48,7 +48,7 @@ export default function InstallHint() {
                 await promptEvent.userChoice.catch(() => null);
                 setPromptEvent(null);
               }}
-              className="mt-2.5 inline-flex h-10 items-center rounded-full bg-[var(--navy)] px-5 text-[14px] font-bold text-white hover:bg-[var(--navy-hover)]"
+              className="mt-2.5 inline-flex h-10 items-center rounded-full bg-[var(--navy)] px-5 text-[13px] font-bold text-white hover:bg-[var(--navy-hover)]"
             >
               Add to Home Screen
             </button>

@@ -17,9 +17,9 @@ import { slot } from '@/lib/pactWhen';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
-const NAVY = '#1F3A93';
+const NAVY = '#456BDD';
 const LIKE_RED = '#E11D48';
-const LINE = '#DCD3C1';
+const LINE = '#CDD1D8';
 
 export interface PactComment {
   id: number;
@@ -76,7 +76,7 @@ const firstName = (value: string) => String(value || '').trim().split(/\s+/)[0] 
 function CommentText({ text }: { text: string }) {
   const match = text.match(/^(@\S+)(\s[\s\S]*)?$/);
   return (
-    <p className="mt-px whitespace-pre-wrap break-words text-[14.5px] leading-[1.38]" style={{ color: INK }}>
+    <p className="mt-px whitespace-pre-wrap break-words text-[13px] leading-[1.38]" style={{ color: INK }}>
       {match ? (
         <>
           <span className="font-extrabold" style={{ color: NAVY }}>{match[1]}</span>
@@ -157,7 +157,7 @@ function CommentRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-1.5">
-          <span className="text-[13.5px] font-extrabold" style={{ color: INK }}>{name}</span>
+          <span className="text-[12.5px] font-extrabold" style={{ color: INK }}>{name}</span>
           {comment.is_creator && (
             <span className="rounded-[6px] px-1.5 py-px text-[10.5px] font-extrabold tracking-[0.04em]" style={{ background: '#E8ECF7', color: NAVY }}>CREATOR</span>
           )}
@@ -527,8 +527,8 @@ export default function CommentSection({
               type="button"
               aria-pressed={tab.on}
               onClick={() => setOnlyPhoto(tab.pick)}
-              className="h-10 rounded-full px-4 text-[13.5px] font-bold transition active:scale-95"
-              style={tab.on ? { background: NAVY, color: '#FFFFFF' } : { background: '#EFE8DA', color: INK }}
+              className="h-10 rounded-full px-4 text-[12.5px] font-bold transition active:scale-95"
+              style={tab.on ? { background: NAVY, color: '#FFFFFF' } : { background: '#ECEEF2', color: INK }}
             >
               {tab.label}
             </button>
@@ -554,19 +554,19 @@ export default function CommentSection({
           </div>
         )}
         {query.isLoading ? (
-          <p className="py-10 text-center text-[14px]" style={{ color: MUTED }}>Loading comments…</p>
+          <p className="py-10 text-center text-[13px]" style={{ color: MUTED }}>Loading comments…</p>
         ) : query.isError ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center">
             <AlertCircle className="size-5" style={{ color: MUTED }} />
-            <p className="text-[14px]" style={{ color: MUTED }}>Couldn&apos;t load the comments. Try again.</p>
-            <button type="button" onClick={() => void query.refetch()} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold" style={{ border: `1px solid ${LINE}`, color: INK }}>
+            <p className="text-[13px]" style={{ color: MUTED }}>Couldn&apos;t load the comments. Try again.</p>
+            <button type="button" onClick={() => void query.refetch()} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-extrabold" style={{ border: `0.5px solid ${LINE}`, color: INK }}>
               <RotateCw className="size-3.5" /> Retry
             </button>
           </div>
         ) : comments.length === 0 ? (
           <div className="px-6 py-8 text-center">
-            <p className="text-[17px] font-extrabold" style={{ color: INK }}>No comments yet</p>
-            <p className="mt-1 text-[13.5px]" style={{ color: MUTED }}>Be the first to cheer them on!</p>
+            <p className="text-[15px] font-extrabold" style={{ color: INK }}>No comments yet</p>
+            <p className="mt-1 text-[12.5px]" style={{ color: MUTED }}>Be the first to cheer them on!</p>
           </div>
         ) : (
           <>
@@ -620,8 +620,8 @@ export default function CommentSection({
                 type="button"
                 onClick={() => void query.fetchNextPage()}
                 disabled={query.isFetchingNextPage}
-                className="mx-auto mt-2 flex min-h-11 items-center rounded-full px-4 text-[13px] font-extrabold disabled:opacity-60"
-                style={{ border: `1px solid ${LINE}`, color: INK }}
+                className="mx-auto mt-2 flex min-h-11 items-center rounded-full px-4 text-[12.5px] font-extrabold disabled:opacity-60"
+                style={{ border: `0.5px solid ${LINE}`, color: INK }}
               >
                 {query.isFetchingNextPage ? 'Loading…' : `Show more · ${Math.max(0, total - comments.length)} left`}
               </button>
@@ -630,9 +630,9 @@ export default function CommentSection({
         )}
       </div>
 
-      <div className="shrink-0 border-t" style={{ borderColor: '#E4DCCB', background: '#FBF8F1' }}>
+      <div className="shrink-0 border-t" style={{ borderColor: '#E3E6EB', background: '#FFFFFF' }}>
         {replyTo && (
-          <div className="flex items-center gap-2 py-1 pl-4 pr-1" style={{ background: '#F1EBDF' }}>
+          <div className="flex items-center gap-2 py-1 pl-4 pr-1" style={{ background: '#F1F3F6' }}>
             <div className="min-w-0 flex-1 truncate text-[12.5px]" style={{ color: MUTED }}>
               Replying to <b style={{ color: INK }}>{replyTo.name}</b>
               <span className="opacity-80"> · {replyTo.text}</span>
@@ -653,7 +653,7 @@ export default function CommentSection({
                   window.setTimeout(() => inputRef.current?.focus(), 30);
                 }}
                 className="h-8 shrink-0 rounded-full px-3 text-[12.5px] font-semibold transition active:scale-95"
-                style={{ background: '#EFE8DA', color: INK }}
+                style={{ background: '#ECEEF2', color: INK }}
               >
                 {line}
               </button>
@@ -672,13 +672,13 @@ export default function CommentSection({
             maxLength={1000}
             enterKeyHint="send"
             className="h-10 min-w-0 flex-1 rounded-full px-4 text-[16px] placeholder:text-[#8A8C93] focus:outline-none focus-visible:outline-none"
-            style={{ background: '#FFFFFF', border: '1px solid #E4DCCB', color: INK }}
+            style={{ background: '#FFFFFF', border: '0.5px solid #E3E6EB', color: INK }}
             disabled={posting}
           />
           <button
             type="submit"
             disabled={posting || !text.trim() || Boolean(replyTo && /^@\S+$/.test(text.trim()))}
-            className="flex min-h-10 min-w-11 items-center justify-center text-[15px] font-extrabold disabled:opacity-35"
+            className="flex min-h-10 min-w-11 items-center justify-center text-[13.5px] font-extrabold disabled:opacity-35"
             style={{ color: NAVY }}
           >
             {posting ? <Loader className="size-4 animate-spin" /> : 'Post'}

@@ -70,7 +70,7 @@ export default function StoryRecapCard() {
           </span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14.5px] font-extrabold">{label}</span>
+          <span className="block truncate text-[13px] font-extrabold">{label}</span>
           <span className="block truncate text-[12.5px] text-[var(--muted)]">{sub}</span>
         </span>
       </Link>

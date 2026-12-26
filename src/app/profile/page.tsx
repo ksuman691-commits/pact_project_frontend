@@ -99,11 +99,11 @@ function ProfileContent() {
 
   return (
     <main id="main" className="min-h-screen pb-36" style={{ background: 'var(--paper)', color: INK }}>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={smartBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />
         </button>
-        <div className="min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>{user.username}</div>
+        <div className="min-w-0 flex-1 truncate text-[15px] font-extrabold tracking-[-0.005em]" style={{ color: INK }}>{user.username}</div>
         <button type="button" onClick={() => router.push('/profile/edit')} aria-label="Settings" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <Settings className="size-[22px]" />
         </button>
@@ -170,7 +170,7 @@ function ProfileContent() {
                   title="Nothing live right now"
                   text="Start a pact and shoot Day 1. It shows up here."
                   action={
-                    <button type="button" onClick={() => router.push('/pacts/create')} className="h-11 rounded-full px-5 text-[14.5px] font-extrabold" style={profileButton.primary}>
+                    <button type="button" onClick={() => router.push('/pacts/create')} className="h-11 rounded-full px-5 text-[13px] font-extrabold" style={profileButton.primary}>
                       Start a pact
                     </button>
                   }
@@ -189,7 +189,7 @@ function ProfileContent() {
                 title="Not in any circles yet"
                 text="Join one to start keeping each other honest."
                 action={
-                  <button type="button" onClick={() => router.push('/circles')} className="h-11 rounded-full px-5 text-[14.5px] font-extrabold" style={profileButton.primary}>
+                  <button type="button" onClick={() => router.push('/circles')} className="h-11 rounded-full px-5 text-[13px] font-extrabold" style={profileButton.primary}>
                     Browse circles
                   </button>
                 }
@@ -202,14 +202,14 @@ function ProfileContent() {
                     type="button"
                     onClick={() => router.push(`/circles/${circle.id}`)}
                     className="flex items-center gap-3 rounded-[22px] p-3.5 text-left"
-                    style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}
+                    style={{ background: '#FFFFFF', border: '0.5px solid #CDD1D8' }}
                   >
                     <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-full text-xl" style={{ background: 'var(--card-muted)' }}>
                       {circle.photo_url ? <Image src={circle.photo_url} alt="" fill sizes="44px" className="object-cover" /> : circle.icon_emoji || circleInitials(circle.name)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{circle.name}</span>
-                      <span className="block text-[13px]" style={{ color: MUTED }}>{circle.member_count ?? 0} members</span>
+                      <span className="block truncate text-[13.5px] font-bold" style={{ color: INK }}>{circle.name}</span>
+                      <span className="block text-[12.5px]" style={{ color: MUTED }}>{circle.member_count ?? 0} members</span>
                     </span>
                   </button>
                 ))}

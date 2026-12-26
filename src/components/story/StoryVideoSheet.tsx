@@ -17,7 +17,7 @@ type Made = { kind: 'video'; blob: Blob; url: string } | { kind: 'pictures'; blo
 
 function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex h-12 w-full items-center justify-between text-left text-[15px] font-bold text-[var(--ink)]">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex h-12 w-full items-center justify-between text-left text-[13.5px] font-bold text-[var(--ink)]">
       {label}
       <span className={`relative h-7 w-12 rounded-full transition ${on ? 'bg-[var(--navy)]' : 'bg-[#D9DBE3]'}`}>
         <span className={`absolute top-1 size-5 rounded-full bg-white transition-all ${on ? 'left-6' : 'left-1'}`} />
@@ -148,7 +148,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
         aria-label="Save as video"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-[20px] font-extrabold tracking-[-0.02em] text-[var(--ink)]">{made ? 'Your story' : 'Save as video'}</h2>
+          <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">{made ? 'Your story' : 'Save as video'}</h2>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="flex size-9 items-center justify-center rounded-full bg-[var(--paper)] text-[var(--ink)]">
             <X className="size-4" />
           </button>
@@ -165,7 +165,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
                   aria-checked={seconds === s}
                   disabled={busy}
                   onClick={() => setSeconds(s)}
-                  className={`h-10 rounded-[11px] text-[15px] font-extrabold ${seconds === s ? 'bg-white text-[var(--ink)] shadow-[0_0_0_2px_#17181D]' : 'text-[var(--muted)]'}`}
+                  className={`h-10 rounded-[11px] text-[13.5px] font-extrabold ${seconds === s ? 'bg-white text-[var(--ink)] shadow-[0_0_0_0.75px_#17181D]' : 'text-[var(--muted)]'}`}
                 >
                   {s} seconds
                 </button>
@@ -182,7 +182,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
                 <div className="h-2.5 overflow-hidden rounded-full bg-[var(--paper)]">
                   <div className="h-full rounded-full bg-[var(--navy)] transition-[width]" style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[13px] font-semibold text-[var(--muted)]">
+                <div className="mt-2 flex items-center justify-between text-[12.5px] font-semibold text-[var(--muted)]">
                   <span>Making your video… keep this screen open</span>
                   <button type="button" onClick={() => abort.current?.abort()} className="font-extrabold text-[var(--ink)]">
                     Stop
@@ -193,7 +193,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
               <button
                 type="button"
                 onClick={() => void make()}
-                className="mt-4 flex h-[52px] w-full items-center justify-center rounded-[16px] bg-[var(--navy)] text-[16px] font-extrabold text-white"
+                className="mt-4 flex h-[52px] w-full items-center justify-center rounded-[16px] bg-[var(--navy)] text-[14.5px] font-extrabold text-white"
               >
                 Make the video
               </button>
@@ -206,9 +206,9 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
           <>
             <div className="mt-4 flex justify-center">
               {made.kind === 'video' ? (
-                <video src={made.url} autoPlay muted loop playsInline className="h-[300px] rounded-[16px] bg-black" style={{ aspectRatio: '9 / 16', boxShadow: '0 0 0 2px #17181D' }} />
+                <video src={made.url} autoPlay muted loop playsInline className="h-[300px] rounded-[16px] bg-black" style={{ aspectRatio: '9 / 16', boxShadow: '0 0 0 0.75px #17181D' }} />
               ) : (
-                <div className="flex items-center gap-2 text-[14px] font-bold text-[var(--muted)]">
+                <div className="flex items-center gap-2 text-[13px] font-bold text-[var(--muted)]">
                   <ImageIcon className="size-5" aria-hidden="true" />
                   {made.blobs.length} pictures ready
                 </div>
@@ -234,7 +234,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
                 if (m?.kind === 'video') URL.revokeObjectURL(m.url)
                 return null
               })}
-              className="mt-3 h-11 w-full text-[14px] font-extrabold text-[var(--muted)]"
+              className="mt-3 h-11 w-full text-[13px] font-extrabold text-[var(--muted)]"
             >
               Make another
             </button>

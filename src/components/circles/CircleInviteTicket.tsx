@@ -44,20 +44,20 @@ export default function CircleInviteTicket({
               </span>
             )}
           </span>
-          <p className="min-w-0 flex-1 text-[16px] font-semibold leading-[1.3]">
+          <p className="min-w-0 flex-1 text-[14.5px] font-semibold leading-[1.3]">
             <b className="font-extrabold">{inviterName}</b> invited you to {circleName ? <b className="font-extrabold">{circleName}</b> : 'this circle'}
           </p>
         </div>
       }
     >
       <div className="px-4 pb-4 pt-4">
-        {message && <p className="text-[16px] font-semibold leading-[1.4]">&ldquo;{message}&rdquo;</p>}
-        {note && <p className={`text-[13.5px] leading-[1.4] text-[var(--muted)] ${message ? 'mt-1' : ''}`}>{note}</p>}
+        {message && <p className="text-[14.5px] font-semibold leading-[1.4]">&ldquo;{message}&rdquo;</p>}
+        {note && <p className={`text-[12.5px] leading-[1.4] text-[var(--muted)] ${message ? 'mt-1' : ''}`}>{note}</p>}
         <div className={`grid grid-cols-2 gap-2 ${message || note ? 'mt-3.5' : ''}`}>
-          <button type="button" onClick={onDecline} disabled={!!busy} aria-label={`Decline invite to ${to}`} className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-[var(--ink)] text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-60">
+          <button type="button" onClick={onDecline} disabled={!!busy} aria-label={`Decline invite to ${to}`} className="flex h-12 items-center justify-center rounded-full border border-[var(--ink)] text-[13.5px] font-bold transition active:scale-[0.98] disabled:opacity-60">
             {busy === 'decline' ? 'Declining…' : 'Decline'}
           </button>
-          <button type="button" onClick={onAccept} disabled={!!busy} aria-label={`Accept invite to ${to}`} className="flex h-12 items-center justify-center rounded-full bg-[var(--navy)] text-[15px] font-extrabold text-white transition active:scale-[0.98] disabled:opacity-60">
+          <button type="button" onClick={onAccept} disabled={!!busy} aria-label={`Accept invite to ${to}`} className="flex h-12 items-center justify-center rounded-full bg-[var(--navy)] text-[13.5px] font-extrabold text-white transition active:scale-[0.98] disabled:opacity-60">
             {busy === 'accept' ? 'Joining…' : 'Accept'}
           </button>
         </div>

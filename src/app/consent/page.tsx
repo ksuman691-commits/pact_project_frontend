@@ -47,7 +47,7 @@ export default function ConsentPage() {
 
   return (
     <AuthShell heading="Our Terms and Privacy Policy">
-      <p className="mb-4 mt-0 text-[14px] leading-snug text-[var(--muted)]">
+      <p className="mb-4 mt-0 text-[13px] leading-snug text-[var(--muted)]">
         We&apos;ve updated how we explain what we do with your data, under India&apos;s data protection law. Please read
         it and agree to keep using CirclePact. AI training and advertising stay off unless you tick them.
       </p>
@@ -55,7 +55,7 @@ export default function ConsentPage() {
       <button type="button" disabled={!choices.accepted || saving} onClick={accept} className={`${authPrimaryButtonClass} mt-4`}>
         {saving ? 'Saving…' : 'Agree and continue'}
       </button>
-      <p className="mt-4 text-center text-[13px] leading-snug text-[var(--muted)]">
+      <p className="mt-4 text-center text-[12.5px] leading-snug text-[var(--muted)]">
         Don&apos;t agree? You can{' '}
         <button type="button" onClick={() => { logout(); router.replace('/'); }} className="font-semibold text-[var(--navy)] underline">
           sign out

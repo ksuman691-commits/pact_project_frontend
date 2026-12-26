@@ -220,7 +220,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         )}
       </div>
       <h2
-        className={`mt-2 text-balance font-extrabold ${showMedia ? 'line-clamp-3 text-[26px] leading-[1.05] tracking-[-0.03em]' : variant === 'detail' ? 'line-clamp-4 text-[36px] leading-[1.02] tracking-[-0.035em]' : slim ? 'line-clamp-2 text-[23px] leading-[1.06] tracking-[-0.03em]' : 'line-clamp-4 text-[32px] leading-[1.03] tracking-[-0.035em]'}`}
+        className={`mt-2 text-balance font-extrabold ${showMedia ? 'line-clamp-3 text-[22px] leading-[1.05] tracking-[-0.015em]' : variant === 'detail' ? 'line-clamp-4 text-[30px] leading-[1.02] tracking-[-0.0175em]' : slim ? 'line-clamp-2 text-[19px] leading-[1.06] tracking-[-0.015em]' : 'line-clamp-4 text-[26px] leading-[1.03] tracking-[-0.0175em]'}`}
         style={{ color: '#fff', textShadow: '0 1px 8px rgba(0,0,0,0.45)' }}
       >
         {dare.title}
@@ -245,7 +245,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         <Avatar name={face.name} avatarUrl={face.avatarUrl} size={34} />
       </span>
       <div className="min-w-0 flex-1 text-white" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>
-        <div className="truncate text-[14.5px] font-bold">{face.name}</div>
+        <div className="truncate text-[13px] font-bold">{face.name}</div>
         <div className="truncate text-[12px]" style={{ opacity: 0.92 }}>{headerSub}</div>
       </div>
       {menuItems.length > 0 && (
@@ -281,9 +281,9 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
 
   // Dare actions are yellow on ink; navy stays for pacts.
   // The main action carries the inner line, like every coloured shape (see .cp-inline).
-  const primary = 'cp-inline [--cp-r:22px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[14px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50';
-  const secondary = 'flex h-11 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[var(--line)] px-4 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95 disabled:opacity-50';
-  const note = 'min-w-0 flex-1 text-[13px] leading-[1.35] text-[var(--muted)]';
+  const primary = 'cp-inline [--cp-r:22px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[13px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50';
+  const secondary = 'flex h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] px-4 text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95 disabled:opacity-50';
+  const note = 'min-w-0 flex-1 text-[12.5px] leading-[1.35] text-[var(--muted)]';
 
   let bar: React.ReactNode = null;
   if (next === 'respond') {
@@ -303,7 +303,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
             : null;
     bar = (
       <div className="w-full">
-        {askLine && <p className="mb-2 text-[13px] font-semibold text-[var(--muted)]">{askLine}</p>}
+        {askLine && <p className="mb-2 text-[12.5px] font-semibold text-[var(--muted)]">{askLine}</p>}
         <div className="grid w-full grid-cols-2 gap-2">
           <button type="button" className={secondary} disabled={decline.isPending || accept.isPending} onClick={() => decline.mutate(dare.id)}>
             Decline
@@ -317,7 +317,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
           <button
             type="button"
             onClick={() => setAskOpen(true)}
-            className="mt-1.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95"
+            className="mt-1.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95"
           >
             <IndianRupee className="size-4" strokeWidth={2.4} aria-hidden="true" />
             Ask for more
@@ -329,7 +329,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
     const ask = dare.ask;
     bar = (
       <div className="w-full">
-        <p className="mb-2 text-[13.5px] leading-[1.4] text-[var(--ink)]">
+        <p className="mb-2 text-[12.5px] leading-[1.4] text-[var(--ink)]">
           <span className="font-extrabold">{otherName} asks ₹{ask.amount}</span>
           <span className="text-[var(--muted)]">{reward ? ` · you offered ₹${reward}` : ' · no reward on it yet'}</span>
           {ask.note && <span className="mt-0.5 block text-[var(--muted)]">“{ask.note}”</span>}
@@ -343,7 +343,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
             Agree to ₹{ask.amount}
           </button>
         </div>
-        <button type="button" onClick={() => setConfirmCancel(true)} className="mt-1.5 flex h-11 w-full items-center justify-center text-[14px] font-bold text-[#B3261E]">
+        <button type="button" onClick={() => setConfirmCancel(true)} className="mt-1.5 flex h-11 w-full items-center justify-center text-[13px] font-bold text-[#B3261E]">
           Call it off
         </button>
       </div>
@@ -382,7 +382,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   } else if (next === 'confirm_reward') {
     bar = (
       <div className="w-full">
-        <p className="mb-2 text-[13px] text-[var(--muted)]">{otherName} says they paid ₹{dare.reward_amount}. Did it arrive?</p>
+        <p className="mb-2 text-[12.5px] text-[var(--muted)]">{otherName} says they paid ₹{dare.reward_amount}. Did it arrive?</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className={secondary} disabled={rewardStep.isPending} onClick={() => rewardStep.mutate({ dareId: dare.id, step: 'not-received' })}>
             Not yet
@@ -482,7 +482,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
                   />
                   {ringTime && left && (
                     <span className={`flex flex-col items-center ${slim ? 'mt-1' : 'mt-2.5'}`} style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
-                      <span className={`${slim ? 'text-[15px]' : 'text-[30px]'} font-extrabold leading-none tracking-[-0.03em] tabular-nums`}>{left}</span>
+                      <span className={`${slim ? 'text-[13.5px]' : 'text-[25px]'} font-extrabold leading-none tracking-[-0.015em] tabular-nums`}>{left}</span>
                       <span className={slim ? 'sr-only' : 'mt-1 text-[12.5px] font-bold opacity-80'}>{deadline?.verb === 'respond' ? (state === 'open' ? 'left to take it' : 'left to answer') : 'left to finish'}</span>
                     </span>
                   )}
@@ -503,7 +503,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         </div>
 
         {variant === 'detail' && (dare.description || dare.proof_caption) && (
-          <div className="space-y-2 px-4 pt-3 text-[14.5px] leading-[1.45] text-[var(--ink)]">
+          <div className="space-y-2 px-4 pt-3 text-[13px] leading-[1.45] text-[var(--ink)]">
             {dare.description && <p className="whitespace-pre-wrap">{dare.description}</p>}
             {dare.proof_caption && (
               <p className="text-[var(--muted)]">

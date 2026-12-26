@@ -33,14 +33,14 @@ function Stat({ value, label, delay }: { value: number; label: string; delay: nu
   const reduce = useReduceMotion()
   return (
     <motion.div
-      className="cp-inline flex flex-1 flex-col items-start rounded-[16px] px-3 py-2.5 [--cp-r:16px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px]"
-      style={{ background: '#2A4AAC', boxShadow: '0 2px 0 rgba(10,20,70,0.55)' }}
+      className="flex flex-1 flex-col items-start rounded-[16px] px-3 py-2.5"
+      style={{ background: 'rgba(255,255,255,0.7)', boxShadow: 'inset 0 0 0 0.75px rgba(23,24,29,0.3)' }}
       initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: reduce ? 0 : delay, ease: EASE }}
     >
-      <span className="text-[26px] font-extrabold leading-none tracking-[-0.03em] text-white">{value}</span>
-      <span className="mt-1 text-[12px] font-semibold" style={{ color: '#D4DBFA' }}>
+      <span className="text-[22px] font-extrabold leading-none tracking-[-0.015em]">{value}</span>
+      <span className="mt-1 text-[12px] font-semibold" style={{ color: '#5A5C63' }}>
         {label}
       </span>
     </motion.div>
@@ -99,11 +99,11 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
       aria-modal="true"
       aria-label={data.kept ? `You kept ${data.title}` : `${data.title} ended`}
       data-celebration-open
-      className="fixed inset-0 z-[96] flex flex-col overflow-hidden text-white"
-      style={{ background: 'var(--navy)' }}
+      className="fixed inset-0 z-[96] flex flex-col overflow-hidden text-[var(--ink)]"
+      style={{ background: 'var(--pacts-bg)' }}
     >
       <div className="flex justify-end px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <button type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.14)' }}>
+        <button type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.6)' }}>
           <X className="size-5" />
         </button>
       </div>
@@ -112,19 +112,19 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
         <div className="flex flex-1 flex-col justify-center">
         <div className="flex justify-center" aria-hidden="true">
           {data.kept ? (
-            <span className="rounded-full p-2.5" style={{ background: '#FFFFFF', boxShadow: '0 0 0 2px #17181D' }}>
+            <span className="rounded-full p-2.5" style={{ background: '#FFFFFF', boxShadow: '0 0 0 0.75px #17181D' }}>
               <CircleMark size={112} animation="close" tick />
             </span>
           ) : (
-            <span className="flex size-[132px] items-center justify-center rounded-full" style={{ background: '#FFFFFF', boxShadow: '0 0 0 2px #17181D' }}>
+            <span className="flex size-[132px] items-center justify-center rounded-full" style={{ background: '#FFFFFF', boxShadow: '0 0 0 0.75px #17181D' }}>
               <MarkProgress value={share} size={110} track="rgba(23,24,29,0.12)" />
             </span>
           )}
         </div>
 
         <motion.p
-          className="mt-6 text-center text-[13px] font-bold"
-          style={{ color: data.kept ? 'var(--dare)' : '#D4DBFA' }}
+          className="mt-6 text-center text-[12.5px] font-bold"
+          style={{ color: data.kept ? 'var(--navy)' : '#5A5C63' }}
           initial={{ opacity: reduce ? 1 : 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: reduce ? 0 : 0.5 }}
@@ -132,17 +132,17 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
           {data.kept ? 'Pact finished' : 'Pact ended'}
         </motion.p>
         <motion.h2
-          className="mt-1 text-center text-[38px] font-extrabold leading-[1.05] tracking-[-0.04em]"
-          style={{ color: '#FFFFFF' }}
+          className="mt-1 text-center text-[31px] font-extrabold leading-[1.05] tracking-[-0.02em]"
+          style={{ color: 'var(--ink)' }}
           initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: reduce ? 0 : 0.6, ease: EASE }}
         >
           {heading}
         </motion.h2>
-        <p className="mt-2 line-clamp-2 text-center text-[17px] font-bold">{data.title}</p>
-        <p className="mt-0.5 text-center text-[12.5px] font-semibold" style={{ color: '#D4DBFA' }}>{days(data.rule.total, unit)}{data.circleName ? ` · ${data.circleName}` : ''}</p>
-        <p className="mx-auto mt-2 max-w-[310px] text-center text-[14px] leading-[1.4]" style={{ color: '#D4DBFA' }}>
+        <p className="mt-2 line-clamp-2 text-center text-[15px] font-bold">{data.title}</p>
+        <p className="mt-0.5 text-center text-[12.5px] font-semibold" style={{ color: '#5A5C63' }}>{days(data.rule.total, unit)}{data.circleName ? ` · ${data.circleName}` : ''}</p>
+        <p className="mx-auto mt-2 max-w-[310px] text-center text-[13px] leading-[1.4]" style={{ color: '#5A5C63' }}>
           {line}
         </p>
 
@@ -162,8 +162,8 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
           <button
             type="button"
             onClick={onNext}
-            className="flex h-14 items-center justify-center gap-2 rounded-full bg-white text-[16px] font-extrabold text-[var(--navy)] transition active:scale-[0.98]"
-            style={{ boxShadow: '0 0 0 2px #17181D' }}
+            className="flex h-14 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-extrabold text-white transition active:scale-[0.98]"
+            style={{ boxShadow: '0 0 0 0.75px #17181D' }}
           >
             {!data.kept && <RotateCcw className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />}
             {data.kept ? 'Start the next one' : 'Go again'}
@@ -172,8 +172,8 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
             type="button"
             onClick={() => void onShare()}
             disabled={sharing}
-            className="flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-bold text-white disabled:opacity-60"
-            style={{ boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.7)' }}
+            className="flex h-12 items-center justify-center gap-2 rounded-full text-[13.5px] font-bold disabled:opacity-60"
+            style={{ boxShadow: 'inset 0 0 0 0.75px #17181D' }}
           >
             <Share2 className="size-4" strokeWidth={2.4} aria-hidden="true" />
             {sharing ? 'Making your card…' : 'Share'}

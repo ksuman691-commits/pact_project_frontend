@@ -30,7 +30,7 @@ export const SearchField = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes
         e.preventDefault()
         onSubmit?.()
       }}
-      className={`flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white pl-4 pr-0.5 text-[var(--ink)] ${ring ? 'border border-[var(--hairline)] focus-within:border-[var(--navy)] focus-within:shadow-[inset_0_0_0_1px_var(--navy)]' : ''}`}
+      className={`flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white pl-4 pr-0.5 text-[var(--ink)] ${ring ? 'border border-[var(--hairline)] focus-within:border-[var(--navy)] focus-within:shadow-[inset_0_0_0_0.75px_var(--navy)]' : ''}`}
     >
       <Search className={`size-5 shrink-0 ${ring ? 'text-[var(--navy)]' : 'text-[var(--muted)]'}`} strokeWidth={2.2} aria-hidden="true" />
       <input
@@ -61,7 +61,7 @@ export function SearchSection({ title, right, children }: { title: string; right
   return (
     <div role="group" aria-label={title}>
       <div className="flex min-h-8 items-center justify-between px-0.5">
-        <h3 className="text-[15.5px] font-extrabold tracking-[-0.015em]">{title}</h3>
+        <h3 className="text-[14px] font-extrabold tracking-[-0.0075em]">{title}</h3>
         {right}
       </div>
       <div className="mt-1.5">{children}</div>
@@ -70,7 +70,7 @@ export function SearchSection({ title, right, children }: { title: string; right
 }
 
 export function SearchList({ children }: { children: ReactNode }) {
-  return <ul className="divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">{children}</ul>
+  return <ul className="divide-y divide-[#ECEEF2] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">{children}</ul>
 }
 
 /** A square photo, with the day (or an initial) behind it until it loads or when there's none. */
@@ -78,8 +78,8 @@ export function SearchThumb({ url, text, tone = 'navy', round = false }: { url?:
   return (
     <span
       aria-hidden="true"
-      className={`relative flex size-12 shrink-0 items-center justify-center overflow-hidden text-[16px] font-extrabold tabular-nums ${round ? 'rounded-full' : 'rounded-[14px]'}`}
-      style={tone === 'circle' ? { background: '#FDE9E9', color: '#B42318' } : { background: '#E8ECF7', color: 'var(--navy)' }}
+      className={`relative flex size-12 shrink-0 items-center justify-center overflow-hidden text-[14.5px] font-extrabold tabular-nums ${round ? 'rounded-full' : 'rounded-[14px]'}`}
+      style={tone === 'circle' ? { background: 'var(--circles)', color: 'var(--ink)' } : { background: '#E8ECF7', color: 'var(--pacts-ink)' }}
     >
       {text}
       {url && (
@@ -97,10 +97,10 @@ export function SearchRow({ lead, title, sub, query = '', onOpen, action }: { le
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-2.5 pr-2 text-left">
         {lead}
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 break-words text-[15.5px] font-bold leading-snug">
+          <span className="line-clamp-2 break-words text-[14px] font-bold leading-snug">
             <Highlight text={title} query={query} />
           </span>
-          {sub && <span className="block truncate text-[13px] text-[var(--muted)]">{sub}</span>}
+          {sub && <span className="block truncate text-[12.5px] text-[var(--muted)]">{sub}</span>}
         </span>
         {!action && <ChevronRight className="mr-1 size-[18px] shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />}
       </button>
@@ -111,15 +111,15 @@ export function SearchRow({ lead, title, sub, query = '', onOpen, action }: { le
 
 /** Join, Follow: does it here, then says what it did. */
 export function RowAction({ label, doneLabel, done, busy, tone = 'navy', onClick, name }: { label: string; doneLabel: string; done: boolean; busy: boolean; tone?: 'navy' | 'circle'; onClick: () => void; name: string }) {
-  if (done) return <span className="shrink-0 px-2 text-[14px] font-bold text-[var(--muted)]" role="status">{doneLabel}</span>
+  if (done) return <span className="shrink-0 px-2 text-[13px] font-bold text-[var(--muted)]" role="status">{doneLabel}</span>
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={busy}
       aria-label={`${label} ${name}`}
-      className="h-11 shrink-0 rounded-full px-4 text-[14px] font-bold transition active:scale-95 disabled:opacity-60"
-      style={tone === 'circle' ? { background: '#FDE9E9', color: '#B42318' } : { background: '#E8ECF7', color: 'var(--navy)' }}
+      className="h-11 shrink-0 rounded-full px-4 text-[13px] font-bold transition active:scale-95 disabled:opacity-60"
+      style={tone === 'circle' ? { background: 'var(--circles)', color: 'var(--ink)' } : { background: '#E8ECF7', color: 'var(--pacts-ink)' }}
     >
       {busy ? '…' : label}
     </button>

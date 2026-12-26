@@ -27,8 +27,8 @@ export default function ErrorBoundary({ error, reset }: { error: Error & { diges
       <span aria-hidden className="flex size-20 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] text-[var(--navy)]">
         {offline ? <WifiOff className="size-9" /> : <RotateCw className="size-9" />}
       </span>
-      <h1 className="mt-6 text-[28px] font-extrabold tracking-tight">{offline ? "You're offline" : "This page didn't load"}</h1>
-      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[var(--muted)]">
+      <h1 className="mt-6 text-[24px] font-extrabold tracking-tight">{offline ? "You're offline" : "This page didn't load"}</h1>
+      <p className="mt-3 max-w-sm text-[13.5px] leading-relaxed text-[var(--muted)]">
         {offline ? 'Check your connection, then try again.' : 'Something went wrong on our side. Your pacts and streaks are safe.'}
       </p>
       {process.env.NODE_ENV === 'development' && <p className="mt-4 max-w-md break-words text-left text-[12px] text-[var(--muted)]">{error.message}</p>}
@@ -36,11 +36,11 @@ export default function ErrorBoundary({ error, reset }: { error: Error & { diges
         <button
           type="button"
           onClick={() => (missingPart || offline ? window.location.reload() : reset())}
-          className="inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-7 text-[15px] font-bold text-white transition hover:bg-[var(--navy-hover)]"
+          className="inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-7 text-[13.5px] font-bold text-white transition hover:bg-[var(--navy-hover)]"
         >
           Try again
         </button>
-        <Link href={signedIn ? '/feed' : '/'} className="inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[15px] font-bold">
+        <Link href={signedIn ? '/feed' : '/'} className="inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[13.5px] font-bold">
           {signedIn ? 'Go to Home' : 'Go to the home page'}
         </Link>
       </div>

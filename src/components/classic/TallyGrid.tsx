@@ -78,19 +78,19 @@ export default function TallyGrid({ days, className = '' }: TallyGridProps) {
       <div className="mt-2 flex items-center gap-3.5 pl-[38px] text-[12px]" style={{ color: 'var(--muted)' }}>
         <span className="flex items-center gap-1.5">
           <svg width="10" height="18" viewBox="0 0 24 44" aria-hidden="true">
-            <path d="M12,4 Q13,22 12,40" fill="none" stroke="#1F3A93" strokeWidth={4.5} strokeLinecap="round" />
+            <path d="M12,4 Q13,22 12,40" fill="none" stroke="#456BDD" strokeWidth={4.5} strokeLinecap="round" />
           </svg>
           Done ({kept})
         </span>
         <span className="flex items-center gap-1.5">
           <svg width="10" height="18" viewBox="0 0 24 44" aria-hidden="true">
-            <circle cx={12} cy={22} r={7} fill="none" stroke="#6B6A66" strokeWidth={2.4} />
+            <circle cx={12} cy={22} r={7} fill="none" stroke="#5F636B" strokeWidth={2.4} />
           </svg>
           Missed ({missed})
         </span>
         <span className="flex items-center gap-1.5">
           <svg width="10" height="18" viewBox="0 0 24 44" aria-hidden="true">
-            <path d="M12,4 Q13,22 12,40" fill="none" stroke="#A29C8D" strokeWidth={3.4} strokeDasharray="0.1 8" strokeLinecap="round" />
+            <path d="M12,4 Q13,22 12,40" fill="none" stroke="#9CA2AD" strokeWidth={3.4} strokeDasharray="0.1 8" strokeLinecap="round" />
           </svg>
           Still to come ({upcoming})
         </span>

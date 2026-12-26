@@ -157,7 +157,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
         <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="flex size-11 items-center justify-center rounded-full disabled:opacity-50">
           <X className="size-5" aria-hidden="true" />
         </button>
-        <h2 className="text-center text-[17px] font-bold tracking-[-0.01em]">Post proof</h2>
+        <h2 className="text-center text-[15px] font-bold tracking-[-0.005em]">Post proof</h2>
         <span />
       </header>
 
@@ -187,7 +187,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
                   type="button"
                   disabled={busy}
                   onClick={() => galleryRef.current?.click()}
-                  className="flex size-[64px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border-[1.5px] border-dashed border-[var(--ink)] text-[11px] font-bold disabled:opacity-50"
+                  className="flex size-[64px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border border-dashed border-[var(--ink)] text-[11px] font-bold disabled:opacity-50"
                 >
                   <ImagePlus className="size-5" aria-hidden="true" />
                   {extra.length + 1}/{MAX_PHOTOS}
@@ -198,17 +198,17 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
           )}
           <div className="px-1.5 pb-1 pt-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[13px] font-bold">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-bold">
                 <Zap className="size-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />I took the dare
               </span>
               <LogoMark size={14} />
             </div>
-            {dareTitle && <p className="mt-1 line-clamp-2 text-[19px] font-bold leading-[1.15] tracking-[-0.02em]">{dareTitle}</p>}
+            {dareTitle && <p className="mt-1 line-clamp-2 text-[16px] font-bold leading-[1.15] tracking-[-0.01em]">{dareTitle}</p>}
           </div>
         </div>
 
         <div>
-          <label htmlFor="dare-proof-note" className="mb-1.5 block text-[15px] font-bold">
+          <label htmlFor="dare-proof-note" className="mb-1.5 block text-[13.5px] font-bold">
             How did it go?
           </label>
           <textarea
@@ -219,7 +219,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             maxLength={280}
             rows={1}
             placeholder={`Tell ${first}`}
-            className="w-full resize-none rounded-[14px] border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-[16px] outline-none focus:border-[var(--ink)] disabled:opacity-50"
+            className="w-full resize-none rounded-[14px] border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-[14.5px] outline-none focus:border-[var(--ink)] disabled:opacity-50"
           />
           <div className="scrollbar-hide -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4">
             {QUICK_REPLIES.map((reply) => {
@@ -231,7 +231,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
                   disabled={busy}
                   aria-pressed={picked}
                   onClick={() => setCaption(picked ? '' : reply)}
-                  className={`cp-hit relative h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold disabled:opacity-50 ${picked ? 'bg-[var(--ink)] text-[var(--dare)]' : 'border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]'}`}
+                  className={`cp-hit relative h-9 shrink-0 rounded-full px-3 text-[12.5px] font-semibold disabled:opacity-50 ${picked ? 'bg-[var(--ink)] text-[var(--dare)]' : 'border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]'}`}
                 >
                   {reply}
                 </button>
@@ -245,7 +245,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             type="button"
             onClick={retake}
             disabled={busy}
-            className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] text-[15px] font-bold disabled:opacity-50"
+            className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--ink)] text-[13.5px] font-bold disabled:opacity-50"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             Retake
@@ -254,7 +254,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             type="button"
             onClick={() => void send()}
             disabled={busy}
-            className="flex h-[52px] flex-[1.6] items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[16px] font-bold text-[var(--dare)] disabled:opacity-60"
+            className="flex h-[52px] flex-[1.6] items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-[var(--dare)] disabled:opacity-60"
           >
             {busy ? <Loader className="size-4 animate-spin" aria-hidden="true" /> : <Zap className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
             {rendering !== null ? (rendering > 0 ? `Adding edits ${Math.round(rendering * 100)}%` : 'Adding edits…') : upload.isPending ? 'Sending…' : `Send to ${first}`}

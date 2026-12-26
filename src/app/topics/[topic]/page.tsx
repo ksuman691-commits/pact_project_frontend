@@ -21,7 +21,7 @@ export default function TopicPage() {
     <div className="min-h-screen bg-[var(--paper)] pb-28">
       <DetailPageHeader title={`#${topic || raw}`} fallbackHref="/feed" />
       <div className="mx-auto max-w-md px-4">
-        <p className="mb-3 text-[14px] font-semibold text-[var(--muted)]">
+        <p className="mb-3 text-[13px] font-semibold text-[var(--muted)]">
           {query.isLoading
             ? 'Finding people doing this…'
             : total > 0

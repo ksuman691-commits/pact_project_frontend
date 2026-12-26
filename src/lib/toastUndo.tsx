@@ -12,7 +12,7 @@ export function toastUndo(message: string, undo: () => void) {
             toast.dismiss(t.id)
             undo()
           }}
-          className="-my-2 -mr-3 h-11 px-3 text-[15px] font-bold text-[var(--dare)]"
+          className="-my-2 -mr-3 h-11 px-3 text-[13.5px] font-bold text-[var(--dare)]"
         >
           Undo
         </button>

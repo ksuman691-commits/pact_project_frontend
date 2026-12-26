@@ -23,8 +23,8 @@ export default function OpenDareRow({ dare }: { dare: Dare }) {
           <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-[15px] font-extrabold leading-[1.25] tracking-[-0.01em]">{dare.title}</span>
-          <span className="mt-0.5 block text-[13px] leading-[1.35] text-[var(--muted)]">
+          <span className="line-clamp-2 text-[13.5px] font-extrabold leading-[1.25] tracking-[-0.005em]">{dare.title}</span>
+          <span className="mt-0.5 block text-[12.5px] leading-[1.35] text-[var(--muted)]">
             {yours ? 'Your dare' : firstName(face.name)} · {takenLine(dare)}
             {left ? ` · ${left} left` : ''}
           </span>
@@ -36,7 +36,7 @@ export default function OpenDareRow({ dare }: { dare: Dare }) {
           disabled={claim.isPending}
           onClick={() => claim.mutate(dare.id)}
           aria-label={`Take the dare: ${dare.title}`}
-          className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[14px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50"
+          className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[13px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50"
         >
           <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
           {claim.isPending ? 'Taking…' : 'Take it'}

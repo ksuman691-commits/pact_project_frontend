@@ -5,9 +5,9 @@ import { circleInitials } from '@/lib/circleInitials'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
-const LINE = 'var(--orbit-line, #DCD3C1)'
-const TRACK = 'var(--orbit-track, #ECE6D8)'
+const NAVY = '#456BDD'
+const LINE = 'var(--orbit-line, #CDD1D8)'
+const TRACK = 'var(--orbit-track, #ECEEF2)'
 
 export interface OrbitMember {
   user_id?: number | string
@@ -38,11 +38,11 @@ function Face({ member, size, duration, compact = false }: { member: OrbitMember
         animationDuration: duration,
         ...(compact
           ? active
-            ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 0 0 1.5px #FBF8F1' }
-            : { background: '#E3D9C2', color: MUTED, boxShadow: '0 0 0 1.5px #FBF8F1' }
+            ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 0 0 0.75px #FFFFFF' }
+            : { background: '#E3E6EB', color: MUTED, boxShadow: '0 0 0 0.75px #FFFFFF' }
           : active
             ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 0 0 2.5px #FFFFFF' }
-            : { background: 'var(--orbit-face, #FBF8F1)', color: MUTED, boxShadow: `0 0 0 1.5px ${LINE}, 0 0 0 4px #FFFFFF` }),
+            : { background: 'var(--orbit-face, #FFFFFF)', color: MUTED, boxShadow: `0 0 0 0.75px ${LINE}, 0 0 0 4px #FFFFFF` }),
       }}
       title={`${member.is_you ? 'You' : name}${active ? ' · showed up this week' : ''}`}
     >
@@ -120,8 +120,8 @@ export default function OrbitRing({
         )}
       </svg>
       <span
-        className={`absolute flex items-center justify-center overflow-hidden rounded-full font-extrabold tracking-[-0.02em]${assemble ? ' cp-assemble-disc' : ''}`}
-        style={{ left: (size - disc) / 2, top: (size - disc) / 2, width: disc, height: disc, fontSize: discSize ? Math.round(discSize * 0.4) : Math.round(17 * scale), background: INK, color: '#FFFFFF', boxShadow: `0 0 0 ${halo}px ${compact ? '#FBF8F1' : '#FFFFFF'}` }}
+        className={`absolute flex items-center justify-center overflow-hidden rounded-full font-extrabold tracking-[-0.01em]${assemble ? ' cp-assemble-disc' : ''}`}
+        style={{ left: (size - disc) / 2, top: (size - disc) / 2, width: disc, height: disc, fontSize: discSize ? Math.round(discSize * 0.4) : Math.round(17 * scale), background: INK, color: '#FFFFFF', boxShadow: `0 0 0 ${halo}px ${compact ? '#FFFFFF' : '#FFFFFF'}` }}
       >
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element

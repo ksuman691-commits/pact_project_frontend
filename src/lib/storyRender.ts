@@ -11,7 +11,7 @@ import { slot, slotOf, slotShort } from '@/lib/pactWhen'
 
 export const W = 1080
 export const H = 1920
-const NAVY = '#1F3A93'
+const NAVY = '#456BDD'
 const YELLOW = '#FFD23F'
 const RED = '#E5363B'
 const INK = '#17181D'

@@ -11,7 +11,7 @@ const n = (v: number) => v.toLocaleString('en-IN');
 function Section({ title, cols, children }: { title: string; cols: string; children: React.ReactNode }) {
   return (
     <section className="mt-5">
-      <h2 className="text-[13px] font-bold text-[var(--muted)]">{title}</h2>
+      <h2 className="text-[12.5px] font-bold text-[var(--muted)]">{title}</h2>
       <div className={`mt-2.5 grid gap-3 ${cols}`}>{children}</div>
     </section>
   );
@@ -21,7 +21,7 @@ function Chart({ title, values, color }: { title: string; values: number[]; colo
   const total = values.reduce((a, b) => a + b, 0);
   return (
     <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3.5">
-      <div className="flex justify-between text-[13px]">
+      <div className="flex justify-between text-[12.5px]">
         <b>{title}</b>
         <span className="text-[var(--muted)]">{n(total)} in 30 days</span>
       </div>
@@ -49,13 +49,13 @@ function Ranked({ title, rows, total }: { title: string; rows: { label: string; 
   const top = Math.max(1, ...rows.map((r) => r.people));
   return (
     <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3.5">
-      <div className="flex justify-between text-[13px]">
+      <div className="flex justify-between text-[12.5px]">
         <b>{title}</b>
         <span className="text-[var(--muted)]">{n(total)} people located</span>
       </div>
       <ul className="mt-2.5 space-y-2">
         {rows.map((r) => (
-          <li key={`${r.label}-${r.sub ?? ''}`} className="text-[13.5px]">
+          <li key={`${r.label}-${r.sub ?? ''}`} className="text-[12.5px]">
             <div className="flex justify-between gap-2">
               <span className="min-w-0 truncate">
                 <b>{r.label}</b>
@@ -63,7 +63,7 @@ function Ranked({ title, rows, total }: { title: string; rows: { label: string; 
               </span>
               <span className="tabular-nums text-[var(--muted)]">{n(r.people)}</span>
             </div>
-            <div className="mt-1 h-1.5 rounded-full bg-[#E6DFD0]">
+            <div className="mt-1 h-1.5 rounded-full bg-[#E3E6EB]">
               <div className="h-1.5 rounded-full bg-[var(--navy)]" style={{ width: `${(r.people / top) * 100}%` }} />
             </div>
           </li>
@@ -102,7 +102,7 @@ function Board() {
         title="Overview"
         sub={data ? `${today} · updated ${ago(new Date(loadedAt).toISOString())} · India time` : 'Loading…'}
         right={
-          <button type="button" onClick={() => void load()} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold">
+          <button type="button" onClick={() => void load()} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
             Refresh
           </button>
         }
@@ -166,7 +166,7 @@ function Board() {
           </Section>
           <Section title="Where people are (last 30 days, approximate)" cols="grid-cols-1 lg:grid-cols-2">
             {data.places.located_30d === 0 ? (
-              <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3.5 text-[13.5px] text-[var(--muted)] lg:col-span-2">
+              <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3.5 text-[12.5px] text-[var(--muted)] lg:col-span-2">
                 No places yet. They fill in as people sign in once the MaxMind key is set on the server.
               </div>
             ) : (

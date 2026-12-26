@@ -112,9 +112,9 @@ function SuggestionChoices() {
           if (data && goalChanged) save.mutate({ show_up_goal: goalValue.trim() || null, personalised_suggestions: data.personalised_suggestions }, { onSuccess: () => setGoal(null) });
         }}
       >
-        <label htmlFor="show-up-goal" className="block text-[15px] font-bold leading-snug text-[var(--ink)]">What you want to show up for</label>
-        <span className="mt-0.5 block text-[13px] leading-snug text-[var(--muted)]">Private. Only used to suggest pacts to you.</span>
-        <div className="mt-2.5 flex h-12 items-center rounded-[14px] bg-white pr-1 focus-within:shadow-[inset_0_0_0_2px_var(--navy)]" style={{ border: '1px solid var(--hairline)' }}>
+        <label htmlFor="show-up-goal" className="block text-[13.5px] font-bold leading-snug text-[var(--ink)]">What you want to show up for</label>
+        <span className="mt-0.5 block text-[12.5px] leading-snug text-[var(--muted)]">Private. Only used to suggest pacts to you.</span>
+        <div className="mt-2.5 flex h-12 items-center rounded-[14px] bg-white pr-1 focus-within:shadow-[inset_0_0_0_2px_var(--navy)]" style={{ border: '0.5px solid var(--hairline)' }}>
           <input
             id="show-up-goal"
             value={goalValue}
@@ -124,7 +124,7 @@ function SuggestionChoices() {
             className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-[16px] text-[var(--ink)] !outline-none placeholder:text-[#7A7C83]"
           />
           {goalChanged && (
-            <button type="submit" disabled={!data || save.isPending} className="h-10 shrink-0 rounded-[11px] bg-[var(--navy)] px-4 text-[14px] font-bold text-white disabled:opacity-60">
+            <button type="submit" disabled={!data || save.isPending} className="h-10 shrink-0 rounded-[11px] bg-[var(--navy)] px-4 text-[13px] font-bold text-white disabled:opacity-60">
               {save.isPending ? 'Saving…' : 'Save'}
             </button>
           )}
@@ -169,14 +169,14 @@ function BlockedPeople() {
       )}
       {open && people.map((p) => (
         <div key={p.id} className="flex min-h-[62px] items-center gap-3 px-4 py-2.5">
-          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
+          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
             <ProfilePhoto name={p.name} url={p.avatar_url} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-bold leading-snug text-[var(--ink)]">{p.name}</span>
-            {p.username && <span className="block truncate text-[13px] leading-snug text-[var(--muted)]">@{p.username}</span>}
+            <span className="block truncate text-[13.5px] font-bold leading-snug text-[var(--ink)]">{p.name}</span>
+            {p.username && <span className="block truncate text-[12.5px] leading-snug text-[var(--muted)]">@{p.username}</span>}
           </span>
-          <button type="button" disabled={unblock.isPending} onClick={() => unblock.mutate(p.id)} aria-label={`Unblock ${p.name}`} className="h-10 shrink-0 rounded-full border border-[var(--hairline)] px-4 text-[13.5px] font-bold text-[var(--ink)] disabled:opacity-60">
+          <button type="button" disabled={unblock.isPending} onClick={() => unblock.mutate(p.id)} aria-label={`Unblock ${p.name}`} className="h-10 shrink-0 rounded-full border border-[var(--hairline)] px-4 text-[12.5px] font-bold text-[var(--ink)] disabled:opacity-60">
             Unblock
           </button>
         </div>

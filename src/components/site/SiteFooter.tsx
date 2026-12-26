@@ -15,13 +15,13 @@ const SOCIAL: { key: keyof typeof COMPANY.social; label: string }[] = [
  */
 export default function SiteFooter() {
   const social = SOCIAL.filter((s) => COMPANY.social[s.key]);
-  const link = 'text-[14px] text-[var(--muted)] hover:text-[var(--ink)] hover:underline';
+  const link = 'text-[13px] text-[var(--muted)] hover:text-[var(--ink)] hover:underline';
   return (
     <footer className="border-t border-[var(--hairline)] bg-[var(--card)] px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-10">
       <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="col-span-2 sm:col-span-1">
           <LogoMark size={18} />
-          <p className="mt-3 max-w-[240px] text-[14px] leading-relaxed text-[var(--muted)]">{PROMISE}</p>
+          <p className="mt-3 max-w-[240px] text-[13px] leading-relaxed text-[var(--muted)]">{PROMISE}</p>
         </div>
         <nav aria-label="Product">
           <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">Product</h2>
@@ -52,7 +52,7 @@ export default function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <p className="mx-auto mt-10 max-w-5xl text-[13px] text-[var(--muted)]">{copyrightLine()} · Made in India</p>
+      <p className="mx-auto mt-10 max-w-5xl text-[12.5px] text-[var(--muted)]">{copyrightLine()} · Made in India</p>
     </footer>
   );
 }

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Copy, ExternalLink } from 'lucide-react'
 import toast from 'react-hot-toast'
 
-const button = 'flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[16px] font-semibold text-white transition hover:bg-[var(--navy-hover)]'
+const button = 'flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-semibold text-white transition hover:bg-[var(--navy-hover)]'
 
 /** Shown instead of Google's button inside Instagram's (or another app's) own browser, with the way out. */
 export default function OpenInBrowser({ app }: { app: string }) {
@@ -22,7 +22,7 @@ export default function OpenInBrowser({ app }: { app: string }) {
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[14.5px] leading-snug text-[var(--ink)]">
+      <p className="text-[13px] leading-snug text-[var(--ink)]">
         <b>Open this page in {android ? 'Chrome' : 'Safari'} to continue.</b> Google doesn&apos;t allow signing in inside {app === 'this app' ? 'another app' : app}.
       </p>
       {android ? (
@@ -36,7 +36,7 @@ export default function OpenInBrowser({ app }: { app: string }) {
           {copied ? 'Copied. Now paste it in Safari' : 'Copy link'}
         </button>
       )}
-      <p className="text-center text-[13px] leading-snug text-[var(--muted)]">
+      <p className="text-center text-[12.5px] leading-snug text-[var(--muted)]">
         {android ? 'Nothing happened? ' : 'Or tap '}
         {android ? 'Tap ' : ''}<b className="text-[var(--ink)]">•••</b> at the top, then <b className="text-[var(--ink)]">Open in {android ? 'browser' : 'external browser'}</b>.
       </p>

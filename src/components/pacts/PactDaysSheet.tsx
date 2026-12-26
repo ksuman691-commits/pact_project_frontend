@@ -67,8 +67,8 @@ export default function PactDaysSheet({
     return (
       <div key={index}>
         <div className="mb-2 flex items-baseline justify-between px-1">
-          <h3 className="text-[15px] font-extrabold tracking-[-0.01em]">Week {index + 1}</h3>
-          {togo < week.length && <span className="text-[14px] text-[var(--muted)]">{current ? `${togo} ${togo === 1 ? 'day' : 'days'} to go` : `${done} of ${week.length}`}</span>}
+          <h3 className="text-[13.5px] font-extrabold tracking-[-0.005em]">Week {index + 1}</h3>
+          {togo < week.length && <span className="text-[13px] text-[var(--muted)]">{current ? `${togo} ${togo === 1 ? 'day' : 'days'} to go` : `${done} of ${week.length}`}</span>}
         </div>
         <div className="grid grid-cols-7 gap-1.5">
           {week.map((d) => {
@@ -79,12 +79,12 @@ export default function PactDaysSheet({
               d.state === 'moment'
                 ? 'bg-[var(--navy)] text-white'
                 : d.state === 'rest'
-                  ? 'bg-[#FFE9A3] text-[13px]'
+                  ? 'bg-[#FFE9A3] text-[12.5px]'
                   : d.state === 'missed'
-                    ? 'bg-[#E8E2D4] text-[var(--muted)]'
+                    ? 'bg-[#ECEEF2] text-[var(--muted)]'
                     : d.state === 'today'
-                      ? 'border-2 border-[var(--navy)] bg-white text-[var(--navy)]'
-                      : 'border-[1.5px] border-dashed border-[#CFC5B0] text-[var(--muted)]'
+                      ? 'border border-[var(--navy)] bg-white text-[var(--navy)]'
+                      : 'border border-dashed border-[#C3C8D0] text-[var(--muted)]'
             return (
               <button
                 key={d.day}
@@ -96,7 +96,7 @@ export default function PactDaysSheet({
                 }}
                 aria-label={`Day ${d.day}, ${STATE_LABEL[d.state]}${d.comebackAfter ? ', came back' : ''}`}
                 aria-pressed={picked}
-                className={`relative flex h-[54px] items-center justify-center overflow-hidden rounded-[13px] text-[15px] font-bold tabular-nums ${look}`}
+                className={`relative flex h-[54px] items-center justify-center overflow-hidden rounded-[13px] text-[13.5px] font-bold tabular-nums ${look}`}
                 style={picked ? { boxShadow: '0 0 0 2px var(--card), 0 0 0 4px var(--ink)' } : undefined}
               >
                 {d.state === 'rest' ? 'Rest' : d.day}
@@ -123,7 +123,7 @@ export default function PactDaysSheet({
             const tile = tiles[w.day - 1]
             const thumb = w.state === 'moment' && tile?.type !== 'video' ? tile?.thumbnail_url : null
             const picked = pactWeek(selected) === w.week && selected > 0
-            const look = w.state === 'moment' ? 'bg-[var(--navy)] text-white' : w.state === 'missed' ? 'bg-[#E8E2D4] text-[var(--muted)]' : w.state === 'today' ? 'border-2 border-[var(--navy)] bg-white text-[var(--navy)]' : 'border-[1.5px] border-dashed border-[#CFC5B0] text-[var(--muted)]'
+            const look = w.state === 'moment' ? 'bg-[var(--navy)] text-white' : w.state === 'missed' ? 'bg-[#ECEEF2] text-[var(--muted)]' : w.state === 'today' ? 'border border-[var(--navy)] bg-white text-[var(--navy)]' : 'border border-dashed border-[#C3C8D0] text-[var(--muted)]'
             return (
               <button
                 key={w.week}
@@ -135,7 +135,7 @@ export default function PactDaysSheet({
                 }}
                 aria-label={`Week ${w.week + 1}, ${w.state === 'today' ? 'this week' : STATE_LABEL[w.state]}`}
                 aria-pressed={picked}
-                className={`relative flex h-[76px] items-end justify-center overflow-hidden rounded-[15px] pb-2 text-[13.5px] font-extrabold ${look}`}
+                className={`relative flex h-[76px] items-end justify-center overflow-hidden rounded-[15px] pb-2 text-[12.5px] font-extrabold ${look}`}
                 style={picked ? { boxShadow: '0 0 0 2px var(--card), 0 0 0 4px var(--ink)' } : undefined}
               >
                 {thumb && (
@@ -159,7 +159,7 @@ export default function PactDaysSheet({
       {now.map(weekRow)}
       {showNext && later.map((week, i) => weekRow(week, now.length + i))}
       {!showNext && laterDays > 0 && (
-        <button type="button" onClick={() => setShowNext(true)} className="h-11 w-full shrink-0 text-[15px] font-bold text-[var(--navy)]">
+        <button type="button" onClick={() => setShowNext(true)} className="h-11 w-full shrink-0 text-[13.5px] font-bold text-[var(--navy)]">
           Show the next {laterDays === 1 ? 'day' : `${laterDays} days`}
         </button>
       )}
@@ -186,17 +186,17 @@ function FeltChart({ feelings, upTo, mine, name }: { feelings: (number | null)[]
   const felt = counts.filter((c) => c.n > 0)
   return (
     <div className="rounded-[20px] border border-[var(--hairline)] bg-white p-4">
-      <h3 className="text-[16px] font-extrabold leading-snug tracking-[-0.015em]">{feltLine(counts, mine, name)}</h3>
+      <h3 className="text-[14.5px] font-extrabold leading-snug tracking-[-0.0075em]">{feltLine(counts, mine, name)}</h3>
       <div className="mt-3.5 flex h-[88px] items-end" style={{ gap: days.length > 60 ? 1 : days.length > 24 ? 2 : days.length > 14 ? 4 : 7 }} role="img" aria-label={`How each day felt: ${felt.map((c) => `${c.label} ${c.n}`).join(', ')}`}>
         {days.map((f, i) => (
           <span
             key={i}
             className="min-w-0 max-w-9 flex-1"
-            style={f == null ? { height: 6, borderRadius: 3, background: '#E8E2D4' } : { height: `${[30, 53, 76, 100][f - 1]}%`, borderRadius: days.length > 24 ? 3 : 7, background: FEELINGS[f - 1].color }}
+            style={f == null ? { height: 6, borderRadius: 3, background: '#ECEEF2' } : { height: `${[30, 53, 76, 100][f - 1]}%`, borderRadius: days.length > 24 ? 3 : 7, background: FEELINGS[f - 1].color }}
           />
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] font-medium text-[var(--muted)]">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] font-medium text-[var(--muted)]">
         {felt.map((c) => (
           <span key={c.value} className="flex items-center gap-1.5">
             <i className="block size-2.5 rounded-full" style={{ background: c.color }} />
@@ -227,8 +227,8 @@ function MetricLine({ metrics, total, unit }: { metrics: (number | null)[]; tota
   return (
     <div className="rounded-[20px] border border-[var(--hairline)] bg-white p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[16px] font-extrabold tracking-[-0.015em]">{first === last ? formatMetric(last, unit) : `From ${formatMetric(first, unit)} to ${formatMetric(last, unit)}`}</h3>
-        <span className="shrink-0 text-[13.5px] text-[var(--muted)]">Best {formatMetric(max, unit)}</span>
+        <h3 className="text-[14.5px] font-extrabold tracking-[-0.0075em]">{first === last ? formatMetric(last, unit) : `From ${formatMetric(first, unit)} to ${formatMetric(last, unit)}`}</h3>
+        <span className="shrink-0 text-[12.5px] text-[var(--muted)]">Best {formatMetric(max, unit)}</span>
       </div>
       <svg viewBox={`-6 0 ${CHART_W + 12} ${CHART_H}`} className="mt-3 w-full" role="img" aria-label={`From ${formatMetric(first, unit)} to ${formatMetric(last, unit)}, best ${formatMetric(max, unit)}`}>
         <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="var(--navy)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />

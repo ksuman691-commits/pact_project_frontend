@@ -62,13 +62,13 @@ function Detail({ item, status, onDone }: { item: ChatReportItem; status: Status
       {item.context.length > 0 && (
         <div className="mt-2 space-y-1.5">
           {item.context.map((m) => (
-            <div key={m.id} className="rounded-[12px] bg-white px-3 py-2 text-[13px] leading-[1.45] text-[var(--muted)]">
+            <div key={m.id} className="rounded-[12px] bg-white px-3 py-2 text-[12.5px] leading-[1.45] text-[var(--muted)]">
               <b className="text-[var(--ink)]">{m.username ? `@${m.username}` : 'someone'}</b> {m.body || <i>message gone</i>}
             </div>
           ))}
         </div>
       )}
-      <div className="mt-1.5 rounded-[12px] border-2 p-3 text-[14.5px] leading-[1.45]" style={{ borderColor: RED, background: '#FFF4F2' }}>
+      <div className="mt-1.5 rounded-[12px] border-2 p-3 text-[13px] leading-[1.45]" style={{ borderColor: RED, background: '#FFF4F2' }}>
         <div className="text-[12px] text-[var(--muted)]">
           <b className="text-[var(--ink)]">{who(item)}</b> · {ago(item.sent_at)}
           {item.kind === 'question' ? ' · question' : ''}
@@ -77,7 +77,7 @@ function Detail({ item, status, onDone }: { item: ChatReportItem; status: Status
         <div className="mt-0.5 whitespace-pre-wrap break-words">{item.deleted_by_writer ? <i>They deleted it themselves.</i> : item.body}</div>
       </div>
 
-      <div className="mt-3 text-[13.5px] leading-[1.55]">
+      <div className="mt-3 text-[12.5px] leading-[1.55]">
         <b>
           {item.reports} {item.reports === 1 ? 'report' : 'reports'}: {reasons(item)}
         </b>
@@ -93,7 +93,7 @@ function Detail({ item, status, onDone }: { item: ChatReportItem; status: Status
 
       {status === 'open' && (
         <>
-          <label className="mt-4 flex items-start gap-2 text-[13.5px] leading-[1.45]">
+          <label className="mt-4 flex items-start gap-2 text-[12.5px] leading-[1.45]">
             <input type="checkbox" checked={alsoRemove} onChange={(e) => setAlsoRemove(e.target.checked)} className="mt-0.5 h-4 w-4" />
             <span>
               Also take {who(item)} out of this chat
@@ -101,10 +101,10 @@ function Detail({ item, status, onDone }: { item: ChatReportItem; status: Status
             </span>
           </label>
           <div className="mt-3 flex gap-2">
-            <button type="button" disabled={busy != null} onClick={() => void act('dismiss')} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold disabled:opacity-40">
+            <button type="button" disabled={busy != null} onClick={() => void act('dismiss')} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold disabled:opacity-40">
               {busy === 'dismiss' ? 'Dismissing…' : 'Dismiss'}
             </button>
-            <button type="button" disabled={busy != null} onClick={() => void act('remove')} className="h-11 rounded-full px-4 text-[14.5px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
+            <button type="button" disabled={busy != null} onClick={() => void act('remove')} className="h-11 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
               {busy === 'remove' ? 'Removing…' : 'Remove message'}
             </button>
           </div>
@@ -113,7 +113,7 @@ function Detail({ item, status, onDone }: { item: ChatReportItem; status: Status
           </p>
         </>
       )}
-      {status !== 'open' && <p className="mt-3 text-[13px] text-[var(--muted)]">{status === 'removed' ? 'Removed.' : 'Dismissed.'}</p>}
+      {status !== 'open' && <p className="mt-3 text-[12.5px] text-[var(--muted)]">{status === 'removed' ? 'Removed.' : 'Dismissed.'}</p>}
     </aside>
   );
 }
@@ -143,7 +143,7 @@ export default function ChatReports() {
 
   return (
     <>
-      <p className="mt-3 text-[13px] text-[var(--muted)]">
+      <p className="mt-3 text-[12.5px] text-[var(--muted)]">
         Chats are private, so you only see a reported message and the few before it. Self-harm, sexual, hate and harassment come first.
       </p>
       <div role="tablist" className="mt-3 flex flex-wrap gap-1.5">
@@ -154,7 +154,7 @@ export default function ChatReports() {
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[13.5px] font-bold ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {labels[s]}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}
@@ -164,15 +164,15 @@ export default function ChatReports() {
       {items === null ? (
         <div className="mt-4 h-[240px] animate-pulse rounded-[18px] bg-[var(--card)]" aria-busy="true" />
       ) : items.length === 0 ? (
-        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[14.5px] text-[var(--muted)]">
+        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[13px] text-[var(--muted)]">
           {status === 'open' ? 'No chat messages reported right now.' : `Nothing ${status} yet.`}
         </div>
       ) : (
         <div className="mt-3.5 flex flex-col gap-4 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-            <table className="w-full min-w-[440px] border-collapse text-[14px]">
+            <table className="w-full min-w-[440px] border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+                <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                   <th className="px-3.5 py-2.5">Message</th>
                   <th className="px-3.5 py-2.5">Reports</th>
                   <th className="px-3.5 py-2.5">Why</th>
@@ -183,7 +183,7 @@ export default function ChatReports() {
                   <tr
                     key={r.message_id}
                     onClick={() => setSelected(r.message_id)}
-                    className={`cursor-pointer border-t border-[#E6DFD0] ${r.message_id === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F6F1E6]'}`}
+                    className={`cursor-pointer border-t border-[#E3E6EB] ${r.message_id === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F7F8FA]'}`}
                   >
                     <td className="max-w-[320px] px-3.5 py-3">
                       <button type="button" className="w-full text-left" onClick={() => setSelected(r.message_id)}>

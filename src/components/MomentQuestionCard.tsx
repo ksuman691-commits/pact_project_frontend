@@ -8,7 +8,7 @@ import { socialService, type MomentQuestion } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
 
 const INK = '#17181D';
-const NAVY = '#1F3A93';
+const NAVY = '#456BDD';
 
 /**
  * The question a poster asked under a moment ("Lake loop or the hill tomorrow?").
@@ -85,12 +85,12 @@ export default function MomentQuestionCard({
         className={`block w-full rounded-[16px] text-left transition active:scale-[0.99] ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`}
         style={{ background: '#E8ECF8' }}
       >
-        <span className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: NAVY }}>
+        <span className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: NAVY }}>
           <HelpCircle className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
           {askerName} asks
         </span>
-        <span className="mt-1 block text-[15px] font-bold leading-[1.3]" style={{ color: INK }}>{question.question}</span>
-        <span className="mt-2 flex items-center gap-1 text-[13.5px] font-extrabold" style={{ color: NAVY }}>
+        <span className="mt-1 block text-[13.5px] font-bold leading-[1.3]" style={{ color: INK }}>{question.question}</span>
+        <span className="mt-2 flex items-center gap-1 text-[12.5px] font-extrabold" style={{ color: NAVY }}>
           {isAsker ? 'See the answers in comments' : 'Answer in the comments'}
           <ChevronRight className="size-4" strokeWidth={2.6} aria-hidden="true" />
         </span>
@@ -100,11 +100,11 @@ export default function MomentQuestionCard({
 
   return (
     <div className={`rounded-[16px] ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`} style={{ background: '#E8ECF8' }} onClick={(event) => event.stopPropagation()}>
-      <div className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: NAVY }}>
+      <div className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: NAVY }}>
         <HelpCircle className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
         {askerName} asks
       </div>
-      <p className="mt-1 text-[15px] font-bold leading-[1.3]" style={{ color: INK }}>{question.question}</p>
+      <p className="mt-1 text-[13.5px] font-bold leading-[1.3]" style={{ color: INK }}>{question.question}</p>
       {question.options.length === 2 && (
         <div className={`mt-2 ${answered ? 'flex flex-col gap-1.5' : 'flex gap-2'}`}>
           {question.options.map((option) => {
@@ -116,8 +116,8 @@ export default function MomentQuestionCard({
                   type="button"
                   onClick={() => void tap(option.index)}
                   disabled={saving}
-                  className="h-10 min-w-0 flex-1 truncate rounded-full px-3 text-[14px] font-extrabold transition active:scale-[0.97]"
-                  style={{ border: `1.5px solid ${NAVY}`, background: '#FBFAF6', color: NAVY }}
+                  className="h-10 min-w-0 flex-1 truncate rounded-full px-3 text-[13px] font-extrabold transition active:scale-[0.97]"
+                  style={{ border: `0.5px solid ${NAVY}`, background: '#F7F8FA', color: NAVY }}
                 >
                   {option.label}
                 </button>
@@ -132,10 +132,10 @@ export default function MomentQuestionCard({
                 disabled={saving}
                 aria-pressed={mine}
                 aria-label={`${option.label}, ${option.count} ${option.count === 1 ? 'answer' : 'answers'}${mine ? ', your answer' : ''}`}
-                className="relative flex h-10 items-center overflow-hidden rounded-full px-3.5 text-left text-[14px] font-extrabold"
-                style={{ background: 'rgba(31,58,147,0.10)', color: INK, border: mine ? `1.5px solid ${NAVY}` : '1.5px solid transparent' }}
+                className="relative flex h-10 items-center overflow-hidden rounded-full px-3.5 text-left text-[13px] font-extrabold"
+                style={{ background: 'rgba(53,89,207,0.10)', color: INK, border: mine ? `0.5px solid ${NAVY}` : '0.5px solid transparent' }}
               >
-                <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${Math.round(share * 100)}%`, background: mine ? 'rgba(31,58,147,0.28)' : 'rgba(31,58,147,0.14)' }} aria-hidden="true" />
+                <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${Math.round(share * 100)}%`, background: mine ? 'rgba(53,89,207,0.28)' : 'rgba(53,89,207,0.14)' }} aria-hidden="true" />
                 <span className="relative min-w-0 flex-1 truncate">{option.label}</span>
                 <span className="relative tabular-nums" style={{ color: NAVY }}>{option.count}</span>
               </button>

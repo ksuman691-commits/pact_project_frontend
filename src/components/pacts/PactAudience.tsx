@@ -16,9 +16,9 @@ import { pactWeek } from '@/lib/finishRule'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
-const LINE = '#DCD3C1'
-const CARD = '#FBF8F1'
+const NAVY = '#456BDD'
+const LINE = '#CDD1D8'
+const CARD = '#FFFFFF'
 
 type PostedMoment = { id: number | string; userId?: number | string; day?: number | null; uploadedAt?: string | null; authorName?: string; username?: string; avatarUrl?: string }
 
@@ -83,7 +83,7 @@ function PersonFace({ person, size, ring }: { person: Pick<Person, 'name' | 'ava
   return (
     <span
       className="flex shrink-0 items-center justify-center overflow-hidden rounded-full font-extrabold"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: showPhoto ? '#E3D9C2' : '#8C6F63', color: '#FFFFFF', ...ring }}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: showPhoto ? '#E3E6EB' : '#8C6F63', color: '#FFFFFF', ...ring }}
     >
       {showPhoto ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -149,11 +149,11 @@ export function PactPeopleLine({ pact, audience, pendingAsks, onOpen }: { pact: 
           </span>
         ))}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{namesLine(people)}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{namesLine(people)}</span>
       {pendingAsks > 0 ? (
-        <span className="shrink-0 rounded-full bg-[var(--navy)] px-2.5 py-1 text-[13px] font-bold text-white">{pendingAsks} asking to watch</span>
+        <span className="shrink-0 rounded-full bg-[var(--navy)] px-2.5 py-1 text-[12.5px] font-bold text-white">{pendingAsks} asking to watch</span>
       ) : (
-        <span className="flex min-w-0 max-w-[45%] shrink-0 items-center gap-1 text-[14px] text-[var(--muted)]">
+        <span className="flex min-w-0 max-w-[45%] shrink-0 items-center gap-1 text-[13px] text-[var(--muted)]">
           {seen.icon}
           <span className="truncate">{seen.text}</span>
         </span>
@@ -224,7 +224,7 @@ export function PactAudienceLine({
       onClick={onOpen}
       aria-label={`${title}. ${subtitle}. Who is in this pact and who can see it`}
       className={`flex w-full shrink-0 items-center gap-2.5 text-left transition ${row ? 'h-[60px] pr-4 active:bg-[var(--card-muted)]' : 'h-[52px] rounded-[26px] pr-3.5 active:scale-[0.99]'}`}
-      style={row ? { color: INK, paddingLeft: kind === 'circle' ? 12 : 16 } : { background: CARD, border: `1px solid ${LINE}`, color: INK, paddingLeft: kind === 'circle' ? 6 : 10 }}
+      style={row ? { color: INK, paddingLeft: kind === 'circle' ? 12 : 16 } : { background: CARD, border: `0.5px solid ${LINE}`, color: INK, paddingLeft: kind === 'circle' ? 6 : 10 }}
     >
       {kind === 'circle' ? (
         <OrbitRing name={pact?.circle_name || circle?.name || 'Circle'} photoUrl={circle?.photo_url ?? null} members={ringMembers} total={ringTotal} active={posted.length} size={40} discSize={22} faceSize={10} duration="40s" />
@@ -237,14 +237,14 @@ export function PactAudienceLine({
               <PersonFace
                 person={person}
                 size={30}
-                ring={person.moment ? { border: `2.5px solid ${NAVY}`, boxSizing: 'border-box' } : { border: `2px dashed ${CARD}`, boxSizing: 'border-box', outline: '1px solid #B9AF9B' }}
+                ring={person.moment ? { border: `2.5px solid ${NAVY}`, boxSizing: 'border-box' } : { border: `2px dashed ${CARD}`, boxSizing: 'border-box', outline: '0.5px solid #9CA2AD' }}
               />
             </span>
           ))}
         </span>
       )}
       <span className="block min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-extrabold leading-[1.3]">{title}</span>
+        <span className="block truncate text-[12.5px] font-extrabold leading-[1.3]">{title}</span>
         <span className="block truncate text-[12px] leading-[1.3]" style={{ color: MUTED }}>{subtitle}</span>
       </span>
       {isCreatorView && pendingAsks > 0 && (
@@ -256,7 +256,7 @@ export function PactAudienceLine({
 }
 
 function Section({ children }: { children: React.ReactNode }) {
-  return <div className="px-5 pb-0.5 pt-3.5 text-[13.5px] font-extrabold" style={{ color: MUTED }}>{children}</div>
+  return <div className="px-5 pb-0.5 pt-3.5 text-[12.5px] font-extrabold" style={{ color: MUTED }}>{children}</div>
 }
 
 function AudienceRow({ icon, dark, title, sub, href }: { icon: React.ReactNode; dark?: boolean; title: string; sub: string; href?: string }) {
@@ -264,13 +264,13 @@ function AudienceRow({ icon, dark, title, sub, href }: { icon: React.ReactNode; 
     <>
       <span
         className="flex size-11 shrink-0 items-center justify-center rounded-full"
-        style={dark ? { background: INK, color: '#FFFFFF' } : { background: CARD, color: INK, border: `1.5px solid ${LINE}` }}
+        style={dark ? { background: INK, color: '#FFFFFF' } : { background: CARD, color: INK, border: `0.5px solid ${LINE}` }}
       >
         {icon}
       </span>
       <span className="block min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-extrabold">{title}</span>
-        <span className="block text-[13px] leading-snug" style={{ color: MUTED }}>{sub}</span>
+        <span className="block truncate text-[13.5px] font-extrabold">{title}</span>
+        <span className="block text-[12.5px] leading-snug" style={{ color: MUTED }}>{sub}</span>
       </span>
       {href && <ChevronRight className="size-4 shrink-0" strokeWidth={2.4} style={{ color: MUTED }} aria-hidden="true" />}
     </>
@@ -375,13 +375,13 @@ export function PactAudienceSheet({
   const nonePosted = posted.length === 0
 
   const tile = 'flex min-h-[92px] flex-col justify-between rounded-[18px] px-3 py-2.5'
-  const tileStyle = { background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)' } as React.CSSProperties
+  const tileStyle = { background: 'rgba(255,255,255,0.1)', border: '0.5px solid rgba(255,255,255,0.18)' } as React.CSSProperties
 
   return (
     <BodyPortal>
       <div role="dialog" aria-modal="true" aria-label="Who can see this pact" className="fixed inset-0 z-[90] flex items-end justify-center">
         <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
-        <div className="cp-sheet-rise relative max-h-[92vh] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-t-[28px] pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ background: '#F4EFE4', color: INK }}>
+        <div className="cp-sheet-rise relative max-h-[92vh] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-t-[28px] pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ background: '#FFFFFF', color: INK }}>
           <div className="relative">
             <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full text-white" style={{ background: 'rgba(255,255,255,0.14)' }}>
               <X className="size-[22px]" strokeWidth={2.2} />
@@ -400,7 +400,7 @@ export function PactAudienceSheet({
                     {allPosted ? <Check className="size-4 text-white" strokeWidth={3} /> : <Camera className="size-[15px] text-white" strokeWidth={2.4} />}
                   </span>
                   <span>
-                    <span className="block text-[22px] font-extrabold leading-none tabular-nums">{posted.length}<span className="text-[13px] font-bold text-white/70"> of {people.length}</span></span>
+                    <span className="block text-[19px] font-extrabold leading-none tabular-nums">{posted.length}<span className="text-[12.5px] font-bold text-white/70"> of {people.length}</span></span>
                     <span className="mt-1 block text-[11.5px] font-bold text-white/80">{ended ? 'Posted last day' : weekly ? 'Posted this week' : `Posted · Day ${currentDay}`}</span>
                   </span>
                 </div>
@@ -411,9 +411,9 @@ export function PactAudienceSheet({
                   </span>
                   <span>
                     {followersOnly && followerCount != null ? (
-                      <span className="block text-[22px] font-extrabold leading-none tabular-nums">{followerCount}</span>
+                      <span className="block text-[19px] font-extrabold leading-none tabular-nums">{followerCount}</span>
                     ) : (
-                      <span className="block text-[15px] font-extrabold leading-tight">{locked ? 'Private' : visibility === 'public' ? 'Everyone' : visibility === 'private' ? 'Followers' : 'Circle'}</span>
+                      <span className="block text-[13.5px] font-extrabold leading-tight">{locked ? 'Private' : visibility === 'public' ? 'Everyone' : visibility === 'private' ? 'Followers' : 'Circle'}</span>
                     )}
                     <span className="mt-1 block text-[11.5px] font-bold text-white/80">Can watch</span>
                   </span>
@@ -423,7 +423,7 @@ export function PactAudienceSheet({
                     <Users className="size-[15px]" strokeWidth={2.4} />
                   </span>
                   <span>
-                    <span className="block text-[22px] font-extrabold leading-none tabular-nums">{people.length}</span>
+                    <span className="block text-[19px] font-extrabold leading-none tabular-nums">{people.length}</span>
                     <span className="mt-1 block text-[11.5px] font-bold text-white/80">In the pact</span>
                   </span>
                 </div>
@@ -455,15 +455,15 @@ export function PactAudienceSheet({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate text-[15px] font-extrabold">{person.name}</span>
+                      <span className="truncate text-[13.5px] font-extrabold">{person.name}</span>
                       {lead && (
-                        <span className="shrink-0 rounded-full px-2 py-[3px] text-[13px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                        <span className="shrink-0 rounded-full px-2 py-[3px] text-[12.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
                           Started it
                         </span>
                       )}
                     </div>
                     {ended || starts || !canViewMoments ? (
-                      <div className="text-[13px]" style={{ color: MUTED }}>{lead ? 'Set up this pact' : 'In the pact'}</div>
+                      <div className="text-[12.5px]" style={{ color: MUTED }}>{lead ? 'Set up this pact' : 'In the pact'}</div>
                     ) : didPost ? (
                       <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E6F4EA', color: '#15803D' }}>
                         <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
@@ -477,12 +477,12 @@ export function PactAudienceSheet({
                     )}
                   </div>
                   {didPost && canViewMoments && !ended && (
-                    <button type="button" onClick={() => onWatch(person.moment!.id)} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ border: `1.5px solid ${INK}`, color: INK }}>
+                    <button type="button" onClick={() => onWatch(person.moment!.id)} className="h-11 shrink-0 rounded-full px-4 text-[12.5px] font-extrabold" style={{ border: `0.5px solid ${INK}`, color: INK }}>
                       See it
                     </button>
                   )}
                   {person.isYou && !didPost && isParticipant && !ended && (
-                    <button type="button" onClick={onPost} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                    <button type="button" onClick={onPost} className="h-11 shrink-0 rounded-full px-4 text-[12.5px] font-extrabold" style={{ background: NAVY, color: '#FFFFFF' }}>
                       {weekly && !starts ? `Post ${slot(currentDay, true).toLowerCase()}` : `Post Day ${starts ? 0 : currentDay}`}
                     </button>
                   )}
@@ -498,17 +498,17 @@ export function PactAudienceSheet({
                 )}
                 {starter && (
                   <div className="flex items-center gap-2.5 px-5 pb-1 pt-4" role="separator" aria-label={`Joined, ${joiners.length}`}>
-                    <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, rgba(220,211,193,0) 0%, ${LINE} 100%)` }} aria-hidden="true" />
-                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-bold" style={{ borderColor: LINE, background: CARD, color: MUTED }}>
+                    <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, rgba(205,209,216,0) 0%, ${LINE} 100%)` }} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12.5px] font-bold" style={{ borderColor: LINE, background: CARD, color: MUTED }}>
                       <UserPlus className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
                       Joined · {joiners.length}
                     </span>
-                    <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${LINE} 0%, rgba(220,211,193,0) 100%)` }} aria-hidden="true" />
+                    <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${LINE} 0%, rgba(205,209,216,0) 100%)` }} aria-hidden="true" />
                   </div>
                 )}
                 {joiners.map((person) => row(person))}
                 {starter && joiners.length === 0 && (
-                  <p className="px-5 py-2 text-[13.5px]" style={{ color: MUTED }}>
+                  <p className="px-5 py-2 text-[12.5px]" style={{ color: MUTED }}>
                     {isCreatorView ? 'No one has joined yet. Share the pact to do it together.' : 'No one has joined yet.'}
                   </p>
                 )}
@@ -522,13 +522,13 @@ export function PactAudienceSheet({
               <>
                 <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full" style={{ background: '#E6F4EA', color: '#15803D' }}>
                   {row.icon}
-                  <span className="absolute -bottom-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-[#F4EFE4]" style={{ background: '#16A34A' }} aria-hidden="true">
+                  <span className="absolute -bottom-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-[#FFFFFF]" style={{ background: '#16A34A' }} aria-hidden="true">
                     <Check className="size-2.5 text-white" strokeWidth={4} />
                   </span>
                 </span>
                 <span className="block min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-extrabold">{row.title}</span>
-                  <span className="block text-[13px] leading-snug" style={{ color: MUTED }}>{row.sub}</span>
+                  <span className="block truncate text-[13.5px] font-extrabold">{row.title}</span>
+                  <span className="block text-[12.5px] leading-snug" style={{ color: MUTED }}>{row.sub}</span>
                 </span>
                 {row.href && <ChevronRight className="size-4 shrink-0" strokeWidth={2.4} style={{ color: MUTED }} aria-hidden="true" />}
               </>
@@ -545,20 +545,20 @@ export function PactAudienceSheet({
                 <X className="size-5" strokeWidth={2.6} />
               </span>
               <span className="block min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-extrabold">{row.title}</span>
-                <span className="block text-[13px] leading-snug" style={{ color: MUTED }}>{row.sub}</span>
+                <span className="block truncate text-[13.5px] font-extrabold">{row.title}</span>
+                <span className="block text-[12.5px] leading-snug" style={{ color: MUTED }}>{row.sub}</span>
               </span>
             </div>
           ))}
 
           {isCreatorView && !ended && (
-            <button type="button" onClick={onInvite} className="mx-5 mt-3 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-[20px] px-3.5 py-3 text-left transition active:scale-[0.99]" style={{ background: CARD, border: `1px solid ${LINE}` }}>
+            <button type="button" onClick={onInvite} className="mx-5 mt-3 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-[20px] px-3.5 py-3 text-left transition active:scale-[0.99]" style={{ background: CARD, border: `0.5px solid ${LINE}` }}>
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full text-white" style={{ background: NAVY }}>
                 <UserPlus className="size-5" strokeWidth={2} />
               </span>
               <span className="block min-w-0 flex-1">
-                <span className="block text-[15px] font-extrabold">Invite someone to join</span>
-                <span className="block text-[13px] leading-snug" style={{ color: MUTED }}>They post their own moments here and see everyone&apos;s</span>
+                <span className="block text-[13.5px] font-extrabold">Invite someone to join</span>
+                <span className="block text-[12.5px] leading-snug" style={{ color: MUTED }}>They post their own moments here and see everyone&apos;s</span>
               </span>
               <ChevronRight className="size-4 shrink-0" strokeWidth={2.4} style={{ color: MUTED }} aria-hidden="true" />
             </button>
@@ -569,14 +569,14 @@ export function PactAudienceSheet({
           )}
 
           {isCreatorView ? (
-            <div className="mx-5 mt-4 overflow-hidden rounded-[22px]" style={{ background: CARD, border: `1px solid ${LINE}` }}>
+            <div className="mx-5 mt-4 overflow-hidden rounded-[22px]" style={{ background: CARD, border: `0.5px solid ${LINE}` }}>
               <div className="flex items-start gap-3 p-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: locked ? '#E8ECF7' : '#F3EEE4', color: NAVY }}>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: locked ? '#E8ECF7' : '#F1F3F6', color: NAVY }}>
                   <Lock className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[15px] font-extrabold">{locked ? `Private${price ? ` · ${price} to watch` : ''}` : 'Make it private'}</div>
-                  <div className="mt-1 text-[13.5px] leading-[1.45]" style={{ color: MUTED }}>
+                  <div className="text-[13.5px] font-extrabold">{locked ? `Private${price ? ` · ${price} to watch` : ''}` : 'Make it private'}</div>
+                  <div className="mt-1 text-[12.5px] leading-[1.45]" style={{ color: MUTED }}>
                     {locked
                       ? pendingAsks > 0
                         ? `${pendingAsks} ${pendingAsks === 1 ? 'person is' : 'people are'} waiting for you to let them in.`
@@ -585,14 +585,14 @@ export function PactAudienceSheet({
                   </div>
                 </div>
               </div>
-              <button type="button" onClick={onPrivacy} className="h-12 w-full text-[15px] font-extrabold text-white" style={{ background: pendingAsks > 0 ? '#E5363B' : NAVY }}>
+              <button type="button" onClick={onPrivacy} className="h-12 w-full text-[13.5px] font-extrabold text-white" style={{ background: pendingAsks > 0 ? '#E5363B' : NAVY }}>
                 {locked ? (pendingAsks > 0 ? `Review ${pendingAsks} ${pendingAsks === 1 ? 'request' : 'requests'}` : 'Manage who can watch') : 'Make private'}
               </button>
             </div>
           ) : (
-            <div className="mx-5 mt-4 flex items-start gap-2.5 rounded-[18px] px-4 py-3.5" style={{ background: CARD, border: `1px solid ${LINE}` }}>
+            <div className="mx-5 mt-4 flex items-start gap-2.5 rounded-[18px] px-4 py-3.5" style={{ background: CARD, border: `0.5px solid ${LINE}` }}>
               <Lock className="mt-px size-[18px] shrink-0" strokeWidth={2.2} style={{ color: MUTED }} aria-hidden="true" />
-              <div className="text-[13.5px] leading-[1.45]" style={{ color: MUTED }}>
+              <div className="text-[12.5px] leading-[1.45]" style={{ color: MUTED }}>
                 Only <b style={{ color: INK }}>{creatorFirst}</b>, who started this pact, can change who sees it.
               </div>
             </div>

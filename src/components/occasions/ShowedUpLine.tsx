@@ -36,7 +36,7 @@ export default function ShowedUpLine({ pactId, enabled }: { pactId: number; enab
           />
         ))}
       </span>
-      <span className="text-[13px] font-bold text-[var(--ink)]">
+      <span className="text-[12.5px] font-bold text-[var(--ink)]">
         {count} of {data.people} showed up on Day {day}
       </span>
     </div>

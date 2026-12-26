@@ -73,7 +73,7 @@ export default function RecipientsStep() {
             type="button"
             aria-pressed={mode === item}
             onClick={() => pickMode(item)}
-            className={`h-10 rounded-full text-[14px] font-bold transition ${mode === item ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--pact-text)]'}`}
+            className={`h-10 rounded-full text-[13px] font-bold transition ${mode === item ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--pact-text)]'}`}
           >
             {MODE_LABEL[item]}
           </button>
@@ -85,8 +85,8 @@ export default function RecipientsStep() {
           <PausedNote text={discoverPaused} className="mt-4" />
         ) : (
           <div className="mt-4 rounded-[22px] border border-[var(--pact-hairline)] bg-[var(--pact-surface)] px-4 py-4">
-            <p className="text-[17px] font-bold tracking-[-0.01em] text-[var(--ink)]">Open on CirclePact</p>
-            <ul className="mt-3 flex flex-col gap-3 text-[14.5px] leading-[1.4] text-[var(--ink)]">
+            <p className="text-[15px] font-bold tracking-[-0.005em] text-[var(--ink)]">Open on CirclePact</p>
+            <ul className="mt-3 flex flex-col gap-3 text-[13px] leading-[1.4] text-[var(--ink)]">
               {[
                 { icon: <Globe className="size-4" strokeWidth={2.2} />, text: `Everyone sees the dare and your name. Up to ${MAX_OPEN_TAKERS} people can take it.` },
                 { icon: <Camera className="size-4" strokeWidth={2.2} />, text: 'Each person sends their proof to you, and you mark it done.' },
@@ -121,14 +121,14 @@ export default function RecipientsStep() {
                   <div key={circle.id} className="flex min-h-[60px] items-center gap-3 rounded-[18px] border border-[var(--pact-hairline)] bg-[var(--pact-surface)] py-2.5 pl-3.5 pr-2.5">
                     <Avatar name={circle.name} avatarUrl={circle.photo_url || circle.avatar_url} size={36} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-bold text-[var(--ink)]">{circle.name}</span>
+                      <span className="block truncate text-[13.5px] font-bold text-[var(--ink)]">{circle.name}</span>
                       <span className="block text-[12.5px] text-[var(--pact-text-dim)]">Only you so far, so nobody to dare</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => void shareCircle('native', { id: circle.id, name: circle.name, isPrivate: circle.visibility === 'private' || Boolean(circle.is_private), purpose: circle.description })}
                       aria-label={`Invite people to ${circle.name}`}
-                      className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[14px] font-bold text-[var(--dare)] transition active:scale-95"
+                      className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-[var(--dare)] transition active:scale-95"
                     >
                       <UserPlus className="size-4" strokeWidth={2.4} aria-hidden="true" />
                       Invite
@@ -149,7 +149,7 @@ export default function RecipientsStep() {
                 >
                   <Avatar name={circle.name} avatarUrl={circle.photo_url || circle.avatar_url} size={36} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-bold">{circle.name}</span>
+                    <span className="block truncate text-[13.5px] font-bold">{circle.name}</span>
                     <span className="block text-[12.5px]" style={{ color: picked ? '#C9C8CF' : 'var(--pact-text-dim)' }}>
                       {tooBig ? `More than ${MAX_CIRCLE_DARE} people. Pick a few instead.` : `${others} ${others === 1 ? 'person' : 'people'} will be dared`}
                     </span>
@@ -178,7 +178,7 @@ export default function RecipientsStep() {
               <span className="flex rounded-full" style={{ boxShadow: '0 0 0 2px var(--dare)' }}>
                 <Avatar name={recipient.full_name || recipient.username} avatarUrl={recipient.avatar_url} size={28} />
               </span>
-              <span className="text-[14px] font-semibold">{(recipient.full_name || recipient.username).split(' ')[0]}</span>
+              <span className="text-[13px] font-semibold">{(recipient.full_name || recipient.username).split(' ')[0]}</span>
               <button type="button" onClick={() => removeRecipient(recipient.id)} aria-label={`Remove ${recipient.full_name || recipient.username}`} className="cp-hit relative flex h-7 w-7 items-center justify-center rounded-full text-[var(--dare)]">
                 <X className="h-4 w-4" />
               </button>
@@ -206,7 +206,7 @@ export default function RecipientsStep() {
         {query.trim().length > 0 && (
           <div
             className="absolute left-0 right-0 z-10 mt-1 max-h-56 overflow-y-auto rounded-[20px]"
-            style={{ background: 'var(--pact-surface)', border: '1px solid var(--pact-hairline)', boxShadow: '0 12px 28px var(--pact-shadow-violet)' }}
+            style={{ background: 'var(--pact-surface)', border: '0.5px solid var(--pact-hairline)', boxShadow: '0 12px 28px var(--pact-shadow-violet)' }}
           >
             {isLoading ? (
               <div className="flex items-center justify-center py-6">
@@ -254,7 +254,7 @@ export default function RecipientsStep() {
           type="button"
           onClick={goNext}
           disabled={draft.recipients.length === 0 && !draft.circle && !draft.open}
-          className="h-[54px] w-full rounded-full bg-[var(--ink)] text-[16px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:opacity-40"
+          className="h-[54px] w-full rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:bg-[#E3E6EB] disabled:text-[var(--muted)]"
         >
           {mode === 'circle' && !draft.circle ? 'Pick a circle' : mode === 'people' && draft.recipients.length === 0 ? 'Pick someone' : 'Next: write the dare'}
         </button>

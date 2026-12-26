@@ -62,7 +62,7 @@ interface MomentViewerProps {
 const SOFT = 'rgba(255,255,255,0.78)'
 const SHADE_TOP = 'linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0))'
 const SHADE_BOTTOM = 'linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.3) 55%, rgba(0,0,0,0))'
-const GLASS: React.CSSProperties = { background: 'rgba(23,24,29,0.4)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.18)' }
+const GLASS: React.CSSProperties = { background: 'rgba(23,24,29,0.4)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '0.5px solid rgba(255,255,255,0.18)' }
 const SHADOW: React.CSSProperties = { filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.5))' }
 
 function when(iso?: string) {
@@ -79,7 +79,7 @@ function Avatar({ moment }: { moment: ViewerMoment }) {
   const [broken, setBroken] = useState(false)
   const letter = (moment.authorName || moment.username || 'M').charAt(0).toUpperCase()
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold text-white" style={{ background: '#1F3A93', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
+    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#456BDD', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
       {moment.avatarUrl && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={moment.avatarUrl} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
@@ -289,7 +289,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                   onError={() => moment.url && setFailed((prev) => new Set(prev).add(moment.url as string))}
                 />
               ) : (
-                <div className="flex size-full items-center justify-center text-[14px]" style={{ color: SOFT }}>This photo couldn&apos;t load.</div>
+                <div className="flex size-full items-center justify-center text-[13px]" style={{ color: SOFT }}>This photo couldn&apos;t load.</div>
               )}
 
               {/* A slim header: back, who posted, when and which day, delete or report. */}
@@ -302,7 +302,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 </button>
                 <Avatar moment={moment} />
                 <div className="min-w-0 flex-1 leading-tight" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
-                  <div className="truncate text-[14px] font-extrabold">{name}</div>
+                  <div className="truncate text-[13px] font-extrabold">{name}</div>
                   {stamp && <div className="truncate text-[12px] font-semibold" style={{ color: SOFT }}>{stamp}</div>}
                 </div>
                 {moment.day != null && (
@@ -342,15 +342,15 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 {moment.gif && <MomentGif name={moment.gif} size={96} className="mb-2" />}
                 {title && (
                   pactHref ? (
-                    <Link href={pactHref} onClick={openPact} className="flex min-h-8 items-center gap-0.5 text-[15px] font-extrabold tracking-[-0.01em] text-white">
+                    <Link href={pactHref} onClick={openPact} className="flex min-h-8 items-center gap-0.5 text-[13.5px] font-extrabold tracking-[-0.005em] text-white">
                       <span className="line-clamp-1">{title}</span>
                       <ChevronRight className="size-4 shrink-0" strokeWidth={2.8} aria-hidden="true" />
                     </Link>
                   ) : (
-                    <p className="line-clamp-1 text-[15px] font-extrabold tracking-[-0.01em]">{title}</p>
+                    <p className="line-clamp-1 text-[13.5px] font-extrabold tracking-[-0.005em]">{title}</p>
                   )
                 )}
-                {moment.description && <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-white/90">{moment.description}</p>}
+                {moment.description && <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-white/90">{moment.description}</p>}
                 {moments.length > 1 && (
                   <p className="mt-1 text-[12px] font-semibold tabular-nums" style={{ color: SOFT }}>
                     {i + 1} of {moments.length} · swipe up for more

@@ -49,8 +49,8 @@ export default function FitMedia({
     onShape(width, height)
     onSize?.(width, height)
   }
-  if (failed) return <span className={`${className} flex items-center justify-center text-[14px] font-semibold text-white/70`}>This photo couldn&apos;t load</span>
-  const place = `absolute ${whole ? `max-w-none object-fill ${framed ? 'rounded-[14px] shadow-[0_0_0_1px_rgba(255,255,255,0.22),0_12px_32px_rgba(0,0,0,0.45)]' : ''}` : 'inset-0 size-full object-cover object-[50%_15%]'}`
+  if (failed) return <span className={`${className} flex items-center justify-center text-[13px] font-semibold text-white/70`}>This photo couldn&apos;t load</span>
+  const place = `absolute ${whole ? `max-w-none object-fill ${framed ? 'rounded-[14px] shadow-[0_0_0_0.75px_rgba(255,255,255,0.22),0_12px_32px_rgba(0,0,0,0.45)]' : ''}` : 'inset-0 size-full object-cover object-[50%_15%]'}`
   return (
     <div ref={frameRef} data-whole={whole || undefined} className={`${className} overflow-hidden`}>
       {video ? (
