@@ -211,7 +211,7 @@ export default function CircleDetailPage() {
     const mine = Boolean(pact.is_joined_by_me || pact.creator_id === user.id)
     return (
       <div key={pact.id} className="-mx-4">
-        <FeedPactCard pact={pact} onAddMoment={mine ? () => setCapturePact(pact) : undefined} />
+        <FeedPactCard pact={pact} fit onAddMoment={mine ? () => setCapturePact(pact) : undefined} />
       </div>
     )
   }

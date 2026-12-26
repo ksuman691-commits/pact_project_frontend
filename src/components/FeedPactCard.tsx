@@ -86,7 +86,7 @@ interface FeedPactCardProps {
   /**
    * The Pacts tab: the whole card shows at a glance, between the top and the bottom bar. Every row
    * is thin and the photo or video takes the room that is left (.cp-fit-card in globals.css).
-   * Only works inside .cp-tight.
+   * Sized by .cp-fit-card and --cp-card-max in globals.css.
    */
   fit?: boolean;
 }
@@ -928,7 +928,7 @@ export default function FeedPactCard({
           <div className={`truncate ${fit ? 'text-[12.5px] leading-[15px]' : 'text-[12.5px] leading-[1.3]'} text-[var(--muted)]`}>
             {headerSub}
             {/* Home's Today strip already says the time left; elsewhere the card does. */}
-            {onPhoto && !edgeToEdge && todayWatch && !todayWatch.done && <span className="font-bold text-[var(--pacts-ink)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
+            {onPhoto && (!edgeToEdge || fit) && todayWatch && !todayWatch.done && <span className="font-bold text-[var(--pacts-ink)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
           </div>
         )}
       </div>
@@ -1316,6 +1316,11 @@ export default function FeedPactCard({
         {saidLine && (
           <button type="button" onClick={(event) => { event.stopPropagation(); openComments(); }} className="-mb-1 block w-full truncate py-1 text-left text-[12.5px] leading-[18px] text-[var(--ink)]">
             <span className="font-extrabold">{saidLine.who}</span> {saidLine.text}
+          </button>
+        )}
+        {!saidLine && commentCount > 0 && (
+          <button type="button" onClick={(event) => { event.stopPropagation(); openComments(photoCommentCount === 0); }} className="-mb-1 block w-full truncate py-1 text-left text-[12.5px] leading-[18px] text-[var(--muted)]">
+            View {commentCount} {commentCount === 1 ? 'comment' : 'comments'}{photoCommentCount === 0 ? ' on this pact' : ''}
           </button>
         )}
       </div>
