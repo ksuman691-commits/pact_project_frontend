@@ -7,6 +7,7 @@
 import { mark, roundRect } from '@/lib/pactShareCard'
 import { dayDate, FEELINGS, feelingLabel, formatMetric } from '@/lib/pactStory'
 import type { Beat } from '@/lib/storyBeats'
+import { slot, slotOf, slotShort } from '@/lib/pactWhen'
 
 export const W = 1080
 export const H = 1920
@@ -250,9 +251,9 @@ export function drawBeat(ctx: CanvasRenderingContext2D, family: string, beat: Be
         bigMark(ctx, 'rgba(255,255,255,0.1)')
         ctx.fillStyle = '#FFFFFF'
         ctx.font = `800 260px ${family}`
-        ctx.fillText(String(beat.day), 80, 760)
+        ctx.fillText(slotShort(beat.day, Boolean(beat.weekly)).slice(beat.weekly ? 0 : 1), 80, 760)
       }
-      const pw = pill(ctx, family, `Day ${beat.day} of ${beat.total}`, 80, 110, 'rgba(0,0,0,0.5)', '#FFFFFF', 44)
+      const pw = pill(ctx, family, slotOf(beat.day, beat.total, Boolean(beat.weekly)), 80, 110, 'rgba(0,0,0,0.5)', '#FFFFFF', 44)
       ctx.font = `700 38px ${family}`
       ctx.fillStyle = '#FFFFFF'
       ctx.fillText(dayDate(beat.date), 80 + pw + 24, 172)
@@ -313,8 +314,8 @@ export function drawBeat(ctx: CanvasRenderingContext2D, family: string, beat: Be
         }
         ctx.fillStyle = '#FFFFFF'
         ctx.font = `800 64px ${family}`
-        ctx.fillText(`Day ${d.day}`, 170, y)
-        const dw = ctx.measureText(`Day ${d.day}`).width
+        ctx.fillText(slot(d.day, Boolean(beat.weekly)), 170, y)
+        const dw = ctx.measureText(slot(d.day, Boolean(beat.weekly))).width
         ctx.fillStyle = d.state === 'rest' ? YELLOW : 'rgba(255,255,255,0.6)'
         ctx.font = `800 40px ${family}`
         ctx.fillText(d.state === 'rest' ? 'Rest' : 'Missed', 170 + dw + 28, y)
@@ -349,7 +350,7 @@ export function drawBeat(ctx: CanvasRenderingContext2D, family: string, beat: Be
       ctx.restore()
       ctx.fillStyle = '#FFFFFF'
       ctx.font = `800 58px ${family}`
-      ctx.fillText(`Day ${beat.day}, after ${beat.missed} ${beat.missed === 1 ? 'day' : 'days'} away`, 80, 1020)
+      ctx.fillText(`${slot(beat.day, Boolean(beat.weekly))}, after ${beat.missed} ${beat.weekly ? 'week' : 'day'}${beat.missed === 1 ? '' : 's'} away`, 80, 1020)
       footer(ctx, family)
       return
     }

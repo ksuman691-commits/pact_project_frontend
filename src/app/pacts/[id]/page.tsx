@@ -23,6 +23,7 @@ import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import { startsWhen } from '@/lib/startsWhen';
 import { usePendingMoments } from '@/lib/pendingMoments';
 import { shareUrl } from '@/lib/siteUrl';
+import { countsWeeks } from '@/lib/pactWhen';
 
 /** While the pact loads: the same full-screen dark frame the moment will fill, so nothing jumps. */
 function PactDetailSkeleton() {
@@ -356,6 +357,7 @@ export default function PactDetailPage() {
         question={pact.moment_question ?? null}
         askerName={String(pact.creator_full_name || pact.creator_username || 'They').split(/\s+/)[0]}
         creatorId={pact.creator_id ?? null}
+        weekly={countsWeeks(pact)}
         day={commentsDay}
         photo={focusCommentId ? null : commentsPhoto}
       />

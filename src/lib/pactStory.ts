@@ -27,7 +27,7 @@ export interface StoryDay {
   date: string
   state: DayState
   milestones: Milestone[]
-  /** First moment after one or more missed days: how many were missed. */
+  /** First moment after one or more missed days (weeks on an "Every week" pact): how many were missed. */
   comebackAfter: number | null
 }
 
@@ -59,10 +59,10 @@ export function storyDays(entries: StoryDayInput[], localToday: string, ended: b
     let comebackAfter: number | null = null
     if (state === 'moment') {
       posted += 1
-      if (posted === 1) milestones.push({ kind: 'first', label: entry.day === 1 ? 'Day 1' : 'First moment' })
+      if (posted === 1) milestones.push({ kind: 'first', label: entry.day === 1 && !weekly ? 'Day 1' : 'First moment' })
       if (missedRun > 0 && posted > 1) {
-        comebackAfter = missedRun
-        milestones.push({ kind: 'comeback', label: `Came back after ${missedRun} ${missedRun === 1 ? 'day' : 'days'}` })
+        comebackAfter = weekly ? Math.ceil(missedRun / 7) : missedRun
+        milestones.push({ kind: 'comeback', label: `Came back after ${comebackAfter} ${weekly ? 'week' : 'day'}${comebackAfter === 1 ? '' : 's'}` })
       }
       missedRun = 0
       const week = Math.floor((entry.day - 1) / 7)
@@ -77,7 +77,7 @@ export function storyDays(entries: StoryDayInput[], localToday: string, ended: b
       if (posted > 0) missedRun += 1
     }
     if (entry.day === half && total >= 6) milestones.push({ kind: 'halfway', label: 'Halfway' })
-    if (entry.day === total && total > 1) milestones.push({ kind: 'last', label: 'Last day' })
+    if (entry.day === total && total > 1) milestones.push({ kind: 'last', label: weekly ? 'Last week' : 'Last day' })
     return { day: entry.day, date: entry.date, state, milestones, comebackAfter }
   })
 }

@@ -11,6 +11,8 @@ import { useCallback, useState } from 'react'
 
 /** Filling may hide this much of the picture in total (both edges together). */
 export const HIDE_AT_MOST = 0.1
+/** Videos on a card: a normal upright one fills it, as it always did (a tap opens it whole). Only odd shapes, like a recording of a phone's screen, are shown whole. */
+export const HIDE_AT_MOST_VIDEO = 0.36
 /** Full screen, where filling the phone matters more: a 9:16 photo still goes edge to edge. */
 export const HIDE_AT_MOST_FULL = 0.2
 

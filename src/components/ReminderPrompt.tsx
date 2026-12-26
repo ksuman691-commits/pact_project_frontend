@@ -9,6 +9,7 @@ import CircleMark from '@/components/brand/CircleMark'
 import Sheet, { SheetButton, SheetTitle, sheetLabel } from '@/components/ui/Sheet'
 import { pushService } from '@/services/api'
 import { isUpcoming, type TodayPact } from '@/hooks/useTodayStatus'
+import { slot } from '@/lib/pactWhen'
 import {
   enablePushOnThisDevice,
   MOMENT_POSTED_EVENT,
@@ -38,7 +39,7 @@ export default function ReminderPrompt() {
   const [open, setOpen] = useState(false)
   const [hour, setHour] = useState<9 | 13 | 19>(19)
   const [busy, setBusy] = useState(false)
-  const [preview, setPreview] = useState<{ day: number | null; title: string } | null>(null)
+  const [preview, setPreview] = useState<{ day: number | null; title: string; weekly: boolean } | null>(null)
 
   // A phone that already has push keeps the server's copy (and its time zone) fresh.
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function ReminderPrompt() {
         .find((p) => p.id === pactId)
       // Before the start date there was no check-in to talk about.
       if (today && isUpcoming(today)) return
-      setPreview(today ? { day: today.day ?? null, title: today.title } : null)
+      setPreview(today ? { day: today.day ?? null, title: today.title, weekly: Boolean(today.weekly) } : null)
       // Wait for the camera sheet to close, so this never sits on top of it.
       let tries = 0
       const check = () => {
@@ -109,14 +110,14 @@ export default function ReminderPrompt() {
 
   if (!open) return null
 
-  const nextDay = preview?.day ? preview.day + 1 : null
+  const nextDay = preview?.day ? preview.day + (preview.weekly ? 7 : 1) : null
   return (
     <Sheet open onClose={close} label="Turn on check-in reminders" locked={busy}>
       <div className="flex items-center gap-2 px-1 text-[14px] font-bold text-[#22663F]">
         <span className="flex size-6 items-center justify-center rounded-full bg-[#2E7D4F] text-white">
           <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
         </span>
-        {preview?.day ? `Day ${preview.day} checked in` : 'Checked in for today'}
+        {preview?.day ? `${slot(preview.day, preview.weekly)} checked in` : 'Checked in for today'}
       </div>
       <SheetTitle sub="One reminder a day, only for a pact still waiting. It stops the moment you post.">Want a nudge if you forget?</SheetTitle>
 
@@ -126,8 +127,8 @@ export default function ReminderPrompt() {
             <CircleMark size={24} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-bold leading-snug">{nextDay ? `Day ${nextDay}: ${preview.title}` : preview.title}</span>
-            <span className="block truncate text-[13px] text-[var(--muted)]">Add today&apos;s photo or video</span>
+            <span className="block truncate text-[15px] font-bold leading-snug">{nextDay ? `${slot(nextDay, preview?.weekly ?? false)}: ${preview.title}` : preview.title}</span>
+            <span className="block truncate text-[13px] text-[var(--muted)]">Add {preview.weekly ? 'this week' : 'today'}&apos;s photo or video</span>
           </span>
         </div>
       )}

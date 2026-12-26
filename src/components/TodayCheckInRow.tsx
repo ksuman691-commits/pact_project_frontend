@@ -25,6 +25,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleService, type DiscoverCircle } from '@/services/api'
+import { slotOf } from '@/lib/pactWhen'
 
 /** Hours left until the end of the pact's last day: the midnight that starts end_date. */
 function hoursLeft(pact: TodayPact): number | null {
@@ -69,7 +70,7 @@ function useWindow(pact: TodayPact) {
   }
 }
 
-const dayLabelOf = (pact: TodayPact) => (pact.day && pact.total_days ? `Day ${pact.day} of ${pact.total_days}` : null)
+const dayLabelOf = (pact: TodayPact) => (pact.day && pact.total_days ? slotOf(pact.day, pact.total_days, Boolean(pact.weekly)) : null)
 
 function Flame() {
   return (

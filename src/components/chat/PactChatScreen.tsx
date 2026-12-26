@@ -10,12 +10,13 @@ import { chatService, type ChatMessage, type ChatPage, type ChatRoom } from '@/s
 import { usePactChat } from '@/hooks/usePactChat'
 import ChatMessageSheet from './ChatMessageSheet'
 import ChatPeopleSheet from './ChatPeopleSheet'
+import { countsWeeks, slot } from '@/lib/pactWhen'
 
 function dayLabel(m: ChatMessage, page: ChatPage) {
   const date = new Date(m.created_at)
   const when = date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
   const total = page.pact.duration_days || 0
-  if (m.day_number >= 1 && (!total || m.day_number <= total)) return `Day ${m.day_number} · ${when}`
+  if (m.day_number >= 1 && (!total || m.day_number <= total)) return `${slot(m.day_number, countsWeeks(page.pact))} · ${when}`
   if (m.day_number < 1) return `Day 0 · ${when}`
   return `After the pact · ${when}`
 }
@@ -230,7 +231,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                       )}
                       {!gone && m.kind === 'moment' && (
                         <span className={`mb-1 block rounded-lg px-2 py-1 text-[12px] font-bold ${m.is_mine ? 'bg-white/15' : 'bg-[var(--paper)] text-[#3F4148]'}`}>
-                          Replying to a Day {Math.max(0, m.day_number)} moment
+                          Replying to a {slot(m.day_number, countsWeeks(data?.pact))} moment
                         </span>
                       )}
                       {!gone && m.reply_to && (

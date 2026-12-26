@@ -5,6 +5,7 @@ import { CalendarDays, Plus, Shuffle, X } from 'lucide-react'
 import CircleMark from '@/components/brand/CircleMark'
 import { pillClass, RuleRow, TearLine, WriteBox } from '@/components/flow/WriteCard'
 import { IDEAS, type Frequency } from '@/lib/pactSentence'
+import { rhythmPlan } from '@/lib/pactRhythm'
 import type { OccasionStarter } from '@/services/api'
 
 export const PACT_TEXT_MAX = 120
@@ -12,10 +13,10 @@ export const PACT_TEXT_MAX = 120
 const QUICK_IDEAS = ['learn Tamil every day', 'no phone after 10 pm', 'run 5 km every morning']
 const IDEA_FITS = ['[@media(max-height:660px)]:hidden', '[@media(max-height:690px)]:hidden', '[@media(max-height:760px)]:hidden']
 const EVERY: { value: Frequency; label: string; hint: string }[] = [
-  { value: 'Every day', label: 'Day', hint: 'Every day' },
+  { value: 'Every day', label: 'Daily', hint: 'Every day' },
   { value: 'Every morning', label: 'Morning', hint: 'Every morning' },
   { value: 'Every night', label: 'Night', hint: 'Every night' },
-  { value: 'Every week', label: 'Week', hint: 'Every week' },
+  { value: 'Every week', label: 'Weekly', hint: 'Once a week' },
 ]
 const DAY_OPTIONS = [7, 14, 21, 30, 60]
 const WEEK_OPTIONS = [14, 28, 42, 56, 84]
@@ -64,6 +65,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
   const [other, setOther] = useState<string | null>(null)
   const written = Boolean(text.trim())
   const weekly = rules.frequency === 'Every week'
+  const plan = rhythmPlan(rules.frequency, rules.days)
   const base = weekly ? WEEK_OPTIONS : DAY_OPTIONS
   // A length that isn't one of the five (typed, "Other", or a date) takes the last one's place.
   const lengths = base.includes(rules.days) ? base : [...base.slice(0, 4), rules.days].sort((a, b) => a - b)
@@ -148,9 +150,13 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
       {!typing && (
         <>
           <TearLine tone="paper" />
-          <h2 className="mb-2 text-[14px] font-semibold text-[var(--muted)]">Tap to pick the rules</h2>
+          {/* What the picks below add up to, in one plain sentence. */}
+          <div className="mb-2.5" aria-live="polite">
+            <h2 className="text-[15.5px] font-extrabold leading-tight tracking-[-0.01em] text-[var(--navy)]">{plan.title}</h2>
+            <p className="mt-0.5 text-[13px] font-medium leading-snug text-[var(--muted)]">{plan.body}</p>
+          </div>
           <div className="flex flex-col gap-2">
-            <RuleRow tone="paper" fit name="Every" label="How often" value={rules.frequency} options={EVERY} onChange={rules.onFrequency} />
+            <RuleRow tone="paper" fit name="Post" label="How often you post" value={rules.frequency} options={EVERY} onChange={rules.onFrequency} />
             {other != null ? (
               <label className="flex h-11 items-center gap-2 rounded-full px-4 shadow-[inset_0_0_0_2px_var(--navy)]">
                 <span className="sr-only">Number of days</span>

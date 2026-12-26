@@ -18,6 +18,7 @@ import { isPhotoStory, monogram, postedAgo, STORIES_COMING_SOON, type PactStory 
 import { cleanTitle } from '@/lib/titleCase'
 import { HIDE_AT_MOST_FULL, useFit } from '@/components/media/fit'
 import { RingFace } from './StoryRing'
+import { countsWeeks, slot } from '@/lib/pactWhen'
 
 interface StoryViewerProps {
   open: boolean
@@ -468,7 +469,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
             <span className="flex h-[26px] min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/30 pl-2.5 pr-1.5 text-[12px] font-semibold text-white/95 backdrop-blur-md transition group-active/tag:scale-[0.97]">
               <span className="size-1.5 shrink-0 rounded-full bg-[#6E97FF]" aria-hidden="true" />
               <span className="truncate">{cleanTitle(story.pact_title)}</span>
-              {story.day_number != null && <span className="shrink-0 font-medium text-white/75">Day {story.day_number}</span>}
+              {story.day_number != null && <span className="shrink-0 font-medium text-white/75">{slot(story.day_number, countsWeeks(story))}</span>}
               <ChevronRight className="-ml-1 size-3.5 shrink-0 text-white/70" strokeWidth={2.4} aria-hidden="true" />
             </span>
           </Link>

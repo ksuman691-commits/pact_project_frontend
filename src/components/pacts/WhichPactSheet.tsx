@@ -9,6 +9,7 @@ import { useMyPacts } from '@/hooks/useMyPacts'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
 import { timeLeft } from '@/lib/timeLeft'
 import { startsWhen } from '@/lib/startsWhen'
+import { slotOf, slotShort } from '@/lib/pactWhen'
 
 function clock(iso?: string | null) {
   const at = iso ? new Date(iso) : null
@@ -24,7 +25,7 @@ function subLine(pact: TodayPact) {
     return at ? `Posted at ${at}` : 'Posted today'
   }
   if (pact.nudged_by?.line) return pact.nudged_by.line
-  const day = pact.day && pact.total_days ? `Day ${Math.min(pact.day, pact.total_days)} of ${pact.total_days}` : null
+  const day = pact.day && pact.total_days ? slotOf(pact.day, pact.total_days, Boolean(pact.weekly)) : null
   return [day, pact.weekly ? 'Weekly' : null, pact.circle_name].filter(Boolean).join(' · ') || 'Waiting for today'
 }
 
@@ -84,7 +85,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
                 <li key={pact.id}>
                   <button type="button" onClick={() => onPick(pact)} aria-label={`${pact.posted_today ? 'Add another moment to' : 'Post to'} ${pact.title}`} className="flex min-h-[66px] w-full items-center gap-3 px-2.5 py-2 text-left active:bg-[var(--card-muted)]">
                     <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E8ECF7] text-[16px] font-extrabold tabular-nums text-[var(--navy)]">
-                      {pact.day ? `D${pact.day}` : startsWhen(pact) ? 'D0' : null}
+                      {pact.day ? slotShort(pact.day, Boolean(pact.weekly)) : startsWhen(pact) ? 'D0' : null}
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={photo} alt="" className="absolute inset-0 size-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />

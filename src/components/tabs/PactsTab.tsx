@@ -38,6 +38,7 @@ import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch'
 import { SearchThumb } from '@/components/search/SearchParts'
 import { pactCover } from '@/lib/pactCover'
 import { cleanTitle } from '@/lib/titleCase'
+import { countsWeeks, slotOf, slotShort } from '@/lib/pactWhen';
 
 
 // All = Watching + Active + Ended. The Streak box shows Active and the Completed box shows Ended, so
@@ -221,13 +222,13 @@ function PactsTabInner() {
     const day = Number(p.current_day ?? 0)
     const total = Number(p.duration_days || 0)
     const watching = watchingAll.includes(p)
-    const when = !live ? 'Ended' : day > 0 ? (total ? `Day ${day} of ${total}` : `Day ${day}`) : 'Starts soon'
+    const when = !live ? 'Ended' : day > 0 ? slotOf(day, total, countsWeeks(p)) : 'Starts soon'
     return {
       id: `${watching ? 'w' : 'p'}${p.id}`,
       title: cleanTitle(p.title),
       sub: [when, watching ? 'Watching' : p.circle_name || p.circle].filter(Boolean).join(' · '),
       href: `/pacts/${p.id}`,
-      lead: <SearchThumb url={pactCover(p)} text={live && day > 0 ? `D${day}` : cleanTitle(p.title).charAt(0).toUpperCase()} />,
+      lead: <SearchThumb url={pactCover(p)} text={live && day > 0 ? slotShort(day, countsWeeks(p)) : cleanTitle(p.title).charAt(0).toUpperCase()} />,
       words: [p.creator_full_name, p.creator_username, p.circle_name, ...(Array.isArray(p.topics) ? p.topics : [])].filter(Boolean).join(' '),
     }
   }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import Sheet, { SheetButton, SheetTitle, sheetInput } from '@/components/ui/Sheet'
 import { dayNoteService } from '@/lib/api/dayNotes'
+import { slot } from '@/lib/pactWhen'
 
 /** A short note on a day with no moment. Never counts as a post. */
 export default function DayNoteSheet({
@@ -11,6 +12,7 @@ export default function DayNoteSheet({
   onClose,
   pactId,
   day,
+  weekly = false,
   initial,
   onSaved,
 }: {
@@ -18,10 +20,12 @@ export default function DayNoteSheet({
   onClose: () => void
   pactId: number
   day: number
+  weekly?: boolean
   initial: string | null
   onSaved: () => void
 }) {
   const [text, setText] = useState(initial ?? '')
+  const name = weekly ? slot(day, true).toLowerCase() : `Day ${day}`
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (open) setText(initial ?? '')
@@ -42,8 +46,8 @@ export default function DayNoteSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} label={`A note for Day ${day}`} locked={busy}>
-      <SheetTitle sub="What happened? It shows on the day. It doesn't count as a post.">A note for Day {day}</SheetTitle>
+    <Sheet open={open} onClose={onClose} label={`A note for ${name}`} locked={busy}>
+      <SheetTitle sub="What happened? It shows on the day. It doesn't count as a post.">A note for {name}</SheetTitle>
       <div>
         <textarea
           aria-label="Note"

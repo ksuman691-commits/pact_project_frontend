@@ -10,12 +10,13 @@ import Avatar from '@/components/Avatar'
 import { pactCover } from '@/lib/pactCover'
 import { pactService, suggestionService, type SuggestedPact } from '@/services/api'
 import { useHideSuggestion, useSuggestions } from '@/hooks/useSuggestions'
+import { countsWeeks, slotOf } from '@/lib/pactWhen'
 
 function dayLine(pact: any): string {
   const total = Number(pact?.duration_days || 0)
   const day = Number(pact?.current_day ?? pact?.daysCurrent ?? 0)
   if (!day || day < 1) return total ? `Starts soon · ${total} days` : 'Starts soon'
-  return total ? `Day ${day} of ${total}` : `Day ${day}`
+  return slotOf(day, total, countsWeeks(pact))
 }
 
 /** Home "Suggested for you": a row of pacts to join, each with one line saying why it's here.

@@ -26,6 +26,7 @@ export default function PhotoTalk({
   count,
   pactCount,
   me,
+  video = false,
   onOpen,
 }: {
   pactId: number
@@ -37,6 +38,7 @@ export default function PhotoTalk({
   /** Comments on the whole pact. */
   pactCount: number
   me?: number | null
+  video?: boolean
   /** all: open every comment on the pact, not only this photo's. */
   onOpen: (all?: boolean) => void
 }) {
@@ -83,7 +85,7 @@ export default function PhotoTalk({
           </div>
         )}
         <button type="button" onClick={() => onOpen()} className="h-11 w-full truncate rounded-full border border-[var(--hairline)] bg-[var(--card)] px-4 text-left text-[14.5px] text-[var(--muted)]">
-          Comment on this photo
+          Comment on this {video ? 'video' : 'photo'}
         </button>
       </div>
     </Panel>

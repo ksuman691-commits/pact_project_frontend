@@ -3,6 +3,8 @@
 import { CalendarDays, Coffee, Moon, Pencil, Play, RotateCcw, Sparkles } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import { FEELINGS, chapterLine, dayDate, formatMetric, type Chapter, type DayState, type StoryDay } from '@/lib/pactStory'
+import { slot, slotOf } from '@/lib/pactWhen'
+import { pactWeek } from '@/lib/finishRule'
 
 /**
  * The pieces of a pact's story on the pact page (claude/circlepact-storytelling-journey-plan.md):
@@ -111,7 +113,13 @@ export function EmptyDay({
   const copy =
     weekly && state === 'rest'
       ? { title: 'Nothing due', body: 'This pact asks for one moment a week.' }
-      : EMPTY_COPY[state](day, Math.max(1, daysAway))
+      : weekly && state !== 'moment'
+        ? state === 'today'
+          ? { title: `${slot(day, true)} is open`, body: 'Nothing posted yet.' }
+          : state === 'future'
+            ? { title: `${slot(day, true)} opens ${daysAway <= 1 ? 'tomorrow' : `in ${daysAway} days`}`, body: '' }
+            : { title: `Nothing in week ${Math.ceil(day / 7)}`, body: 'Missed weeks are part of the story too.' }
+        : EMPTY_COPY[state](day, Math.max(1, daysAway))
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
   return (
     // pt-12: clear of the back button and menu.
@@ -124,9 +132,9 @@ export function EmptyDay({
         <Icon className="size-8" strokeWidth={2} />
       </span>
       <h3 className="text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">{copy.title}</h3>
-      {date && <p className="mt-1 text-[15px] font-bold text-white/80">{dayDate(date)} · Day {day} of {total}</p>}
+      {date && <p className="mt-1 text-[15px] font-bold text-white/80">{weekly ? slotOf(day, total, true) : `${dayDate(date)} · Day ${day} of ${total}`}</p>}
       {(copy.body || (state === 'today' && canPost)) && (
-        <p className="mt-2 max-w-[270px] text-[14.5px] leading-[1.4] text-white/80">{state === 'today' && canPost ? 'Post today’s moment below.' : copy.body}</p>
+        <p className="mt-2 max-w-[270px] text-[14.5px] leading-[1.4] text-white/80">{state === 'today' && canPost ? (weekly ? 'One post any day this week counts.' : 'Post today’s moment below.') : copy.body}</p>
       )}
       {notes.length > 0 && (
         <div className="mt-4 flex w-full max-w-[300px] flex-col gap-2">
@@ -141,10 +149,10 @@ export function EmptyDay({
       {onNote && (
         <button type="button" onClick={onNote} className="relative z-20 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-extrabold text-[#1F3A93]">
           <Pencil className="size-4" strokeWidth={2.4} aria-hidden="true" />
-          {myNote ? 'Edit your note' : 'Add a note for this day'}
+          {myNote ? 'Edit your note' : `Add a note for this ${weekly ? 'week' : 'day'}`}
         </button>
       )}
-      {chapter && <p className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">{chapterLine(chapter, weekly)}</p>}
+      {chapter && !weekly && <p className="mt-3 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">{chapterLine(chapter, weekly)}</p>}
     </div>
   )
 }
@@ -156,6 +164,7 @@ export function ShowedUpRow({
   day,
   currentId,
   onPick,
+  weekly = false,
   tone = 'dark',
 }: {
   people: { id: string; name: string; avatarUrl?: string | null; momentId: number | string }[]
@@ -163,6 +172,7 @@ export function ShowedUpRow({
   day: number
   currentId: number | string | null
   onPick: (momentId: number | string) => void
+  weekly?: boolean
   tone?: 'dark' | 'light'
 }) {
   const light = tone === 'light'
@@ -175,7 +185,7 @@ export function ShowedUpRow({
               key={p.id}
               type="button"
               onClick={() => onPick(p.momentId)}
-              aria-label={`${p.name}'s moment on Day ${day}`}
+              aria-label={`${p.name}'s moment, ${slot(day, weekly)}`}
               aria-pressed={currentId === p.momentId}
               className="flex size-9 items-center justify-center"
               style={{ textShadow: 'none' }}
@@ -188,7 +198,7 @@ export function ShowedUpRow({
         </div>
       )}
       <span className={`text-[13px] font-bold ${light ? 'text-[var(--muted)]' : 'text-white/90'}`}>
-        {day === 0 ? `${people.length} posted on Day 0` : `${people.length} of ${members} showed up on Day ${day}`}
+        {day === 0 ? `${people.length} posted on Day 0` : `${people.length} of ${members} showed up ${weekly ? 'in' : 'on'} ${weekly ? slot(day, true).toLowerCase() : `Day ${day}`}`}
       </span>
     </div>
   )
@@ -203,7 +213,10 @@ export function JumpChips({
   onJump,
   onAllDays,
   onStory,
+  weekly = false,
 }: {
+  /** An "Every week" pact: `current` and the rest are matched by week. */
+  weekly?: boolean
   current: number
   today: number | null
   comebacks: number[]
@@ -213,17 +226,18 @@ export function JumpChips({
   /** "Story so far": plays the pact as a story (Phase 3). */
   onStory?: () => void
 }) {
+  const same = (a: number, b: number) => (weekly ? pactWeek(a) === pactWeek(b) && a > 0 && b > 0 : a === b)
   const nextComeback = comebacks.find((d) => d > current) ?? comebacks[0]
   const chips: { label: string; day: number | null; strong?: boolean }[] = [
     // On the first day, Today says it.
-    { label: 'Day 1', day: today === 1 ? null : 1 },
-    { label: 'Today', day: today },
+    { label: slot(1, weekly), day: today != null && same(today, 1) ? null : 1 },
+    { label: weekly ? 'This week' : 'Today', day: today },
     { label: comebacks.length > 1 ? `Comebacks · ${comebacks.length}` : 'Comeback', day: nextComeback ?? null, strong: true },
     { label: 'Most talked about', day: bestDay },
   ]
   const shown = chips.filter((chip) => chip.day != null)
   // Nowhere else to jump to: no row at all.
-  if (!onStory && !onAllDays && shown.every((chip) => chip.day === current)) return null
+  if (!onStory && !onAllDays && shown.every((chip) => same(chip.day as number, current))) return null
   return (
     <div className="scrollbar-hide -mx-1 flex items-center gap-0.5 overflow-x-auto px-1">
       {onStory && (
@@ -237,10 +251,10 @@ export function JumpChips({
             key={chip.label}
             type="button"
             onClick={() => onJump(chip.day as number)}
-            aria-pressed={current === chip.day}
+            aria-pressed={same(chip.day as number, current)}
             className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-extrabold"
             style={
-              current === chip.day
+              same(chip.day as number, current)
                 ? { color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: 4, textDecorationThickness: 2 }
                 : chip.strong
                   ? { color: '#8A6A00' }

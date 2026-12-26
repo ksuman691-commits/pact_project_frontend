@@ -11,6 +11,8 @@ import { useBackToClose } from '@/hooks/useBackToClose'
 import { useCircles } from '@/hooks/useCircles'
 import { lastDayOn } from '@/lib/pactEnded'
 import { useFollowers } from '@/hooks/useFollows'
+import { countsWeeks, slot } from '@/lib/pactWhen'
+import { pactWeek } from '@/lib/finishRule'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -44,9 +46,12 @@ function timeOf(value?: string | null) {
 
 /** Everyone in the pact, with the moment they posted today (if any). Posted first, then you, then the rest. */
 export function buildPeople({ pact, participants, moments, currentDay, viewerId, creatorName }: Params): Person[] {
+  const weekly = countsWeeks(pact)
   const today = new Map<string, PostedMoment>()
   moments.forEach((moment) => {
-    if (moment.day !== currentDay || moment.userId == null) return
+    // An "Every week" pact asks once a week: anyone who posted this week is done.
+    const now = weekly ? moment.day != null && moment.day > 0 && currentDay > 0 && pactWeek(moment.day) === pactWeek(currentDay) : moment.day === currentDay
+    if (!now || moment.userId == null) return
     const key = String(moment.userId)
     const prior = today.get(key)
     if (!prior || new Date(moment.uploadedAt || 0).getTime() > new Date(prior.uploadedAt || 0).getTime()) today.set(key, moment)
@@ -106,12 +111,12 @@ export function useAudience(params: Params) {
 
 export type Audience = ReturnType<typeof useAudience>
 
-function postedLine(posted: Person[]) {
+function postedLine(posted: Person[], when = 'today') {
   const names = posted.map((person) => (person.isYou ? 'You' : firstName(person.name)))
-  if (names.length === 0) return 'No one has posted today'
-  if (names.length === 1) return `${names[0]} posted today`
-  if (names.length === 2) return `${names[0]} and ${names[1]} posted today`
-  return `${names[0]}, ${names[1]} and ${names.length - 2} more posted today`
+  if (names.length === 0) return `No one has posted ${when}`
+  if (names.length === 1) return `${names[0]} posted ${when}`
+  if (names.length === 2) return `${names[0]} and ${names[1]} posted ${when}`
+  return `${names[0]}, ${names[1]} and ${names.length - 2} more posted ${when}`
 }
 
 /** "Akshay, you and Priya" */
@@ -203,7 +208,7 @@ export function PactAudienceLine({
   }
   const reach = kind === 'followers' ? ' · shown to followers' : kind === 'public' ? ' · shown to everyone' : ''
   const lockedPrice = kind === 'paid' && price ? `Watch for ${price} to see moments` : null
-  const subtitle = ended ? 'Ended' : !canViewMoments ? lockedPrice || `Moments are for ${kind === 'followers' ? 'followers' : 'members'}` : `${starts ? `Starts ${starts}` : postedLine(posted)}${reach}`
+  const subtitle = ended ? 'Ended' : !canViewMoments ? lockedPrice || `Moments are for ${kind === 'followers' ? 'followers' : 'members'}` : `${starts ? `Starts ${starts}` : postedLine(posted, countsWeeks(pact) ? 'this week' : 'today')}${reach}`
 
   // Ring members: the circle's own faces when we have them, otherwise the people in the pact.
   const postedIds = new Set(posted.map((person) => person.id))
@@ -338,6 +343,7 @@ export function PactAudienceSheet({
   const inCircle = pact?.circle_id != null
   const visibility: string = pact?.visibility || 'public'
   const locked = Boolean(pact?.media_locked)
+  const weekly = countsWeeks(pact)
 
   // Who can see the moments, and who can't, in plain words.
   const canSee: { icon: React.ReactNode; title: string; sub: string; href?: string }[] = []
@@ -383,7 +389,7 @@ export function PactAudienceSheet({
             <PageHero
               tone="navy"
               // Today first: who has posted. Who can see the moments follows below.
-              title={ended ? 'Who can see' : starts ? `Starts ${starts}` : `Day ${currentDay} · today`}
+              title={ended ? 'Who can see' : starts ? `Starts ${starts}` : weekly ? `${slot(currentDay, true)} · this week` : `Day ${currentDay} · today`}
               tagline={<>Started by {isCreatorView ? 'you' : creatorName}{from ? ` · ${from}${to ? ` – ${to}` : ''}` : ''}</>}
               line={headline}
             >
@@ -395,7 +401,7 @@ export function PactAudienceSheet({
                   </span>
                   <span>
                     <span className="block text-[22px] font-extrabold leading-none tabular-nums">{posted.length}<span className="text-[13px] font-bold text-white/70"> of {people.length}</span></span>
-                    <span className="mt-1 block text-[11.5px] font-bold text-white/80">{ended ? 'Posted last day' : `Posted · Day ${currentDay}`}</span>
+                    <span className="mt-1 block text-[11.5px] font-bold text-white/80">{ended ? 'Posted last day' : weekly ? 'Posted this week' : `Posted · Day ${currentDay}`}</span>
                   </span>
                 </div>
                 )}
@@ -425,7 +431,7 @@ export function PactAudienceSheet({
             </PageHero>
           </div>
 
-          <Section>{ended || starts ? 'In this pact' : 'Who’s posted today'}</Section>
+          <Section>{ended || starts ? 'In this pact' : weekly ? 'Who’s posted this week' : 'Who’s posted today'}</Section>
           {(() => {
             // The person who started it leads, on a card of its own; everyone who joined
             // follows under a labelled divider, so it's clear who set the pact up.
@@ -461,7 +467,7 @@ export function PactAudienceSheet({
                     ) : didPost ? (
                       <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E6F4EA', color: '#15803D' }}>
                         <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
-                        Posted{at ? ` · ${at}` : ' today'}
+                        Posted{weekly ? ' this week' : at ? ` · ${at}` : ' today'}
                       </span>
                     ) : (
                       <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#FFF1C2', color: '#6B4E00' }}>
@@ -477,7 +483,7 @@ export function PactAudienceSheet({
                   )}
                   {person.isYou && !didPost && isParticipant && !ended && (
                     <button type="button" onClick={onPost} className="h-11 shrink-0 rounded-full px-4 text-[13.5px] font-extrabold" style={{ background: NAVY, color: '#FFFFFF' }}>
-                      Post Day {starts ? 0 : currentDay}
+                      {weekly && !starts ? `Post ${slot(currentDay, true).toLowerCase()}` : `Post Day ${starts ? 0 : currentDay}`}
                     </button>
                   )}
                 </div>

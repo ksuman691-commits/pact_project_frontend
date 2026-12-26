@@ -81,6 +81,8 @@ export interface PactStory {
   pact_visibility?: MomentAudience | null
   /** The pact's day it was posted on; 0 is before the pact started. Older servers leave it out. */
   day_number?: number | null
+  /** An "Every week" pact: say the week instead. */
+  pact_weekly?: boolean | null
   name: string | null
   avatar_url: string | null
   /** The moment's media link, photo or video (named for the original video-only API). */

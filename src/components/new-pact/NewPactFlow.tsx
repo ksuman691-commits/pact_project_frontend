@@ -34,6 +34,8 @@ import ExtraRow from './ExtraRow'
 import PactWriteCard, { PACT_TEXT_MAX } from './PactWriteCard'
 import { pactInviteMessage } from '@/lib/inviteMessages'
 import { shareUrl } from '@/lib/siteUrl'
+import { rhythmOf } from '@/lib/pactRhythm'
+import { countsWeeks } from '@/lib/pactWhen'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -380,7 +382,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const pactUrl = created ? shareUrl(`/pacts/${created.id}`) : ''
   const share = async (kind: 'native' | 'copy') => {
     if (!created) return
-    const message = pactInviteMessage({ title: created.title, mine: true })
+    const message = pactInviteMessage({ title: created.title, mine: true, weekly: countsWeeks(created) })
     if (kind === 'native' && navigator.share) {
       try {
         await navigator.share({ title: created.title, text: message, url: pactUrl })
@@ -443,7 +445,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       <p className={`mt-1 line-clamp-4 text-balance pb-1 font-bold leading-[1.1] tracking-[-0.03em] ${title.length <= 40 ? 'text-[30px]' : 'text-[24px]'}`}>{title}</p>
       <div className="mb-3 mt-2 h-px" style={{ background: `repeating-linear-gradient(90deg, ${LINE} 0 6px, transparent 6px 12px)` }} />
       <div className="flex flex-wrap items-center gap-1.5">
-        <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{frequency}</span>
+        <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{rhythmOf(frequency)}</span>
         <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{lengthLabel(days, frequency === 'Every week')}</span>
         {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#FFF3C2', color: INK }}>Starts {startLabel}</span>}
         {[...new Set([...(occasion ? [occasion.topic] : []), ...topics])].slice(0, 3).map((t) => (
@@ -859,7 +861,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           hasDay1={!!clip}
           subtitle={audience === 'circle' ? circle?.name ?? 'Your circle' : audience === 'followers' ? 'Your followers' : 'Everyone'}
           inviteLabel={withName ? `Tell ${withName}` : audience === 'circle' ? 'Tell your circle' : 'Share your pact'}
-          message={pactInviteMessage({ title: created.title, mine: true })}
+          message={pactInviteMessage({ title: created.title, mine: true, weekly: countsWeeks(created) })}
           onInvite={() => void share('native')}
           onCopy={() => void share('copy')}
           onOpen={openPact}

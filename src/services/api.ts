@@ -683,7 +683,7 @@ export type ChatMessage = {
   reactions: { emoji: string; count: number; mine: boolean }[]
 }
 export type ChatPage = {
-  pact: { id: number; title: string; creator_id: number; duration_days: number | null; start_date: string | null; visibility: string; rooms: ChatRoom[] }
+  pact: { id: number; title: string; creator_id: number; duration_days: number | null; weekly?: boolean; start_date: string | null; visibility: string; rooms: ChatRoom[] }
   room: ChatRoom
   is_creator: boolean
   closed: boolean
