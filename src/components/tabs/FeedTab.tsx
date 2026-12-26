@@ -188,12 +188,9 @@ export default function FeedTab() {
           <div className="max-w-md mx-auto px-4 pb-4">
             <FeaturedDareCard dare={featuredDare} />
             <nav aria-label="Dares" className="scrollbar-hide -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
-              <Link href="/dares?tab=for-you" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-3 text-[13px] font-bold text-white">
-                For you
+              <Link href="/dares" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-3 text-[13px] font-bold text-white">
+                Your dares
                 {pendingDares > 0 && <span className="rounded-full bg-[var(--dare)] px-1.5 text-[11px] leading-[18px] text-[var(--ink)]">{pendingDares > 9 ? '9+' : pendingDares}</span>}
-              </Link>
-              <Link href="/dares?tab=sent" className="flex h-9 shrink-0 items-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-3 text-[13px] font-bold text-[var(--ink)]">
-                Sent
               </Link>
               <Link href="/dares?tab=discover" className="flex h-9 shrink-0 items-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-3 text-[13px] font-bold text-[var(--ink)]">
                 Discover

@@ -40,9 +40,12 @@ import { pactCover } from '@/lib/pactCover'
 import { cleanTitle } from '@/lib/titleCase'
 
 
-// All = Watching + Active + Ended. Watching is pacts the viewer paid to watch and
+// All = Watching + Active + Ended. The Streak box shows Active and the Completed box shows Ended, so
+// only Watching and Chats have a button of their own, and only when there's something in them.
+// Watching is pacts the viewer paid to watch and
 // the creator accepted (plus open asks); once one ends it moves to Ended.
 const filters = ['All', 'Active', 'Watching', 'Ended', 'Chats'] as const
+const EXTRA_FILTERS = ['Watching', 'Chats'] as const
 
 // useSearchParams() requires a Suspense boundary or `next build` fails.
 export default function PactsTab() {
@@ -208,8 +211,9 @@ function PactsTabInner() {
     Ended: pacts.filter((p) => !isActive(p)).length + watchingAll.filter((p) => !isActive(p)).length,
     Chats: chatsUnread,
   }
-  const countAll = counts.Active + counts.Watching + counts.Ended
   const watchingHasNew = watchingAll.some((p) => isActive(p) && Number(p.watch?.new_moments ?? 0) > 0)
+
+  const extraFilters = EXTRA_FILTERS.filter((item) => filter === item || (item === 'Watching' ? watchingAll.length > 0 || visibleRequests.length > 0 : (chatsQuery.data || []).length > 0))
 
   // What the search box looks through: yours first, running before ended, then the ones you watch.
   const searchItem = (p: any): PageSearchItem => {
@@ -417,17 +421,18 @@ function PactsTabInner() {
           </div>
         )}
 
-        <nav className="flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Pact filters">
-          {filters.map((item) => {
-            const count = item === 'All' ? countAll : counts[item]
+        {extraFilters.length > 0 && (
+        <nav className="flex gap-1.5 px-4 pb-3" aria-label="More of your pacts">
+          {extraFilters.map((item) => {
+            const count = counts[item]
             const selected = filter === item
             return (
               <button
                 key={item}
                 type="button"
-                onClick={() => setFilter(item)}
+                onClick={() => setFilter(selected ? 'All' : item)}
                 aria-pressed={selected}
-                className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition ${
+                className={`cp-hit relative flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition ${
                   selected
                     ? 'bg-[var(--navy)] text-white'
                     : item === 'Watching' && watchingHasNew
@@ -444,6 +449,7 @@ function PactsTabInner() {
             )
           })}
         </nav>
+        )}
 
         {filter === 'Chats' ? (
           <ChatsList />

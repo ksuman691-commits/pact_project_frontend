@@ -136,7 +136,7 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
             </>
           )
           // The inner line (see .cp-inline): white on a coloured tile, the tab's colour on a
-          // selected (white or yellow) tile, none on a quiet tile, which has its own outline.
+          // selected (white) tile, none on a quiet tile, which has its own outline.
           const line = stat.selected ? (dare ? 'var(--ink)' : on.strong) : stat.quiet ? 'transparent' : 'rgba(255,255,255,0.9)'
           const style = {
             animationDelay: `${120 + i * 90}ms`,
@@ -145,7 +145,7 @@ export default function HeroStats({ tone, label, stats, action, ready = true }: 
             '--cp-inline-w': '1.25px',
             '--cp-inline-color': line,
             ...(stat.selected
-              ? { background: dare ? 'var(--dare)' : '#FFFFFF', color: dare ? 'var(--ink)' : on.strong, boxShadow: '0 10px 24px -12px rgba(0,0,0,0.5)' }
+              ? { background: '#FFFFFF', color: dare ? 'var(--ink)' : on.strong, boxShadow: '0 10px 24px -12px rgba(0,0,0,0.5)' }
               : stat.quiet
                 ? dare
                   ? { background: 'transparent', color: 'var(--ink)', boxShadow: 'inset 0 0 0 1.5px rgba(23,24,29,0.45)' }

@@ -64,12 +64,10 @@ export default function CirclesTab() {
     [circles, viewerId],
   )
 
-  // The strip above already switches between all, active and quiet; this row only adds "yours".
-  const filters: { id: Filter; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'mine', label: 'Started by you' },
-  ]
-  const filterCount = (filter: Filter) => withActivity.filter((item) => matchesFilter(item, filter, viewerId)).length
+  // The boxes above switch between all, active and quiet; the one button only adds "yours", when
+  // that isn't simply all of them.
+  const mineCount = withActivity.filter((item) => matchesFilter(item, 'mine', viewerId)).length
+  const showMine = membershipFilter === 'mine' || (mineCount > 0 && mineCount < circles.length)
 
   const visible = useMemo(() => {
     const list = withActivity.filter((item) => matchesFilter(item, membershipFilter, viewerId))
@@ -131,9 +129,9 @@ export default function CirclesTab() {
               sub: i === 0 ? 'You belong to' : i === 1 ? 'In circle pacts' : 'Need a nudge',
               icon: i === 0 ? <Users className="size-4 text-[var(--circles-deep)]" strokeWidth={2.4} aria-hidden="true" /> : i === 1 ? <Sparkles className="size-4 text-white" strokeWidth={2.4} aria-hidden="true" /> : <Moon className="size-4 text-[var(--ink)]" strokeWidth={2.4} aria-hidden="true" />,
               iconBg: i === 0 ? '#FFFFFF' : i === 1 ? '#22C55E' : '#FFD23F',
-              // "All" is the chip's job below; a tile only lights up when it's the filter on.
+              // The first box is "all", the usual state, so only the other two light up.
               selected: stat.filter !== 'all' && membershipFilter === stat.filter,
-              onSelect: () => setMembershipFilter(stat.filter),
+              onSelect: () => setMembershipFilter((current) => (current === stat.filter ? 'all' : stat.filter)),
             }))}
           />
           {circlesPaused && <PausedNote text={circlesPaused} className="mt-3" />}
@@ -184,22 +182,21 @@ export default function CirclesTab() {
           />
         </div>
 
-        <nav className="flex gap-1.5 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Circle membership filters">
-          {filters.map((item) => (
+        {showMine && (
+          <div className="px-4 pb-1 pt-3">
             <button
-              key={item.id}
               type="button"
-              onClick={() => setMembershipFilter(item.id)}
-              aria-pressed={membershipFilter === item.id}
-              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition ${
-                membershipFilter === item.id ? 'bg-[var(--ink)] text-[var(--card)]' : 'border border-[var(--line)] text-[var(--ink-soft)]'
+              onClick={() => setMembershipFilter(membershipFilter === 'mine' ? 'all' : 'mine')}
+              aria-pressed={membershipFilter === 'mine'}
+              className={`cp-hit relative flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition ${
+                membershipFilter === 'mine' ? 'bg-[var(--ink)] text-[var(--card)]' : 'border border-[var(--line)] text-[var(--ink-soft)]'
               }`}
             >
-              {item.label}
-              <span className={membershipFilter === item.id ? 'opacity-75' : 'text-[var(--muted)]'}>{filterCount(item.id)}</span>
+              Started by you
+              <span className={membershipFilter === 'mine' ? 'opacity-75' : 'text-[var(--muted)]'}>{mineCount}</span>
             </button>
-          ))}
-        </nav>
+          </div>
+        )}
 
         <section className="px-4 pt-4" aria-label="Your circles">
           {isLoading ? (

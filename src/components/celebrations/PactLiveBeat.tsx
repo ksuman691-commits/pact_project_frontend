@@ -134,7 +134,7 @@ export default function PactLiveBeat({
         type="button"
         onClick={onInvite}
         {...rise(2.1)}
-        className="flex h-[52px] w-full max-w-[320px] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-bold active:scale-[0.97]"
+        className="flex h-[52px] w-full shrink-0 max-w-[320px] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-bold active:scale-[0.97]"
         style={{ color: 'var(--navy, #1F3A93)' }}
       >
         <Send className="size-[18px]" aria-hidden="true" />
@@ -145,7 +145,7 @@ export default function PactLiveBeat({
           type="button"
           onClick={onCopy}
           {...rise(2.15)}
-          className="mt-2.5 flex h-[52px] w-full max-w-[320px] items-center justify-center gap-2 rounded-full text-[16px] font-bold text-white active:scale-[0.97]"
+          className="mt-2.5 flex h-[52px] w-full shrink-0 max-w-[320px] items-center justify-center gap-2 rounded-full text-[16px] font-bold text-white active:scale-[0.97]"
           style={{ border: '1.5px solid rgba(255,255,255,0.85)' }}
         >
           <Link2 className="size-[18px]" aria-hidden="true" />

@@ -15,7 +15,7 @@ interface PageHeroProps {
   line?: React.ReactNode
   /** The page is still loading its numbers: the big mark turns until it's done. */
   busy?: boolean
-  /** The page's main action, as a pill beside the title (New pact, Send a dare, New circle). */
+  /** The page's main action, as a big button beside the title (New pact, Send a dare, New circle). */
   action?: { label: string; icon: React.ReactNode; href?: string; onClick?: () => void }
   children?: React.ReactNode
 }
@@ -108,23 +108,37 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
         </h1>
         {action &&
           (() => {
-            const className = 'cp-hero-cta relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full px-3.5 text-[13.5px] font-extrabold shadow-[0_4px_12px_-6px_rgba(0,0,0,0.5)] transition active:scale-95'
-            const style = { background: dare ? 'var(--ink)' : '#FFFFFF', color: dare ? 'var(--dare)' : circle ? 'var(--circles-deep)' : 'var(--navy)' }
+            // The page's biggest button (owner, 26 Dec 2026): 52px tall, its icon in a disc of the
+            // tab's colour, and a solid edge under it that goes flat when pressed.
+            const className = 'cp-hero-cta group relative flex h-[52px] shrink-0 items-center gap-2 overflow-hidden rounded-full pl-2 pr-4 text-[16.5px] font-extrabold tracking-[-0.02em] shadow-[0_0_0_2px_#17181D,0_6px_0_var(--edge)] transition active:translate-y-[4px] active:shadow-[0_0_0_2px_#17181D,0_2px_0_var(--edge)] max-[359px]:gap-1.5 max-[359px]:pr-3 max-[359px]:text-[15px]'
+            const style = {
+              background: dare ? 'var(--ink)' : '#FFFFFF',
+              color: dare ? 'var(--dare)' : circle ? 'var(--circles-deep)' : 'var(--navy)',
+              ['--edge' as string]: dare ? '#B38600' : '#17181D',
+            }
+            const icon = (
+              <span
+                className="flex size-9 shrink-0 items-center justify-center rounded-full transition-transform group-active:rotate-12 [&>svg]:size-[21px]"
+                style={{ background: dare ? 'var(--dare)' : circle ? 'var(--circles)' : 'var(--pact-btn)', color: dare ? 'var(--ink)' : '#FFFFFF' }}
+              >
+                {action.icon}
+              </span>
+            )
             return action.href ? (
               <Link href={action.href} className={className} style={style}>
-                {action.icon}
+                {icon}
                 {action.label}
               </Link>
             ) : (
               <button type="button" onClick={action.onClick} className={className} style={style}>
-                {action.icon}
+                {icon}
                 {action.label}
               </button>
             )
           })()}
       </div>
       {(line || tagline) && (
-        <p className="cp-hero-title mt-1.5 line-clamp-2 max-w-[88%] text-[13.5px] font-medium leading-[1.35]" style={{ animationDelay: '100ms', color: dare ? 'var(--ink)' : '#FFFFFF' }}>
+        <p className={`cp-hero-title ${action ? 'mt-3' : 'mt-1.5'} line-clamp-2 max-w-[88%] text-[13.5px] font-medium leading-[1.35]`} style={{ animationDelay: '100ms', color: dare ? 'var(--ink)' : '#FFFFFF' }}>
           {line ?? tagline}
         </p>
       )}

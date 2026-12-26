@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Camera, ChevronRight, Globe, Heart, Lock, Plus, Search, Users, X } from 'lucide-react'
+import { Bell, Camera, ChevronRight, Globe, Hash, Heart, Lock, MessageCircle, Plus, Search, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
 import PriceChooser from '@/components/private/PriceChooser'
@@ -18,7 +18,7 @@ import { useFollowers } from '@/hooks/useFollows'
 import { useUser } from '@/hooks/useUserQueries'
 import { useAuthStore } from '@/store/auth'
 import { createStory, putStoryVideo, requestStoryUploadUrl } from '@/lib/api/stories'
-import { IDEAS, PLACEHOLDERS, deadlineIn, hashtagsIn, parseSentence, typedTitle, withLength, type Frequency } from '@/lib/pactSentence'
+import { deadlineIn, hashtagsIn, parseSentence, typedTitle, withLength, type Frequency } from '@/lib/pactSentence'
 import { occasionService, suggestionService, type OccasionStarter } from '@/services/api'
 import { suggestTopicsFrom, cleanTopic } from '@/lib/topics'
 import { metricUnit } from '@/lib/pactStory'
@@ -28,6 +28,10 @@ import FlowHero, { FlowFooter } from '@/components/flow/FlowHero'
 import WithPeople from '@/components/flow/WithPeople'
 import HeroMark from '@/components/brand/HeroMark'
 import CircleMark from '@/components/brand/CircleMark'
+import ConfirmModal from '@/components/ConfirmModal'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
+import ExtraRow from './ExtraRow'
+import PactWriteCard, { PACT_TEXT_MAX } from './PactWriteCard'
 import { pactInviteMessage } from '@/lib/inviteMessages'
 import { shareUrl } from '@/lib/siteUrl'
 
@@ -39,11 +43,11 @@ const CARD = '#FBF8F1'
 const PAPER = '#F4EFE4'
 
 /**
- * Say it, choose who, then shoot Day 1 and it starts. The camera has its own
- * "Use this / Retake", and the live card at the top already shows the whole
- * pact, so there's no separate review screen any more.
+ * The same three steps as Send a dare (26 Dec 2026): who sees it, what you'll do (written on
+ * the card, with its rules on it), then start: the optional extras, and the camera for Day 1.
  */
-type Step = 'say' | 'who' | 'shoot' | 'live'
+type Step = 'who' | 'what' | 'start' | 'shoot' | 'live'
+const STEP_LABEL = { who: 'Who', what: 'What', start: 'Start' } as const
 /** Who sees the pact. Private moments are a separate lock on top of any of these. */
 type Audience = 'circle' | 'followers' | 'public'
 
@@ -54,8 +58,6 @@ interface Clip {
   url: string
 }
 
-const DAY_OPTIONS = [7, 14, 21, 30, 60]
-const WEEK_OPTIONS = [2, 4, 6, 8, 12]
 const REMINDER_HOURS: { hour: 9 | 13 | 19; label: string }[] = [
   { hour: 9, label: '9 am' },
   { hour: 13, label: '1 pm' },
@@ -74,15 +76,9 @@ function addDays(iso: string, n: number): string {
   return isoDate(d)
 }
 
-const shortLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
-
 function lengthLabel(days: number, weekly: boolean) {
   return weekly && days % 7 === 0 ? `${days / 7} ${days === 7 ? 'week' : 'weeks'}` : `${days} days`
 }
-// No "Weekdays": it was saved as every day, so Saturday and Sunday counted as missed. It can come
-// back once the server knows which days a pact asks for.
-const FREQUENCIES: Frequency[] = ['Every day', 'Every morning', 'Every night', 'Every week']
-
 function localToday(): string {
   const now = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -96,9 +92,8 @@ function pill(on: boolean): React.CSSProperties {
 }
 
 /**
- * New pact in two screens and the camera: say it, choose who sees it, then
- * shoot Day 1 (or start without it). The coloured top holds a live card of
- * the pact, so every answer lands on it and nothing needs reviewing.
+ * New pact in three steps, Who → What → Start, then the camera. Only who and what are asked;
+ * the rest has good defaults or is optional, together on the last step.
  */
 export default function NewPactFlow({ onExit, initialCircleId = null, initialText = '', sprint = false, first = false, withUserId = null }: { onExit: () => void; initialCircleId?: number | null; initialText?: string | null; /** From a quiet circle's "Start a 7-day sprint": 7 days, and the circle's members are told. */ sprint?: boolean; /** Right after sign-up: suggests 7 days and says it's their first. */ first?: boolean; /** "Start a pact with [Name]": shown on the card, and the live screen's invite goes to them. */ withUserId?: number | null }) {
   const router = useRouter()
@@ -127,7 +122,13 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const withUser = (withQuery.data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined
   const withName = withUser ? (withUser.full_name || withUser.username || '').split(' ')[0] : null
 
-  const [step, setStep] = useState<Step>('say')
+  // Someone new has no circle or followers yet, so their promise comes first. From a circle, who is
+  // already answered: it opens on What, and Back changes it.
+  const order: ('who' | 'what' | 'start')[] = first ? ['what', 'who', 'start'] : ['who', 'what', 'start']
+  const [step, setStep] = useState<Step>(first || initialCircleId != null ? 'what' : 'who')
+  const at = step === 'who' || step === 'what' || step === 'start' ? order.indexOf(step) : -1
+  const [confirmExit, setConfirmExit] = useState(false)
+  const [openExtra, setOpenExtra] = useState<'why' | 'topics' | 'reminder' | null>(null)
   const [clip, setClip] = useState<Clip | null>(null)
   const [text, setText] = useState(initialText || '')
   const [pickedDays, setPickedDays] = useState<number | null>(sprint || first ? 7 : null)
@@ -154,10 +155,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   // Up to 3 topics in the creator's own words; people find each other by topic (Everyone pacts only).
   const [topics, setTopics] = useState<string[]>([])
   const [topicDraft, setTopicDraft] = useState('')
-  const [topicOpen, setTopicOpen] = useState(false)
   // The "why", optional: it opens the pact's story on Day 1 and closes it on the last day.
   const [why, setWhy] = useState('')
-  const [otherDays, setOtherDays] = useState<string | null>(null)
   // When it starts: today unless they pick another day (an occasion brings its own).
   const [startDate, setStartDate] = useState<string | null>(null)
   // "Do it with me": others can join and run it alongside. On unless they close it.
@@ -169,29 +168,24 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const prefs = useQuery({ queryKey: ['push-preferences'], queryFn: async () => (await pushService.getPreferences()).data, enabled: canPush, staleTime: 5 * 60 * 1000, retry: 1 })
   const reminderNow: 9 | 13 | 19 | 'off' | null =
     reminder ?? (prefs.data ? (prefs.data.daily_reminder && notificationPermission() === 'granted' && (prefs.data.devices ?? 0) > 0 ? prefs.data.reminder_hour : 'off') : null)
-  const [placeholderIndex, setPlaceholderIndex] = useState(0)
   // An occasion starter ("What will you show up for in January?"): its dates and topic, the pact is theirs.
   const [occasion, setOccasion] = useState<OccasionStarter | null>(null)
   const occasions = useQuery({ queryKey: ['occasions', 'current'], queryFn: occasionService.current, enabled: !sprint, staleTime: 30 * 60 * 1000, retry: 1 })
   const starter = occasions.data?.[0] ?? null
   // The full-screen "your pact is live" moment plays once, then the share screen is there underneath.
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  // While you write, the page ends above the keyboard, so the words and Next stay in view.
+  const { inset } = useKeyboardInset(step === 'what')
+  const page = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    page.current?.scrollTo(0, 0)
+  }, [step])
 
   const audience: Audience | null = chosenAudience
   useBackToClose(pickingCircle, () => setPickingCircle(false))
   useEffect(() => () => {
     if (clip) URL.revokeObjectURL(clip.url)
   }, [clip])
-
-  useEffect(() => {
-    if (step === 'say') window.setTimeout(() => inputRef.current?.focus(), 250)
-  }, [step])
-
-  useEffect(() => {
-    if (step !== 'say' || text) return
-    const timer = window.setInterval(() => setPlaceholderIndex((i) => (i + 1) % PLACEHOLDERS.length), 2600)
-    return () => window.clearInterval(timer)
-  }, [step, text])
 
   const addTopic = (raw: string) => {
     const topic = cleanTopic(raw)
@@ -242,7 +236,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
   // "#buildinpublic" typed in the sentence becomes a hashtag once it's finished (a space after it).
   const changeText = (value: string) => {
-    const next = value.slice(0, 120)
+    const next = value.slice(0, PACT_TEXT_MAX)
     if (/(^|\s)#[^\s#]{2,}\s/u.test(next)) {
       const { tags, rest } = hashtagsIn(next)
       tags.forEach((t) => addTopic(t))
@@ -259,8 +253,13 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const deadline = deadlineIn(text)
 
   const parsed = parseSentence(text)
-  const days = pickedDays ?? parsed.days ?? 30
   const frequency = pickedFrequency ?? parsed.frequency ?? 'Every day'
+  const days = pickedDays ?? parsed.days ?? (frequency === 'Every week' ? 28 : 30)
+  const pickFrequency = (f: Frequency) => {
+    setPickedFrequency(f)
+    // A weekly pact runs in whole weeks.
+    if (f === 'Every week' && days % 7 !== 0) pickDays(Math.max(14, Math.round(days / 7) * 7))
+  }
   const cleanText = text.trim()
   const ready = cleanText.length >= 4
   // Kept exactly as typed; the length shows on its own chip.
@@ -322,7 +321,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       if (!pactId) throw new Error('no id')
     } catch {
       setPosting(null)
-      setStep('who')
+      setStep('start')
       return
     }
 
@@ -413,18 +412,25 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           void post(next, { note: captured.note, gif: captured.gif, metricValue: captured.metricValue })
         }}
         // Closing the camera goes back a step; "skip" starts the pact without Day 1.
-        onClose={() => setStep('who')}
+        onClose={() => setStep('start')}
         onSkip={() => void post(null)}
       />
     )
   }
 
   const audienceLabel = audience === 'circle' ? String(circle?.name || 'Your circle') : audience === 'followers' ? 'My followers' : audience === 'public' ? 'Everyone' : null
-  const blockedReason = !audience || (audience === 'circle' && circleId == null) ? 'Choose who sees it' : needsUpi ? 'Add your UPI first' : needsPrice ? 'Pick a price' : null
+  const audienceMissing = !audience || (audience === 'circle' && circleId == null)
+  const blockedReason = audienceMissing ? 'Choose who sees it' : needsUpi ? 'Add your UPI first' : needsPrice ? 'Pick a price' : null
 
-  // The live card: what you're promising, filling in as you answer.
+  const next = at >= 0 && at < 2 ? order[at + 1] : null
+  const goNext = () => next && setStep(next)
+  const nextLabel = next === 'what' ? 'Next: write the pact' : next === 'who' ? 'Next: who sees it' : 'Next: start it'
+  const showPeople = withUserId != null && !withQuery.isError
+  const requestExit = () => (cleanText && cleanText !== (initialText || '').trim() ? setConfirmExit(true) : onExit())
+
+  // The pact as written, on the last step.
   const card = (
-    <div className="rounded-[22px] bg-white px-4 py-3.5 text-[var(--ink)]" style={{ boxShadow: '0 0 0 1.5px #17181D, 0 3px 0 rgba(10,20,70,0.45)' }} aria-live="polite" aria-label="Preview of your pact">
+    <div className="rounded-[22px] bg-white px-4 py-3.5 text-[var(--ink)]" style={{ boxShadow: '0 0 0 1.5px #17181D, 0 3px 0 rgba(10,20,70,0.45)' }} aria-label="Your pact">
       <p className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: NAVY }}>
         <CircleMark size={14} />
         I will
@@ -434,15 +440,13 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           </span>
         )}
       </p>
-      <p className={`mt-1 line-clamp-3 text-balance text-[24px] font-bold leading-[1.1] tracking-[-0.03em] ${title ? '' : 'opacity-35'}`}>
-        {title || 'run 5 km every morning'}
-      </p>
-      <div className="my-3 h-px" style={{ background: `repeating-linear-gradient(90deg, ${LINE} 0 6px, transparent 6px 12px)` }} />
+      <p className={`mt-1 line-clamp-4 text-balance pb-1 font-bold leading-[1.1] tracking-[-0.03em] ${title.length <= 40 ? 'text-[30px]' : 'text-[24px]'}`}>{title}</p>
+      <div className="mb-3 mt-2 h-px" style={{ background: `repeating-linear-gradient(90deg, ${LINE} 0 6px, transparent 6px 12px)` }} />
       <div className="flex flex-wrap items-center gap-1.5">
         <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{frequency}</span>
         <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{lengthLabel(days, frequency === 'Every week')}</span>
         {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#FFF3C2', color: INK }}>Starts {startLabel}</span>}
-        {topics.map((t) => (
+        {[...new Set([...(occasion ? [occasion.topic] : []), ...topics])].slice(0, 3).map((t) => (
           <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: NAVY }}>#{t}</span>
         ))}
         {audienceLabel && (
@@ -452,285 +456,71 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           </span>
         )}
       </div>
+      <div className="-mb-2 mt-1 flex gap-5">
+        <button type="button" onClick={() => setStep('what')} className="min-h-11 text-[14px] font-bold underline underline-offset-4" style={{ color: NAVY }}>
+          Change the pact
+        </button>
+        <button type="button" onClick={() => setStep('who')} className="min-h-11 text-[14px] font-bold underline underline-offset-4" style={{ color: NAVY }}>
+          Change who sees it
+        </button>
+      </div>
     </div>
   )
 
-  const chip = 'h-10 shrink-0 rounded-full px-3.5 text-[14px] font-bold transition active:scale-95'
   const primary = 'flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[16px] font-bold transition active:scale-[0.98]'
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col overflow-y-auto" style={{ background: PAPER, color: INK }}>
-      {(step === 'say' || step === 'who') && (
+    <div ref={page} className="fixed inset-0 z-[70] flex flex-col overflow-y-auto !transition-none" style={{ background: PAPER, color: INK, ...(step === 'what' && inset ? { bottom: inset, boxShadow: `0 ${inset}px 0 ${PAPER}` } : {}) }}>
+      {at >= 0 && (
         <FlowHero
           tone="navy"
-          steps={['Say it', 'Who', 'Day 1']}
-          current={step === 'say' ? 0 : 1}
-          onBack={step === 'who' ? () => setStep('say') : undefined}
-          onExit={onExit}
-          people={withUserId != null && !withQuery.isError && <WithPeople tone="navy" title={(names) => `You and ${names}`} sub="You can tell them once it's live." people={withUser ? [{ ...withUser, id: withUserId }] : null} />}
+          steps={order.map((s) => STEP_LABEL[s])}
+          current={at}
+          onBack={at > 0 ? () => setStep(order[at - 1]) : undefined}
+          onExit={requestExit}
+          fill={step === 'what'}
+          smallMark={step === 'who' || showPeople}
+          people={showPeople && <WithPeople tone="navy" title={(names) => `You and ${names}`} sub="You can tell them once it's live." people={withUser ? [{ ...withUser, id: withUserId as number }] : null} />}
         >
-          {card}
+          {step === 'who' ? (
+            <div className="mx-auto w-full max-w-md px-1 pb-1">
+              <h2 className="!text-white text-[32px] font-bold leading-[1.05] tracking-[-0.035em]">Who sees it?</h2>
+              <p className="mt-1.5 text-[15px] font-medium">They see every day you show up, and every day you don&apos;t.</p>
+            </div>
+          ) : step === 'what' ? (
+            <PactWriteCard
+              text={text}
+              onText={changeText}
+              boxRef={inputRef}
+              typing={inset > 0}
+              withPeople={showPeople}
+              audience={audienceMissing ? null : audienceLabel}
+              hint={first ? 'Your first pact. Start small: 7 days is plenty. You can close this and look around first.' : null}
+              rules={{ frequency, onFrequency: pickFrequency, days, onDays: pickDays, deadline, start, today, tomorrow: addDays(today, 1), nextMonday, maxStart: addDays(today, 90), onStart: setStartDate }}
+              occasion={occasion ? { topic: occasion.topic, title: occasion.title, when: startsLater ? `starts ${startLabel}` : 'starts today' } : null}
+              topics={topics}
+              onClearOccasion={() => setOccasion(null)}
+              starter={starter}
+              onStarter={pickStarter}
+            />
+          ) : (
+            <div className="mx-auto w-full max-w-md">{card}</div>
+          )}
         </FlowHero>
       )}
 
-      {step === 'say' && (
-        <>
-          <div key="say" className="pact-step-enter mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-6">
-            {first && (
-              <p className="mb-2 text-[13.5px] font-semibold" style={{ color: MUTED }}>
-                Your first pact. Start small: 7 days is plenty. You can close this and look around first.
-              </p>
-            )}
-            <label className="block">
-              <span className="block text-[26px] font-bold leading-[1.1] tracking-[-0.03em]">{first ? 'What do you want to show up for?' : 'Say it out loud'}</span>
-              <span className="mt-1.5 block text-[14.5px]" style={{ color: MUTED }}>{first ? 'Anything at all, in your own words. Your people will hold you to it.' : `Finish the sentence. ${withName || 'Your circle'} will hold you to it.`}</span>
-              <span className="mt-4 flex items-center gap-2 rounded-[18px] bg-[var(--card)] px-4 shadow-[inset_0_0_0_1.5px_#DCD3C1] focus-within:shadow-[inset_0_0_0_2px_#1F3A93]">
-                <span className="text-[20px] font-bold" style={{ color: NAVY }}>I will</span>
-                <input
-                  ref={inputRef}
-                  value={text}
-                  onChange={(e) => changeText(e.target.value)}
-                  placeholder={PLACEHOLDERS[placeholderIndex]}
-                  enterKeyHint="next"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && ready) setStep('who')
-                  }}
-                  className="h-14 min-w-0 flex-1 bg-transparent text-[20px] font-semibold outline-none focus-visible:outline-none placeholder:font-medium placeholder:text-[#A39C8C]"
-                />
-              </span>
-            </label>
-
-            {occasion && (
-              <div className="mt-2.5 flex items-center gap-2 rounded-full py-1 pl-3 pr-1 text-[13px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>
-                <span className="min-w-0 flex-1 truncate">
-                  #{occasion.topic}
-                  {startLabel ? ` · ${startsLater ? `starts ${startLabel}` : 'starts today'}` : ''}
-                </span>
-                <button type="button" onClick={() => setOccasion(null)} aria-label={`Not for ${occasion.title}`} className="flex size-9 items-center justify-center rounded-full">
-                  <X className="size-4" strokeWidth={2.6} aria-hidden="true" />
-                </button>
-              </div>
-            )}
-
-            {!ready && !occasion && starter && (
-              <div className="mt-5 rounded-[20px] p-4 text-white" style={{ background: NAVY }}>
-                <div className="text-[12px] font-bold opacity-75">{starter.title}</div>
-                <div className="mt-1 text-[20px] font-bold leading-[1.15] tracking-[-0.02em]">{starter.prompt}</div>
-                {starter.examples.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {starter.examples.slice(0, 6).map((example) => (
-                      <button
-                        key={example}
-                        type="button"
-                        onClick={() => pickStarter(starter, example)}
-                        className="min-h-9 rounded-full px-3 text-[13.5px] font-bold active:scale-95"
-                        style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.25)' }}
-                      >
-                        {example}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => pickStarter(starter)}
-                  className="mt-3 flex h-11 w-full items-center justify-center rounded-full bg-white text-[15px] font-bold"
-                  style={{ color: NAVY }}
-                >
-                  Make it yours
-                </button>
-                <p className="mt-2 text-center text-[12px] opacity-75">
-                  {[starter.pact_start ? `Starts ${new Date(`${starter.pact_start}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : null, starter.pact_days ? `${starter.pact_days} days` : null, `#${starter.topic}`].filter(Boolean).join(' · ')}
-                </p>
-              </div>
-            )}
-
-            {ready ? (
-              <>
-                <div className="mt-5 mb-2 text-[14px] font-bold">How often</div>
-                <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide">
-                  {FREQUENCIES.map((f) => (
-                    <button key={f} type="button" onClick={() => setPickedFrequency(f)} aria-pressed={frequency === f} className={chip} style={pill(frequency === f)}>
-                      {f}
-                    </button>
-                  ))}
-                </div>
-                <div className="mt-5 mb-2 text-[14px] font-bold">For how long</div>
-                <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide">
-                  {deadline && !occasion && (
-                    <button type="button" onClick={() => pickDays(deadline.days)} aria-pressed={days === deadline.days} className={chip} style={pill(days === deadline.days)}>
-                      Until {deadline.label} · {deadline.days} days
-                    </button>
-                  )}
-                  {(frequency === 'Every week'
-                    ? [...new Set([...(days % 7 === 0 && !WEEK_OPTIONS.includes(days / 7) ? [days] : []), ...WEEK_OPTIONS.map((w) => w * 7)])]
-                    : [...new Set([...(parsed.days && !DAY_OPTIONS.includes(parsed.days) ? [parsed.days] : []), ...(pickedDays && !DAY_OPTIONS.includes(pickedDays) && pickedDays !== deadline?.days ? [pickedDays] : []), ...DAY_OPTIONS])]
-                  ).map((n) => (
-                    <button key={n} type="button" onClick={() => pickDays(n)} aria-pressed={days === n} className={chip} style={pill(days === n)}>
-                      {lengthLabel(n, frequency === 'Every week')}
-                    </button>
-                  ))}
-                  {otherDays == null ? (
-                    <button type="button" onClick={() => setOtherDays('')} className={chip} style={pill(false)}>
-                      Other
-                    </button>
-                  ) : (
-                    <label className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5" style={{ boxShadow: `inset 0 0 0 2px ${NAVY}` }}>
-                      <span className="sr-only">Number of days</span>
-                      <input
-                        autoFocus
-                        value={otherDays}
-                        inputMode="numeric"
-                        onChange={(e) => {
-                          const v = e.target.value.replace(/\D/g, '').slice(0, 3)
-                          setOtherDays(v)
-                          const n = Number(v)
-                          if (n >= 1 && n <= 365) pickDays(n)
-                        }}
-                        onBlur={() => setOtherDays(null)}
-                        placeholder="45"
-                        className="w-10 bg-transparent text-[14px] font-bold outline-none"
-                      />
-                      <span className="text-[14px] font-bold" style={{ color: MUTED }}>days</span>
-                    </label>
-                  )}
-                </div>
-
-                {!occasion && (
-                  <>
-                    <div className="mt-5 mb-2 text-[14px] font-bold">Starts</div>
-                    <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide">
-                      {[
-                        { label: 'Today', value: null as string | null },
-                        { label: 'Tomorrow', value: addDays(today, 1) },
-                        ...(nextMonday !== addDays(today, 1) ? [{ label: shortLabel(nextMonday), value: nextMonday }] : []),
-                      ].map((o) => {
-                        const on = (o.value ?? today) === start
-                        return (
-                          <button key={o.label} type="button" onClick={() => setStartDate(o.value)} aria-pressed={on} className={chip} style={pill(on)}>
-                            {o.label}
-                          </button>
-                        )
-                      })}
-                      <label className={`${chip} relative flex items-center`} style={pill(Boolean(startDate) && startDate !== addDays(today, 1) && startDate !== nextMonday)}>
-                        {startDate && startDate !== addDays(today, 1) && startDate !== nextMonday ? shortLabel(startDate) : 'Pick a date'}
-                        <input
-                          type="date"
-                          min={today}
-                          max={addDays(today, 90)}
-                          value={startDate ?? ''}
-                          onChange={(e) => setStartDate(e.target.value || null)}
-                          aria-label="Pick a start date"
-                          className="absolute inset-0 cursor-pointer opacity-0"
-                        />
-                      </label>
-                    </div>
-                  </>
-                )}
-
-                {/* Hashtags: optional, in their own words. Typing #something in the sentence works too. */}
-                <div className="mt-5 flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[14px] font-bold">Hashtags</span>
-                  <span className="mr-1 text-[12.5px]" style={{ color: MUTED }}>optional, up to 3</span>
-                  {topics.map((t) => (
-                    <button key={t} type="button" onClick={() => setTopics((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
-                      #{t} <X className="size-3.5" aria-hidden="true" />
-                    </button>
-                  ))}
-                </div>
-                {topics.length < 3 && (
-                  <>
-                    {topicOpen ? (
-                      <div className="mt-2 flex items-center gap-2 rounded-full bg-white px-3.5" style={{ boxShadow: `inset 0 0 0 1.5px ${NAVY}` }}>
-                        <span className="text-[16px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
-                        <input
-                          id="pact-topic"
-                          autoFocus
-                          aria-label="Add a hashtag"
-                          value={topicDraft}
-                          onChange={(e) => setTopicDraft(e.target.value.slice(0, 32))}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
-                              e.preventDefault()
-                              addTopic(topicDraft)
-                            }
-                          }}
-                          onBlur={() => {
-                            if (topicDraft) addTopic(topicDraft)
-                            setTopicOpen(false)
-                          }}
-                          placeholder="learntamil, thesis, buildinpublic"
-                          enterKeyHint="done"
-                          className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8A8578]"
-                        />
-                      </div>
-                    ) : (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        <button type="button" onClick={() => setTopicOpen(true)} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13.5px] font-bold" style={{ border: `1.5px dashed ${NAVY}`, color: NAVY, background: '#F5F7FD' }}>
-                          <Plus className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
-                          Add a hashtag
-                        </button>
-                        {suggestTopicsFrom(title)
-                          .filter((t) => !topics.includes(t))
-                          .slice(0, 3)
-                          .map((t) => (
-                            <button key={t} type="button" onClick={() => addTopic(t)} className="flex h-9 items-center rounded-full px-3 text-[13px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
-                              + #{t}
-                            </button>
-                          ))}
-                      </div>
-                    )}
-                  </>
-                )}
-
-                {/* The why: optional; it opens the pact's story on Day 1 and closes it at the end. */}
-                <label className="mt-5 block">
-                  <span className="text-[14px] font-bold">Why it matters</span> <span className="text-[12.5px]" style={{ color: MUTED }}>optional</span>
-                  <input
-                    value={why}
-                    onChange={(e) => setWhy(e.target.value.slice(0, 140))}
-                    placeholder="So I can talk to Paati without Amma translating"
-                    enterKeyHint="next"
-                    className="mt-2 h-12 w-full rounded-[16px] bg-white px-4 text-[15px] outline-none placeholder:text-[#8A8578] focus:shadow-[inset_0_0_0_2px_#1F3A93]"
-                    style={{ boxShadow: `inset 0 0 0 1px ${LINE}` }}
-                  />
-                </label>
-              </>
-            ) : (
-              <>
-                <div className="mt-6 mb-2 text-[14px] font-bold">Or pick one to start</div>
-                <div className="flex flex-col gap-2">
-                  {IDEAS.map((idea) => (
-                    <button key={idea} type="button" onClick={() => setText(idea)} className="min-h-12 rounded-[16px] px-3.5 py-2.5 text-left text-[14.5px] font-semibold active:scale-[0.99]" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}`, color: INK }}>
-                      {idea.charAt(0).toUpperCase() + idea.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-          <FlowFooter>
-            <div className="mx-auto max-w-md">
-              <button
-                type="button"
-                disabled={!ready}
-                onClick={() => setStep('who')}
-                className={primary}
-                style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' } : { background: '#E1DACB', color: '#7A7B80' }}
-              >
-                Next: who sees it
-              </button>
-            </div>
-          </FlowFooter>
-        </>
+      {step === 'what' && (
+        <FlowFooter>
+          <button type="button" disabled={!ready} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' } : { background: '#E1DACB', color: '#6B6C72' }}>
+            {nextLabel}
+          </button>
+        </FlowFooter>
       )}
 
       {step === 'who' && (
         <>
-          <div key="who" className="pact-step-enter mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-6">
-            <div className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em]">Who sees it?</div>
-            <div className="mt-1.5 text-[14.5px]" style={{ color: MUTED }}>They see every day you show up, and every day you don&apos;t.</div>
-            <div className="mt-4 flex flex-col gap-2" role="radiogroup" aria-label="Who sees it">
+          <div key="who" className="pact-step-enter mx-auto flex w-full max-w-md flex-1 flex-col px-5">
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label="Who sees it">
               {(
                 [
                   {
@@ -781,141 +571,12 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               })}
             </div>
 
-            {topics.length > 0 && audience && audience !== 'public' && (
-              <p className="mt-3 text-[13px] leading-snug" style={{ color: MUTED }}>
-                Your hashtags show only to people who can see this pact. On Everyone pacts, people doing the same thing find you by them.
-              </p>
-            )}
-
-            {/* "Do it with me": others can join and run it alongside. */}
-            <div className="mt-4 flex items-center gap-3 rounded-[18px] p-3.5" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#E8E2D4', color: INK }} aria-hidden="true">
-                <Users className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-bold">Let people do it with you</span>
-                <span className="mt-px block text-[13px] leading-snug" style={{ color: MUTED }}>
-                  {allowJoins ? 'Anyone who can see it can join and post their own days.' : 'Only you. You can open it later from the pact menu.'}
-                </span>
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={allowJoins}
-                aria-label="Let people do it with you"
-                onClick={() => setAllowJoins((v) => !v)}
-                className="relative h-8 w-[52px] shrink-0 rounded-full transition-colors"
-                style={{ background: allowJoins ? NAVY : '#D4CBB8', boxShadow: `inset 0 0 0 1.5px ${INK}` }}
-              >
-                <span className="absolute top-1 size-6 rounded-full bg-white transition-[left]" style={{ left: allowJoins ? 24 : 4, boxShadow: `0 0 0 1.5px ${INK}` }} />
-              </button>
-            </div>
-
-            {/* The daily reminder, right where the habit starts. One hour for all pacts. */}
-            {canPush && (
-              <div className="mt-4 rounded-[18px] p-3.5" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
-                <span className="block text-[16px] font-bold">Remind me if I forget</span>
-                <span className="mt-px block text-[13px] leading-snug" style={{ color: MUTED }}>
-                  One nudge a day, only when a pact is still waiting. Same time for all your pacts.
-                </span>
-                <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Reminder time">
-                  {[...REMINDER_HOURS, { hour: 'off' as const, label: 'Off' }].map((o) => {
-                    const on = reminderNow === o.hour
-                    return (
-                      <button key={String(o.hour)} type="button" role="radio" aria-checked={on} disabled={reminderBusy} onClick={() => void setReminderHour(o.hour)} className={chip} style={pill(on)}>
-                        {o.label}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Paid moments: one row until you want it. */}
-            <div className="mt-4 rounded-[18px] p-3.5" style={locked ? { background: NAVY, color: '#FFFFFF' } : { background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full text-[18px] font-bold" style={locked ? { background: '#FFFFFF', color: NAVY, boxShadow: `0 0 0 1.5px ${INK}` } : { background: '#E8E2D4', color: INK }} aria-hidden="true">₹</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-bold">Paid moments</span>
-                  <span className="mt-px block text-[13px] leading-snug" style={{ color: locked ? '#DCE3F7' : MUTED }}>
-                    {locked ? lockHint : 'Lock your moments. People pay to watch, straight to your UPI.'}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={locked}
-                  aria-label="Paid moments"
-                  onClick={() => {
-                    if (!locked && watchPrice == null) setWatchPrice(51)
-                    setLocked(!locked)
-                  }}
-                  className="relative h-8 w-[52px] shrink-0 rounded-full transition-colors"
-                  style={{ background: locked ? '#FFFFFF' : '#D4CBB8', boxShadow: `inset 0 0 0 1.5px ${INK}` }}
-                >
-                  <span className="absolute top-1 size-6 rounded-full transition-[left]" style={{ background: locked ? NAVY : '#FFFFFF', left: locked ? 24 : 4, boxShadow: `0 0 0 1.5px ${INK}` }} />
-                </button>
-              </div>
-              {locked && (
-                <div className="mt-3.5">
-                  <PriceChooser dark price={watchPrice} onPrice={setWatchPrice} />
-                  {watchPrice != null && (
-                    <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug" style={{ background: 'rgba(255,255,255,0.12)', color: '#EEF2FC' }}>
-                      20 people at ₹{watchPrice} is <b className="text-white">₹{(20 * watchPrice).toLocaleString('en-IN')}</b> for one pact.
-                    </div>
-                  )}
-                  {tips.data && !tips.data.enabled ? (
-                    <Link href="/profile/tips" className="mt-3 flex min-h-11 items-center rounded-[14px] px-3.5 text-[13.5px] font-bold" style={{ border: '1.5px dashed #FFFFFF', color: '#FFFFFF' }}>
-                      Add your UPI first, so people can pay you
-                    </Link>
-                  ) : tips.data?.upi_id ? (
-                    <div className="mt-3 flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5" style={{ border: '1px solid rgba(255,255,255,0.22)' }}>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[12px]" style={{ color: '#BFC2CB' }}>Paid straight to your UPI</span>
-                        <span className="mt-px block truncate text-[14.5px] font-bold">{tips.data.upi_id}</span>
-                      </span>
-                      <Link href="/profile/tips" className="flex h-[34px] items-center rounded-full px-3 text-[13px] font-bold" style={{ background: 'rgba(255,255,255,0.14)' }}>Edit</Link>
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </div>
           </div>
 
           <FlowFooter>
-            <div className="mx-auto max-w-md">
-              {startsLater && !blockedReason ? (
-                <button
-                  type="button"
-                  onClick={() => void post(null)}
-                  disabled={Boolean(posting)}
-                  className={primary}
-                  style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}
-                >
-                  Start on {startLabel}
-                </button>
-              ) : (
-              <button
-                type="button"
-                onClick={() => setStep('shoot')}
-                disabled={Boolean(blockedReason) || Boolean(posting)}
-                className={primary}
-                style={blockedReason ? { background: '#E1DACB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}
-              >
-                {blockedReason ?? (
-                  <>
-                    <Camera className="size-5" strokeWidth={2.2} aria-hidden="true" />
-                    Shoot Day 1 and start
-                  </>
-                )}
-              </button>
-              )}
-              {!blockedReason && !startsLater && (
-                <button type="button" onClick={() => void post(null)} disabled={Boolean(posting)} className="mt-1 h-11 w-full text-[14.5px] font-bold underline decoration-2 underline-offset-4" style={{ color: NAVY, textDecorationColor: '#C9D3F2' }}>
-                  Start now, add Day 1 later
-                </button>
-              )}
-            </div>
+            <button type="button" disabled={audienceMissing} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={audienceMissing ? { background: '#E1DACB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}>
+              {audienceMissing ? 'Choose who sees it' : nextLabel}
+            </button>
           </FlowFooter>
 
           {pickingCircle && (
@@ -989,6 +650,198 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           )}
         </>
       )}
+
+      {step === 'start' && (
+        <>
+          <div key="start" className="pact-step-enter mx-auto flex w-full max-w-md flex-1 flex-col px-5">
+            <h2 className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em]">Ready to start?</h2>
+            <p className="mt-1.5 text-[14.5px]" style={{ color: MUTED }}>These are all optional. Skip them if you like.</p>
+
+            <div className="mt-4 divide-y divide-[var(--line)] overflow-hidden rounded-[22px]" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
+              {/* The why opens the pact's story on Day 1 and closes it at the end. */}
+              <ExtraRow icon={<MessageCircle className="size-5" />} title="Why it matters" sub={why.trim() || 'Opens your story on Day 1'} open={openExtra === 'why'} onOpen={() => setOpenExtra(openExtra === 'why' ? null : 'why')}>
+                {openExtra === 'why' && (
+                  <input
+                    autoFocus
+                    value={why}
+                    onChange={(e) => setWhy(e.target.value.slice(0, 140))}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') setOpenExtra(null)
+                    }}
+                    placeholder="So I can talk to Paati in Tamil"
+                    aria-label="Why it matters"
+                    enterKeyHint="done"
+                    className="h-12 w-full rounded-[16px] bg-white px-4 text-[16px] shadow-[inset_0_0_0_1px_#DCD3C1] outline-none placeholder:text-[#8A8578] focus:shadow-[inset_0_0_0_2px_#1F3A93] focus-visible:outline-none"
+                  />
+                )}
+              </ExtraRow>
+
+              {/* Hashtags, in their own words. Typing #something on the card works too. */}
+              <ExtraRow
+                icon={<Hash className="size-5" />}
+                title="Hashtags"
+                sub={topics.length ? topics.map((t) => `#${t}`).join(' ') : audience === 'public' ? 'So people doing the same find you' : 'Up to 3, shown to people who see this pact'}
+                open={openExtra === 'topics'}
+                onOpen={() => setOpenExtra(openExtra === 'topics' ? null : 'topics')}
+              >
+                {openExtra === 'topics' && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {topics.map((t) => (
+                      <button key={t} type="button" onClick={() => setTopics((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-11 items-center gap-1 rounded-full px-3.5 text-[14px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                        #{t} <X className="size-3.5" aria-hidden="true" />
+                      </button>
+                    ))}
+                    {topics.length < 3 &&
+                      suggestTopicsFrom(title)
+                        .filter((t) => !topics.includes(t))
+                        .slice(0, 3)
+                        .map((t) => (
+                          <button key={t} type="button" onClick={() => addTopic(t)} className="flex h-11 items-center rounded-full px-3.5 text-[14px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
+                            + #{t}
+                          </button>
+                        ))}
+                    {topics.length < 3 && (
+                      <label className="flex h-12 w-full items-center gap-2 rounded-[16px] bg-white px-4 shadow-[inset_0_0_0_1px_#DCD3C1] focus-within:shadow-[inset_0_0_0_2px_#1F3A93]">
+                        <span className="text-[16px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
+                        <input
+                          id="pact-topic"
+                          aria-label="Add a hashtag"
+                          value={topicDraft}
+                          onChange={(e) => setTopicDraft(e.target.value.slice(0, 32))}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
+                              e.preventDefault()
+                              addTopic(topicDraft)
+                            }
+                          }}
+                          onBlur={() => {
+                            if (topicDraft) addTopic(topicDraft)
+                          }}
+                          placeholder="learntamil"
+                          enterKeyHint="done"
+                          className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#8A8578] focus-visible:outline-none"
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
+              </ExtraRow>
+
+              {/* "Do it with me": others can join and run it alongside. */}
+              <ExtraRow icon={<Users className="size-5" />} title="Let people do it with you" sub={allowJoins ? 'Anyone who can see it can join.' : 'Only you. You can open it later.'} on={allowJoins} onToggle={() => setAllowJoins((v) => !v)} />
+
+              {/* The daily reminder, right where the habit starts. One hour for all pacts. */}
+              {canPush && (
+                <ExtraRow
+                  icon={<Bell className="size-5" />}
+                  title="Remind me if I forget"
+                  sub={reminderNow && reminderNow !== 'off' ? `At ${REMINDER_HOURS.find((h) => h.hour === reminderNow)?.label}, only if you haven't posted` : 'Once a day, only if you haven\'t posted'}
+                  open={openExtra === 'reminder'}
+                  onOpen={() => setOpenExtra(openExtra === 'reminder' ? null : 'reminder')}
+                >
+                  {openExtra === 'reminder' && (
+                    <>
+                      <div className="flex gap-1.5" role="radiogroup" aria-label="Reminder time">
+                        {[...REMINDER_HOURS, { hour: 'off' as const, label: 'Off' }].map((o) => (
+                          <button key={String(o.hour)} type="button" role="radio" aria-checked={reminderNow === o.hour} disabled={reminderBusy} onClick={() => void setReminderHour(o.hour)} className="h-11 flex-1 rounded-full text-[14px] font-bold active:scale-95" style={pill(reminderNow === o.hour)}>
+                            {o.label}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="mt-2 text-[12.5px]" style={{ color: MUTED }}>Same time for all your pacts.</p>
+                    </>
+                  )}
+                </ExtraRow>
+              )}
+
+              {/* Paid moments: one row until you want it. */}
+              <ExtraRow
+                icon="₹"
+                title="Paid moments"
+                sub={locked ? lockHint : 'People pay to watch, straight to your UPI.'}
+                dark={locked}
+                on={locked}
+                onToggle={() => {
+                  if (!locked && watchPrice == null) setWatchPrice(51)
+                  setLocked(!locked)
+                }}
+              >
+              {locked && (
+                <div>
+                  <PriceChooser dark price={watchPrice} onPrice={setWatchPrice} />
+                  {watchPrice != null && (
+                    <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug" style={{ background: 'rgba(255,255,255,0.12)', color: '#EEF2FC' }}>
+                      20 people at ₹{watchPrice} is <b className="text-white">₹{(20 * watchPrice).toLocaleString('en-IN')}</b> for one pact.
+                    </div>
+                  )}
+                  {tips.data && !tips.data.enabled ? (
+                    <Link href="/profile/tips" className="mt-3 flex min-h-11 items-center rounded-[14px] px-3.5 text-[13.5px] font-bold" style={{ border: '1.5px dashed #FFFFFF', color: '#FFFFFF' }}>
+                      Add your UPI first, so people can pay you
+                    </Link>
+                  ) : tips.data?.upi_id ? (
+                    <div className="mt-3 flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5" style={{ border: '1px solid rgba(255,255,255,0.22)' }}>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[12px]" style={{ color: '#BFC2CB' }}>Paid straight to your UPI</span>
+                        <span className="mt-px block truncate text-[14.5px] font-bold">{tips.data.upi_id}</span>
+                      </span>
+                      <Link href="/profile/tips" className="flex h-[34px] items-center rounded-full px-3 text-[13px] font-bold" style={{ background: 'rgba(255,255,255,0.14)' }}>Edit</Link>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+              </ExtraRow>
+            </div>
+          </div>
+
+          <FlowFooter>
+            <div className="mx-auto max-w-md">
+              {startsLater && !blockedReason ? (
+                <button
+                  type="button"
+                  onClick={() => void post(null)}
+                  disabled={Boolean(posting)}
+                  className={primary}
+                  style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}
+                >
+                  Start on {startLabel}
+                </button>
+              ) : (
+              <button
+                type="button"
+                onClick={() => setStep('shoot')}
+                disabled={Boolean(blockedReason) || Boolean(posting)}
+                className={primary}
+                style={blockedReason ? { background: '#E1DACB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}
+              >
+                {blockedReason ?? (
+                  <>
+                    <Camera className="size-5" strokeWidth={2.2} aria-hidden="true" />
+                    Shoot Day 1 and start
+                  </>
+                )}
+              </button>
+              )}
+              {!blockedReason && !startsLater && (
+                <button type="button" onClick={() => void post(null)} disabled={Boolean(posting)} className="mt-1 h-11 w-full text-[14.5px] font-bold underline decoration-2 underline-offset-4" style={{ color: NAVY, textDecorationColor: '#C9D3F2' }}>
+                  Start now, add Day 1 later
+                </button>
+              )}
+            </div>
+          </FlowFooter>
+
+        </>
+      )}
+
+      <ConfirmModal
+        isOpen={confirmExit}
+        onClose={() => setConfirmExit(false)}
+        onConfirm={() => closeThenNavigate(() => setConfirmExit(false), onExit)}
+        title="Discard this pact?"
+        description="What you've typed will be lost."
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        destructive
+      />
 
       {/* Starting: the same mark as the Pacts page, turning until it's live. */}
       {posting && (

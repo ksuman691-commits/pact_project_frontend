@@ -4,7 +4,7 @@ import CircleMark from '@/components/brand/CircleMark'
 import EmptyTicket from '@/components/ui/EmptyTicket'
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useTabSearchParams } from '@/components/tabs/tabPanel';
-import { Camera, Check, Zap, WifiOff } from 'lucide-react';
+import { Camera, Check, ChevronLeft, Zap, WifiOff } from 'lucide-react';
 import PageHero from '@/components/PageHero';
 import HeroStats, { HeroSteps, TinyFace, type HeroStat } from '@/components/HeroStats';
 import { BoltBadge, CheckBadge, HourglassBadge } from '@/components/hero/HeroBadges';
@@ -21,21 +21,19 @@ import type { Dare } from '@/types';
 import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch';
 import Avatar from '@/components/Avatar';
 
-type Tab = 'for-you' | 'sent' | 'discover' | 'history';
+/**
+ * What the list shows. The three boxes in the yellow top choose it (26 Dec 2026): tap one for just
+ * those dares, tap it again for all. There used to be For you / Sent / Done by you buttons under
+ * them, splitting the same dares a second way. Discover opens from the end of the list.
+ */
+type View = 'all' | 'move' | 'play' | 'done' | 'discover';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'for-you', label: 'For you' },
-  { id: 'sent', label: 'Sent' },
-  { id: 'discover', label: 'Discover' },
-  // Done and didn't-happen dares, newest first. (Was "History"; renamed 20 Nov.)
-  { id: 'history', label: 'Done by you' },
-];
-
-const EMPTY: Record<Tab, { title: string; body: string; cta?: 'create' | 'discover' }> = {
-  'for-you': { title: 'No dares waiting on you', body: 'When someone dares you, it shows up here with a clock.', cta: 'discover' },
-  sent: { title: 'Nothing in play right now', body: 'Dares you sent that finished or ran out of time are in Done by you. Dare one person to do one thing, soon.', cta: 'create' },
+const EMPTY: Record<View, { title: string; body: string; cta?: 'create' | 'discover' }> = {
+  all: { title: 'No dares right now', body: 'When someone dares you, it shows up here with a clock. Or dare one person to do one thing, soon.', cta: 'create' },
+  move: { title: 'Nothing waiting on you', body: 'When a dare needs your answer, your proof or your check, it shows up here with a clock.', cta: 'discover' },
+  play: { title: 'Nothing in play', body: 'Dares you sent, and ones you took on, wait here while it is the other person\'s turn.', cta: 'create' },
+  done: { title: 'Nothing done yet', body: 'Dares you finish, and dares you mark done for friends, land here.' },
   discover: { title: 'Nothing here yet', body: 'Dares open to everyone, and finished ones people choose to show off, appear here.', cta: 'create' },
-  history: { title: 'Nothing done yet', body: 'Dares you finish, and dares you mark done for friends, land here.' },
 };
 
 // useSearchParams needs a Suspense boundary or `next build` fails prerendering.
@@ -50,18 +48,20 @@ export default function DaresTab() {
 function DaresTabInner() {
   const searchParams = useTabSearchParams();
   const { user, isInitialized } = useRequireAuth();
-  const [tab, setTab] = useState<Tab>('for-you');
+  const [view, setView] = useState<View>('all');
   const [createOpen, setCreateOpen] = useState(false);
 
-  // Deep links: ?tab=for-you|sent|discover|history, plus the older
-  // ?tab=expired and ?status=accepted|completed links still land somewhere sensible.
+  // Links from Home, pushes and the "Dare sent." screen: ?tab=for-you|sent|discover|history, plus
+  // the older ?tab=expired and ?status=accepted|completed.
   const tabParam = searchParams.get('tab');
   const statusParam = searchParams.get('status');
   const createdParam = searchParams.get('created');
   useEffect(() => {
-    if (tabParam === 'for-you' || tabParam === 'sent' || tabParam === 'discover' || tabParam === 'history') setTab(tabParam);
-    else if (tabParam === 'expired' || statusParam === 'completed') setTab('history');
-    else if (statusParam === 'accepted') setTab('for-you');
+    if (tabParam === 'discover') setView('discover');
+    else if (tabParam === 'history' || tabParam === 'expired' || statusParam === 'completed') setView('done');
+    // A dare you just sent is the first card in play.
+    else if (tabParam === 'sent') setView('play');
+    else if (tabParam === 'for-you' || statusParam === 'accepted') setView('all');
   }, [tabParam, statusParam, createdParam]);
 
   // Gate on auth: on a hard reload this page mounts before the session is restored.
@@ -74,11 +74,9 @@ function DaresTabInner() {
   const openDares: Dare[] = useMemo(() => openQuery.data?.pages?.flatMap((page: any) => page.data) || [], [openQuery.data]);
 
   const lists = useMemo(() => {
-    const forYou: Dare[] = [];
-    const sent: Dare[] = [];
+    const move: Dare[] = [];
+    const play: Dare[] = [];
     const history: Dare[] = [];
-    let yourMove = 0;
-    let inPlay = 0;
     let doneByYou = 0;
     let won = 0;
     let paid = 0;
@@ -90,17 +88,17 @@ function DaresTabInner() {
       const role = dareRole(dare, user?.id);
       const mineToAct = nextStep(dare, role) !== null;
       // A finished dare with nothing left for you to do (a reward on its way to you, say)
-      // belongs with the finished ones, not in For you with no button on it.
+      // belongs with the finished ones, not in play with no button on it.
       const finishedForMe = dareState(dare) === 'completed' && !mineToAct;
       if (isActive(dare) && !finishedForMe) {
-        ;(role === 'creator' ? sent : forYou).push(dare);
+        (mineToAct ? move : play).push(dare);
+        // Done, with a reward still to settle: also in Done, so its number matches its list.
+        if (dareState(dare) === 'completed') history.push(dare);
         if (mineToAct) {
-          yourMove += 1;
           const dl = activeDeadline(dare);
           const at = dl ? new Date(/[Zz]|[+-]\d{2}:?\d{2}$/.test(dl.target) ? dl.target : `${dl.target}Z`).getTime() : NaN;
           if (!Number.isNaN(at) && (soonest == null || at < soonest)) soonest = at;
         } else {
-          inPlay += 1;
           const face = role === 'creator' ? recipientFace(dare) : creatorFace(dare);
           if (face && !waitingOn.some((f) => f.name === face.name)) waitingOn.push(face);
         }
@@ -124,51 +122,39 @@ function DaresTabInner() {
       const doneB = dareState(b) === 'completed' ? 0 : 1;
       return doneA !== doneB ? doneA - doneB : finishedAt(b) - finishedAt(a);
     });
-    // Things you need to act on come first; then whatever runs out soonest.
-    const byUrgency = (a: Dare, b: Dare) => {
-      const actA = nextStep(a, dareRole(a, user?.id)) ? 0 : 1;
-      const actB = nextStep(b, dareRole(b, user?.id)) ? 0 : 1;
-      if (actA !== actB) return actA - actB;
-      return new Date(a.respond_by).getTime() - new Date(b.respond_by).getTime();
+    // Waiting on you: whatever runs out soonest.
+    const endsAt = (d: Dare) => {
+      if (dareState(d) === 'completed') return Infinity; // only a reward to settle: no clock on it
+      const target = activeDeadline(d)?.target ?? d.respond_by;
+      const at = new Date(/[Zz]|[+-]\d{2}:?\d{2}$/.test(target) ? target : `${target}Z`).getTime();
+      return Number.isNaN(at) ? Infinity : at;
     };
-    forYou.sort(byUrgency);
-    // Sent: what needs you first, then the newest dare on top, so one you just sent is
-    // right there (sorting by deadline put a fresh dare with a long clock at the bottom).
-    sent.sort((a, b) => {
-      const actA = nextStep(a, 'creator') ? 0 : 1;
-      const actB = nextStep(b, 'creator') ? 0 : 1;
-      if (actA !== actB) return actA - actB;
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    });
-    return { forYou, sent, history, yourMove, inPlay, doneByYou, won, paid, soonest: soonest as number | null, waitingOn };
+    move.sort((a, b) => endsAt(a) - endsAt(b));
+    // In play: newest on top, so one you just sent is right there.
+    play.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    return { move, play, history, doneByYou, won, paid, soonest: soonest as number | null, waitingOn };
   }, [all, user?.id]);
-
-  const youOweForYou = lists.forYou.filter((d) => nextStep(d, 'doer')).length;
-  const youOweSent = lists.sent.filter((d) => nextStep(d, 'creator')).length;
-  const counts: Record<Tab, number | null> = {
-    'for-you': mine.isSuccess ? youOweForYou : null,
-    sent: mine.isSuccess ? youOweSent : null,
-    discover: null,
-    history: null,
-  };
 
   const daresPaused = usePaused('dares');
   const discoverPaused = usePaused('discover');
-  const shown = tab === 'for-you' ? lists.forYou : tab === 'sent' ? lists.sent : tab === 'history' ? lists.history : discover;
-  const firstNotDone = tab === 'history' ? shown.findIndex((d) => dareState(d) !== 'completed') : -1;
-  const query = tab === 'discover' ? feed : mine;
-  // For you ends with a few dares anyone can take; Discover starts with all of them.
+  const discovering = view === 'discover';
+  const query = discovering ? feed : mine;
+  const loading = discovering ? feed.isLoading || openQuery.isLoading : mine.isLoading || !isInitialized;
+  // The full list ends with a few dares anyone can take; Discover starts with all of them.
   const canTake = openDares.filter((d) => dareRole(d, user?.id) !== 'creator');
-  const openShown = discoverPaused || daresPaused ? [] : tab === 'discover' ? openDares : tab === 'for-you' ? canTake.slice(0, 3) : [];
-  const loading = tab === 'discover' ? feed.isLoading || openQuery.isLoading : mine.isLoading || !isInitialized;
-  const moveTab: Tab = lists.forYou.some((d) => nextStep(d, 'doer')) || !lists.sent.some((d) => nextStep(d, 'creator')) ? 'for-you' : 'sent';
-  const playTab: Tab = lists.sent.some((d) => !nextStep(d, 'creator')) ? 'sent' : 'for-you';
+  const openShown = discoverPaused || daresPaused ? [] : discovering ? openDares : view === 'all' ? canTake.slice(0, 3) : [];
+  const groups: { title: string | null; dares: Dare[] }[] = (
+    view === 'all'
+      ? [{ title: 'Your move', dares: lists.move }, { title: 'In play', dares: lists.play }]
+      : [{ title: null, dares: view === 'move' ? lists.move : view === 'play' ? lists.play : view === 'done' ? lists.history : discover }]
+  ).filter((g) => g.dares.length > 0);
+  const nothingShown = groups.length === 0;
+  const firstNotDone = view === 'done' ? lists.history.findIndex((d) => dareState(d) !== 'completed') : -1;
+  const toggle = (next: View) => setView((current) => (current === next ? 'all' : next));
   const nextLeft = lists.soonest != null ? timeLeft(new Date(lists.soonest).toISOString()) : null;
   const faces = lists.waitingOn;
   const nothingYet = mine.isSuccess && all.length === 0;
 
-  const needYou = all.filter((d) => isActive(d) && nextStep(d, dareRole(d, user?.id)) !== null);
-  const inPlay = all.filter((d) => isActive(d) && !needYou.includes(d));
   const searchItem = (d: Dare): PageSearchItem => {
     const role = dareRole(d, user?.id);
     const face = d.is_open ? creatorFace(d) : role === 'creator' ? recipientFace(d) ?? { name: 'Someone', avatarUrl: null } : creatorFace(d);
@@ -188,20 +174,21 @@ function DaresTabInner() {
     {
       key: 'move',
       label: 'Your move',
-      value: mine.isSuccess ? lists.yourMove : null,
-      sub: lists.yourMove > 0 ? (nextLeft ? `Next ends in ${nextLeft}` : 'Waiting on you') : 'All clear',
+      value: mine.isSuccess ? lists.move.length : null,
+      sub: lists.move.length > 0 ? (nextLeft ? `Next ends in ${nextLeft}` : 'Waiting on you') : 'All clear',
       icon: <BoltBadge />,
-      visual: lists.yourMove > 0 ? <span className="cp-pulse-dot mr-1 size-2.5 rounded-full bg-[#E5363B]" aria-hidden="true" /> : undefined,
+      visual: lists.move.length > 0 ? <span className="cp-pulse-dot mr-1 size-2.5 rounded-full bg-[#E5363B]" aria-hidden="true" /> : undefined,
       hint: 'Dares waiting on you to answer, post proof or review',
-      // Only the chips below show which list is open; a zero steps back.
-      quiet: mine.isSuccess && lists.yourMove === 0,
-      onSelect: () => setTab(moveTab),
+      // A zero steps back.
+      quiet: mine.isSuccess && lists.move.length === 0,
+      selected: view === 'move',
+      onSelect: () => toggle('move'),
     },
     {
       key: 'play',
       label: 'In play',
-      value: mine.isSuccess ? lists.inPlay : null,
-      sub: faces.length ? `With ${firstName(faces[0].name)}${faces.length > 1 ? ` +${faces.length - 1}` : ''}` : lists.inPlay > 0 ? 'Open to all' : 'Nothing running',
+      value: mine.isSuccess ? lists.play.length : null,
+      sub: faces.length ? `With ${firstName(faces[0].name)}${faces.length > 1 ? ` +${faces.length - 1}` : ''}` : lists.play.length > 0 ? 'Open to all' : 'Nothing running',
       icon: <HourglassBadge />,
       // One face only: the tile's own number already shrinks the tightest of
       // the three, so a second overlapping face had no room left and its
@@ -209,11 +196,12 @@ function DaresTabInner() {
       // it whole. "+1" in the line below still says someone else is there.
       visual: faces.length ? <TinyFace name={faces[0].name} avatarUrl={faces[0].avatarUrl} ring="var(--ink)" /> : undefined,
       hint: 'Running dares waiting on someone else',
-      onSelect: () => setTab(playTab),
+      selected: view === 'play',
+      onSelect: () => toggle('play'),
     },
     {
       key: 'done',
-      label: 'Done by you',
+      label: 'Done',
       value: mine.isSuccess ? lists.doneByYou : null,
       // Which way the money went: earned (you did it) and paid (you sent it).
       sub:
@@ -228,7 +216,8 @@ function DaresTabInner() {
                 : 'None yet',
       icon: <CheckBadge />,
       hint: 'Dares you did, and dares you sent and marked done',
-      onSelect: () => setTab('history'),
+      selected: view === 'done',
+      onSelect: () => toggle('done'),
     },
   ];
 
@@ -236,10 +225,10 @@ function DaresTabInner() {
     ? 'Loading your dares…'
     : nothingYet
       ? 'Dare one friend to do one thing. They post proof before the clock runs out.'
-      : lists.yourMove > 0
-        ? <><b>{lists.yourMove} {lists.yourMove === 1 ? 'dare needs' : 'dares need'} you.</b> The clock is running.</>
-        : lists.inPlay > 0
-          ? <><b>{lists.inPlay} in play.</b> We&apos;ll tell you the moment they move.</>
+      : lists.move.length > 0
+        ? <><b>{lists.move.length} {lists.move.length === 1 ? 'dare needs' : 'dares need'} you.</b> The clock is running.</>
+        : lists.play.length > 0
+          ? <><b>{lists.play.length} in play.</b> We&apos;ll tell you the moment they move.</>
           : lists.doneByYou > 0
             ? <><b>{lists.doneByYou} done.</b> Who&apos;s next?</>
             : 'Dare one person to do one thing, soon.';
@@ -275,7 +264,7 @@ function DaresTabInner() {
               placeholder="Search dares or people"
               storageKey="cp:dare-search-recent"
               items={all.map(searchItem)}
-              suggested={{ title: needYou.length ? 'Need you now' : inPlay.length ? 'In play' : 'Your dares', items: (needYou.length ? needYou : inPlay.length ? inPlay : all).slice(0, 5).map(searchItem) }}
+              suggested={{ title: lists.move.length ? 'Need you now' : lists.play.length ? 'In play' : 'Your dares', items: (lists.move.length ? lists.move : lists.play.length ? lists.play : all).slice(0, 5).map(searchItem) }}
               empty={(q) => ({
                 title: `No dare matches “${q}”`,
                 body: 'Send a new one, or look for a person.',
@@ -286,37 +275,21 @@ function DaresTabInner() {
           </div>
         )}
 
-        <nav className="flex gap-1.5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Dare lists">
-          {TABS.map((item) => {
-            const selected = tab === item.id;
-            const count = counts[item.id];
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                aria-pressed={selected}
-                className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition ${
-                  selected ? 'bg-[var(--dare)] text-[var(--ink)]' : 'border border-[var(--line)] text-[var(--ink-soft)]'
-                }`}
-              >
-                {item.label}
-                {count != null && count > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--ink)] px-1.5 text-[11px] font-bold text-[var(--dare)]" aria-label={`${count} need you`}>
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+        {discovering && (
+          <div className="flex items-center gap-2 px-4 pb-4">
+            <button type="button" onClick={() => setView('all')} aria-label="Back to your dares" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)]">
+              <ChevronLeft className="size-5" strokeWidth={2.4} aria-hidden="true" />
+            </button>
+            <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">Discover</h2>
+          </div>
+        )}
 
-        <section className={`${tab === 'history' ? 'space-y-2' : 'space-y-4'} px-[10px] sm:px-6`} aria-live="polite">
-          {tab === 'discover' && !loading && openShown.length > 0 && (
+        <section className={`${view === 'done' ? 'space-y-2' : 'space-y-4'} px-[10px] sm:px-6`} aria-live="polite">
+          {discovering && !loading && openShown.length > 0 && (
             <OpenDares dares={openShown} more={openQuery.hasNextPage ? () => void openQuery.fetchNextPage() : undefined} moreLabel={openQuery.isFetchingNextPage ? 'Loading…' : 'Show more'} />
           )}
-          {tab === 'discover' && !loading && openShown.length > 0 && shown.length > 0 && <h2 className="px-1 pt-2 text-[17px] font-extrabold tracking-[-0.02em]">Done and shared</h2>}
-          {tab === 'discover' && discoverPaused ? (
+          {discovering && !loading && openShown.length > 0 && !nothingShown && <h2 className="px-1 pt-2 text-[17px] font-extrabold tracking-[-0.02em]">Done and shared</h2>}
+          {discovering && discoverPaused ? (
             <PausedNote text={discoverPaused} />
           ) : loading ? (
             [0, 1].map((i) => (
@@ -328,35 +301,35 @@ function DaresTabInner() {
                 </div>
               </div>
             ))
-          ) : query.isError && shown.length === 0 ? (
+          ) : query.isError && nothingShown ? (
             <EmptyTicket tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Dares didn't load" body="Check your connection and try again.">
               <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--dare)]">
                 Try again
               </button>
             </EmptyTicket>
-          ) : shown.length === 0 && openShown.length > 0 ? (
+          ) : nothingShown && openShown.length > 0 ? (
             // Nothing of your own, but there's something to take: that leads, not a big empty card.
-            tab === 'for-you' ? <p className="px-1 text-[14px] text-[var(--muted)]">No dares waiting on you. Take one of these?</p> : null
-          ) : shown.length === 0 ? (
-            <EmptyTicket tone="dare" animateKey={tab} title={EMPTY[tab].title} body={EMPTY[tab].body}>
-              {EMPTY[tab].cta === 'create' && !daresPaused && (
+            view === 'all' ? <p className="px-1 text-[14px] text-[var(--muted)]">Nothing running for you right now. Take one of these?</p> : null
+          ) : nothingShown ? (
+            <EmptyTicket tone="dare" animateKey={view} title={EMPTY[view].title} body={EMPTY[view].body}>
+              {EMPTY[view].cta === 'create' && !daresPaused && (
                 <button type="button" onClick={() => setCreateOpen(true)} className="flex h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--dare)]">
                   <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
                   Send a dare
                 </button>
               )}
-              {EMPTY[tab].cta === 'discover' && (
-                <button type="button" onClick={() => setTab('discover')} className="flex h-12 items-center rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--ink)]">
+              {EMPTY[view].cta === 'discover' && !discoverPaused && (
+                <button type="button" onClick={() => setView('discover')} className="flex h-12 items-center rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--ink)]">
                   Browse Discover
                 </button>
               )}
             </EmptyTicket>
-          ) : tab === 'history' ? (
+          ) : view === 'done' ? (
             // Finished dares as a compact list (about five on a screen); tap one for the proof.
             <>
               {[
-                { title: null, items: firstNotDone === -1 ? shown : shown.slice(0, firstNotDone) },
-                { title: "Didn't happen", items: firstNotDone === -1 ? [] : shown.slice(firstNotDone) },
+                { title: null, items: firstNotDone === -1 ? lists.history : lists.history.slice(0, firstNotDone) },
+                { title: "Didn't happen", items: firstNotDone === -1 ? [] : lists.history.slice(firstNotDone) },
               ]
                 .filter((group) => group.items.length > 0)
                 .map((group) => (
@@ -371,16 +344,23 @@ function DaresTabInner() {
                 ))}
             </>
           ) : (
-            shown.map((dare, index) => (
-              <div key={dare.id} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
-                <DareCard dare={dare} />
+            groups.map((group) => (
+              <div key={group.title ?? view} className="space-y-4">
+                {group.title && (
+                  <h2 className="px-2 text-[17px] font-extrabold tracking-[-0.02em]">
+                    {group.title} <span className="font-bold text-[var(--muted)]">{group.dares.length}</span>
+                  </h2>
+                )}
+                {group.dares.map((dare, index) => (
+                  <div key={dare.id} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
+                    <DareCard dare={dare} />
+                  </div>
+                ))}
               </div>
             ))
           )}
 
-          {tab === 'for-you' && !loading && openShown.length > 0 && (
-            <OpenDares dares={openShown} more={canTake.length > 3 ? () => setTab('discover') : undefined} moreLabel="See all" />
-          )}
+          {view === 'all' && !loading && openShown.length > 0 && <OpenDares dares={openShown} more={() => setView('discover')} moreLabel="See all in Discover" />}
 
           {!loading && query.hasNextPage && (
             <div className="flex justify-center pt-2">
@@ -390,9 +370,15 @@ function DaresTabInner() {
                 disabled={query.isFetchingNextPage}
                 className="h-11 rounded-full border-[1.5px] border-[var(--line)] px-6 text-[14px] font-semibold text-[var(--ink)] disabled:opacity-50"
               >
-                {query.isFetchingNextPage ? 'Loading…' : tab === 'discover' ? 'Load more' : 'Load older dares'}
+                {query.isFetchingNextPage ? 'Loading…' : discovering ? 'Load more' : 'Load older dares'}
               </button>
             </div>
+          )}
+
+          {view === 'all' && !loading && openShown.length === 0 && !discoverPaused && !(query.isError && nothingShown) && (
+            <button type="button" onClick={() => setView('discover')} className="mx-auto flex h-11 items-center px-4 text-[14.5px] font-extrabold underline underline-offset-4">
+              See what others are daring
+            </button>
           )}
         </section>
       </div>

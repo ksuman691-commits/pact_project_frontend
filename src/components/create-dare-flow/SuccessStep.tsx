@@ -127,7 +127,7 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
         </button>
         <div className="flex justify-center gap-5 pt-1">
           <button type="button" onClick={seeSent} className="h-11 text-[15px] font-bold underline underline-offset-4">
-            See it in Sent
+            See your dares
           </button>
           <button type="button" onClick={reset} className="h-11 text-[15px] font-bold underline underline-offset-4">
             {everyone ? 'Send another' : 'Dare someone else'}
