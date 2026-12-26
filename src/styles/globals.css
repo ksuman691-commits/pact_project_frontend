@@ -1168,3 +1168,7 @@ svg.lucide[stroke-width^="2"] { stroke-width: 1.7; }
 svg.lucide[stroke-width^="3"] { stroke-width: 2.3; }
 svg.lucide.size-2\.5, svg.lucide.size-3, svg.lucide.size-3\.5 { stroke-width: 2.1; }
 svg.lucide[stroke-width="0"] { stroke-width: 0; }
+
+/* A spinner that only shows when the wait is long enough to notice. */
+.cp-late { animation: cp-late 0.2s ease-out 0.6s backwards; }
+@keyframes cp-late { from { opacity: 0; } }

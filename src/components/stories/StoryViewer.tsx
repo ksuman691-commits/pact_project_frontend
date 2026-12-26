@@ -2,6 +2,7 @@
 
 import { lockScroll } from '@/lib/scrollLock'
 import MomentGif from '@/components/MomentGif'
+import LogoSpinner from '@/components/LogoSpinner'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -14,34 +15,64 @@ import { useAuthStore } from '@/store/auth'
 import { useDeleteMoment, useMarkStorySeen, useStoryViewers } from '@/hooks/useStories'
 import { useFollowState, useRequestFollow } from '@/hooks/useFollows'
 import { useBackToClose } from '@/hooks/useBackToClose'
-import { isPhotoStory, monogram, postedAgo, STORIES_COMING_SOON, type PactStory } from '@/lib/stories'
+import { isPhotoStory, monogram, postedAgo, type PactStory } from '@/lib/stories'
 import { cleanTitle } from '@/lib/titleCase'
 import { HIDE_AT_MOST_FULL, useFit } from '@/components/media/fit'
 import { RingFace } from './StoryRing'
 import { countsWeeks, slot } from '@/lib/pactWhen'
 
+/** One person's moments, in the order they play. */
+export interface MomentGroup {
+  stories: PactStory[]
+  circleId?: number | null
+  circleName?: string | null
+}
+
 interface StoryViewerProps {
   open: boolean
   onClose: () => void
-  stories: PactStory[]
-  startIndex?: number
-  circleId?: number | null
-  circleName?: string | null
-  isLoading?: boolean
-  unavailable?: boolean
+  /** Everyone's moments in the order they play: after a person's last one the next person starts. */
+  groups: MomentGroup[]
+  /** Whose moments were tapped. */
+  startGroup?: number
 }
 
 /** How long a photo stays before the next one (the owner's pick, 25 Dec 2026). Videos play to their end. */
 const PHOTO_MS = 20_000
 /** A photo or video that won't load moves on sooner. */
 const BROKEN_MS = 4_000
+/** One that is still loading, or a video that stands still, moves on after this, so nothing holds up the rest. */
+const STUCK_MS = 12_000
 const HOLD_MS = 220
 /** Everything drawn over the moment fades out while a finger holds it, like Instagram. */
 const OVER = 'transition-opacity duration-200 group-data-[held=true]:pointer-events-none group-data-[held=true]:opacity-0'
 const SEEN_AFTER_SECONDS = 1
+const NO_STORIES: PactStory[] = []
 
-export default function StoryViewer({ open, onClose, stories, startIndex = 0, circleId, circleName, isLoading, unavailable }: StoryViewerProps) {
-  const [index, setIndex] = useState(startIndex)
+/** Where someone's moments start when they come up by themselves: the first one not watched yet. */
+const firstUnseen = (group: MomentGroup) => Math.max(0, group.stories.findIndex((s) => s.seen === false))
+
+/**
+ * Plays moments one after another: each photo for its time, each video to its end, then the next
+ * person, until everyone's have played (owner, 26 Dec 2026). Tapping left at someone's first moment
+ * goes back to the person before.
+ */
+export default function StoryViewer({ open, onClose, groups, startGroup = 0 }: StoryViewerProps) {
+  // The list as it was when it opened. The one on the page refreshes every minute, and its order and
+  // links change with it, which would restart the video on screen or skip someone.
+  const [playing, setPlaying] = useState<MomentGroup[] | null>(null)
+  const [at, setAt] = useState({ group: 0, index: 0 })
+  if (open && !playing) {
+    const tapped = groups[startGroup]
+    const list = groups.filter((g) => g.stories.length > 0)
+    setPlaying(list)
+    setAt({ group: Math.max(0, tapped ? list.indexOf(tapped) : 0), index: 0 })
+  }
+  if (!open && playing) setPlaying(null)
+  const group = playing?.[at.group]
+  const stories = group?.stories ?? NO_STORIES
+  const { circleId, circleName } = group ?? {}
+  const index = at.index
   // `held`: a finger is on it. `paused`: the Pause button for keyboards and screen readers.
   const [held, setHeld] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -69,13 +100,11 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   // Time this moment has been on screen, for its progress bar and "seen".
   const elapsed = useRef(0)
   const movedOn = useRef(false)
+  // How long nothing has moved: still loading, or a video standing still at `spot`.
+  const stuck = useRef({ ms: 0, spot: -1 })
   const barsRef = useRef<HTMLDivElement>(null)
   const markSeen = useMarkStorySeen()
   useBackToClose(open, onClose)
-
-  useEffect(() => {
-    if (open) setIndex(Math.min(startIndex, Math.max(0, stories.length - 1)))
-  }, [open, startIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const story = stories[index]
   const storyId = story?.id
@@ -85,6 +114,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   useLayoutEffect(() => {
     elapsed.current = 0
     movedOn.current = false
+    stuck.current = { ms: 0, spot: -1 }
     barsRef.current?.style.setProperty('--done', '0')
   }, [open, storyId])
 
@@ -148,22 +178,34 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   }
 
   const go = useCallback(
-    (delta: number) => {
+    (delta: 1 | -1) => {
+      if (!playing) return
       reportIfWatched()
       const next = index + delta
-      if (next < 0) {
+      if (next >= 0 && next < stories.length) {
+        setAt({ group: at.group, index: next })
+        return
+      }
+      const other = playing[at.group + delta]
+      if (other) {
+        setAt({ group: at.group + delta, index: delta > 0 ? firstUnseen(other) : other.stories.length - 1 })
+      } else if (delta > 0) {
+        onClose()
+      } else {
+        // Back from the very first one: play it again.
         elapsed.current = 0
         if (videoRef.current) videoRef.current.currentTime = 0
-        return
       }
-      if (next >= stories.length) {
-        onClose()
-        return
-      }
-      setIndex(next)
     },
-    [index, onClose, reportIfWatched, stories.length],
+    [at.group, index, onClose, playing, reportIfWatched, stories.length],
   )
+
+  // Moves on by itself, once per moment (a video's end can be noticed twice).
+  const moveOn = useCallback(() => {
+    if (movedOn.current) return
+    movedOn.current = true
+    go(1)
+  }, [go])
 
   useEffect(() => {
     if (!open) return
@@ -195,7 +237,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
     })
   }, [running, storyId])
 
-  // The bar fills, then the next moment opens; after the last one the viewer closes. The clock
+  // The bar fills, then the next moment opens; after everyone's last one the viewer closes. The clock
   // waits while a photo loads and while anything has it paused. It writes to the bar directly, so
   // the viewer isn't redrawn on every frame.
   useEffect(() => {
@@ -207,7 +249,9 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       const step = Math.min(now - last, 250)
       last = now
       let done = 0
+      let waiting = false
       if (photo || broken) {
+        waiting = !ready && !broken
         if (ready || broken) elapsed.current += step
         done = elapsed.current / (broken ? BROKEN_MS : PHOTO_MS)
         if (photo && !broken && elapsed.current >= SEEN_AFTER_SECONDS * 1000) markSeen(storyId)
@@ -215,27 +259,34 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
         const video = videoRef.current
         const total = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : story?.duration_seconds || 0
         if (video && total > 0) done = video.currentTime / total
+        const spot = video?.currentTime ?? 0
+        waiting = spot === stuck.current.spot
+        stuck.current.spot = spot
+        // The end, even if the phone never says so.
+        if (video?.ended) done = 1
+        else done = Math.min(done, 0.999)
       }
+      stuck.current.ms = waiting ? stuck.current.ms + step : 0
       barsRef.current?.style.setProperty('--done', String(Math.min(1, done)))
-      if ((photo || broken) && done >= 1) {
-        if (!movedOn.current) {
-          movedOn.current = true
-          go(1)
-        }
+      if (done >= 1 || stuck.current.ms >= STUCK_MS) {
+        moveOn()
         return
       }
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [running, storyId, photo, broken, ready, go, markSeen, story?.duration_seconds])
+  }, [running, storyId, photo, broken, ready, moveOn, markSeen, story?.duration_seconds])
 
-  // Fetch the next photo early, so its turn doesn't start with a black screen.
-  const upNext = open && ready ? stories[index + 1] : undefined
-  const upNextUrl = upNext && isPhotoStory(upNext) ? upNext.video_url : null
+  // Fetch the next one early, this person's or the next person's, so its turn doesn't start with a
+  // black screen. A video is fetched by a hidden player in the markup below.
+  const nextGroup = playing?.[at.group + 1]
+  const upNext = open && ready ? stories[index + 1] ?? (nextGroup ? nextGroup.stories[firstUnseen(nextGroup)] : undefined) : undefined
+  const upNextPhoto = upNext && isPhotoStory(upNext) ? upNext.video_url : null
+  const upNextVideo = upNext && !isPhotoStory(upNext) ? upNext.video_url : null
   useEffect(() => {
-    if (upNextUrl) new window.Image().src = upNextUrl
-  }, [upNextUrl])
+    if (upNextPhoto) new window.Image().src = upNextPhoto
+  }, [upNextPhoto])
 
   const sendReaction = async (emoji: string) => {
     if (!story) return
@@ -294,8 +345,6 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
     go(event.clientX - rect.left < rect.width / 3 ? -1 : 1)
   }
 
-  const emptyText = unavailable ? `${STORIES_COMING_SOON}.` : isLoading ? 'Loading moments…' : 'No moments yet today.'
-
   return (
     <div role="dialog" aria-modal="true" aria-label="Moments" data-held={held} className="group fixed inset-0 z-[90] flex flex-col bg-black text-[var(--paper)]">
       {/* The moment fills the whole screen, edge to edge; the top bar and the reply bar float over it. */}
@@ -342,18 +391,24 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               }}
               onEnded={() => {
                 markSeen(story.id)
-                go(1)
+                moveOn()
               }}
               onError={() => setBroken(true)}
             />
           )}
+          {!ready && !broken && (
+            <span className="cp-late absolute inset-0 flex items-center justify-center" aria-hidden="true">
+              <LogoSpinner size={34} color="#FFFFFF" />
+            </span>
+          )}
+          {upNextVideo && <video key={upNextVideo} src={upNextVideo} data-next="" preload="auto" muted playsInline className="hidden" aria-hidden="true" />}
           {/* Shade top and bottom so the white text over the photo stays readable. */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/55 to-transparent" aria-hidden="true" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/65 to-transparent" aria-hidden="true" />
           {story.gif && <MomentGif name={story.gif} size={104} lazy={false} className="pointer-events-none absolute bottom-[26%] right-4" />}
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-center px-8 text-center text-[13.5px]">{emptyText}</div>
+        <div className="flex flex-1 items-center justify-center px-8 text-center text-[13.5px]">No moments yet today.</div>
       )}
 
       <div ref={barsRef} className={`relative z-10 flex gap-1 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] ${OVER}`} aria-hidden="true">

@@ -218,7 +218,7 @@ function ProfileContent() {
         </div>
       </div>
 
-      <StoryViewer open={viewingMoment} onClose={() => setViewingMoment(false)} stories={myStories} />
+      <StoryViewer open={viewingMoment} onClose={() => setViewingMoment(false)} groups={[{ stories: myStories }]} />
       <PeopleSheet open={peopleSheet === 'followers'} title="Followers" people={followers} emptyText="No followers yet." onClose={() => setPeopleSheet(null)} />
       <PeopleSheet open={peopleSheet === 'following'} title="Following" people={following} emptyText="You're not following anyone yet." onClose={() => setPeopleSheet(null)} />
     </main>
