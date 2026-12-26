@@ -123,7 +123,7 @@ export function useMomentPeople(circles: CircleLike[], viewerId?: number | null)
       if (!info) return
       for (const story of query.data ?? []) {
         if (viewerId != null && story.user_id === viewerId) {
-          mine.push(story)
+          mine.push({ ...story, pact_id: Number(pactIds[i]), pact_title: info.title })
           continue
         }
         const person = personFor(story, {})
