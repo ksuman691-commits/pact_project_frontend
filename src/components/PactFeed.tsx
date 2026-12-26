@@ -185,7 +185,7 @@ export default function PactFeed({
   }
 
   return (
-    <div id="pact-feed-list" className="space-y-4 scroll-mt-6">
+    <div id="pact-feed-list" className="cp-tight cp-home-cards scroll-mt-6">
       {isLoading ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, idx) => (
@@ -241,6 +241,7 @@ export default function PactFeed({
         <FeedPactCard
           pact={pact}
           edgeToEdge
+          fit
           userVote={pact.userVote || (pact as any).user_vote}
           onVote={handleVote}
           onDismiss={removePact}

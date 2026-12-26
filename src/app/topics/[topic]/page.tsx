@@ -30,7 +30,7 @@ export default function TopicPage() {
         </p>
         <div className="-mx-4 flex flex-col gap-4 sm:mx-0">
           {items.map((pact: any) => (
-            <FeedPactCard key={pact.id} pact={pact} />
+            <FeedPactCard key={pact.id} pact={pact} fit />
           ))}
         </div>
       </div>

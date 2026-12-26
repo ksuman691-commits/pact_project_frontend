@@ -1136,9 +1136,11 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
   --cp-card-max: calc(100svh - 84px - 54px - max(14px, env(safe-area-inset-bottom)) - 12px);
   background: #FFFFFF;
 }
+/* Everywhere else the space is what Home leaves: its 60px bar (HomeFoldedBar) and the tabs. */
+:root, .cp-home-cards { --cp-card-max: calc(100svh - 60px - env(safe-area-inset-top) - 54px - max(14px, env(safe-area-inset-bottom)) - 12px); }
 /* A phone on its side has no room for a whole card: let it scroll. */
 @media (max-height: 520px) {
-  .cp-tight { --cp-card-max: 100vw; }
+  :root, .cp-tight, .cp-home-cards { --cp-card-max: 100vw; }
 }
 .cp-tight .pact-card {
   margin: 0 !important;
@@ -1151,11 +1153,11 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
 .cp-tight .pact-card > .cp-inline-top::before { display: none; }
 /* A pact card that shows whole at a glance: every row keeps its height and the photo or video
    takes all the room that is left, up to its usual 4:5. */
-.cp-tight .cp-fit-card { display: flex; flex-direction: column; max-height: var(--cp-card-max); }
-.cp-tight .cp-fit-card > * { flex-shrink: 0; }
-.cp-tight .cp-fit-card > .cp-fit-media { flex: 0 1 auto; aspect-ratio: 4 / 5; min-height: 60vw; }
+.cp-fit-card { display: flex; flex-direction: column; max-height: var(--cp-card-max); }
+.cp-fit-card > * { flex-shrink: 0; }
+.cp-fit-card > .cp-fit-media { flex: 0 1 auto; aspect-ratio: 4 / 5; min-height: 60vw; }
 @media (min-width: 640px), (max-height: 520px) {
-  .cp-tight .cp-fit-card > .cp-fit-media { min-height: 200px; }
+  .cp-fit-card > .cp-fit-media { min-height: 200px; }
 }
 /* The bars around a white tab go white too. */
 html[data-white-tab], html[data-white-tab] body { background: #FFFFFF; }
