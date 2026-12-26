@@ -84,6 +84,8 @@ export default function MomentsPage() {
 
   const fromCircles = people.filter((p) => p.circleId != null)
   const fromFollowing = people.filter((p) => p.circleId == null)
+  // They play in the order of the page, from the person you tapped.
+  const inOrder = [...fromCircles, ...fromFollowing]
   const loading = circlesQuery.isLoading || isLoading
 
   return (
@@ -123,9 +125,8 @@ export default function MomentsPage() {
       <StoryViewer
         open={viewing !== null}
         onClose={() => setViewing(null)}
-        stories={viewing?.stories ?? []}
-        circleId={viewing?.circleId}
-        circleName={viewing?.circleName}
+        groups={inOrder}
+        startGroup={viewing ? inOrder.findIndex((p) => p.userId === viewing.userId) : 0}
       />
     </main>
   )

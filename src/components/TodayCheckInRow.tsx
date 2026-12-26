@@ -334,8 +334,8 @@ export default function TodayCheckInRow({
   const { pacts, upcoming, isLoading } = useTodayStatus()
   const [capturePact, setCapturePact] = useState<TodayPact | null>(null)
   const [listOpen, setListOpen] = useState(false)
-  const [viewing, setViewing] = useState<MomentPerson | null>(null)
-  const [viewingOwn, setViewingOwn] = useState(false)
+  // Whose moments are open: yours, or a person's id.
+  const [viewing, setViewing] = useState<'me' | number | null>(null)
   const moments = useTodayMoments(circles)
   // Open circles run by CirclePact that the viewer isn't in: suggested after the check-ins.
   const discover = useDiscoverCircles('')
@@ -389,7 +389,7 @@ export default function TodayCheckInRow({
     )
 
   const momentsRow = STORIES_ENABLED ? (
-    <MomentsRow data={moments} onViewOwn={() => setViewingOwn(true)} onPost={addMoment} onView={setViewing} />
+    <MomentsRow data={moments} onViewOwn={() => setViewing('me')} onPost={addMoment} onView={(person) => setViewing(person.userId)} />
   ) : null
 
   return (
@@ -449,8 +449,13 @@ export default function TodayCheckInRow({
       {capturePact && (
         <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} starts={startsWhen(capturePact)} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
       )}
-      <StoryViewer open={viewingOwn} onClose={() => setViewingOwn(false)} stories={moments.myStories} />
-      <StoryViewer open={viewing !== null} onClose={() => setViewing(null)} stories={viewing?.stories ?? []} circleId={viewing?.circleId} circleName={viewing?.circleName} />
+      {/* Yours first, then everyone in the row, one after another from the face you tapped. */}
+      <StoryViewer
+        open={viewing !== null}
+        onClose={() => setViewing(null)}
+        groups={[{ stories: moments.myStories }, ...moments.people]}
+        startGroup={viewing === 'me' ? 0 : moments.people.findIndex((p) => p.userId === viewing) + 1}
+      />
     </section>
   )
 }
