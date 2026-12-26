@@ -425,7 +425,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
       </>
     );
   } else if (openDare) {
-    bar = <p className={note}>{takenLine(dare)}{state === 'open' && (dare.recipient_count ?? 0) > 0 ? '. Each one is in your Sent list.' : ''}</p>;
+    bar = <p className={note}>{takenLine(dare)}{state === 'open' && (dare.recipient_count ?? 0) > 0 ? '. Each one is on your Dares page.' : ''}</p>;
   } else {
     bar = <p className={note}>{quietLine(dare, state, role, otherName, left)}</p>;
   }

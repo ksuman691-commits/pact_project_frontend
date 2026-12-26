@@ -130,15 +130,3 @@ export function withLength(text: string, days: number): string {
   const weeks = days % 7 === 0 && /\bweeks?\b/i.test(text)
   return text.replace(pattern, weeks ? `${days / 7} ${days === 7 ? 'week' : 'weeks'}` : `${days} ${days === 1 ? 'day' : 'days'}`)
 }
-
-/** Placeholder lines that rotate in the "I will…" box. */
-export const PLACEHOLDERS = [
-  'finish my thesis chapter',
-  'learn Tamil every day',
-  'ship my app in 30 days',
-  'no phone after 10 pm',
-  'save ₹100 a day',
-  'cook for Amma on Sundays',
-  'practise guitar daily',
-  'run 5 km every morning',
-]
