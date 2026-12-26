@@ -31,17 +31,17 @@ export default function DarePreviewTile({ draft, named = true, onEdit }: { draft
       aria-live="polite"
       aria-label="Preview of your dare"
     >
-      <p className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--dare)]">
+      <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-[var(--dare)]">
         <Zap className="cp-zap h-3.5 w-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
         <span key={label} className="cp-pop-in truncate">{label}</span>
         {draft.rewardAmount ? (
-          <span key={draft.rewardAmount} className="cp-pop-in ml-auto shrink-0 rounded-full bg-[var(--dare)] px-2.5 py-0.5 text-[13px] font-bold text-[var(--ink)]">for ₹{draft.rewardAmount}</span>
+          <span key={draft.rewardAmount} className="cp-pop-in ml-auto shrink-0 rounded-full bg-[var(--dare)] px-2.5 py-0.5 text-[12.5px] font-bold text-[var(--ink)]">for ₹{draft.rewardAmount}</span>
         ) : null}
       </p>
-      <p className={`mt-1.5 line-clamp-3 text-balance pb-1 font-bold leading-[1.1] ${onEdit && title.length <= 40 ? 'text-[30px]' : onEdit ? 'text-[26px]' : 'text-[24px]'} tracking-[-0.03em] ${title ? '' : 'text-white/40'}`}>
+      <p className={`mt-1.5 line-clamp-3 text-balance pb-1 font-bold leading-[1.1] ${onEdit && title.length <= 40 ? 'text-[25px]' : onEdit ? 'text-[22px]' : 'text-[20px]'} tracking-[-0.015em] ${title ? '' : 'text-white/40'}`}>
         {title || 'What will you dare them to do?'}
       </p>
-      {draft.description.trim() && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#C9C8CF]">{draft.description.trim()}</p>}
+      {draft.description.trim() && <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-[#C9C8CF]">{draft.description.trim()}</p>}
       <div className="mb-3 mt-2 h-px" style={{ background: 'repeating-linear-gradient(90deg, #46454D 0 6px, transparent 6px 12px)' }} />
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 flex items-center gap-1.5 text-[12.5px] font-semibold text-[#C9C8CF]">
@@ -61,7 +61,7 @@ export default function DarePreviewTile({ draft, named = true, onEdit }: { draft
         </span>
       </div>
       {onEdit && (
-        <button type="button" onClick={onEdit} className="-mb-2 mt-1 min-h-11 text-[14px] font-bold text-[var(--dare)] underline underline-offset-4">
+        <button type="button" onClick={onEdit} className="-mb-2 mt-1 min-h-11 text-[13px] font-bold text-[var(--dare)] underline underline-offset-4">
           Change the dare or its rules
         </button>
       )}

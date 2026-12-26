@@ -166,7 +166,7 @@ export function dayNotePromptFor(pact: any, localToday?: string): string {
 /** How the day felt, 1 to 4. */
 export const FEELINGS = [
   { value: 1, label: 'Easy', color: '#2E7D5B' },
-  { value: 2, label: 'Okay', color: '#1F3A93' },
+  { value: 2, label: 'Okay', color: '#456BDD' },
   { value: 3, label: 'Hard', color: '#C4661F' },
   { value: 4, label: 'Brutal', color: '#E5363B' },
 ] as const

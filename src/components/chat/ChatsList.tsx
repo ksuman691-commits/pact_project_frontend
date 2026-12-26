@@ -28,10 +28,10 @@ function Row({ c }: { c: ChatSummary }) {
     <Link href={`/pacts/${c.pact_id}/chat?room=${c.room}`} className="flex min-h-[72px] items-center gap-3 border-b border-[var(--line)] px-4 py-3 last:border-b-0">
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className={`truncate text-[15px] font-extrabold ${c.closed ? 'text-[#3F4148]' : ''}`}>{c.title}</span>
+          <span className={`truncate text-[13.5px] font-extrabold ${c.closed ? 'text-[#3F4148]' : ''}`}>{c.title}</span>
           <span className={`shrink-0 rounded-full px-1.5 py-px text-[10.5px] font-extrabold ${t.className}`}>{t.label}</span>
         </span>
-        <span className="mt-0.5 block truncate text-[13.5px] font-semibold text-[#3F4148]">{c.last || 'No messages yet'}</span>
+        <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-[#3F4148]">{c.last || 'No messages yet'}</span>
         <span className="mt-0.5 block text-[11.5px] font-bold text-[var(--muted)]">
           {c.people} {c.people === 1 ? 'person' : 'people'}
           {c.muted ? ' · muted' : ''}
@@ -58,9 +58,9 @@ export default function ChatsList() {
   if (isLoading) return <div className="pact-shimmer h-40 border-b border-[var(--line)]" aria-busy="true" aria-label="Loading chats" />
   if (isError) {
     return (
-      <div className="px-6 py-8 text-[14px] text-[var(--muted)]">
+      <div className="px-6 py-8 text-[13px] text-[var(--muted)]">
         <p>We couldn&apos;t load your chats.</p>
-        <button type="button" onClick={() => refetch()} className="mt-3 h-11 rounded-full border-[1.5px] border-[var(--navy)] px-5 font-semibold text-[var(--navy)]">Try again</button>
+        <button type="button" onClick={() => refetch()} className="mt-3 h-11 rounded-full border border-[var(--navy)] px-5 font-semibold text-[var(--navy)]">Try again</button>
       </div>
     )
   }
@@ -72,8 +72,8 @@ export default function ChatsList() {
           {open.map((c) => <Row key={`${c.pact_id}-${c.room}`} c={c} />)}
         </div>
       ) : (
-        <div className="border-b border-[var(--line)] bg-[var(--card)] px-4 py-4 text-[14px] leading-relaxed text-[var(--muted)]">
-          <p className="text-[16px] font-extrabold text-[var(--ink)]">No chats yet</p>
+        <div className="border-b border-[var(--line)] bg-[var(--card)] px-4 py-4 text-[13px] leading-relaxed text-[var(--muted)]">
+          <p className="text-[14.5px] font-extrabold text-[var(--ink)]">No chats yet</p>
           <p className="mt-1">Followers and Circle pacts get a chat for the people doing them. Paid pacts get a watchers&apos; room.</p>
         </div>
       )}

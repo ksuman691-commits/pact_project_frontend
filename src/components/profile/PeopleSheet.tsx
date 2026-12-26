@@ -32,8 +32,8 @@ export default function PeopleSheet({ open, title, people, emptyText, onClose }:
             >
               <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} size={42} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15.5px] font-bold leading-snug">{person.full_name || person.username}</span>
-                <span className="block truncate text-[13px] text-[var(--muted)]">@{person.username}</span>
+                <span className="block truncate text-[14px] font-bold leading-snug">{person.full_name || person.username}</span>
+                <span className="block truncate text-[12.5px] text-[var(--muted)]">@{person.username}</span>
               </span>
               <ChevronRight className="size-[18px] shrink-0 text-[var(--muted)]" aria-hidden="true" />
             </button>

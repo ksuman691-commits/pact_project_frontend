@@ -39,10 +39,10 @@ import { countsWeeks } from '@/lib/pactWhen'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
-const LINE = '#DCD3C1'
-const CARD = '#FBF8F1'
-const PAPER = '#F4EFE4'
+const NAVY = '#456BDD'
+const LINE = '#CDD1D8'
+const CARD = '#FFFFFF'
+const PAPER = '#FFFFFF'
 
 /**
  * The same three steps as Send a dare (26 Dec 2026): who sees it, what you'll do (written on
@@ -89,8 +89,8 @@ function localToday(): string {
 
 function pill(on: boolean): React.CSSProperties {
   return on
-    ? { background: NAVY, color: '#FFFFFF', border: `1px solid ${NAVY}` }
-    : { background: CARD, color: INK, border: `1px solid ${LINE}` }
+    ? { background: NAVY, color: '#FFFFFF', border: `0.5px solid ${NAVY}` }
+    : { background: CARD, color: INK, border: `0.5px solid ${LINE}` }
 }
 
 /**
@@ -432,8 +432,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
   // The pact as written, on the last step.
   const card = (
-    <div className="rounded-[22px] bg-white px-4 py-3.5 text-[var(--ink)]" style={{ boxShadow: '0 0 0 1.5px #17181D, 0 3px 0 rgba(10,20,70,0.45)' }} aria-label="Your pact">
-      <p className="flex items-center gap-1.5 text-[13px] font-bold" style={{ color: NAVY }}>
+    <div className="rounded-[22px] bg-white px-4 py-3.5 text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px #17181D, 0 3px 0 rgba(53,89,207,0.18)' }} aria-label="Your pact">
+      <p className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: NAVY }}>
         <CircleMark size={14} />
         I will
         {locked && watchPrice != null && (
@@ -442,14 +442,14 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           </span>
         )}
       </p>
-      <p className={`mt-1 line-clamp-4 text-balance pb-1 font-bold leading-[1.1] tracking-[-0.03em] ${title.length <= 40 ? 'text-[30px]' : 'text-[24px]'}`}>{title}</p>
+      <p className={`mt-1 line-clamp-4 text-balance pb-1 font-bold leading-[1.1] tracking-[-0.015em] ${title.length <= 40 ? 'text-[25px]' : 'text-[20px]'}`}>{title}</p>
       <div className="mb-3 mt-2 h-px" style={{ background: `repeating-linear-gradient(90deg, ${LINE} 0 6px, transparent 6px 12px)` }} />
       <div className="flex flex-wrap items-center gap-1.5">
         <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{rhythmOf(frequency)}</span>
         <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{lengthLabel(days, frequency === 'Every week')}</span>
         {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#FFF3C2', color: INK }}>Starts {startLabel}</span>}
         {[...new Set([...(occasion ? [occasion.topic] : []), ...topics])].slice(0, 3).map((t) => (
-          <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1ECE1', color: NAVY }}>#{t}</span>
+          <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1F3F6', color: NAVY }}>#{t}</span>
         ))}
         {audienceLabel && (
           <span key={audienceLabel} className="cp-pop-in flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold text-white" style={{ background: NAVY }}>
@@ -459,17 +459,17 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         )}
       </div>
       <div className="-mb-2 mt-1 flex gap-5">
-        <button type="button" onClick={() => setStep('what')} className="min-h-11 text-[14px] font-bold underline underline-offset-4" style={{ color: NAVY }}>
+        <button type="button" onClick={() => setStep('what')} className="min-h-11 text-[13px] font-bold underline underline-offset-4" style={{ color: NAVY }}>
           Change the pact
         </button>
-        <button type="button" onClick={() => setStep('who')} className="min-h-11 text-[14px] font-bold underline underline-offset-4" style={{ color: NAVY }}>
+        <button type="button" onClick={() => setStep('who')} className="min-h-11 text-[13px] font-bold underline underline-offset-4" style={{ color: NAVY }}>
           Change who sees it
         </button>
       </div>
     </div>
   )
 
-  const primary = 'flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[16px] font-bold transition active:scale-[0.98]'
+  const primary = 'flex h-[54px] w-full items-center justify-center gap-2 rounded-full text-[14.5px] font-bold transition active:scale-[0.98]'
 
   return (
     <div ref={page} className="fixed inset-0 z-[70] flex flex-col overflow-y-auto !transition-none" style={{ background: PAPER, color: INK, ...(step === 'what' && inset ? { bottom: inset, boxShadow: `0 ${inset}px 0 ${PAPER}` } : {}) }}>
@@ -486,8 +486,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         >
           {step === 'who' ? (
             <div className="mx-auto w-full max-w-md px-1 pb-1">
-              <h2 className="!text-white text-[32px] font-bold leading-[1.05] tracking-[-0.035em]">Who sees it?</h2>
-              <p className="mt-1.5 text-[15px] font-medium">They see every day you show up, and every day you don&apos;t.</p>
+              <h2 className="text-[26px] font-bold leading-[1.05] tracking-[-0.0175em]">Who sees it?</h2>
+              <p className="mt-1.5 text-[13.5px] font-medium">They see every day you show up, and every day you don&apos;t.</p>
             </div>
           ) : step === 'what' ? (
             <PactWriteCard
@@ -513,7 +513,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
       {step === 'what' && (
         <FlowFooter>
-          <button type="button" disabled={!ready} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' } : { background: '#E1DACB', color: '#6B6C72' }}>
+          <button type="button" disabled={!ready} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' } : { background: '#E3E6EB', color: '#6B6C72' }}>
             {nextLabel}
           </button>
         </FlowFooter>
@@ -552,21 +552,21 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                       setAudience(option.id)
                     }}
                     className="flex min-h-[66px] w-full items-center gap-3 rounded-[18px] px-3.5 py-2.5 text-left transition active:scale-[0.99]"
-                    style={{ background: on ? '#FFFFFF' : CARD, boxShadow: on ? `inset 0 0 0 2px ${NAVY}` : `inset 0 0 0 1px ${LINE}` }}
+                    style={{ background: on ? '#FFFFFF' : CARD, boxShadow: on ? `inset 0 0 0 2px ${NAVY}` : `inset 0 0 0 0.75px ${LINE}` }}
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={on ? { background: NAVY, color: '#FFFFFF', boxShadow: `0 0 0 1.5px ${INK}` } : { background: '#E8E2D4', color: INK }}>
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={on ? { background: NAVY, color: '#FFFFFF', boxShadow: `0 0 0 0.75px ${INK}` } : { background: '#ECEEF2', color: INK }}>
                       {option.icon}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-bold">{option.name}</span>
-                      <span className="mt-px block text-[13px] leading-snug" style={{ color: on && isCircle ? NAVY : MUTED, fontWeight: on && isCircle ? 700 : 400 }}>{option.desc}</span>
+                      <span className="block text-[14.5px] font-bold">{option.name}</span>
+                      <span className="mt-px block text-[12.5px] leading-snug" style={{ color: on && isCircle ? NAVY : MUTED, fontWeight: on && isCircle ? 700 : 400 }}>{option.desc}</span>
                     </span>
                     {isCircle && on ? (
-                      <span className="flex h-8 shrink-0 items-center rounded-full px-3 text-[13px] font-bold" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>Change</span>
+                      <span className="flex h-8 shrink-0 items-center rounded-full px-3 text-[12.5px] font-bold" style={{ background: CARD, boxShadow: `inset 0 0 0 0.75px ${LINE}` }}>Change</span>
                     ) : isCircle ? (
                       <ChevronRight className="size-[18px] shrink-0" style={{ color: MUTED }} strokeWidth={2.4} aria-hidden="true" />
                     ) : (
-                      <span className="size-[22px] shrink-0 rounded-full" style={on ? { border: `7px solid ${NAVY}` } : { border: '2px solid #B9AF9A' }} />
+                      <span className="size-[22px] shrink-0 rounded-full" style={on ? { border: `7px solid ${NAVY}` } : { border: '2px solid #9CA2AD' }} />
                     )}
                   </button>
                 )
@@ -576,7 +576,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           </div>
 
           <FlowFooter>
-            <button type="button" disabled={audienceMissing} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={audienceMissing ? { background: '#E1DACB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}>
+            <button type="button" disabled={audienceMissing} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={audienceMissing ? { background: '#E3E6EB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' }}>
               {audienceMissing ? 'Choose who sees it' : nextLabel}
             </button>
           </FlowFooter>
@@ -585,14 +585,14 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
             <div role="dialog" aria-modal="true" aria-label="Choose your circle" className="fixed inset-0 z-[75] flex items-end justify-center">
               <button type="button" aria-label="Close" onClick={() => setPickingCircle(false)} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
               <div className="relative flex max-h-[85dvh] min-h-[60dvh] w-full max-w-md flex-col rounded-t-[28px] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3" style={{ background: CARD, color: INK }}>
-                <div className="mx-auto mb-1.5 h-[5px] w-10 rounded-full" style={{ background: '#D9D2C2' }} />
+                <div className="mx-auto mb-1.5 h-[5px] w-10 rounded-full" style={{ background: '#E3E6EB' }} />
                 <div className="flex items-center justify-between">
-                  <div className="text-[20px] font-bold tracking-[-0.02em]">Choose your circle</div>
+                  <div className="text-[17px] font-bold tracking-[-0.01em]">Choose your circle</div>
                   <button type="button" onClick={() => setPickingCircle(false)} aria-label="Close" className="-mr-2 flex size-11 items-center justify-center">
                     <X className="size-5" />
                   </button>
                 </div>
-                <label className="mt-1 flex h-[46px] shrink-0 items-center gap-2.5 rounded-full px-4" style={{ background: '#FFFFFF', border: `1px solid ${LINE}` }}>
+                <label className="mt-1 flex h-[46px] shrink-0 items-center gap-2.5 rounded-full px-4" style={{ background: '#FFFFFF', border: `0.5px solid ${LINE}` }}>
                   <Search className="size-[18px]" style={{ color: MUTED }} aria-hidden="true" />
                   <input value={circleSearch} onChange={(e) => setCircleSearch(e.target.value)} placeholder="Search your circles" aria-label="Search your circles" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#7A7B80]" />
                 </label>
@@ -605,10 +605,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                       { key: 'private', label: 'Private', icon: <Lock className="size-3" strokeWidth={2.6} aria-hidden="true" />, sub: 'Members only', list: matches.filter((c) => c.visibility === 'private') },
                       { key: 'public', label: 'Public', icon: <Globe className="size-3" strokeWidth={2.6} aria-hidden="true" />, sub: 'Anyone can join', list: matches.filter((c) => c.visibility !== 'private') },
                     ].filter((g) => g.list.length > 0)
-                    if (groups.length === 0) return <p className="px-1 py-6 text-center text-[14px]" style={{ color: MUTED }}>No circle by that name.</p>
+                    if (groups.length === 0) return <p className="px-1 py-6 text-center text-[13px]" style={{ color: MUTED }}>No circle by that name.</p>
                     return groups.map((g) => (
                       <div key={g.key} role="group" aria-label={`${g.label.toLowerCase()} circles`}>
-                        <div className="flex items-center gap-1.5 px-0.5 pb-0.5 pt-3.5 text-[13px] font-bold" style={{ color: MUTED }}>
+                        <div className="flex items-center gap-1.5 px-0.5 pb-0.5 pt-3.5 text-[12.5px] font-bold" style={{ color: MUTED }}>
                           {g.icon}
                           {g.label} · {g.list.length}
                         </div>
@@ -626,16 +626,16 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                                 setCircleSearch('')
                               }}
                               className="flex min-h-[60px] w-full items-center gap-3 border-b py-1.5 text-left last:border-b-0"
-                              style={{ borderColor: '#E6E1D6' }}
+                              style={{ borderColor: '#ECEEF2' }}
                             >
-                              <span className="flex size-10 shrink-0 items-center justify-center rounded-full text-[16px] font-bold" style={{ background: '#E8E2D4' }}>
+                              <span className="flex size-10 shrink-0 items-center justify-center rounded-full text-[14.5px] font-bold" style={{ background: '#ECEEF2' }}>
                                 {String(c.name || '?').trim().charAt(0).toUpperCase()}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[15.5px] font-bold">{String(c.name || '')}</span>
+                                <span className="block truncate text-[14px] font-bold">{String(c.name || '')}</span>
                                 <span className="block text-[12.5px]" style={{ color: MUTED }}>{same ? `${c.member_count ?? 0} ${Number(c.member_count ?? 0) === 1 ? 'member' : 'members'}` : g.sub}</span>
                               </span>
-                              <span className="size-6 shrink-0 rounded-full" style={picked ? { border: `8px solid ${NAVY}` } : { border: '2px solid #B9AF9A' }} />
+                              <span className="size-6 shrink-0 rounded-full" style={picked ? { border: `8px solid ${NAVY}` } : { border: '2px solid #9CA2AD' }} />
                             </button>
                           )
                         })}
@@ -643,7 +643,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                     ))
                   })()}
                 </div>
-                <Link href="/circles/create" className="mt-2 flex h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-full text-[15px] font-bold" style={{ border: `1.5px dashed ${NAVY}`, background: '#F5F7FD', color: NAVY }}>
+                <Link href="/circles/create" className="mt-2 flex h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-full text-[13.5px] font-bold" style={{ border: `0.5px dashed ${NAVY}`, background: '#F5F7FD', color: NAVY }}>
                   <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
                   Create a new circle
                 </Link>
@@ -656,10 +656,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       {step === 'start' && (
         <>
           <div key="start" className="pact-step-enter mx-auto flex w-full max-w-md flex-1 flex-col px-5">
-            <h2 className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em]">Ready to start?</h2>
-            <p className="mt-1.5 text-[14.5px]" style={{ color: MUTED }}>These are all optional. Skip them if you like.</p>
+            <h2 className="text-[22px] font-bold leading-[1.1] tracking-[-0.015em]">Ready to start?</h2>
+            <p className="mt-1.5 text-[13px]" style={{ color: MUTED }}>These are all optional. Skip them if you like.</p>
 
-            <div className="mt-4 divide-y divide-[var(--line)] overflow-hidden rounded-[22px]" style={{ background: CARD, boxShadow: `inset 0 0 0 1px ${LINE}` }}>
+            <div className="mt-4 divide-y divide-[var(--line)] overflow-hidden rounded-[22px]" style={{ background: CARD, boxShadow: `inset 0 0 0 0.75px ${LINE}` }}>
               {/* The why opens the pact's story on Day 1 and closes it at the end. */}
               <ExtraRow icon={<MessageCircle className="size-5" />} title="Why it matters" sub={why.trim() || 'Opens your story on Day 1'} open={openExtra === 'why'} onOpen={() => setOpenExtra(openExtra === 'why' ? null : 'why')}>
                 {openExtra === 'why' && (
@@ -673,7 +673,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                     placeholder="So I can talk to Paati in Tamil"
                     aria-label="Why it matters"
                     enterKeyHint="done"
-                    className="h-12 w-full rounded-[16px] bg-white px-4 text-[16px] shadow-[inset_0_0_0_1px_#DCD3C1] outline-none placeholder:text-[#8A8578] focus:shadow-[inset_0_0_0_2px_#1F3A93] focus-visible:outline-none"
+                    className="h-12 w-full rounded-[16px] bg-white px-4 text-[16px] shadow-[inset_0_0_0_0.75px_#CDD1D8] outline-none placeholder:text-[#6B7079] focus:shadow-[inset_0_0_0_2px_#456BDD] focus-visible:outline-none"
                   />
                 )}
               </ExtraRow>
@@ -689,7 +689,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 {openExtra === 'topics' && (
                   <div className="flex flex-wrap gap-1.5">
                     {topics.map((t) => (
-                      <button key={t} type="button" onClick={() => setTopics((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-11 items-center gap-1 rounded-full px-3.5 text-[14px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                      <button key={t} type="button" onClick={() => setTopics((prev) => prev.filter((x) => x !== t))} aria-label={`Remove #${t}`} className="flex h-11 items-center gap-1 rounded-full px-3.5 text-[13px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
                         #{t} <X className="size-3.5" aria-hidden="true" />
                       </button>
                     ))}
@@ -698,13 +698,13 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                         .filter((t) => !topics.includes(t))
                         .slice(0, 3)
                         .map((t) => (
-                          <button key={t} type="button" onClick={() => addTopic(t)} className="flex h-11 items-center rounded-full px-3.5 text-[14px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
+                          <button key={t} type="button" onClick={() => addTopic(t)} className="flex h-11 items-center rounded-full px-3.5 text-[13px] font-bold" style={{ background: '#ECEEF2', color: INK }}>
                             + #{t}
                           </button>
                         ))}
                     {topics.length < 3 && (
-                      <label className="flex h-12 w-full items-center gap-2 rounded-[16px] bg-white px-4 shadow-[inset_0_0_0_1px_#DCD3C1] focus-within:shadow-[inset_0_0_0_2px_#1F3A93]">
-                        <span className="text-[16px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
+                      <label className="flex h-12 w-full items-center gap-2 rounded-[16px] bg-white px-4 shadow-[inset_0_0_0_0.75px_#CDD1D8] focus-within:shadow-[inset_0_0_0_2px_#456BDD]">
+                        <span className="text-[14.5px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
                         <input
                           id="pact-topic"
                           aria-label="Add a hashtag"
@@ -721,7 +721,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                           }}
                           placeholder="learntamil"
                           enterKeyHint="done"
-                          className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#8A8578] focus-visible:outline-none"
+                          className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#6B7079] focus-visible:outline-none"
                         />
                       </label>
                     )}
@@ -745,7 +745,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                     <>
                       <div className="flex gap-1.5" role="radiogroup" aria-label="Reminder time">
                         {[...REMINDER_HOURS, { hour: 'off' as const, label: 'Off' }].map((o) => (
-                          <button key={String(o.hour)} type="button" role="radio" aria-checked={reminderNow === o.hour} disabled={reminderBusy} onClick={() => void setReminderHour(o.hour)} className="h-11 flex-1 rounded-full text-[14px] font-bold active:scale-95" style={pill(reminderNow === o.hour)}>
+                          <button key={String(o.hour)} type="button" role="radio" aria-checked={reminderNow === o.hour} disabled={reminderBusy} onClick={() => void setReminderHour(o.hour)} className="h-11 flex-1 rounded-full text-[13px] font-bold active:scale-95" style={pill(reminderNow === o.hour)}>
                             {o.label}
                           </button>
                         ))}
@@ -772,21 +772,21 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 <div>
                   <PriceChooser dark price={watchPrice} onPrice={setWatchPrice} />
                   {watchPrice != null && (
-                    <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[13px] leading-snug" style={{ background: 'rgba(255,255,255,0.12)', color: '#EEF2FC' }}>
+                    <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[12.5px] leading-snug" style={{ background: 'rgba(255,255,255,0.12)', color: '#EEF2FC' }}>
                       20 people at ₹{watchPrice} is <b className="text-white">₹{(20 * watchPrice).toLocaleString('en-IN')}</b> for one pact.
                     </div>
                   )}
                   {tips.data && !tips.data.enabled ? (
-                    <Link href="/profile/tips" className="mt-3 flex min-h-11 items-center rounded-[14px] px-3.5 text-[13.5px] font-bold" style={{ border: '1.5px dashed #FFFFFF', color: '#FFFFFF' }}>
+                    <Link href="/profile/tips" className="mt-3 flex min-h-11 items-center rounded-[14px] px-3.5 text-[12.5px] font-bold" style={{ border: '0.5px dashed #FFFFFF', color: '#FFFFFF' }}>
                       Add your UPI first, so people can pay you
                     </Link>
                   ) : tips.data?.upi_id ? (
-                    <div className="mt-3 flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5" style={{ border: '1px solid rgba(255,255,255,0.22)' }}>
+                    <div className="mt-3 flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5" style={{ border: '0.5px solid rgba(255,255,255,0.22)' }}>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[12px]" style={{ color: '#BFC2CB' }}>Paid straight to your UPI</span>
-                        <span className="mt-px block truncate text-[14.5px] font-bold">{tips.data.upi_id}</span>
+                        <span className="mt-px block truncate text-[13px] font-bold">{tips.data.upi_id}</span>
                       </span>
-                      <Link href="/profile/tips" className="flex h-[34px] items-center rounded-full px-3 text-[13px] font-bold" style={{ background: 'rgba(255,255,255,0.14)' }}>Edit</Link>
+                      <Link href="/profile/tips" className="flex h-[34px] items-center rounded-full px-3 text-[12.5px] font-bold" style={{ background: 'rgba(255,255,255,0.14)' }}>Edit</Link>
                     </div>
                   ) : null}
                 </div>
@@ -803,7 +803,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                   onClick={() => void post(null)}
                   disabled={Boolean(posting)}
                   className={primary}
-                  style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}
+                  style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' }}
                 >
                   Start on {startLabel}
                 </button>
@@ -813,7 +813,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 onClick={() => setStep('shoot')}
                 disabled={Boolean(blockedReason) || Boolean(posting)}
                 className={primary}
-                style={blockedReason ? { background: '#E1DACB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #142766' }}
+                style={blockedReason ? { background: '#E3E6EB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' }}
               >
                 {blockedReason ?? (
                   <>
@@ -824,7 +824,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               </button>
               )}
               {!blockedReason && !startsLater && (
-                <button type="button" onClick={() => void post(null)} disabled={Boolean(posting)} className="mt-1 h-11 w-full text-[14.5px] font-bold underline decoration-2 underline-offset-4" style={{ color: NAVY, textDecorationColor: '#C9D3F2' }}>
+                <button type="button" onClick={() => void post(null)} disabled={Boolean(posting)} className="mt-1 h-11 w-full text-[13px] font-bold underline decoration-2 underline-offset-4" style={{ color: NAVY, textDecorationColor: '#C9D3F2' }}>
                   Start now, add Day 1 later
                 </button>
               )}
@@ -847,10 +847,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
       {/* Starting: the same mark as the Pacts page, turning until it's live. */}
       {posting && (
-        <div role="status" aria-live="polite" className="fixed inset-0 z-[80] flex flex-col items-center justify-center px-8 text-center text-white" style={{ background: 'var(--navy)' }}>
-          <HeroMark size={132} color="#2A4CB0" stroke="rgba(255,255,255,0.75)" ringColor="rgba(255,255,255,0.18)" busy />
-          <p className="mt-10 text-[26px] font-bold tracking-[-0.03em]">{title}</p>
-          <p className="mt-2 text-[15px] font-semibold tabular-nums" style={{ color: '#D4DBFA' }}>{posting}</p>
+        <div role="status" aria-live="polite" className="fixed inset-0 z-[80] flex flex-col items-center justify-center px-8 text-center text-[var(--ink)]" style={{ background: 'var(--pacts-bg)' }}>
+          <HeroMark size={132} color="#CFDDFF" stroke="rgba(23,24,29,0.4)" ringColor="rgba(23,24,29,0.1)" busy />
+          <p className="mt-10 text-[22px] font-bold tracking-[-0.015em]">{title}</p>
+          <p className="mt-2 text-[13.5px] font-semibold tabular-nums" style={{ color: 'var(--muted)' }}>{posting}</p>
         </div>
       )}
 

@@ -55,7 +55,7 @@ function LogForm({ onDone }: { onDone: () => void }) {
   const [username, setUsername] = useState('');
   const [summary, setSummary] = useState('');
   const [busy, setBusy] = useState(false);
-  const field = 'h-10 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 text-[14px]';
+  const field = 'h-10 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 text-[13px]';
   const save = async () => {
     setBusy(true);
     try {
@@ -78,8 +78,8 @@ function LogForm({ onDone }: { onDone: () => void }) {
   };
   return (
     <div className="mt-4 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-[18px]">
-      <h2 className="text-[17px] font-bold">Log a grievance or request</h2>
-      <p className="mt-0.5 text-[13px] text-[var(--muted)]">Log it as soon as it comes in. &ldquo;Came in&rdquo; is when they sent it, not when you saw it.</p>
+      <h2 className="text-[15px] font-bold">Log a grievance or request</h2>
+      <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">Log it as soon as it comes in. &ldquo;Came in&rdquo; is when they sent it, not when you saw it.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="text-[12.5px] font-semibold text-[var(--muted)]">
           What it is
@@ -116,9 +116,9 @@ function LogForm({ onDone }: { onDone: () => void }) {
       </div>
       <label className="mt-3 block text-[12.5px] font-semibold text-[var(--muted)]">
         What they asked or complained about
-        <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} className="mt-1 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 py-2 text-[14px] text-[var(--ink)]" />
+        <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} className="mt-1 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 py-2 text-[13px] text-[var(--ink)]" />
       </label>
-      <button type="button" disabled={busy || summary.trim().length < 3} onClick={() => void save()} className="mt-3 h-10 rounded-full bg-[var(--ink)] px-5 text-[14px] font-bold text-white disabled:opacity-40">
+      <button type="button" disabled={busy || summary.trim().length < 3} onClick={() => void save()} className="mt-3 h-10 rounded-full bg-[var(--ink)] px-5 text-[13px] font-bold text-white disabled:opacity-40">
         {busy ? 'Logging…' : 'Log it'}
       </button>
     </div>
@@ -152,14 +152,14 @@ function Detail({ g, onDone }: { g: Grievance; onDone: () => void }) {
       <div className="text-[12.5px] text-[var(--muted)]">
         #{g.id} · {g.kind_label} · {CHANNELS.find(([k]) => k === g.channel)?.[1]} · came in {when(g.received_at)}
       </div>
-      <div className="mt-1 text-[15px] font-bold">
+      <div className="mt-1 text-[13.5px] font-bold">
         {g.from_name || g.from_email || 'Unknown sender'}
         {g.username && <span className="font-normal text-[var(--muted)]"> · @{g.username}{g.user_id ? '' : ' (no account found)'}</span>}
       </div>
-      {g.from_email && g.from_name && <div className="text-[13px] text-[var(--muted)]">{g.from_email}</div>}
-      <p className="mt-2 whitespace-pre-wrap rounded-[12px] bg-white p-3 text-[14px] leading-[1.5]">{g.summary}</p>
+      {g.from_email && g.from_name && <div className="text-[12.5px] text-[var(--muted)]">{g.from_email}</div>}
+      <p className="mt-2 whitespace-pre-wrap rounded-[12px] bg-white p-3 text-[13px] leading-[1.5]">{g.summary}</p>
 
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13.5px]">
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12.5px]">
         <dt className="text-[var(--muted)]">Acknowledge</dt>
         <dd style={{ color: ack.colour }} className="font-semibold">{g.acknowledged_at ? `${ack.text}, ${when(g.acknowledged_at)}` : `${ack.text} (by ${when(g.ack_due)})`}</dd>
         <dt className="text-[var(--muted)]">Resolve</dt>
@@ -169,7 +169,7 @@ function Detail({ g, onDone }: { g: Grievance; onDone: () => void }) {
       </dl>
 
       {!g.acknowledged_at && (
-        <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.acknowledgeGrievance(g.id), 'Marked acknowledged')} className="mt-3 h-10 w-full rounded-full border border-[var(--ink)] bg-white text-[14px] font-bold disabled:opacity-40">
+        <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.acknowledgeGrievance(g.id), 'Marked acknowledged')} className="mt-3 h-10 w-full rounded-full border border-[var(--ink)] bg-white text-[13px] font-bold disabled:opacity-40">
           I&apos;ve replied to say we got it
         </button>
       )}
@@ -177,8 +177,8 @@ function Detail({ g, onDone }: { g: Grievance; onDone: () => void }) {
       {g.resolved_at ? (
         <>
           <div className="mt-3 text-[12.5px] font-semibold text-[var(--muted)]">What we did</div>
-          <p className="mt-1 whitespace-pre-wrap text-[14px]">{g.outcome}</p>
-          <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.reopenGrievance(g.id), 'Reopened')} className="mt-3 h-9 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13.5px] font-bold disabled:opacity-40">
+          <p className="mt-1 whitespace-pre-wrap text-[13px]">{g.outcome}</p>
+          <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.reopenGrievance(g.id), 'Reopened')} className="mt-3 h-9 rounded-full border border-[var(--hairline)] bg-white px-4 text-[12.5px] font-bold disabled:opacity-40">
             Reopen
           </button>
         </>
@@ -186,13 +186,13 @@ function Detail({ g, onDone }: { g: Grievance; onDone: () => void }) {
         <>
           <label className="mt-3 block text-[12.5px] font-semibold text-[var(--muted)]">
             What we did (sent to them, kept as the record)
-            <textarea value={outcome} onChange={(e) => setOutcome(e.target.value)} rows={3} className="mt-1 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 py-2 text-[14px] text-[var(--ink)]" />
+            <textarea value={outcome} onChange={(e) => setOutcome(e.target.value)} rows={3} className="mt-1 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 py-2 text-[13px] text-[var(--ink)]" />
           </label>
           <button
             type="button"
             disabled={busy || outcome.trim().length < 3}
             onClick={() => void run(() => consoleApi.resolveGrievance(g.id, outcome.trim()), 'Resolved')}
-            className="mt-2 h-10 w-full rounded-full bg-[var(--ink)] text-[14px] font-bold text-white disabled:opacity-40"
+            className="mt-2 h-10 w-full rounded-full bg-[var(--ink)] text-[13px] font-bold text-white disabled:opacity-40"
           >
             Mark resolved
           </button>
@@ -201,10 +201,10 @@ function Detail({ g, onDone }: { g: Grievance; onDone: () => void }) {
 
       <label className="mt-4 block text-[12.5px] font-semibold text-[var(--muted)]">
         Team notes (not sent)
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="mt-1 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 py-2 text-[14px] text-[var(--ink)]" />
+        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="mt-1 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 py-2 text-[13px] text-[var(--ink)]" />
       </label>
       {notes !== (g.notes ?? '') && (
-        <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.grievanceNotes(g.id, notes), 'Notes saved')} className="mt-1.5 h-9 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13.5px] font-bold disabled:opacity-40">
+        <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.grievanceNotes(g.id, notes), 'Notes saved')} className="mt-1.5 h-9 rounded-full border border-[var(--hairline)] bg-white px-4 text-[12.5px] font-bold disabled:opacity-40">
           Save notes
         </button>
       )}
@@ -259,16 +259,16 @@ function Grievances() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[30px] font-bold tracking-[-0.04em]">Grievances</h1>
-          <p className="mt-1 max-w-[640px] text-[14.5px] text-[var(--muted)]">
+          <h1 className="text-[25px] font-bold tracking-[-0.02em]">Grievances</h1>
+          <p className="mt-1 max-w-[640px] text-[13px] text-[var(--muted)]">
             Every complaint and privacy request people send us. Acknowledge within 24 hours. Resolve complaints within 15 days and rights requests within 30. Never past 90 days.
           </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => void download()} className="h-10 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14px] font-bold">
+          <button type="button" onClick={() => void download()} className="h-10 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
             Download the log
           </button>
-          <button type="button" onClick={() => setLogging((v) => !v)} className="h-10 rounded-full bg-[var(--ink)] px-4 text-[14px] font-bold text-white">
+          <button type="button" onClick={() => setLogging((v) => !v)} className="h-10 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white">
             {logging ? 'Close' : 'Log one'}
           </button>
         </div>
@@ -292,27 +292,27 @@ function Grievances() {
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[13.5px] font-bold capitalize ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold capitalize ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {s}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}
           </button>
         ))}
-        {status === 'open' && late > 0 && <span className="ml-1 text-[13.5px] font-bold" style={{ color: RED }}>{late} late</span>}
+        {status === 'open' && late > 0 && <span className="ml-1 text-[12.5px] font-bold" style={{ color: RED }}>{late} late</span>}
       </div>
 
       {items === null ? (
         <div className="mt-4 h-[240px] animate-pulse rounded-[18px] bg-[var(--card)]" aria-busy="true" />
       ) : items.length === 0 ? (
-        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[14.5px] text-[var(--muted)]">
+        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[13px] text-[var(--muted)]">
           {status === 'open' ? 'Nothing waiting. Log each one as soon as it comes in.' : 'Nothing here yet.'}
         </div>
       ) : (
         <div className="mt-3.5 flex flex-col gap-4 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1 overflow-hidden rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-            <table className="w-full border-collapse text-[14px]">
+            <table className="w-full border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+                <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                   <th className="px-3.5 py-2.5">From</th>
                   <th className="px-3.5 py-2.5">What</th>
                   <th className="px-3.5 py-2.5">Acknowledge</th>
@@ -324,7 +324,7 @@ function Grievances() {
                   const ack = clock(r.ack_due, r.acknowledged_at);
                   const res = clock(r.resolve_due, r.resolved_at);
                   return (
-                    <tr key={r.id} onClick={() => setSelected(r.id)} className={`cursor-pointer border-t border-[#E6DFD0] ${r.id === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F6F1E6]'}`}>
+                    <tr key={r.id} onClick={() => setSelected(r.id)} className={`cursor-pointer border-t border-[#E3E6EB] ${r.id === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F7F8FA]'}`}>
                       <td className="px-3.5 py-3">
                         <button type="button" className="text-left" onClick={() => setSelected(r.id)}>
                           <b>{r.from_name || r.from_email || 'Unknown'}</b>

@@ -22,14 +22,14 @@ function EffectIcon({ id }: { id: FaceEffectId }) {
       return (
         <svg {...common}>
           <path d="M16 4.6c.7 3.3 3.2 4.9 5 7.3 1.4 1.9 2.1 3.8 2.1 5.7 0 4.1-3.2 7.1-7.1 7.1s-7.1-3-7.1-7c0-2.4 1.1-4.4 2.7-5.7.2 1.6 1.1 2.8 2.3 3.3-.6-4.1.6-8 2.1-10.7z" fill="#FF5A1F" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M16 14.8c.4 1.7 1.9 2.6 2.6 3.8.4.7.5 1.4.5 2 0 1.8-1.4 3.1-3.1 3.1s-3.1-1.3-3.1-3.1c0-1.5.8-2.7 1.8-3.6.1.8.5 1.4 1.1 1.6-.2-1.4 0-2.8.2-3.8z" fill="#FFD23F" />
+          <path d="M16 14.8c.4 1.7 1.9 2.6 2.6 3.8.4.7.5 1.4.5 2 0 1.8-1.4 3.1-3.1 3.1s-3.1-1.3-3.1-3.1c0-1.5.8-2.7 1.8-3.6.1.8.5 1.4 1.1 1.6-.2-1.4 0-2.8.2-3.8z" fill="#FFE08A" />
         </svg>
       )
     case 'halo':
       return (
         <svg {...common}>
           <ellipse cx="16" cy="15" rx="11" ry="4.5" fill="none" stroke={INK} strokeWidth="5" />
-          <ellipse cx="16" cy="15" rx="11" ry="4.5" fill="none" stroke="#FFD23F" strokeWidth="2.6" />
+          <ellipse cx="16" cy="15" rx="11" ry="4.5" fill="none" stroke="#FFE08A" strokeWidth="2.6" />
           <path d="M23 19 A4 4 0 1 1 25.5 16.2 L23 19Z" fill="#E5363B" stroke={INK} strokeWidth="1.2" />
         </svg>
       )
@@ -115,7 +115,7 @@ export default function CameraEffectsBar({
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className="h-8 rounded-full px-3.5 text-[13px] font-bold"
+            className="h-8 rounded-full px-3.5 text-[12.5px] font-bold"
             style={tab === t ? { background: '#FFFFFF', color: INK } : { color: '#FFFFFF' }}
           >
             {t === 'looks' ? 'Looks' : 'Effects'}
@@ -140,7 +140,7 @@ export default function CameraEffectsBar({
           >
             <span
               className="relative block size-14 rounded-full p-[3px] transition-transform"
-              style={{ boxShadow: item.on ? '0 0 0 3px #FFFFFF, 0 0 0 4.5px rgba(23,24,29,0.6)' : '0 0 0 1.5px rgba(255,255,255,0.45)', transform: item.on ? 'scale(1.08)' : undefined }}
+              style={{ boxShadow: item.on ? '0 0 0 3px #FFFFFF, 0 0 0 4.5px rgba(23,24,29,0.6)' : '0 0 0 0.75px rgba(255,255,255,0.45)', transform: item.on ? 'scale(1.08)' : undefined }}
             >
               {item.face}
               {tab === 'effects' && item.on && effectStatus === 'loading' && (

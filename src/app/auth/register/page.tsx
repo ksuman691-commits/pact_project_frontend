@@ -50,8 +50,8 @@ export default function Register() {
         <li>3. Date of birth</li>
       </ol>
 
-      <section aria-labelledby="data-short" className="mt-6 rounded-[14px] border border-[var(--hairline)] bg-[var(--paper)] px-4 py-3.5 text-[13px] leading-snug text-[var(--ink-soft)]">
-        <h2 id="data-short" className="m-0 text-[14px] font-semibold text-[var(--ink)]">Your data, in short</h2>
+      <section aria-labelledby="data-short" className="mt-6 rounded-[14px] border border-[var(--hairline)] bg-[var(--paper)] px-4 py-3.5 text-[12.5px] leading-snug text-[var(--ink-soft)]">
+        <h2 id="data-short" className="m-0 text-[13px] font-semibold text-[var(--ink)]">Your data, in short</h2>
         <ul className="m-0 mt-2.5 list-none space-y-2 p-0">
           <li className="flex gap-2.5"><UserCheck aria-hidden className="mt-px size-4 shrink-0 text-[var(--navy)]" />You choose who sees each pact and photo.</li>
           <li className="flex gap-2.5"><EyeOff aria-hidden className="mt-px size-4 shrink-0 text-[var(--navy)]" />AI training and sharing with advertisers stay off unless you turn them on.</li>
@@ -73,7 +73,7 @@ export default function Register() {
         </details>
       </section>
 
-      <p className="mt-6 text-center text-[14px] text-[var(--muted)]">
+      <p className="mt-6 text-center text-[13px] text-[var(--muted)]">
         Already have an account?{' '}
         <Link href={loginHref} className="font-semibold text-[var(--navy)] hover:text-[var(--navy-hover)] hover:underline">
           Sign in

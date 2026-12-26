@@ -90,13 +90,13 @@ export default function ChatMessageSheet({
     <Sheet open={!!message} onClose={close} label="Message options" locked={busy}>
       {mode === 'menu' && (
         <>
-          <p className="line-clamp-2 px-1 text-[14px] leading-snug text-[var(--muted)]">
+          <p className="line-clamp-2 px-1 text-[13px] leading-snug text-[var(--muted)]">
             <span className="font-bold text-[var(--ink)]">{m.is_mine ? 'You' : first}</span> · {m.body}
           </p>
           {!page.closed && (
             <div className="flex justify-between rounded-full border border-[var(--hairline)] bg-white px-2 py-0.5" role="group" aria-label="React">
               {REACTIONS.map((emoji) => (
-                <button key={emoji} type="button" onClick={() => onReact(m, emoji)} aria-label={`React ${emoji}`} className="flex size-12 items-center justify-center rounded-full text-[25px] active:scale-90">
+                <button key={emoji} type="button" onClick={() => onReact(m, emoji)} aria-label={`React ${emoji}`} className="flex size-12 items-center justify-center rounded-full text-[21px] active:scale-90">
                   {emoji}
                 </button>
               ))}
@@ -125,7 +125,7 @@ export default function ChatMessageSheet({
       {mode === 'block' && (
         <>
           <SheetTitle sub="They won't be told. You can unblock them in Edit profile.">Block {first}?</SheetTitle>
-          <ul className="flex list-disc flex-col gap-1.5 pl-6 pr-1 text-[14.5px] leading-snug">
+          <ul className="flex list-disc flex-col gap-1.5 pl-6 pr-1 text-[13px] leading-snug">
             <li>You won&apos;t see each other&apos;s messages, moments, comments or replies.</li>
             <li>They can&apos;t follow you, dare you, invite you or join your pacts.</li>
             <li>In a pact or circle you&apos;re both in, you both stay.</li>

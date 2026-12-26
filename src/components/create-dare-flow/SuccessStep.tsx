@@ -63,8 +63,8 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
         <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-[var(--ink)]">
           <Zap className="h-9 w-9 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
         </span>
-        <h1 className="mt-4 text-[48px] font-bold leading-none tracking-[-0.05em]">{everyone ? 'It’s open.' : many ? 'Dares sent.' : 'Dare sent.'}</h1>
-        <p className="mt-2.5 max-w-[310px] text-[17px] font-medium leading-[1.4]">
+        <h1 className="mt-4 text-[39px] font-bold leading-none tracking-[-0.025em]">{everyone ? 'It’s open.' : many ? 'Dares sent.' : 'Dare sent.'}</h1>
+        <p className="mt-2.5 max-w-[310px] text-[15px] font-medium leading-[1.4]">
           {everyone ? (
             <>Anyone on CirclePact can take it for the next <b>{hours}</b>. We&apos;ll tell you each time someone does.</>
           ) : (
@@ -74,15 +74,15 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
             </>
           )}
         </p>
-        {failedFor.length > 0 && <p className="mt-2 max-w-xs text-[14px] font-bold text-[#8E1B14]">Couldn&apos;t send to {failedFor.join(', ')}. Try them again.</p>}
+        {failedFor.length > 0 && <p className="mt-2 max-w-xs text-[13px] font-bold text-[#8E1B14]">Couldn&apos;t send to {failedFor.join(', ')}. Try them again.</p>}
       </div>
 
       <section className="cp-inline mt-6 rounded-[22px] bg-[var(--ink)] px-4 py-3.5 text-white [--cp-r:22px]" aria-label="The dare you sent">
-        <p className="flex items-center justify-between text-[13px] font-bold text-[var(--dare)]">
+        <p className="flex items-center justify-between text-[12.5px] font-bold text-[var(--dare)]">
           {everyone ? 'I dare anyone' : 'I dare you'}
           {reward ? <span className="rounded-full bg-[var(--dare)] px-2.5 py-0.5 text-[var(--ink)]">for ₹{reward}</span> : null}
         </p>
-        <p className="mt-1 text-[20px] font-bold leading-[1.15] tracking-[-0.02em]">{title}</p>
+        <p className="mt-1 text-[17px] font-bold leading-[1.15] tracking-[-0.01em]">{title}</p>
         <div className="my-3 h-px" style={{ background: 'repeating-linear-gradient(90deg, #46454D 0 6px, transparent 6px 12px)' }} />
         <ul className="space-y-2">
           {everyone && (
@@ -90,15 +90,15 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
               <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[var(--dare)] text-[var(--ink)]">
                 <Globe className="size-4" strokeWidth={2.2} aria-hidden="true" />
               </span>
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">Everyone on CirclePact</span>
-              <span className="text-[13px] font-semibold" style={{ color: '#C9C8CF' }}>Up to {MAX_OPEN_TAKERS}</span>
+              <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">Everyone on CirclePact</span>
+              <span className="text-[12.5px] font-semibold" style={{ color: '#C9C8CF' }}>Up to {MAX_OPEN_TAKERS}</span>
             </li>
           )}
           {circle && (
             <li className="flex items-center gap-2.5">
               <Avatar name={circle.name} size={30} />
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{circle.name}</span>
-              <span className="text-[13px] font-semibold" style={{ color: '#C9C8CF' }}>{circle.sent} {circle.sent === 1 ? 'dare' : 'dares'} sent</span>
+              <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">{circle.name}</span>
+              <span className="text-[12.5px] font-semibold" style={{ color: '#C9C8CF' }}>{circle.sent} {circle.sent === 1 ? 'dare' : 'dares'} sent</span>
             </li>
           )}
           {(draft.recipients.length ? draft.recipients : []).map((r) => {
@@ -107,8 +107,8 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
             return (
               <li key={r.id} className="flex items-center gap-2.5">
                 <Avatar name={r.full_name || r.username} avatarUrl={r.avatar_url} size={30} />
-                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{name}</span>
-                <span className="text-[13px] font-semibold" style={{ color: failed ? '#FF8A80' : '#C9C8CF' }}>{failed ? 'Not sent' : 'Waiting for a yes'}</span>
+                <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">{name}</span>
+                <span className="text-[12.5px] font-semibold" style={{ color: failed ? '#FF8A80' : '#C9C8CF' }}>{failed ? 'Not sent' : 'Waiting for a yes'}</span>
               </li>
             );
           })}
@@ -117,19 +117,19 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
       </section>
 
       <div className="mt-auto flex flex-col gap-2 pt-8">
-        <button type="button" onClick={() => void tell()} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[16px] font-bold text-white">
+        <button type="button" onClick={() => void tell()} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-white">
           <Send className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
           {everyone ? 'Share it' : `Tell ${first}`}
         </button>
-        <button type="button" onClick={() => void copy()} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full border-2 border-[var(--ink)] text-[16px] font-bold">
+        <button type="button" onClick={() => void copy()} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-[var(--ink)] text-[14.5px] font-bold">
           <Link2 className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
           Copy message
         </button>
         <div className="flex justify-center gap-5 pt-1">
-          <button type="button" onClick={seeSent} className="h-11 text-[15px] font-bold underline underline-offset-4">
+          <button type="button" onClick={seeSent} className="h-11 text-[13.5px] font-bold underline underline-offset-4">
             See your dares
           </button>
-          <button type="button" onClick={reset} className="h-11 text-[15px] font-bold underline underline-offset-4">
+          <button type="button" onClick={reset} className="h-11 text-[13.5px] font-bold underline underline-offset-4">
             {everyone ? 'Send another' : 'Dare someone else'}
           </button>
         </div>

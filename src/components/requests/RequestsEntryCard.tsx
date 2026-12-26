@@ -20,15 +20,15 @@ export default function RequestsEntryCard({ className = '' }: { className?: stri
   const count = useRequestCount()
   if (count === 0) return null
   return (
-    <Link href="/requests" className={`flex items-center gap-3 rounded-[18px] px-4 py-3 ${className}`} style={{ background: '#F5F7FD', border: '1.5px solid #1F3A93' }}>
+    <Link href="/requests" className={`flex items-center gap-3 rounded-[18px] px-4 py-3 ${className}`} style={{ background: '#F5F7FD', border: '0.5px solid #456BDD' }}>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#17181D', color: '#FFFFFF' }}>
         <Inbox className="size-5" strokeWidth={2.2} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-extrabold" style={{ color: '#17181D' }}>
+        <span className="block text-[13.5px] font-extrabold" style={{ color: '#17181D' }}>
           {count} {count === 1 ? 'Request' : 'Requests'}
         </span>
-        <span className="block truncate text-[13px]" style={{ color: '#5A5C63' }}>People waiting to watch, join or be thanked</span>
+        <span className="block truncate text-[12.5px]" style={{ color: '#5A5C63' }}>People waiting to watch, join or be thanked</span>
       </span>
       <ChevronRight className="size-5 shrink-0" style={{ color: '#5A5C63' }} />
     </Link>

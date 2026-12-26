@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react'
 import { MARK_RED } from '@/lib/circleMark'
 
 const INK = '#17181D'
-const YELLOW = '#FFD23F'
-const NAVY = '#1F3A93'
+const YELLOW = '#F2A33A'
+const NAVY = '#456BDD'
 const GREEN = '#2E8B57'
 const HOUR = 3_600_000
 
@@ -85,7 +85,7 @@ export default function CircleWatch({
     >
       <svg width={size} height={size} viewBox="0 0 100 100" className="absolute inset-0 overflow-visible">
         {ring && <circle cx="50" cy="50" r="51.5" fill="none" stroke={YELLOW} strokeWidth="4" className={lastHour ? 'cp-watch-breathe' : ''} />}
-        <circle cx="50" cy="50" r="48" fill={state === 'missed' ? '#D9D6CF' : '#FFFFFF'} stroke={INK} strokeWidth="2" />
+        <circle cx="50" cy="50" r="48" fill={state === 'missed' ? '#E3E6EB' : '#FFFFFF'} stroke={INK} strokeWidth="2" />
         {state === 'running' && slice(share * 360, sliceR)}
         {state === 'done' && <circle cx="50" cy="50" r={sliceR} fill={hasFace ? NAVY : GREEN} />}
         {state === 'missed' && <circle cx="50" cy="50" r={sliceR - 2} fill="none" stroke="#6E7078" strokeWidth="2" strokeDasharray="3 4" />}
@@ -133,7 +133,7 @@ export default function CircleWatch({
         </span>
       )}
       {hasFace && state === 'done' && (
-        <span className="absolute flex items-center justify-center rounded-full" style={{ width: size * 0.4, height: size * 0.4, right: size * -0.05, bottom: size * -0.05, background: NAVY, boxShadow: '0 0 0 1.5px #fff' }}>
+        <span className="absolute flex items-center justify-center rounded-full" style={{ width: size * 0.4, height: size * 0.4, right: size * -0.05, bottom: size * -0.05, background: NAVY, boxShadow: '0 0 0 0.75px #fff' }}>
           <svg viewBox="0 0 24 24" width={size * 0.26} height={size * 0.26} aria-hidden="true">
             <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

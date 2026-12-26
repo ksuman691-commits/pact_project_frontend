@@ -65,8 +65,8 @@ function StepRouter({ onExit }: { onExit: () => void }) {
         >
           {currentStep === 'recipients' ? (
             <div className="mx-auto w-full max-w-md px-1 pb-1">
-              <h2 className="text-[32px] font-bold leading-[1.05] tracking-[-0.035em]">Who&apos;s brave enough?</h2>
-              <p className="mt-1.5 text-[15px] font-medium">Pick who to dare, then write it.</p>
+              <h2 className="text-[26px] font-bold leading-[1.05] tracking-[-0.0175em]">Who&apos;s brave enough?</h2>
+              <p className="mt-1.5 text-[13.5px] font-medium">Pick who to dare, then write it.</p>
             </div>
           ) : writing ? (
             <DareWriteCard typing={inset > 0} withPeople={Boolean(showPeople)} />

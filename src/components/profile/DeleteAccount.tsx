@@ -43,7 +43,7 @@ export default function DeleteAccount() {
 
       <Sheet open={open} onClose={() => setOpen(false)} label="Delete your account?" locked={busy}>
         <SheetTitle sub="You're signed out everywhere and your profile disappears right away.">Delete your account?</SheetTitle>
-        <ul className="flex list-disc flex-col gap-1.5 pl-6 pr-1 text-[14.5px] leading-snug">
+        <ul className="flex list-disc flex-col gap-1.5 pl-6 pr-1 text-[13px] leading-snug">
           <li><b>Changed your mind?</b> Sign in within 30 days and everything comes back.</li>
           <li>After 30 days your pacts, proofs, comments and photos are deleted. Circles you run pass to their longest member.</li>
           <li>Paid pacts people have bought stay until they end, without your name. Tip records are kept without your name.</li>

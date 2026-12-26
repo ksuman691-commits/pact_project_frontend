@@ -61,8 +61,8 @@ function Viewer({ url, name, username, onClose, onChange }: PhotoViewerProps & {
     <div role="dialog" aria-modal="true" aria-label={`${name}'s photo`} className="fixed inset-0 z-[100] flex flex-col text-white" style={{ background: '#0F1014' }}>
       <div className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[16px] font-extrabold">{name}</div>
-          {username && <div className="truncate text-[13px] text-white/70">@{username}</div>}
+          <div className="truncate text-[14.5px] font-extrabold">{name}</div>
+          {username && <div className="truncate text-[12.5px] text-white/70">@{username}</div>}
         </div>
         <button
           ref={closeButton}
@@ -78,7 +78,7 @@ function Viewer({ url, name, username, onClose, onChange }: PhotoViewerProps & {
 
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden" onClick={onClose}>
         {failed ? (
-          <p className="px-8 text-center text-[15px] text-white/80">This photo couldn&apos;t load. Close it and try again.</p>
+          <p className="px-8 text-center text-[13.5px] text-white/80">This photo couldn&apos;t load. Close it and try again.</p>
         ) : (
           <motion.div
             className="relative w-full max-w-[512px] cursor-grab touch-none"
@@ -109,7 +109,7 @@ function Viewer({ url, name, username, onClose, onChange }: PhotoViewerProps & {
 
       <div className="flex min-h-[84px] items-start justify-center px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
         {onChange && (
-          <button type="button" onClick={onChange} className="flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-extrabold text-[var(--navy)] active:scale-[0.98]">
+          <button type="button" onClick={onChange} className="flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[13.5px] font-extrabold text-[var(--navy)] active:scale-[0.98]">
             <Camera className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
             Change photo
           </button>

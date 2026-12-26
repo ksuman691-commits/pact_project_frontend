@@ -41,28 +41,28 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
       transition={reduce ? { duration: 0 } : { layout: SPRING, duration: 0.25 }}
       className={`flex min-h-[62px] items-center gap-3 px-4 py-2 ${entry.is_you ? 'bg-[#E8ECF8]' : ''}`}
     >
-      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[14.5px] font-extrabold tabular-nums ${entry.rank === 1 && entry.days_posted > 0 ? 'border-[1.5px] border-[var(--ink)] bg-[var(--dare)]' : entry.rank <= 3 ? '' : 'text-[var(--muted)]'}`}>
+      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold tabular-nums ${entry.rank === 1 && entry.days_posted > 0 ? 'border border-[var(--ink)] bg-[var(--dare)]' : entry.rank <= 3 ? '' : 'text-[var(--muted)]'}`}>
         {entry.rank}
       </span>
       <Avatar name={entry.full_name || entry.username} avatarUrl={entry.avatar_url} size={36} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[15px] font-bold">{entry.is_you ? 'You' : entry.full_name || entry.username}</div>
+        <div className="truncate text-[13.5px] font-bold">{entry.is_you ? 'You' : entry.full_name || entry.username}</div>
         {bars > 0 ? (
           <div className="mt-1.5 flex gap-[3px]" role="img" aria-label={detail}>
             {Array.from({ length: bars }).map((_, i) => (
-              <span key={i} className="h-[6px] w-[16px] rounded-[3px]" style={{ background: i < entry.days_posted ? 'var(--navy, #1F3A93)' : 'var(--hairline, #DCD3C1)' }} />
+              <span key={i} className="h-[6px] w-[16px] rounded-[3px]" style={{ background: i < entry.days_posted ? 'var(--navy, #456BDD)' : 'var(--hairline, #CDD1D8)' }} />
             ))}
           </div>
         ) : (
-          <div className="text-[13px] text-[var(--muted)]">{detail}</div>
+          <div className="text-[12.5px] text-[var(--muted)]">{detail}</div>
         )}
       </div>
       {change != null && change !== 0 && (
-        <span className="text-[13px] font-bold" style={{ color: change > 0 ? 'var(--success, #2E7D5B)' : 'var(--muted)' }} aria-label={change > 0 ? `Up ${change}` : `Down ${-change}`}>
+        <span className="text-[12.5px] font-bold" style={{ color: change > 0 ? 'var(--success, #2E7D5B)' : 'var(--muted)' }} aria-label={change > 0 ? `Up ${change}` : `Down ${-change}`}>
           {change > 0 ? '▲' : '▼'} {Math.abs(change)}
         </span>
       )}
-      <span className="flex min-w-[34px] items-center justify-end gap-0.5 text-[14px] font-bold" title="Current streak">
+      <span className="flex min-w-[34px] items-center justify-end gap-0.5 text-[13px] font-bold" title="Current streak">
         <Flame />
         {entry.streak}
       </span>
@@ -95,13 +95,13 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
   if (board && board.total < 2) return null
 
   return (
-    <div role="region" className="mx-4 mt-5 overflow-hidden rounded-[22px] border-[1.5px] border-[var(--ink)] bg-[var(--card)]" aria-label="Leaderboard">
-      <div className="bg-[var(--ink)] px-4 pb-3.5 pt-3.5 text-white">
+    <div role="region" className="mx-4 mt-5 overflow-hidden rounded-[22px] border border-[var(--ink)] bg-[var(--card)]" aria-label="Leaderboard">
+      <div className="border-b border-[var(--ink)] bg-[var(--circles)] px-4 pb-3 pt-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-[20px] font-extrabold leading-tight tracking-[-0.03em] text-white">Leaderboard</h2>
-          {(board as any)?.is_big && <span className="shrink-0 text-[13px] font-semibold text-[#C9C8CF]">Top 10 and you</span>}
+          <h2 className="text-[17px] font-extrabold leading-tight tracking-[-0.015em]">Leaderboard</h2>
+          {(board as any)?.is_big && <span className="shrink-0 text-[12.5px] font-semibold text-[var(--muted)]">Top 10 and you</span>}
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-[rgba(255,255,255,0.14)] p-1" role="tablist">
+        <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-[rgba(255,255,255,0.35)] p-1" role="tablist">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -109,7 +109,7 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
               role="tab"
               aria-selected={period === tab.id}
               onClick={() => setPeriod(tab.id)}
-              className={`relative h-9 rounded-full text-[14px] font-bold ${period === tab.id ? 'text-[var(--ink)]' : 'text-white'}`}
+              className={`relative h-9 rounded-full text-[13px] font-bold ${period === tab.id ? 'text-[var(--ink)]' : 'text-[var(--ink)] opacity-75'}`}
             >
               {period === tab.id && <motion.span layoutId="circle-board-pill" className="absolute inset-0 rounded-full bg-white" transition={reduce ? { duration: 0 } : SPRING} />}
               <span className="relative">{tab.label}</span>
@@ -119,7 +119,7 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
       </div>
 
       {!board ? (
-        <div className="py-8 text-center text-[13px]" style={{ color: 'var(--muted)' }}>Loading…</div>
+        <div className="py-8 text-center text-[12.5px]" style={{ color: 'var(--muted)' }}>Loading…</div>
       ) : (
         <LayoutGroup>
           <ul className="divide-y divide-[var(--hairline)]">
@@ -133,7 +133,7 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
       )}
 
       {board && board.entries.length > visible.length && (
-        <button type="button" onClick={() => setExpanded(true)} className="h-12 w-full border-t border-[var(--hairline)] text-center text-[14px] font-extrabold text-[var(--navy)]">
+        <button type="button" onClick={() => setExpanded(true)} className="h-12 w-full border-t border-[var(--hairline)] text-center text-[13px] font-extrabold text-[var(--navy)]">
           See all {board.total}
         </button>
       )}

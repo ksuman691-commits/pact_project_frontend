@@ -36,7 +36,7 @@ function PersonRow({ person, onOpen, now }: { person: MomentPerson; onOpen: () =
       >
         <span
           className="relative flex shrink-0 items-center justify-center rounded-full p-[2.5px]"
-          style={{ border: person.hasUnseen ? '2.5px solid var(--navy)' : '1.5px solid var(--hairline)' }}
+          style={{ border: person.hasUnseen ? '2.5px solid var(--navy)' : '0.5px solid var(--hairline)' }}
         >
           <RingFace name={person.name} imageUrl={person.avatarUrl} size={40} />
           {live && (
@@ -44,7 +44,7 @@ function PersonRow({ person, onOpen, now }: { person: MomentPerson; onOpen: () =
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14.5px] font-extrabold text-[var(--ink)]">{who}</span>
+          <span className="block truncate text-[13px] font-extrabold text-[var(--ink)]">{who}</span>
           <span className="block truncate text-[12.5px] font-semibold text-[var(--muted)]">
             {count} {count === 1 ? 'moment' : 'moments'}
             {ago ? ' · ' : ''}
@@ -62,7 +62,7 @@ function Group({ label, people, onOpen, navy, now }: { label: string; people: Mo
   if (people.length === 0) return null
   return (
     <section aria-label={label}>
-      <h2 className={`px-0.5 pb-2 text-[13px] font-bold ${navy ? 'text-[var(--navy)]' : 'text-[var(--ink)]'}`}>
+      <h2 className={`px-0.5 pb-2 text-[12.5px] font-bold ${navy ? 'text-[var(--navy)]' : 'text-[var(--ink)]'}`}>
         {label} <span className="font-bold text-[var(--muted)]">{people.length}</span>
       </h2>
       <ul className="overflow-hidden rounded-[16px] border border-[var(--hairline)] bg-[var(--card)]">
@@ -91,14 +91,14 @@ export default function MomentsPage() {
       <DetailPageHeader title="Moments" fallbackHref="/feed" showHomeLink={false} maxWidthClassName="max-w-md" />
       <div className="mx-auto flex max-w-md flex-col gap-6 px-4 pt-5">
         <div className="px-0.5">
-          <h1 className="text-[28px] font-bold leading-none tracking-[-0.03em]">Moments</h1>
-          <p className="mt-2 text-[14px] text-[var(--muted)]">
+          <h1 className="text-[24px] font-bold leading-none tracking-[-0.015em]">Moments</h1>
+          <p className="mt-2 text-[13px] text-[var(--muted)]">
             Last 24 hours{!loading && people.length > 0 ? ` · ${people.length} ${people.length === 1 ? 'person' : 'people'}` : ''}
           </p>
         </div>
 
         {!STORIES_ENABLED ? (
-          <div className="rounded-[20px] border border-dashed border-[var(--seat-border)] px-4 py-6 text-[14px] text-[var(--muted)]">{STORIES_COMING_SOON}.</div>
+          <div className="rounded-[20px] border border-dashed border-[var(--seat-border)] px-4 py-6 text-[13px] text-[var(--muted)]">{STORIES_COMING_SOON}.</div>
         ) : loading ? (
           <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading moments">
             <div className="pact-shimmer h-4 w-1/3 rounded" />
@@ -106,9 +106,9 @@ export default function MomentsPage() {
           </div>
         ) : people.length === 0 ? (
           <div className="rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-5">
-            <div className="text-[15px] font-bold">Nothing shared in the last 24 hours</div>
-            <div className="mt-1 text-[13px] text-[var(--muted)]">Moments from your circles and the people you follow show up here.</div>
-            <Link href="/circles" className="mt-3 inline-flex h-11 items-center rounded-full bg-[var(--navy)] px-5 text-[14px] font-bold text-white">
+            <div className="text-[13.5px] font-bold">Nothing shared in the last 24 hours</div>
+            <div className="mt-1 text-[12.5px] text-[var(--muted)]">Moments from your circles and the people you follow show up here.</div>
+            <Link href="/circles" className="mt-3 inline-flex h-11 items-center rounded-full bg-[var(--navy)] px-5 text-[13px] font-bold text-white">
               Browse circles
             </Link>
           </div>

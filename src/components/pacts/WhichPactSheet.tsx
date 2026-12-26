@@ -71,7 +71,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
   return (
     <>
       <SheetTitle sub={isLoading ? undefined : pacts.length === 0 ? "None has started yet, so it goes up as Day 0." : waiting.length ? `${waiting.length} left.${left ? ` ${waiting[0].weekly ? 'This week' : 'Today'} ends in ${left}.` : ''}` : `All ${pacts.length} posted today. You can add more.`}>{!isLoading && pacts.length === 0 ? 'Post a moment' : <>Post today&apos;s moment</>}</SheetTitle>
-      <ul className="divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white" aria-busy={isLoading}>
+      <ul className="divide-y divide-[#ECEEF2] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white" aria-busy={isLoading}>
         {isLoading
           ? [0, 1, 2].map((i) => (
               <li key={i} className="flex h-[66px] items-center gap-3 px-2.5">
@@ -84,7 +84,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
               return (
                 <li key={pact.id}>
                   <button type="button" onClick={() => onPick(pact)} aria-label={`${pact.posted_today ? 'Add another moment to' : 'Post to'} ${pact.title}`} className="flex min-h-[66px] w-full items-center gap-3 px-2.5 py-2 text-left active:bg-[var(--card-muted)]">
-                    <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E8ECF7] text-[16px] font-extrabold tabular-nums text-[var(--navy)]">
+                    <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E8ECF7] text-[14.5px] font-extrabold tabular-nums text-[var(--pacts-ink)]">
                       {pact.day ? slotShort(pact.day, Boolean(pact.weekly)) : startsWhen(pact) ? 'D0' : null}
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -97,10 +97,10 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 text-[15.5px] font-bold leading-snug">{pact.title}</span>
-                      <span className="block truncate text-[13px] text-[var(--muted)]">{subLine(pact)}</span>
+                      <span className="line-clamp-2 text-[14px] font-bold leading-snug">{pact.title}</span>
+                      <span className="block truncate text-[12.5px] text-[var(--muted)]">{subLine(pact)}</span>
                     </span>
-                    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full" style={pact.posted_today ? { background: '#E8E2D4', color: 'var(--ink)' } : { background: 'var(--dare)', color: 'var(--ink)' }}>
+                    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full" style={pact.posted_today ? { background: '#ECEEF2', color: 'var(--ink)' } : { background: 'var(--dare)', color: 'var(--ink)' }}>
                       {pact.posted_today ? <Plus className="size-5" strokeWidth={2.4} /> : <Camera className="size-5" strokeWidth={2.2} />}
                     </span>
                   </button>

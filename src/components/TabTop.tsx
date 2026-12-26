@@ -19,9 +19,9 @@ export interface TabOption {
 }
 
 const TONE = {
-  circle: { bar: 'var(--circles)', text: '#FFFFFF', deep: 'var(--circles-deep)', disc: 'var(--circles)', onDisc: '#FFFFFF' },
-  navy: { bar: 'var(--navy)', text: '#FFFFFF', deep: 'var(--navy)', disc: 'var(--navy)', onDisc: '#FFFFFF' },
-  dare: { bar: 'var(--dare)', text: 'var(--ink)', deep: 'var(--ink)', disc: 'var(--dare)', onDisc: 'var(--ink)' },
+  circle: { bar: 'var(--circles)', soft: 'var(--circles-soft)', line: 'var(--ink)', button: 'var(--ink)', onButton: 'var(--circles)' },
+  navy: { bar: 'var(--pacts-bg)', soft: 'var(--pacts-soft)', line: 'var(--navy)', button: 'var(--navy)', onButton: '#FFFFFF' },
+  dare: { bar: 'var(--dare)', soft: 'var(--dare-soft)', line: 'var(--ink)', button: 'var(--ink)', onButton: 'var(--dare)' },
 } as const
 
 /**
@@ -44,13 +44,12 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
   label: string
 }) {
   const t = TONE[tone]
-  const dare = tone === 'dare'
   // The pill is 36px; the tap area is the whole height of the band.
   const className = 'group flex h-full shrink-0 items-center pl-1'
-  const style = { background: dare ? 'var(--ink)' : '#FFFFFF', color: dare ? 'var(--dare)' : t.deep }
+  const style = { background: t.button, color: t.onButton }
   const inside = action && (
-    <span className="cp-hero-cta relative flex h-9 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full pl-[5px] pr-3.5 text-[15px] font-extrabold tracking-[-0.02em] shadow-[inset_0_0_0_1.5px_#17181D] transition group-active:scale-[0.97]" style={style}>
-      <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full transition-transform group-active:rotate-12 [&>svg]:size-[17px]" style={{ background: t.disc, color: t.onDisc }}>
+    <span className="cp-hero-cta relative flex h-9 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full pl-[5px] pr-3.5 text-[13.5px] font-extrabold tracking-[-0.01em] transition group-active:scale-[0.97]" style={style}>
+      <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full transition-transform group-active:rotate-12 [&>svg]:size-[17px]" style={{ background: t.onButton, color: t.button }}>
         {action.icon}
       </span>
       {action.label}
@@ -58,12 +57,12 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
   )
   return (
     <header className="border-b border-[var(--ink)]">
-      <div className="flex h-[42px] items-center gap-2.5 pl-3 pr-2" style={{ background: t.bar, color: t.text }}>
-        <span className={`flex size-[30px] shrink-0 items-center justify-center rounded-full ${dare ? 'bg-[var(--ink)]' : 'bg-white'}`}>
+      <div className="flex h-[42px] items-center gap-2.5 pl-3 pr-2" style={{ background: t.bar }}>
+        <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-white">
           <HeroMark size={18} busy={busy} />
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[20px] font-extrabold leading-[21px] tracking-[-0.04em]" style={{ color: t.text }}>{title}</h1>
+          <h1 className="truncate text-[17px] font-extrabold leading-[21px] tracking-[-0.02em]">{title}</h1>
           <p className="truncate text-[12px] font-medium leading-[15px]">{line}</p>
         </div>
         {action &&
@@ -74,7 +73,7 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
           ))}
       </div>
       {tabs && (
-        <div className="flex h-[41px] items-stretch border-t border-[var(--ink)] bg-white text-[var(--ink)]">
+        <div className="flex h-[41px] items-stretch border-t border-[var(--ink)]" style={{ background: t.soft }}>
           {/* Shares the width by what each tab says; on a very narrow phone the row slides. */}
           <div role="group" aria-label={label} className="flex min-w-0 flex-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((tab) => (
@@ -84,8 +83,8 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
                 onClick={tab.onSelect}
                 aria-pressed={tab.selected}
                 aria-label={`${tab.label}${tab.count != null ? `, ${tab.count}` : ''}${tab.hint ? `. ${tab.hint}` : ''}`}
-                className={`relative flex flex-auto items-center justify-center gap-1 whitespace-nowrap px-2 text-[13px] ${tab.selected ? 'font-extrabold' : 'font-semibold text-[var(--muted)]'}`}
-                style={tab.selected ? { boxShadow: `inset 0 -3px 0 ${t.deep}` } : undefined}
+                className={`relative flex flex-auto items-center justify-center gap-1 whitespace-nowrap px-2 text-[12.5px] ${tab.selected ? 'font-extrabold' : 'font-semibold text-[var(--muted)]'}`}
+                style={tab.selected ? { boxShadow: `inset 0 -2px 0 ${t.line}` } : undefined}
               >
                 {tab.alert && <span className="size-[7px] shrink-0 rounded-full bg-[#E5363B]" aria-hidden="true" />}
                 {tab.label}
@@ -106,7 +105,7 @@ export function TabSteps({ steps }: { steps: { title: string; body: string }[] }
     <ol className="grid grid-cols-3 divide-x divide-[var(--ink)] border-b border-[var(--ink)] bg-white" aria-label="How it works">
       {steps.map((step, i) => (
         <li key={step.title} className="flex min-w-0 flex-col px-2.5 py-2">
-          <span className="flex items-center gap-1.5 text-[13px] font-extrabold leading-tight">
+          <span className="flex items-center gap-1.5 text-[12.5px] font-extrabold leading-tight">
             <span className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[11px] text-white">{i + 1}</span>
             <span className="min-w-0 truncate">{step.title}</span>
           </span>
@@ -129,4 +128,4 @@ export function TabLabel({ children, count, note }: { children: React.ReactNode;
 }
 
 /** An icon button at the end of the tab row, split from it by a black line. */
-export const tabTool = 'flex w-11 shrink-0 items-center justify-center border-l border-[var(--ink)] bg-white text-[var(--ink)] active:bg-[#F3F4F6] [&>svg]:size-[19px]'
+export const tabTool = 'flex w-11 shrink-0 items-center justify-center border-l border-[var(--ink)] text-[var(--ink)] active:bg-black/5 [&>svg]:size-[19px]'

@@ -11,9 +11,9 @@ const weekday = (date: string) => {
 const SQUARE: Record<StoryDay['state'], string> = {
   moment: 'bg-[var(--navy)] text-white',
   rest: 'bg-[#FFE9A3] text-[var(--ink)]',
-  missed: 'bg-[#E8E2D4] text-[var(--muted)]',
-  today: 'border-2 border-[var(--navy)] bg-white text-[var(--navy)]',
-  future: 'border-[1.5px] border-dashed border-[#CFC5B0] text-[var(--muted)]',
+  missed: 'bg-[#ECEEF2] text-[var(--muted)]',
+  today: 'border border-[var(--navy)] bg-white text-[var(--navy)]',
+  future: 'border border-dashed border-[#C3C8D0] text-[var(--muted)]',
 }
 
 /** The seven days of the pact around today, as one button that opens all of them. */
@@ -27,7 +27,7 @@ export default function PactWeekStrip({ story, today, weekly = false, onOpen }: 
       <button type="button" onClick={onOpen} aria-label={`${slotOf(today, story.length, true)}. See all weeks`} className="grid w-full auto-cols-fr grid-flow-col gap-1.5">
         {weeks.slice(start, start + 4).map((w) => (
           <span key={w.week} className={`flex min-w-0 flex-col items-center gap-[5px] text-[12.5px] font-semibold ${w.state === 'today' ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}>
-            <span className={`flex h-11 w-full items-center justify-center rounded-[13px] text-[14.5px] font-extrabold ${SQUARE[w.state]}`}>Week {w.week + 1}</span>
+            <span className={`flex h-11 w-full items-center justify-center rounded-[13px] text-[13px] font-extrabold ${SQUARE[w.state]}`}>Week {w.week + 1}</span>
             {w.state === 'today' ? 'Now' : w.state === 'missed' ? 'Missed' : ''}
           </span>
         ))}
@@ -40,7 +40,7 @@ export default function PactWeekStrip({ story, today, weekly = false, onOpen }: 
     <button type="button" onClick={onOpen} aria-label={`Day ${today} of ${story.length}. See all days`} className="grid w-full grid-cols-7 gap-1.5">
       {week.map((d) => (
         <span key={d.day} className={`flex min-w-0 flex-col items-center gap-[5px] text-[12.5px] font-semibold ${d.state === 'today' ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}>
-          <span className={`flex h-11 w-full items-center justify-center rounded-[13px] text-[15px] font-extrabold tabular-nums ${SQUARE[d.state]}`}>{d.day}</span>
+          <span className={`flex h-11 w-full items-center justify-center rounded-[13px] text-[13.5px] font-extrabold tabular-nums ${SQUARE[d.state]}`}>{d.day}</span>
           {d.state === 'today' ? 'Today' : d.state === 'rest' ? 'Rest' : weekday(d.date)}
         </span>
       ))}

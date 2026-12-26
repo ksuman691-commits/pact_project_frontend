@@ -66,14 +66,14 @@ function TakeDownDialog({ item, onClose, onDone }: { item: ContentItem; onClose:
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(23,24,29,.45)] p-4" role="dialog" aria-modal="true" aria-labelledby="takedown-title">
       <div className="w-full max-w-[520px] rounded-[22px] bg-[var(--paper)] p-6 shadow-[0_20px_60px_rgba(0,0,0,.3)]">
-        <h2 id="takedown-title" className="text-[22px] font-bold leading-tight tracking-[-0.03em]">
+        <h2 id="takedown-title" className="text-[19px] font-bold leading-tight tracking-[-0.015em]">
           Take down {item.kind === 'pact' ? `“${item.title}”` : 'this moment'}
         </h2>
-        <p className="mt-1 text-[14px] leading-[1.45] text-[var(--muted)]">
+        <p className="mt-1 text-[13px] leading-[1.45] text-[var(--muted)]">
           It disappears for everyone{item.kind === 'pact' ? ', including people watching' : ''}.{' '}
           {item.owner_username ? `@${item.owner_username}` : 'The owner'} can still see it, marked “Taken down”.
         </p>
-        <div className="mt-4 text-[13px] font-bold">Why</div>
+        <div className="mt-4 text-[12.5px] font-bold">Why</div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {TAKE_DOWN_REASONS.map((r) => (
             <button
@@ -81,35 +81,35 @@ function TakeDownDialog({ item, onClose, onDone }: { item: ContentItem; onClose:
               type="button"
               aria-pressed={reason === r.key}
               onClick={() => setReason(r.key)}
-              className={`h-9 rounded-full px-3.5 text-[13.5px] font-bold ${reason === r.key ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+              className={`h-9 rounded-full px-3.5 text-[12.5px] font-bold ${reason === r.key ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
             >
               {r.label}
             </button>
           ))}
         </div>
         <label className="mt-4 block">
-          <span className="text-[13px] font-bold">Note to them (optional)</span>
+          <span className="text-[12.5px] font-bold">Note to them (optional)</span>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value.slice(0, 300))}
             rows={2}
             placeholder="What they did, in one line"
-            className="mt-2 w-full resize-none rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[14.5px] outline-none focus:border-[var(--ink)]"
+            className="mt-2 w-full resize-none rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--ink)]"
           />
         </label>
-        <p className="mt-3 rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] leading-[1.5] text-[var(--muted)]">
+        <p className="mt-3 rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[12.5px] leading-[1.5] text-[var(--muted)]">
           They get a notification with the reason. Nothing is deleted, and you can restore it from <b className="text-[var(--ink)]">Taken down</b>.
         </p>
         <div className="mt-5 flex items-center justify-end gap-2">
           <span className="mr-auto text-[12px] text-[#8A8C93]">Asks for your code.</span>
-          <button type="button" onClick={onClose} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold">
+          <button type="button" onClick={onClose} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
             Cancel
           </button>
           <button
             type="button"
             disabled={!reason || busy}
             onClick={() => void submit()}
-            className="h-11 rounded-full px-4 text-[14.5px] font-bold text-white disabled:opacity-40"
+            className="h-11 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-40"
             style={{ background: RED }}
           >
             {busy ? 'Taking down…' : `Take down ${what}`}
@@ -150,7 +150,7 @@ function Detail({ item, status, onDone }: { item: ContentItem; status: Status; o
           {item.kind === 'pact' ? 'Pact' : 'Moment'}
           {item.owner_username ? ` by @${item.owner_username}` : ''}
         </span>
-        <div className="mt-1 text-[20px] font-bold leading-tight tracking-[-0.02em]">{item.title}</div>
+        <div className="mt-1 text-[17px] font-bold leading-tight tracking-[-0.01em]">{item.title}</div>
         {item.kind === 'moment' && item.pact_title && <div className="mt-0.5 text-[12.5px] opacity-80">In “{item.pact_title}”</div>}
         <div className="mt-1 text-[12.5px] opacity-80">{facts.filter(Boolean).join(' · ')}</div>
       </div>
@@ -163,7 +163,7 @@ function Detail({ item, status, onDone }: { item: ContentItem; status: Status; o
         </div>
       )}
       {item.reports > 0 && (
-        <div className="mt-3 text-[13.5px] leading-[1.55]">
+        <div className="mt-3 text-[12.5px] leading-[1.55]">
           <b>
             {item.reports} {item.reports === 1 ? 'report' : 'reports'}: {reasons(item)}
           </b>
@@ -174,10 +174,10 @@ function Detail({ item, status, onDone }: { item: ContentItem; status: Status; o
       {status === 'open' && (
         <>
           <div className="mt-4 flex gap-2">
-            <button type="button" disabled={busy != null} onClick={() => void act('dismiss')} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold disabled:opacity-40">
+            <button type="button" disabled={busy != null} onClick={() => void act('dismiss')} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold disabled:opacity-40">
               {busy === 'dismiss' ? 'Dismissing…' : 'Dismiss'}
             </button>
-            <button type="button" disabled={busy != null} onClick={() => setConfirming(true)} className="h-11 rounded-full px-4 text-[14.5px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
+            <button type="button" disabled={busy != null} onClick={() => setConfirming(true)} className="h-11 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
               Take down…
             </button>
           </div>
@@ -186,17 +186,17 @@ function Detail({ item, status, onDone }: { item: ContentItem; status: Status; o
       )}
       {status === 'taken_down' && item.taken_down && (
         <>
-          <div className="mt-3 rounded-[12px] border border-[#EBC3BF] bg-white px-3 py-2.5 text-[13.5px] leading-[1.5]">
+          <div className="mt-3 rounded-[12px] border border-[#EBC3BF] bg-white px-3 py-2.5 text-[12.5px] leading-[1.5]">
             <b>Taken down {ago(item.taken_down.at)}</b>: {item.taken_down.reason_label}
             {item.taken_down.note && <span className="block text-[var(--muted)]">“{item.taken_down.note}”</span>}
           </div>
-          <button type="button" disabled={busy != null} onClick={() => void act('restore')} className="mt-3 h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold disabled:opacity-40">
+          <button type="button" disabled={busy != null} onClick={() => void act('restore')} className="mt-3 h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold disabled:opacity-40">
             {busy === 'restore' ? 'Restoring…' : 'Restore'}
           </button>
           <p className="mt-2 text-[12px] text-[#8A8C93]">Restore asks for your code. They aren’t notified.</p>
         </>
       )}
-      {status === 'dismissed' && <p className="mt-3 text-[13px] text-[var(--muted)]">Dismissed {ago(item.resolved_at)}.</p>}
+      {status === 'dismissed' && <p className="mt-3 text-[12.5px] text-[var(--muted)]">Dismissed {ago(item.resolved_at)}.</p>}
       {confirming && (
         <TakeDownDialog
           item={item}
@@ -245,7 +245,7 @@ export default function ContentReports({ onCount }: { onCount?: (n: number) => v
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[13.5px] font-bold ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {labels[s]}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}
@@ -255,15 +255,15 @@ export default function ContentReports({ onCount }: { onCount?: (n: number) => v
       {items === null ? (
         <div className="mt-4 h-[240px] animate-pulse rounded-[18px] bg-[var(--card)]" aria-busy="true" />
       ) : items.length === 0 ? (
-        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[14.5px] text-[var(--muted)]">
+        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[13px] text-[var(--muted)]">
           {status === 'open' ? 'No pacts or moments reported right now.' : status === 'taken_down' ? 'Nothing taken down.' : 'Nothing dismissed yet.'}
         </div>
       ) : (
         <div className="mt-3.5 flex flex-col gap-4 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-            <table className="w-full min-w-[440px] border-collapse text-[14px]">
+            <table className="w-full min-w-[440px] border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+                <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                   <th className="px-3.5 py-2.5">What</th>
                   <th className="px-3.5 py-2.5">Reports</th>
                   <th className="px-3.5 py-2.5">{status === 'taken_down' ? 'Taken down for' : 'Why'}</th>
@@ -271,7 +271,7 @@ export default function ContentReports({ onCount }: { onCount?: (n: number) => v
               </thead>
               <tbody>
                 {items.map((r) => (
-                  <tr key={key(r)} onClick={() => setSelected(key(r))} className={`cursor-pointer border-t border-[#E6DFD0] ${key(r) === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F6F1E6]'}`}>
+                  <tr key={key(r)} onClick={() => setSelected(key(r))} className={`cursor-pointer border-t border-[#E3E6EB] ${key(r) === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F7F8FA]'}`}>
                     <td className="px-3.5 py-3">
                       <button type="button" className="text-left" onClick={() => setSelected(key(r))}>
                         <b>{r.title}</b>

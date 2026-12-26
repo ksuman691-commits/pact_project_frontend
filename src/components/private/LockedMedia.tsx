@@ -49,13 +49,13 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
     <div
       onClick={stop}
       className={`relative flex w-full flex-col items-center justify-center overflow-hidden px-6 text-center ${variant === 'card' ? 'aspect-[4/3]' : 'h-full min-h-[280px]'} ${className}`}
-      style={{ background: 'radial-gradient(120% 90% at 25% 15%, #2E4DB3 0%, #1F3A93 55%, #142766 100%)', color: '#FFFFFF' }}
+      style={{ background: 'radial-gradient(120% 90% at 25% 15%, #2E4DB3 0%, #456BDD 55%, #3558C4 100%)', color: '#FFFFFF' }}
     >
-      <span className="flex size-14 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.12)', border: '1.5px solid rgba(255,255,255,0.35)' }}>
+      <span className="flex size-14 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.12)', border: '0.5px solid rgba(255,255,255,0.35)' }}>
         <Lock className="size-6" strokeWidth={2.2} aria-hidden="true" />
       </span>
-      <div className="mt-3 text-[19px] font-extrabold tracking-[-0.02em]" style={{ color: '#FFFFFF' }}>Private pact</div>
-      <div className="mt-1 max-w-[280px] text-[13.5px] leading-snug" style={{ color: 'rgba(255,255,255,0.82)' }}>
+      <div className="mt-3 text-[16px] font-extrabold tracking-[-0.01em]" style={{ color: '#FFFFFF' }}>Private pact</div>
+      <div className="mt-1 max-w-[280px] text-[12.5px] leading-snug" style={{ color: 'rgba(255,255,255,0.82)' }}>
         {moments > 0 ? `${moments} ${moments === 1 ? 'moment' : 'moments'} · ` : ''}
         {pending
           ? price
@@ -70,11 +70,11 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
 
       {pending ? (
         <div className="mt-4 flex flex-col items-center gap-1">
-          <span className="flex h-11 items-center rounded-full px-5 text-[14px] font-extrabold" style={{ background: 'rgba(255,255,255,0.14)', color: '#FFFFFF' }}>
+          <span className="flex h-11 items-center rounded-full px-5 text-[13px] font-extrabold" style={{ background: 'rgba(255,255,255,0.14)', color: '#FFFFFF' }}>
             Waiting for {firstName}
           </span>
           {!price && (
-            <button type="button" onClick={() => withdraw.mutate()} className="h-10 px-3 text-[13px] font-bold" style={{ color: 'rgba(255,255,255,0.78)' }}>
+            <button type="button" onClick={() => withdraw.mutate()} className="h-10 px-3 text-[12.5px] font-bold" style={{ color: 'rgba(255,255,255,0.78)' }}>
               Cancel request
             </button>
           )}
@@ -84,8 +84,8 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
           <button
             type="button"
             onClick={() => (tipInfo ? setTipOpen(true) : toast.error(`${firstName} hasn't set up payments yet`))}
-            className="flex h-12 w-full items-center justify-center gap-1.5 rounded-full text-[15.5px] font-extrabold"
-            style={{ background: '#FFFFFF', color: '#1F3A93' }}
+            className="flex h-12 w-full items-center justify-center gap-1.5 rounded-full text-[14px] font-extrabold"
+            style={{ background: '#FFFFFF', color: '#456BDD' }}
           >
             <IndianRupee className="size-4" strokeWidth={2.6} aria-hidden="true" />
             Watch for ₹{price}
@@ -97,8 +97,8 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
             type="button"
             onClick={() => void askNow()}
             disabled={ask.isPending}
-            className="h-11 flex-1 rounded-full text-[14.5px] font-extrabold disabled:opacity-60"
-            style={{ background: '#FFFFFF', color: '#1F3A93' }}
+            className="h-11 flex-1 rounded-full text-[13px] font-extrabold disabled:opacity-60"
+            style={{ background: '#FFFFFF', color: '#456BDD' }}
           >
             {said_no ? 'Ask again' : 'Ask to watch'}
           </button>

@@ -27,7 +27,7 @@ export function peopleNames(people: FlowPerson[]): string {
 export default function WithPeople({ tone, title, sub, people }: { tone: FlowTone; title: (names: string) => string; sub: string; people: FlowPerson[] | null }) {
   const me = useAuthStore((state) => state.user)
   const dare = tone === 'dare'
-  const edge = dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--navy)'
+  const edge = dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--pacts-bg)'
   const faces = [{ id: 0, full_name: me?.full_name || me?.username || 'You', avatar_url: me?.avatar_url }, ...(people ?? []).slice(0, 2)] as FlowPerson[]
   return (
     <div className="flex min-h-14 items-center gap-3" aria-busy={people === null}>
@@ -37,12 +37,12 @@ export default function WithPeople({ tone, title, sub, people }: { tone: FlowTon
             <Avatar name={p.full_name || p.username || '?'} avatarUrl={p.avatar_url} size={54} />
           </span>
         ))}
-        {people === null && <span className="relative size-[54px] rounded-full" style={{ marginLeft: -14, background: dare ? 'rgba(23,24,29,0.15)' : 'rgba(255,255,255,0.25)', boxShadow: `0 0 0 3px ${edge}` }} />}
+        {people === null && <span className="relative size-[54px] rounded-full" style={{ marginLeft: -14, background: 'rgba(23,24,29,0.12)', boxShadow: `0 0 0 3px ${edge}` }} />}
       </span>
       {people !== null && (
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 break-words text-[21px] font-extrabold leading-[1.12] tracking-[-0.03em]">{title(peopleNames(people))}</span>
-          <span className="mt-0.5 block text-[13.5px] font-medium leading-snug" style={{ color: dare ? 'var(--ink)' : '#FFFFFF' }}>{sub}</span>
+          <span className="line-clamp-2 break-words text-[18px] font-extrabold leading-[1.12] tracking-[-0.015em]">{title(peopleNames(people))}</span>
+          <span className="mt-0.5 block text-[12.5px] font-medium leading-snug">{sub}</span>
         </span>
       )}
     </div>

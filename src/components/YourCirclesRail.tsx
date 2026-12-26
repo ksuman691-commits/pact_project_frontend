@@ -70,7 +70,7 @@ export default function YourCirclesRail({ circles, isLoading }: YourCirclesRailP
             key={circle.id}
             href={`/circles/${circle.id}`}
             className="pact-card flex w-28 shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-3 py-4 text-center"
-            style={{ background: 'var(--pact-surface)', border: '1px solid var(--pact-hairline)' }}
+            style={{ background: 'var(--pact-surface)', border: '0.5px solid var(--pact-hairline)' }}
           >
             <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--pact-violet)]/40 bg-[var(--pact-surface-2)] text-xl">
               {circle.photo_url ? (

@@ -72,7 +72,7 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
       data-celebration-open
       onClick={onClose}
       className="fixed inset-0 z-[95] flex flex-col items-center justify-center px-6 text-center"
-      style={{ background: 'var(--paper, #F4EFE4)', color: 'var(--ink, #17181D)' }}
+      style={{ background: 'var(--paper, #FFFFFF)', color: 'var(--ink, #17181D)' }}
       initial={{ opacity: reduce ? 1 : 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.22 }}
@@ -86,7 +86,7 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
         )}
       </div>
 
-      <div className="mt-[18px] text-[34px] font-extrabold tracking-[-0.03em]" aria-live="polite">
+      <div className="mt-[18px] text-[28px] font-extrabold tracking-[-0.015em]" aria-live="polite">
         {day && data.weekly ? (
           slotOf(day, data.totalDays, true)
         ) : day ? (
@@ -98,10 +98,10 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
           'Checked in'
         )}
       </div>
-      {data.title && <div className="mt-1 max-w-[280px] truncate text-[14px] text-[var(--muted,#5A5C63)]">{data.title}</div>}
+      {data.title && <div className="mt-1 max-w-[280px] truncate text-[13px] text-[var(--muted,#5A5C63)]">{data.title}</div>}
 
       {data.streak && (
-        <div className="mt-3 flex items-center gap-1.5 text-[15px] font-semibold">
+        <div className="mt-3 flex items-center gap-1.5 text-[13.5px] font-semibold">
           <StreakFlame pop={flamePop} />
           <span>
             <b>{streakShown}</b>-day streak
@@ -112,10 +112,10 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
       {circle && circle.total > 0 && (
         <div className="mt-5 text-[12.5px] text-[var(--muted,#5A5C63)]">
           <b className="text-[var(--ink,#17181D)]">{circle.name || 'Your circle'}</b> · {circleShown} of {circle.total} showed up
-          <div className="mx-auto mt-1.5 h-2 w-[200px] overflow-hidden rounded-full" style={{ background: 'var(--hairline, #DCD3C1)' }}>
+          <div className="mx-auto mt-1.5 h-2 w-[200px] overflow-hidden rounded-full" style={{ background: 'var(--hairline, #CDD1D8)' }}>
             <motion.div
               className="h-full rounded-full"
-              style={{ background: 'var(--navy, #1F3A93)' }}
+              style={{ background: 'var(--navy, #456BDD)' }}
               initial={{ width: `${barBefore}%` }}
               animate={{ width: `${reduce ? barAfter : circleTarget === circle.after ? barAfter : barBefore}%` }}
               transition={{ duration: 0.7, ease: EASE }}
@@ -130,8 +130,8 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
           e.stopPropagation()
           onClose()
         }}
-        className="mt-7 h-12 w-[200px] rounded-full text-[15px] font-semibold text-white transition active:scale-[0.96]"
-        style={{ background: 'var(--navy, #1F3A93)' }}
+        className="mt-7 h-12 w-[200px] rounded-full text-[13.5px] font-semibold text-white transition active:scale-[0.96]"
+        style={{ background: 'var(--navy, #456BDD)' }}
       >
         Done
       </button>

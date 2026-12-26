@@ -13,7 +13,7 @@ export default function QuickCreateButtons({ onCreatePact, onCreateDare, still =
     <>
       {onCreatePact && (
         <button type="button" onClick={onCreatePact} className={hit} aria-label="Start a new pact">
-          <span className={`${still ? '' : 'cp-pact-pulse'} flex size-10 items-center justify-center rounded-full border-2 border-[var(--ink)] bg-[var(--pact-btn)]`}>
+          <span className={`${still ? '' : 'cp-pact-pulse'} flex size-10 items-center justify-center rounded-full border border-[var(--ink)] bg-[var(--pact-btn)]`}>
             <span className={`${still ? '' : 'cp-pact-turn'} flex`}>
               <Plus className="size-5 text-white" strokeWidth={3} aria-hidden="true" />
             </span>
@@ -22,7 +22,7 @@ export default function QuickCreateButtons({ onCreatePact, onCreateDare, still =
       )}
       {onCreateDare && (
         <button type="button" onClick={onCreateDare} className={hit} aria-label="Dare someone">
-          <span className={`${still ? '' : 'cp-dare-glow'} flex size-10 items-center justify-center rounded-full border-2 border-[var(--ink)] bg-[var(--dare-btn)]`}>
+          <span className={`${still ? '' : 'cp-dare-glow'} flex size-10 items-center justify-center rounded-full border border-[var(--ink)] bg-[var(--dare-btn)]`}>
             <span className={`${still ? '' : 'cp-dare-zap'} flex`}>
               <svg width="19" height="19" viewBox="0 0 24 24" fill="var(--ink)" stroke="var(--ink)" strokeWidth={1.6} strokeLinejoin="round" aria-hidden="true">
                 <path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z" />

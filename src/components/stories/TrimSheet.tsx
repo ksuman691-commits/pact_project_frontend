@@ -99,7 +99,7 @@ export default function TrimSheet({
           <X className="size-5" />
         </button>
         <div className="text-center">
-          <div className="text-[16px] font-bold">Pick your 15 seconds</div>
+          <div className="text-[14.5px] font-bold">Pick your 15 seconds</div>
           <div className="text-[12.5px]" style={{ color: 'rgba(255,255,255,0.7)' }}>This video is {fmt(duration)} long</div>
         </div>
         <span className="size-11" />
@@ -112,7 +112,7 @@ export default function TrimSheet({
             <div className="h-1.5 w-48 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.25)' }}>
               <div className="h-full rounded-full bg-white transition-[width]" style={{ width: `${Math.round(busy * 100)}%` }} />
             </div>
-            <p className="text-[14px] font-semibold">Cutting your clip… {Math.round(busy * 100)}%</p>
+            <p className="text-[13px] font-semibold">Cutting your clip… {Math.round(busy * 100)}%</p>
           </div>
         )}
       </div>
@@ -164,18 +164,18 @@ export default function TrimSheet({
           <div className="pointer-events-none absolute inset-y-0 right-0" style={{ width: `${Math.max(0, 100 - ((start + WINDOW) / duration) * 100)}%`, background: 'rgba(0,0,0,0.6)' }} />
           <div
             className="pointer-events-none absolute inset-y-0 rounded-[12px]"
-            style={{ left: `${(start / duration) * 100}%`, width: `${windowShare * 100}%`, boxShadow: 'inset 0 0 0 3px #FFD23F, 0 0 0 1.5px #17181D' }}
+            style={{ left: `${(start / duration) * 100}%`, width: `${windowShare * 100}%`, boxShadow: 'inset 0 0 0 3px #FFE08A, 0 0 0 0.75px #17181D' }}
           >
-            <span className="absolute inset-y-3 left-1 w-1 rounded-full bg-[#FFD23F]" />
-            <span className="absolute inset-y-3 right-1 w-1 rounded-full bg-[#FFD23F]" />
+            <span className="absolute inset-y-3 left-1 w-1 rounded-full bg-[#FFE08A]" />
+            <span className="absolute inset-y-3 right-1 w-1 rounded-full bg-[#FFE08A]" />
           </div>
         </div>
-        {failed && <p className="mt-2 text-center text-[13px] font-semibold" style={{ color: '#FF8A80' }}>Couldn&apos;t cut that clip here. Try again, or record a new one.</p>}
+        {failed && <p className="mt-2 text-center text-[12.5px] font-semibold" style={{ color: '#FF8A80' }}>Couldn&apos;t cut that clip here. Try again, or record a new one.</p>}
         <button
           type="button"
           onClick={() => void cut()}
           disabled={busy != null}
-          className="mt-4 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-white text-[16px] font-bold text-[#17181D] transition active:scale-[0.98] disabled:opacity-60"
+          className="mt-4 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-bold text-[#17181D] transition active:scale-[0.98] disabled:opacity-60"
         >
           <Scissors className="size-5" strokeWidth={2.2} aria-hidden="true" />
           Use these 15 seconds

@@ -40,7 +40,7 @@ export default function DareWriteCard({ typing, withPeople }: { /** The keyboard
       className="cp-inline mx-auto flex w-full max-w-md grow flex-col rounded-[28px] bg-[var(--ink)] px-[18px] py-[18px] text-white [--cp-r:28px]"
       style={{ boxShadow: '0 3px 0 rgba(23,24,29,0.35)' }}
     >
-      <p className="flex items-center gap-1.5 text-[15px] font-bold text-[var(--dare)]">
+      <p className="flex items-center gap-1.5 text-[13.5px] font-bold text-[var(--dare)]">
         <Zap className="cp-zap size-4 shrink-0" fill="currentColor" strokeWidth={0} aria-hidden="true" />
         <span className="truncate">{dareLabel(draft, !withPeople)}</span>
       </p>
@@ -52,7 +52,7 @@ export default function DareWriteCard({ typing, withPeople }: { /** The keyboard
       {!written && !typing && (
         <div className={`mt-2 flex flex-col items-start gap-2 ${withPeople ? '[@media(max-height:860px)]:hidden' : ''}`}>
           {IDEAS.slice(0, 3).map((idea, i) => (
-            <button key={idea} type="button" onClick={() => updateDraft({ title: idea })} className={`min-h-11 rounded-full border-[1.5px] border-[#6B6A74] px-4 text-[14.5px] font-semibold text-white active:scale-95 ${IDEA_FITS[i]}`}>
+            <button key={idea} type="button" onClick={() => updateDraft({ title: idea })} className={`min-h-11 rounded-full border border-[#6B6A74] px-4 text-[13px] font-semibold text-white active:scale-95 ${IDEA_FITS[i]}`}>
               {idea}
             </button>
           ))}
@@ -60,7 +60,7 @@ export default function DareWriteCard({ typing, withPeople }: { /** The keyboard
       )}
 
       {written && !detailsOpen && !typing && (
-        <button type="button" onClick={() => setDetailsOpen(true)} className="mt-1 flex min-h-11 items-center gap-1.5 self-start text-[14.5px] font-semibold text-white underline decoration-[#6B6A74] decoration-2 underline-offset-4">
+        <button type="button" onClick={() => setDetailsOpen(true)} className="mt-1 flex min-h-11 items-center gap-1.5 self-start text-[13px] font-semibold text-white underline decoration-[#6B6A74] decoration-2 underline-offset-4">
           <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
           Add details (optional)
         </button>
@@ -73,22 +73,22 @@ export default function DareWriteCard({ typing, withPeople }: { /** The keyboard
           onChange={(e) => updateDraft({ description: e.target.value })}
           placeholder="What counts as done? e.g. a photo at the finish line with the time showing"
           aria-label="Details (optional)"
-          className="mt-2 w-full shrink-0 resize-none rounded-[18px] border-[1.5px] border-[#6B6A74] bg-transparent px-3.5 py-2.5 text-[16px] leading-[1.35] text-white caret-[var(--dare)] outline-none placeholder:text-[#A3A2AB] focus:border-[var(--dare)] focus-visible:outline-none"
+          className="mt-2 w-full shrink-0 resize-none rounded-[18px] border border-[#6B6A74] bg-transparent px-3.5 py-2.5 text-[16px] leading-[1.35] text-white caret-[var(--dare)] outline-none placeholder:text-[#A3A2AB] focus:border-[var(--dare)] focus-visible:outline-none"
         />
       )}
 
       <div className="mt-2 flex items-center justify-between gap-3">
-        <button type="button" onClick={shuffle} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--dare)] px-4 text-[14.5px] font-bold text-[var(--ink)] active:scale-95">
+        <button type="button" onClick={shuffle} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--dare)] px-4 text-[13px] font-bold text-[var(--ink)] active:scale-95">
           <Shuffle className="size-4" strokeWidth={2.4} aria-hidden="true" />
           {written ? 'Shuffle again' : 'Shuffle a dare'}
         </button>
-        <span className="text-[13px] font-semibold tabular-nums text-[#C9C8CF]">{length}/{TITLE_MAX}</span>
+        <span className="text-[12.5px] font-semibold tabular-nums text-[#C9C8CF]">{length}/{TITLE_MAX}</span>
       </div>
 
       {!typing && (
         <>
           <TearLine tone="ink" />
-          <h2 className="mb-2 text-[14px] font-semibold text-[#C9C8CF]">Tap to pick the rules</h2>
+          <h2 className="mb-2 text-[13px] font-semibold text-[#C9C8CF]">Tap to pick the rules</h2>
           <div className="flex flex-col gap-2">
             <RuleRow tone="ink" name={draft.open ? 'Open for' : 'Say yes in'} value={draft.respondByHours} options={[1, 6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))} onChange={(h) => updateDraft({ respondByHours: h })} />
             <RuleRow tone="ink" name="Do it in" value={draft.completeByHours} options={[24, 48].map((h) => ({ value: h, label: `${h}h` }))} onChange={(h) => updateDraft({ completeByHours: h })} />

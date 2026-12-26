@@ -31,7 +31,7 @@ function Books() {
       <PageHeader title="Money" sub="What moved between people, and CirclePact's own books." />
       <div className="mt-4 flex flex-wrap gap-1.5">
         {RANGES.map((d) => (
-          <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`h-[34px] rounded-full px-3.5 text-[13.5px] font-bold ${days === d ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}>
+          <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`h-[34px] rounded-full px-3.5 text-[12.5px] font-bold ${days === d ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}>
             {d === 365 ? 'Last year' : `Last ${d} days`}
           </button>
         ))}
@@ -41,21 +41,21 @@ function Books() {
       ) : (
         <>
           <section className="mt-5">
-            <h2 className="text-[13px] font-bold text-[var(--muted)]">CirclePact&apos;s books</h2>
+            <h2 className="text-[12.5px] font-bold text-[var(--muted)]">CirclePact&apos;s books</h2>
             <div className="mt-2.5 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Tile label="Revenue" value={rupees(data.circlepact.revenue)} />
               <Tile label="Commission" value={rupees(data.circlepact.commission)} sub={data.circlepact.commission_rate ? `${data.circlepact.commission_rate}% of payments` : 'We take no cut today'} />
               <Tile label="GST on commission" value={rupees(data.circlepact.gst_on_commission)} sub="18% of commission, once there is one" />
               <Tile label="TCS / TDS held" value={rupees(data.circlepact.tcs_collected + data.circlepact.tds_deducted)} sub="only if money passes through us" />
             </div>
-            <p className="mt-2.5 max-w-[760px] text-[13px] leading-[1.5] text-[var(--muted)]">
+            <p className="mt-2.5 max-w-[760px] text-[12.5px] leading-[1.5] text-[var(--muted)]">
               Today money goes straight from one person&apos;s UPI app to the other&apos;s. CirclePact holds none of it and takes no cut, so there&apos;s no GST, TCS or TDS on these payments from us.
               If we add a commission through a payment gateway, these fill in from it. Check rates and filing with a chartered accountant.
             </p>
           </section>
 
           <section className="mt-6">
-            <h2 className="text-[13px] font-bold text-[var(--muted)]">Between people (never through CirclePact)</h2>
+            <h2 className="text-[12.5px] font-bold text-[var(--muted)]">Between people (never through CirclePact)</h2>
             <div className="mt-2.5 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Tile label="Dare rewards marked paid" value={rupees(data.between_people.dare_rewards_marked_paid.amount)} sub={count(data.between_people.dare_rewards_marked_paid.count, 'reward', 'rewards')} />
               <Tile label="Confirmed by the doer" value={rupees(data.between_people.dare_rewards_confirmed.amount)} sub={count(data.between_people.dare_rewards_confirmed.count, 'reward', 'rewards')} />
@@ -66,7 +66,7 @@ function Books() {
           </section>
 
           <section className="mt-6">
-            <h2 className="text-[13px] font-bold text-[var(--muted)]">Disputes</h2>
+            <h2 className="text-[12.5px] font-bold text-[var(--muted)]">Disputes</h2>
             <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Tile
                 label="Rewards “not received”"

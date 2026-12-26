@@ -69,15 +69,15 @@ function Detail({ item, status, onDone }: { item: ReportItem; status: Status; on
           Dare · sent {ago(item.created_at)}
           {item.creator_username && !item.is_official ? ` by @${item.creator_username}` : ''}
         </span>
-        <div className="mt-1 text-[20px] font-bold leading-tight tracking-[-0.02em]">{item.title}</div>
-        {item.description && <p className="mt-1 text-[13px] opacity-80">{item.description}</p>}
+        <div className="mt-1 text-[17px] font-bold leading-tight tracking-[-0.01em]">{item.title}</div>
+        {item.description && <p className="mt-1 text-[12.5px] opacity-80">{item.description}</p>}
         <div className="mt-1.5 text-[12.5px] opacity-75">
           {sentTo(item)}
           {item.reward_amount ? ` · ₹${item.reward_amount} reward` : ''} · {item.accepted} accepted
           {item.hidden ? ' · hidden for now' : ''}
         </div>
       </div>
-      <div className="mt-3 text-[13.5px] leading-[1.55]">
+      <div className="mt-3 text-[12.5px] leading-[1.55]">
         <b>
           {item.open_reports} {item.open_reports === 1 ? 'report' : 'reports'}
           {kinds.length === 1 ? `, ${item.open_reports > 1 ? 'all ' : ''}“${REASON[kinds[0]] ?? kinds[0]}”` : `: ${reasons(item)}`}
@@ -90,17 +90,17 @@ function Detail({ item, status, onDone }: { item: ReportItem; status: Status; on
             Remove takes it out of the app for everyone, tells the sender why, and cancels the reward. Dismiss keeps it and closes these reports.
           </p>
           <div className="mt-4 flex gap-2">
-            <button type="button" disabled={busy != null} onClick={() => void act('dismiss')} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold disabled:opacity-40">
+            <button type="button" disabled={busy != null} onClick={() => void act('dismiss')} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold disabled:opacity-40">
               {busy === 'dismiss' ? 'Dismissing…' : 'Dismiss'}
             </button>
-            <button type="button" disabled={busy != null} onClick={() => void act('remove')} className="h-11 rounded-full px-4 text-[14.5px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
+            <button type="button" disabled={busy != null} onClick={() => void act('remove')} className="h-11 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
               {busy === 'remove' ? 'Removing…' : 'Remove dare'}
             </button>
           </div>
           <p className="mt-2 text-[12px] text-[#8A8C93]">Remove asks for your authenticator code.</p>
         </>
       ) : (
-        <p className="mt-3 text-[13px] text-[var(--muted)]">
+        <p className="mt-3 text-[12.5px] text-[var(--muted)]">
           {status === 'removed' ? 'Removed' : 'Dismissed'} {ago(item.resolved_at)}.
         </p>
       )}
@@ -141,8 +141,8 @@ function Reports() {
 
   return (
     <>
-      <h1 className="text-[30px] font-bold tracking-[-0.04em]">Reports</h1>
-      <p className="mt-1 text-[14.5px] text-[var(--muted)]">What people reported in the app. Harmful and scam first, then most reported.</p>
+      <h1 className="text-[25px] font-bold tracking-[-0.02em]">Reports</h1>
+      <p className="mt-1 text-[13px] text-[var(--muted)]">What people reported in the app. Harmful and scam first, then most reported.</p>
       <div className="mt-5 inline-flex rounded-full border border-[var(--hairline)] bg-white p-1" role="group" aria-label="What was reported">
         {WHAT.map(([k, label]) => (
           <button
@@ -153,7 +153,7 @@ function Reports() {
               setWhat(k);
               window.history.replaceState(null, '', k === 'dares' ? window.location.pathname : `?what=${k}`);
             }}
-            className={`h-9 rounded-full px-4 text-[14px] font-bold ${what === k ? 'bg-[var(--ink)] text-white' : 'text-[var(--ink)]'}`}
+            className={`h-9 rounded-full px-4 text-[13px] font-bold ${what === k ? 'bg-[var(--ink)] text-white' : 'text-[var(--ink)]'}`}
           >
             {label}
           </button>
@@ -168,7 +168,7 @@ function Reports() {
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[13.5px] font-bold capitalize ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold capitalize ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {s}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}
@@ -179,15 +179,15 @@ function Reports() {
       {items === null ? (
         <div className="mt-4 h-[240px] animate-pulse rounded-[18px] bg-[var(--card)]" aria-busy="true" />
       ) : items.length === 0 ? (
-        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[14.5px] text-[var(--muted)]">
+        <div className="mt-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] px-5 py-8 text-center text-[13px] text-[var(--muted)]">
           {status === 'open' ? 'Nothing reported right now.' : `Nothing ${status} yet.`}
         </div>
       ) : (
         <div className="mt-3.5 flex flex-col gap-4 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1 overflow-hidden rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-            <table className="w-full border-collapse text-[14px]">
+            <table className="w-full border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+                <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                   <th className="px-3.5 py-2.5">Dare</th>
                   <th className="px-3.5 py-2.5">Reports</th>
                   <th className="px-3.5 py-2.5">Why</th>
@@ -198,7 +198,7 @@ function Reports() {
                   <tr
                     key={r.dare_id}
                     onClick={() => setSelected(r.dare_id)}
-                    className={`cursor-pointer border-t border-[#E6DFD0] ${r.dare_id === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F6F1E6]'}`}
+                    className={`cursor-pointer border-t border-[#E3E6EB] ${r.dare_id === selected ? 'bg-[#FFF6D6]' : 'hover:bg-[#F7F8FA]'}`}
                   >
                     <td className="px-3.5 py-3">
                       <button type="button" className="text-left" onClick={() => setSelected(r.dare_id)}>

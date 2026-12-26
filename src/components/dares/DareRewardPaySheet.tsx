@@ -68,23 +68,23 @@ export default function DareRewardPaySheet({
       {!payment && !error && (
         <div className="flex justify-center py-10"><LogoSpinner size={32} /></div>
       )}
-      {error && <p className="px-1 py-6 text-center text-[15px] text-[var(--muted)]">{error}</p>}
+      {error && <p className="px-1 py-6 text-center text-[13.5px] text-[var(--muted)]">{error}</p>}
       {payment && (
         <>
           <SheetTitle sub="Send it in your UPI app, then tap I've paid. CirclePact never holds the money.">Pay {payeeName} ₹{payment.amount}</SheetTitle>
           {!mobile && (
             <div className="mx-auto rounded-[20px] border border-[var(--hairline)] bg-white p-3">
               <CircleQR url={uri} size={176} label={`UPI QR to pay ${payeeName} ₹${payment.amount}`} />
-              <p className="mt-2 text-center text-[13px] text-[var(--muted)]">Scan with any UPI app</p>
+              <p className="mt-2 text-center text-[12.5px] text-[var(--muted)]">Scan with any UPI app</p>
             </div>
           )}
-          <dl className="divide-y divide-[#ECE6D8] rounded-[20px] border border-[var(--hairline)] bg-white">
+          <dl className="divide-y divide-[#ECEEF2] rounded-[20px] border border-[var(--hairline)] bg-white">
             <Row label="UPI ID" value={payment.upi_id} onCopy={() => copy(payment.upi_id, 'UPI ID')} />
             <Row label="Payment note, so they can match it" value={payment.code} onCopy={() => copy(payment.code, 'Note')} />
           </dl>
           <div className="flex flex-col gap-2">
             {mobile && (
-              <a href={uri} className="flex h-[52px] items-center justify-center rounded-full bg-[var(--ink)] px-6 text-[16px] font-bold text-[var(--dare)]">
+              <a href={uri} className="flex h-[52px] items-center justify-center rounded-full bg-[var(--ink)] px-6 text-[14.5px] font-bold text-[var(--dare)]">
                 Open UPI app
               </a>
             )}
@@ -102,8 +102,8 @@ function Row({ label, value, onCopy }: { label: string; value: string; onCopy: (
   return (
     <div className="flex min-h-[62px] items-center gap-3 pl-4 pr-2">
       <div className="min-w-0 flex-1">
-        <dt className="text-[13px] text-[var(--muted)]">{label}</dt>
-        <dd className="truncate text-[15.5px] font-bold">{value}</dd>
+        <dt className="text-[12.5px] text-[var(--muted)]">{label}</dt>
+        <dd className="truncate text-[14px] font-bold">{value}</dd>
       </div>
       <button type="button" onClick={onCopy} aria-label={`Copy ${label}`} className="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--ink)]">
         <Copy className="size-[18px]" strokeWidth={2} aria-hidden="true" />

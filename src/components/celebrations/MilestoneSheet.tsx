@@ -80,12 +80,12 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
       />
       <motion.div
         className="relative w-full max-w-md rounded-t-[28px] px-[22px] pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3.5 text-center"
-        style={{ background: 'var(--paper, #F4EFE4)', color: 'var(--ink, #17181D)' }}
+        style={{ background: 'var(--paper, #FFFFFF)', color: 'var(--ink, #17181D)' }}
         initial={{ y: reduce ? 0 : '105%' }}
         animate={{ y: 0 }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 24 }}
       >
-        <div className="mx-auto mb-3.5 h-1 w-[38px] rounded-full" style={{ background: 'var(--seat-border, #CFC5B0)' }} aria-hidden="true" />
+        <div className="mx-auto mb-3.5 h-1 w-[38px] rounded-full" style={{ background: 'var(--seat-border, #C3C8D0)' }} aria-hidden="true" />
 
         <div className="relative mx-auto size-24" aria-hidden="true">
           {isStreak || isComeback ? (
@@ -93,7 +93,7 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
               {!reduce && (
                 <motion.span
                   className="absolute -inset-1.5 rounded-full"
-                  style={{ border: '2px solid var(--navy, #1F3A93)' }}
+                  style={{ border: '2px solid var(--navy, #456BDD)' }}
                   initial={{ opacity: 0.7, scale: 0.7 }}
                   animate={{ opacity: 0, scale: 1.6 }}
                   transition={{ duration: 1.2, delay: 0.5, repeat: 1, ease: 'easeOut' }}
@@ -113,13 +113,13 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
           ) : (
             <span className="flex size-24 items-center justify-center">
               {/* How far through the pact: the pie fills to today; on the final day it closes. */}
-              <MarkProgress value={progress} size={92} track="var(--hairline, #DCD3C1)" />
+              <MarkProgress value={progress} size={92} track="var(--hairline, #CDD1D8)" />
             </span>
           )}
         </div>
 
-        <h2 className="mt-2 text-[30px] font-extrabold tracking-[-0.03em]">{isStreak ? `${shown}-day streak` : title}</h2>
-        <p className="mt-0.5 text-[13px] text-[var(--muted,#5A5C63)]">{line}</p>
+        <h2 className="mt-2 text-[25px] font-extrabold tracking-[-0.015em]">{isStreak ? `${shown}-day streak` : title}</h2>
+        <p className="mt-0.5 text-[12.5px] text-[var(--muted,#5A5C63)]">{line}</p>
 
         {dots > 0 && (
           <div className="my-3.5 flex justify-center gap-2" aria-hidden="true">
@@ -128,8 +128,8 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
                 key={i}
                 className="flex size-7 items-center justify-center rounded-full text-[11px] font-bold"
                 style={{
-                  border: `2px solid ${i < filled ? 'var(--navy, #1F3A93)' : 'var(--seat-border, #CFC5B0)'}`,
-                  background: i < filled ? 'var(--navy, #1F3A93)' : 'transparent',
+                  border: `2px solid ${i < filled ? 'var(--navy, #456BDD)' : 'var(--seat-border, #C3C8D0)'}`,
+                  background: i < filled ? 'var(--navy, #456BDD)' : 'transparent',
                   color: i < filled ? '#FFFFFF' : 'var(--muted, #5A5C63)',
                 }}
                 animate={i === filled - 1 && !reduce ? { scale: [1, 1.3, 1] } : undefined}
@@ -144,8 +144,8 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 h-12 w-full rounded-full text-[15px] font-semibold text-white transition active:scale-[0.96]"
-          style={{ background: 'var(--navy, #1F3A93)' }}
+          className="mt-4 h-12 w-full rounded-full text-[13.5px] font-semibold text-white transition active:scale-[0.96]"
+          style={{ background: 'var(--navy, #456BDD)' }}
         >
           Nice
         </button>

@@ -263,7 +263,7 @@ export default function PactDetailPage() {
         {failureCount >= 2 && (
           // Still trying: most often the server is waking up, which takes up to a minute.
           <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-1/2 z-30 flex justify-center px-6">
-            <span className="rounded-full bg-black/60 px-4 py-2 text-[13.5px] font-semibold text-white backdrop-blur">
+            <span className="rounded-full bg-black/60 px-4 py-2 text-[12.5px] font-semibold text-white backdrop-blur">
               Connecting… this can take up to a minute
             </span>
           </div>
@@ -280,7 +280,7 @@ export default function PactDetailPage() {
         <div className="flex min-h-[calc(100dvh-60px)] items-center justify-center bg-[var(--paper)] px-4">
           <div className="w-full max-w-sm">
             <EmptyTicket tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Couldn't reach CirclePact" body="The server is taking too long to answer. Check your connection and try again.">
-              <button type="button" onClick={() => void refetchPact()} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[15px] font-extrabold text-white">
+              <button type="button" onClick={() => void refetchPact()} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[13.5px] font-extrabold text-white">
                 Try again
               </button>
             </EmptyTicket>
@@ -297,7 +297,7 @@ export default function PactDetailPage() {
         <div className="flex min-h-[calc(100dvh-60px)] items-center justify-center bg-[var(--paper)] px-4">
           <div className="w-full max-w-sm">
             <EmptyTicket tone="over" title="This pact isn't here" body="It may have been deleted, or it's only for the people in it.">
-              <button type="button" onClick={() => router.push('/feed')} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[15px] font-extrabold text-white">
+              <button type="button" onClick={() => router.push('/feed')} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[13.5px] font-extrabold text-white">
                 Go to Home
               </button>
             </EmptyTicket>

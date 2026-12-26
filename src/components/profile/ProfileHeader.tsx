@@ -7,9 +7,9 @@ import ProfilePhoto from '@/components/profile/ProfilePhoto'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
-const LINE = '#DCD3C1'
-const CARD = '#FBF8F1'
+const NAVY = '#456BDD'
+const LINE = '#CDD1D8'
+const CARD = '#FFFFFF'
 
 export interface ProfileHeaderProps {
   name: string
@@ -64,7 +64,7 @@ export default function ProfileHeader({
 
   const avatar = (
     <span className="block size-[88px] shrink-0 rounded-full" style={{ ...ringStyle, boxSizing: 'border-box' }}>
-      <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[28px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
+      <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[24px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
         <ProfilePhoto name={name} url={avatarUrl} />
       </span>
     </span>
@@ -73,7 +73,7 @@ export default function ProfileHeader({
   const stat = (value: number, label: string, onClick?: () => void) => {
     const body = (
       <>
-        <span className="block text-[19px] font-extrabold leading-tight tabular-nums" style={{ color: INK }}>{value.toLocaleString('en-IN')}</span>
+        <span className="block text-[16px] font-extrabold leading-tight tabular-nums" style={{ color: INK }}>{value.toLocaleString('en-IN')}</span>
         <span className="block text-[12.5px]" style={{ color: MUTED }}>{label}</span>
       </>
     )
@@ -107,11 +107,11 @@ export default function ProfileHeader({
         </div>
       </div>
 
-      <h1 className="mt-3 truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em]" style={{ color: INK }}>{name}</h1>
+      <h1 className="mt-3 truncate text-[17px] font-extrabold leading-tight tracking-[-0.01em]" style={{ color: INK }}>{name}</h1>
       {bio ? (
-        <p className="mt-0.5 line-clamp-3 whitespace-pre-line text-[14px] leading-snug" style={{ color: INK }}>{bio}</p>
+        <p className="mt-0.5 line-clamp-3 whitespace-pre-line text-[13px] leading-snug" style={{ color: INK }}>{bio}</p>
       ) : isOwn ? (
-        <Link href="/profile/edit#bio" className="mt-0.5 inline-block text-[14px] font-semibold" style={{ color: NAVY }}>
+        <Link href="/profile/edit#bio" className="mt-0.5 inline-block text-[13px] font-semibold" style={{ color: NAVY }}>
           Add a bio
         </Link>
       ) : null}
@@ -126,17 +126,17 @@ export default function ProfileHeader({
 
 /** Every button in the row under a name, yours or someone else's: three equal pills. */
 export const profileActionRow = 'grid w-full auto-cols-fr grid-flow-col gap-2'
-export const profileAction = 'relative flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-60 [&>svg]:size-[17px] [&>svg]:shrink-0'
+export const profileAction = 'relative flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[13.5px] font-bold transition active:scale-[0.98] disabled:opacity-60 [&>svg]:size-[17px] [&>svg]:shrink-0'
 
 /** Primary (navy), outline (navy border) and quiet (card) buttons used in the actions row. */
 export const profileButton = {
   primary: { background: NAVY, color: '#FFFFFF', border: 0 },
-  outline: { background: CARD, color: NAVY, border: `1.5px solid ${NAVY}` },
-  quiet: { background: CARD, color: INK, border: `1px solid ${LINE}` },
+  outline: { background: CARD, color: NAVY, border: `0.5px solid ${NAVY}` },
+  quiet: { background: CARD, color: INK, border: `0.5px solid ${LINE}` },
   /** Second action next to a navy button (Tip, Edit): navy outline on paper. */
-  ghost: { background: 'transparent', color: NAVY, border: `1.5px solid ${NAVY}` },
+  ghost: { background: 'transparent', color: NAVY, border: `0.5px solid ${NAVY}` },
   /** The quiet one of the row: Following, Tips. */
-  soft: { background: '#E8E2D4', color: INK, border: 0 },
+  soft: { background: '#ECEEF2', color: INK, border: 0 },
   /** Yellow: the second colour of the row. */
-  yellow: { background: '#FFD23F', color: INK, border: 0 },
+  yellow: { background: 'var(--dare)', color: INK, border: 0 },
 } as const

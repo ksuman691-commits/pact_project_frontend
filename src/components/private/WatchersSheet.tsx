@@ -13,13 +13,13 @@ import type { AccessRow } from '@/lib/api/access'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
-const LINE = '#DCD3C1'
+const NAVY = '#456BDD'
+const LINE = '#CDD1D8'
 
 function Face({ row }: { row: AccessRow }) {
   const name = row.user.full_name || row.user.username
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[14px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
+    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
       {row.user.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={row.user.avatar_url} alt="" className="size-full object-cover" />
@@ -127,13 +127,13 @@ export default function WatchersSheet({ open, onClose, pactId, mediaLocked, watc
       <div>
         {askKeep && !locked && (
           <div className="mb-3.5 rounded-[20px] p-3.5" style={{ background: '#FFFFFF', border: `2px solid ${INK}` }}>
-            <div className="text-[15px] font-extrabold" style={{ color: INK }}>People already in the circle</div>
-            <div className="mt-0.5 text-[13px] leading-snug" style={{ color: MUTED }}>New people always ask or pay. Choose for everyone in the circle today.</div>
+            <div className="text-[13.5px] font-extrabold" style={{ color: INK }}>People already in the circle</div>
+            <div className="mt-0.5 text-[12.5px] leading-snug" style={{ color: MUTED }}>New people always ask or pay. Choose for everyone in the circle today.</div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" disabled={saveSettings.isPending} onClick={() => void lock(true, true)} className="min-h-11 rounded-full px-2 text-[13.5px] font-bold disabled:opacity-60" style={{ background: '#E8E2D4', color: INK }}>
+              <button type="button" disabled={saveSettings.isPending} onClick={() => void lock(true, true)} className="min-h-11 rounded-full px-2 text-[12.5px] font-bold disabled:opacity-60" style={{ background: '#ECEEF2', color: INK }}>
                 Keep them watching
               </button>
-              <button type="button" disabled={saveSettings.isPending} onClick={() => void lock(true, false)} className="min-h-11 rounded-full px-2 text-[13.5px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
+              <button type="button" disabled={saveSettings.isPending} onClick={() => void lock(true, false)} className="min-h-11 rounded-full px-2 text-[12.5px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
                 Everyone pays
               </button>
             </div>
@@ -143,53 +143,53 @@ export default function WatchersSheet({ open, onClose, pactId, mediaLocked, watc
         {locked && (
           <>
             {editPrice || price == null || settingsChanged ? (
-              <div className="rounded-[20px] p-3.5" style={{ background: '#FFFFFF', border: `1px solid ${LINE}` }}>
+              <div className="rounded-[20px] p-3.5" style={{ background: '#FFFFFF', border: `0.5px solid ${LINE}` }}>
                 <PriceChooser price={price} onPrice={setPrice} disabled={saveSettings.isPending} lockPrice={hasPaid} />
-                {!hasPaid && <div className="mt-2 text-[13px] leading-snug" style={{ color: MUTED }}>A new price only applies to people who ask from now on. Anyone already waiting keeps what they paid.</div>}
+                {!hasPaid && <div className="mt-2 text-[12.5px] leading-snug" style={{ color: MUTED }}>A new price only applies to people who ask from now on. Anyone already waiting keeps what they paid.</div>}
                 {settingsChanged && (
-                  <button type="button" onClick={() => void saveWatch()} disabled={saveSettings.isPending} className="mt-3 h-11 w-full rounded-full text-[14.5px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
+                  <button type="button" onClick={() => void saveWatch()} disabled={saveSettings.isPending} className="mt-3 h-11 w-full rounded-full text-[13px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
                     {saveSettings.isPending ? 'Saving…' : 'Save'}
                   </button>
                 )}
               </div>
             ) : (
-              <div className="flex min-h-[62px] items-center gap-3 rounded-[20px] px-3.5 py-2" style={{ background: '#FFFFFF', border: `1px solid ${LINE}` }}>
-                <span className="min-w-0 flex-1 text-[14px] font-bold" style={{ color: INK }}>
+              <div className="flex min-h-[62px] items-center gap-3 rounded-[20px] px-3.5 py-2" style={{ background: '#FFFFFF', border: `0.5px solid ${LINE}` }}>
+                <span className="min-w-0 flex-1 text-[13px] font-bold" style={{ color: INK }}>
                   ₹{price} to watch
                   <span className="font-medium" style={{ color: MUTED }}> · you confirm each payment</span>
                 </span>
-                <button type="button" onClick={() => setEditPrice(true)} className="h-11 rounded-full px-4 text-[14px] font-extrabold" style={{ color: NAVY, border: `1px solid ${LINE}`, background: '#FBF8F1' }}>
+                <button type="button" onClick={() => setEditPrice(true)} className="h-11 rounded-full px-4 text-[13px] font-extrabold" style={{ color: NAVY, border: `0.5px solid ${LINE}`, background: '#FFFFFF' }}>
                   {hasPaid ? 'Access' : 'Edit price'}
                 </button>
               </div>
             )}
-            <div className="mt-5 text-[14.5px] font-extrabold" style={{ color: INK }}>Asking to watch{pending.length ? ` · ${pending.length}` : ''}</div>
+            <div className="mt-5 text-[13px] font-extrabold" style={{ color: INK }}>Asking to watch{pending.length ? ` · ${pending.length}` : ''}</div>
             {pending.length === 0 ? (
-              <div className="mt-2 rounded-[16px] px-4 py-5 text-center text-[13.5px]" style={{ border: `1.5px dashed ${LINE}`, color: MUTED }}>
+              <div className="mt-2 rounded-[16px] px-4 py-5 text-center text-[12.5px]" style={{ border: `0.5px dashed ${LINE}`, color: MUTED }}>
                 No one is waiting. Followers, circle members and visitors ask or pay here.
               </div>
             ) : (
               <div className="mt-2 flex flex-col gap-2">
                 {pending.map((row) => (
-                  <div key={row.user.id} className="rounded-[18px] p-3" style={{ background: '#FFFFFF', border: `1px solid ${LINE}` }}>
+                  <div key={row.user.id} className="rounded-[18px] p-3" style={{ background: '#FFFFFF', border: `0.5px solid ${LINE}` }}>
                     <div className="flex items-start gap-3">
                       <button type="button" onClick={() => openProfile(row)} aria-label={`Open ${row.user.full_name || row.user.username}'s profile`} className="shrink-0 rounded-full">
                         <Face row={row} />
                       </button>
                       <div className="min-w-0 flex-1">
                         <button type="button" onClick={() => openProfile(row)} className="block max-w-full text-left">
-                          <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</span>
-                          <span className="block truncate text-[13px]" style={{ color: MUTED }}>@{row.user.username}</span>
+                          <span className="block truncate text-[13.5px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</span>
+                          <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>@{row.user.username}</span>
                         </button>
-                        {row.note && <div className="mt-1 text-[13px]" style={{ color: INK }}>“{row.note}”</div>}
+                        {row.note && <div className="mt-1 text-[12.5px]" style={{ color: INK }}>“{row.note}”</div>}
                         <TipLine row={row} />
                       </div>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
-                      <button type="button" disabled={resolve.isPending} onClick={() => void act(row, 'deny')} className="h-11 rounded-full text-[14px] font-bold disabled:opacity-60" style={{ background: '#E8E2D4', color: INK }}>
+                      <button type="button" disabled={resolve.isPending} onClick={() => void act(row, 'deny')} className="h-11 rounded-full text-[13px] font-bold disabled:opacity-60" style={{ background: '#ECEEF2', color: INK }}>
                         {row.tip ? 'Didn’t arrive' : 'Not now'}
                       </button>
-                      <button type="button" disabled={resolve.isPending} onClick={() => void act(row, 'approve')} className="h-11 rounded-full text-[14px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
+                      <button type="button" disabled={resolve.isPending} onClick={() => void act(row, 'approve')} className="h-11 rounded-full text-[13px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
                         {row.tip ? `Received ₹${row.tip.amount ?? ''} · let in` : 'Let them watch'}
                       </button>
                     </div>
@@ -198,10 +198,10 @@ export default function WatchersSheet({ open, onClose, pactId, mediaLocked, watc
               </div>
             )}
 
-            <div className="mt-5 text-[14.5px] font-extrabold" style={{ color: INK }}>Can watch{approved.length ? ` · ${approved.length}` : ''}</div>
-            <div className="mt-1 text-[13px]" style={{ color: MUTED }}>People in the pact always can. These are viewers you let in, from anywhere.</div>
+            <div className="mt-5 text-[13px] font-extrabold" style={{ color: INK }}>Can watch{approved.length ? ` · ${approved.length}` : ''}</div>
+            <div className="mt-1 text-[12.5px]" style={{ color: MUTED }}>People in the pact always can. These are viewers you let in, from anywhere.</div>
             {approved.length === 0 ? (
-              <div className="py-4 text-[13.5px]" style={{ color: MUTED }}>Nobody extra yet.</div>
+              <div className="py-4 text-[12.5px]" style={{ color: MUTED }}>Nobody extra yet.</div>
             ) : (
               <div className="mt-2 flex flex-col">
                 {approved.map((row) => (
@@ -210,10 +210,10 @@ export default function WatchersSheet({ open, onClose, pactId, mediaLocked, watc
                       <Face row={row} />
                     </button>
                     <div className="min-w-0 flex-1">
-                      <button type="button" onClick={() => openProfile(row)} className="block max-w-full truncate text-left text-[14.5px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</button>
+                      <button type="button" onClick={() => openProfile(row)} className="block max-w-full truncate text-left text-[13px] font-bold" style={{ color: INK }}>{row.user.full_name || row.user.username}</button>
                       <TipLine row={row} />
                     </div>
-                    <button type="button" onClick={() => void act(row, 'revoke')} disabled={resolve.isPending} className="h-11 rounded-full px-4 text-[14px] font-bold disabled:opacity-60" style={{ color: MUTED, border: `1px solid ${LINE}` }}>
+                    <button type="button" onClick={() => void act(row, 'revoke')} disabled={resolve.isPending} className="h-11 rounded-full px-4 text-[13px] font-bold disabled:opacity-60" style={{ color: MUTED, border: `0.5px solid ${LINE}` }}>
                       Remove
                     </button>
                   </div>

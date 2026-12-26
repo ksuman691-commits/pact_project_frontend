@@ -54,11 +54,11 @@ function ShareCard({ data, link }: { data: Wrapped; link: string }) {
   }
 
   const stop = (e: React.SyntheticEvent) => e.stopPropagation()
-  const button = 'flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-extrabold active:scale-[0.97] disabled:opacity-50'
+  const button = 'flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[13.5px] font-extrabold active:scale-[0.97] disabled:opacity-50'
 
   return (
     <div className="flex flex-1 flex-col" onClick={stop} onPointerDown={stop}>
-      <div className="mx-auto mt-3 aspect-[9/16] h-[min(46dvh,420px)] overflow-hidden rounded-[18px] bg-[#1F3A93] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+      <div className="mx-auto mt-3 aspect-[9/16] h-[min(46dvh,420px)] overflow-hidden rounded-[18px] bg-[#456BDD] shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt={`My ${data.year} on CirclePact: ${data.days_shown_up} days shown up`} className="size-full object-cover" />
@@ -70,7 +70,7 @@ function ShareCard({ data, link }: { data: Wrapped; link: string }) {
       </div>
       <p className="mt-2 text-center text-[12px] text-white/60">Only your own numbers. Nobody else’s name or face.</p>
 
-      <button type="button" disabled={!blob || posting || posted} onClick={() => void postMoment()} className={`${button} mt-3 flex-none bg-[#FFD23F] text-[#17181D]`}>
+      <button type="button" disabled={!blob || posting || posted} onClick={() => void postMoment()} className={`${button} mt-3 flex-none bg-[#FFE08A] text-[#17181D]`}>
         <Camera className="size-[18px]" aria-hidden="true" />
         {posted ? 'Posted to your Moments' : posting ? 'Posting…' : 'Post as a moment'}
       </button>
@@ -100,8 +100,8 @@ function ShareCard({ data, link }: { data: Wrapped; link: string }) {
       )}
 
       <div className="mt-auto border-t border-[#2E2F36] pt-4">
-        <div className="text-[21px] font-extrabold leading-[1.15] tracking-[-0.02em]">What will you show up for in {data.year + 1}?</div>
-        <Link href="/pacts/create" className="mt-3 flex h-12 items-center justify-center rounded-full bg-[#FFD23F] text-[16px] font-extrabold text-[#17181D]">
+        <div className="text-[18px] font-extrabold leading-[1.15] tracking-[-0.01em]">What will you show up for in {data.year + 1}?</div>
+        <Link href="/pacts/create" className="mt-3 flex h-12 items-center justify-center rounded-full bg-[#FFE08A] text-[14.5px] font-extrabold text-[#17181D]">
           Start my January pact
         </Link>
       </div>
@@ -168,7 +168,7 @@ export default function WrappedPage() {
   if (isError || !data) {
     return (
       <main id="main" className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#17181D] px-8 text-center text-white">
-        <p className="text-[17px] font-bold">Couldn’t load your year.</p>
+        <p className="text-[15px] font-bold">Couldn’t load your year.</p>
         <button type="button" onClick={() => void refetch()} className="h-11 rounded-full bg-white px-5 font-extrabold text-[#17181D]">Try again</button>
       </main>
     )
@@ -176,9 +176,9 @@ export default function WrappedPage() {
   if (data.empty) {
     return (
       <main id="main" className="flex min-h-dvh flex-col justify-center gap-4 bg-[#17181D] px-8 text-white">
-        <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.04em]">Nothing to wrap for {data.year} yet.</h1>
-        <p className="text-[16px] text-white/75">Your year starts with one moment. What will you show up for?</p>
-        <Link href="/pacts/create" className="mt-2 flex h-12 items-center justify-center rounded-full bg-[#FFD23F] font-extrabold text-[#17181D]">Start a pact</Link>
+        <h1 className="text-[28px] font-extrabold leading-[1.05] tracking-[-0.02em]">Nothing to wrap for {data.year} yet.</h1>
+        <p className="text-[14.5px] text-white/75">Your year starts with one moment. What will you show up for?</p>
+        <Link href="/pacts/create" className="mt-2 flex h-12 items-center justify-center rounded-full bg-[#FFE08A] font-extrabold text-[#17181D]">Start a pact</Link>
         <button type="button" onClick={close} className="h-11 font-bold text-white/75 underline">Not now</button>
       </main>
     )
@@ -206,7 +206,7 @@ export default function WrappedPage() {
           ))}
         </div>
         <div className="mt-1.5 flex items-center justify-between">
-          <span className="text-[13px] font-bold opacity-75">Your {data.year}</span>
+          <span className="text-[12.5px] font-bold opacity-75">Your {data.year}</span>
           <button
             type="button"
             aria-label="Close"

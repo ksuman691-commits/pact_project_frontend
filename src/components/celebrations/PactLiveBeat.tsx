@@ -84,18 +84,18 @@ export default function PactLiveBeat({
       aria-label="Your pact is live"
       data-celebration-open
       className="fixed inset-0 z-[95] flex flex-col items-center overflow-y-auto px-6 py-10 text-center text-white [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto"
-      style={{ background: 'var(--navy, #1F3A93)' }}
+      style={{ background: 'var(--navy, #456BDD)' }}
     >
       <CircleMark size={44} variant="disc" discColor="rgba(255,255,255,0.12)" animation="draw" className="mb-3" />
       <motion.div {...rise(0.05)} className="text-[12px] font-bold opacity-75">
         Your pact is live
       </motion.div>
-      <h2 className="mb-4 mt-2.5 min-h-[64px] max-w-[300px] text-[26px] font-extrabold leading-[1.15] tracking-[-0.03em]" style={{ color: '#FFFFFF' }} aria-label={title}>
+      <h2 className="mb-4 mt-2.5 min-h-[64px] max-w-[300px] text-[22px] font-extrabold leading-[1.15] tracking-[-0.015em]" style={{ color: '#FFFFFF' }} aria-label={title}>
         {typed}
       </h2>
 
       <motion.div
-        className="flex size-[92px] items-center justify-center rounded-full text-[28px] font-extrabold"
+        className="flex size-[92px] items-center justify-center rounded-full text-[24px] font-extrabold"
         style={{ border: `4px ${hasDay1 ? 'solid' : 'dashed'} rgba(255,255,255,${hasDay1 ? 1 : 0.55})`, opacity: hasDay1 ? 1 : 0.85 }}
         initial={reduce ? { scale: 1, rotate: -6 } : { scale: 2.6, rotate: -18, opacity: 0 }}
         animate={{ scale: 1, rotate: -6, opacity: hasDay1 ? 1 : 0.85 }}
@@ -110,7 +110,7 @@ export default function PactLiveBeat({
           <motion.i
             key={i}
             className="block h-[10px] rounded-full"
-            style={{ border: '1.5px solid rgba(255,255,255,0.4)', background: i === 0 && hasDay1 ? '#FFFFFF' : 'transparent', borderColor: i === 0 && hasDay1 ? '#FFFFFF' : undefined }}
+            style={{ border: '0.5px solid rgba(255,255,255,0.4)', background: i === 0 && hasDay1 ? '#FFFFFF' : 'transparent', borderColor: i === 0 && hasDay1 ? '#FFFFFF' : undefined }}
             initial={reduce ? false : { opacity: 0, scale: 0.3 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: 'spring', stiffness: 400, damping: 18, delay: reduce ? 0 : 1.3 + i * 0.022 }}
@@ -124,8 +124,8 @@ export default function PactLiveBeat({
       {message && (
         <motion.p
           {...rise(2.0)}
-          className="mb-4 w-full max-w-[320px] rounded-[16px] px-4 py-3 text-left text-[13.5px] leading-[1.45]"
-          style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)' }}
+          className="mb-4 w-full max-w-[320px] rounded-[16px] px-4 py-3 text-left text-[12.5px] leading-[1.45]"
+          style={{ background: 'rgba(255,255,255,0.1)', border: '0.5px solid rgba(255,255,255,0.18)' }}
         >
           {message}
         </motion.p>
@@ -134,8 +134,8 @@ export default function PactLiveBeat({
         type="button"
         onClick={onInvite}
         {...rise(2.1)}
-        className="flex h-[52px] w-full shrink-0 max-w-[320px] items-center justify-center gap-2 rounded-full bg-white text-[16px] font-bold active:scale-[0.97]"
-        style={{ color: 'var(--navy, #1F3A93)' }}
+        className="flex h-[52px] w-full shrink-0 max-w-[320px] items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-bold active:scale-[0.97]"
+        style={{ color: 'var(--navy, #456BDD)' }}
       >
         <Send className="size-[18px]" aria-hidden="true" />
         {inviteLabel}
@@ -145,8 +145,8 @@ export default function PactLiveBeat({
           type="button"
           onClick={onCopy}
           {...rise(2.15)}
-          className="mt-2.5 flex h-[52px] w-full shrink-0 max-w-[320px] items-center justify-center gap-2 rounded-full text-[16px] font-bold text-white active:scale-[0.97]"
-          style={{ border: '1.5px solid rgba(255,255,255,0.85)' }}
+          className="mt-2.5 flex h-[52px] w-full shrink-0 max-w-[320px] items-center justify-center gap-2 rounded-full text-[14.5px] font-bold text-white active:scale-[0.97]"
+          style={{ border: '0.5px solid rgba(255,255,255,0.85)' }}
         >
           <Link2 className="size-[18px]" aria-hidden="true" />
           Copy message
@@ -156,7 +156,7 @@ export default function PactLiveBeat({
         type="button"
         onClick={onOpen}
         {...rise(2.2)}
-        className="mt-4 text-[15px] font-bold text-white underline decoration-white/60 underline-offset-4 active:opacity-70"
+        className="mt-4 text-[13.5px] font-bold text-white underline decoration-white/60 underline-offset-4 active:opacity-70"
       >
         Go to pact
       </motion.button>

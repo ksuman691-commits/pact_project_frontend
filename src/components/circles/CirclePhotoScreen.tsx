@@ -148,8 +148,8 @@ function Screen({ kind, circle, onClose, onChange }: ScreenProps) {
     }
   }
 
-  const action = 'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 text-[14px] font-medium transition active:bg-white/10 disabled:opacity-50 [&>svg]:size-6'
-  const pill = 'flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-60'
+  const action = 'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 text-[13px] font-medium transition active:bg-white/10 disabled:opacity-50 [&>svg]:size-6'
+  const pill = 'flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[13.5px] font-bold transition active:scale-[0.98] disabled:opacity-60'
 
   return (
     <div role="dialog" aria-modal="true" aria-label={TITLE[kind]} className="fixed inset-0 z-[100] flex flex-col text-white" style={{ background: '#1B1F23' }}>
@@ -157,14 +157,14 @@ function Screen({ kind, circle, onClose, onChange }: ScreenProps) {
         <button ref={back} type="button" onClick={stepBack} disabled={busy === 'save' || busy === 'delete'} aria-label="Go back" className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10">
           <ArrowLeft className="size-6" strokeWidth={2} />
         </button>
-        <h2 className="min-w-0 truncate text-[18px] font-semibold" style={{ color: '#FFFFFF' }}>{placing ? (cover ? 'Place your cover' : 'Place your photo') : TITLE[kind]}</h2>
+        <h2 className="min-w-0 truncate text-[16px] font-semibold" style={{ color: '#FFFFFF' }}>{placing ? (cover ? 'Place your cover' : 'Place your photo') : TITLE[kind]}</h2>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col justify-center">
         {placing ? (
           // The placing tool's own colours, turned for a dark page.
           <div className="mx-auto w-full max-w-2xl px-4" style={{ ['--ink' as string]: '#FFFFFF', ['--muted' as string]: '#D5D7DB', ['--navy' as string]: '#FFFFFF' }}>
-            <p className="mb-4 text-center text-[14px] text-white/80">{placing.unreadable ? "This phone can't show a preview of that photo. It can still be uploaded." : 'Drag to move it. Slide to zoom in.'}</p>
+            <p className="mb-4 text-center text-[13px] text-white/80">{placing.unreadable ? "This phone can't show a preview of that photo. It can still be uploaded." : 'Drag to move it. Slide to zoom in.'}</p>
             {!placing.unreadable && (
               <PhotoPlacer
                 file={placing.file}
@@ -178,7 +178,7 @@ function Screen({ kind, circle, onClose, onChange }: ScreenProps) {
         ) : cover ? (
           <CircleCover url={url} className="mx-auto aspect-[16/7] w-full max-w-2xl" />
         ) : (
-          <span className="mx-auto flex aspect-square w-[min(76vw,340px)] items-center justify-center overflow-hidden rounded-full border border-white/25 bg-[var(--ink)] text-[84px] font-extrabold">
+          <span className="mx-auto flex aspect-square w-[min(76vw,340px)] items-center justify-center overflow-hidden rounded-full border border-white/25 bg-[var(--ink)] text-[69px] font-extrabold">
             {url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={url} alt="" className="size-full object-cover" />
@@ -199,7 +199,7 @@ function Screen({ kind, circle, onClose, onChange }: ScreenProps) {
           </div>
         ) : asking ? (
           <div className="mx-auto max-w-2xl px-4 pb-1 pt-3" role="group" aria-label="Delete this photo?">
-            <p className="mb-3 text-center text-[15px] font-semibold">{cover ? 'Delete this cover?' : 'Delete this photo?'}</p>
+            <p className="mb-3 text-center text-[13.5px] font-semibold">{cover ? 'Delete this cover?' : 'Delete this photo?'}</p>
             <div className="flex gap-2.5">
               <button type="button" onClick={() => setAsking(false)} disabled={busy !== null} className={`${pill} border border-white/50`}>Keep it</button>
               <button type="button" onClick={() => void remove()} disabled={busy !== null} className={`${pill} bg-[#D92D32] text-white`}>{busy === 'delete' ? 'Deleting…' : 'Delete'}</button>

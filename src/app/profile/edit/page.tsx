@@ -18,10 +18,10 @@ import { SettingsButton, SettingsGroup, SettingsInfo, SettingsLink } from '@/com
 
 const NAME_MAX = 100;
 const BIO_MAX = 160;
-const SOFT = '#D4DBFA';
+const SOFT = '#5A5C63';
 
 /**
- * Edit profile. The navy top is the profile as other people see it and follows what you type;
+ * Edit profile. The light blue top is the profile as other people see it and follows what you type;
  * below it, everything you can change, one card per subject.
  */
 export default function EditProfilePage() {
@@ -103,24 +103,24 @@ export default function EditProfilePage() {
 
   return (
     <main id="main" className="min-h-screen bg-[var(--paper)] pb-32 text-[var(--ink)]">
-      <header className="sticky top-0 z-30 text-white" style={{ background: scrolled ? 'var(--navy)' : 'transparent' }}>
+      <header className="sticky top-0 z-30 text-[var(--ink)]" style={{ background: scrolled ? 'var(--pacts-bg)' : 'transparent' }}>
         <div className="mx-auto flex h-14 max-w-md items-center gap-2 px-4">
           <button
             type="button"
             onClick={goBack}
             aria-label="Go back"
             className="flex size-10 shrink-0 items-center justify-center rounded-full transition active:scale-95"
-            style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.45)' }}
+            style={{ background: 'rgba(255,255,255,0.6)', boxShadow: 'inset 0 0 0 0.75px #17181D' }}
           >
             <ChevronLeft className="size-5" strokeWidth={2.4} />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em]" style={{ color: '#FFFFFF' }}>Edit profile</h1>
+          <h1 className="min-w-0 flex-1 truncate text-[15px] font-extrabold tracking-[-0.005em]" style={{ color: 'var(--ink)' }}>Edit profile</h1>
           <button
             type="button"
             onClick={() => void save()}
             disabled={!changed || saving}
-            className="h-10 shrink-0 rounded-full px-5 text-[14.5px] font-extrabold transition active:scale-95"
-            style={changed ? { background: '#FFFFFF', color: 'var(--navy)', boxShadow: '0 0 0 1.5px #17181D' } : { background: 'var(--navy)', color: SOFT, boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.35)' }}
+            className="h-10 shrink-0 rounded-full px-5 text-[13px] font-extrabold transition active:scale-95"
+            style={changed ? { background: 'var(--navy)', color: '#FFFFFF' } : { background: 'transparent', color: SOFT, boxShadow: 'inset 0 0 0 0.75px rgba(23,24,29,0.3)' }}
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
@@ -128,9 +128,9 @@ export default function EditProfilePage() {
       </header>
 
       {/* Your profile as people see it. It sits under the header, which turns solid as you scroll. */}
-      <div className="relative isolate -mt-14 overflow-hidden rounded-b-[30px] bg-[var(--navy)] px-4 pb-6 pt-[72px] text-white">
+      <div className="relative isolate -mt-14 overflow-hidden rounded-b-[30px] bg-[var(--pacts-bg)] px-4 pb-6 pt-[72px] text-[var(--ink)]">
         <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={{ right: -78, top: -84 }}>
-          <HeroMark size={200} color="#2A4CB0" stroke="rgba(255,255,255,0.55)" ringColor="rgba(255,255,255,0.16)" />
+          <HeroMark size={200} color="#CFDDFF" stroke="rgba(23,24,29,0.3)" ringColor="rgba(23,24,29,0.1)" />
         </span>
         <div className="mx-auto flex max-w-md items-center gap-4">
           <div className="relative shrink-0">
@@ -139,9 +139,9 @@ export default function EditProfilePage() {
               onClick={() => (user.avatar_url ? setViewingPhoto(true) : pickPhoto())}
               aria-label={user.avatar_url ? 'View your photo' : 'Add a photo'}
               className="block rounded-full bg-white p-[3px] transition active:scale-95"
-              style={{ boxShadow: '0 0 0 2px #17181D' }}
+              style={{ boxShadow: '0 0 0 0.75px #17181D' }}
             >
-              <span className="relative flex size-[98px] items-center justify-center overflow-hidden rounded-full text-[34px] font-extrabold text-white" style={{ background: '#8C6F63', opacity: uploading ? 0.5 : 1 }}>
+              <span className="relative flex size-[98px] items-center justify-center overflow-hidden rounded-full text-[28px] font-extrabold text-white" style={{ background: '#8C6F63', opacity: uploading ? 0.5 : 1 }}>
                 <ProfilePhoto name={shownName} url={user.avatar_url} />
               </span>
             </button>
@@ -152,19 +152,19 @@ export default function EditProfilePage() {
               aria-label="Change photo"
               className="absolute -bottom-1.5 -right-1.5 flex size-11 items-center justify-center rounded-full"
             >
-              <span className="flex size-9 items-center justify-center rounded-full" style={{ background: 'var(--dare)', color: '#17181D', boxShadow: '0 0 0 2px #17181D' }}>
+              <span className="flex size-9 items-center justify-center rounded-full" style={{ background: 'var(--dare)', color: '#17181D', boxShadow: '0 0 0 0.75px #17181D' }}>
                 <Camera className="size-[17px]" strokeWidth={2.4} />
               </span>
             </button>
             <input ref={fileRef} type="file" accept="image/*" onChange={(e) => void uploadAvatar(e)} className="hidden" tabIndex={-1} />
           </div>
           <div className="min-w-0 flex-1" role="group" aria-label="How people see you">
-            <div className="line-clamp-2 break-words text-[24px] font-extrabold leading-[1.08] tracking-[-0.03em]">{shownName}</div>
-            <div className="mt-1 truncate text-[13.5px] font-semibold" style={{ color: SOFT }}>@{user.username}</div>
+            <div className="line-clamp-2 break-words text-[20px] font-extrabold leading-[1.08] tracking-[-0.015em]">{shownName}</div>
+            <div className="mt-1 truncate text-[12.5px] font-semibold" style={{ color: SOFT }}>@{user.username}</div>
             {uploading ? (
-              <div role="status" className="mt-2 text-[14px] font-semibold">Uploading your photo…</div>
+              <div role="status" className="mt-2 text-[13px] font-semibold">Uploading your photo…</div>
             ) : (
-              <p className="mt-2 line-clamp-3 break-words text-[14px] leading-[1.35]" style={{ color: bio.trim() ? '#FFFFFF' : SOFT }}>
+              <p className="mt-2 line-clamp-3 break-words text-[13px] leading-[1.35]" style={{ color: bio.trim() ? 'var(--ink)' : SOFT }}>
                 {bio.trim() || 'Your bio shows here.'}
               </p>
             )}
@@ -175,11 +175,11 @@ export default function EditProfilePage() {
       <div className="mx-auto max-w-md px-4">
         <SettingsGroup title="About you">
           <label className={`${fieldRow} rounded-t-[19px]`}>
-            <span className="text-[13px] font-bold text-[var(--muted)]">Name</span>
+            <span className="text-[12.5px] font-bold text-[var(--muted)]">Name</span>
             <input value={name} onChange={(e) => setNameDraft(e.target.value)} maxLength={NAME_MAX} autoComplete="name" placeholder="Your name" className={`${fieldInput} h-7 font-semibold`} />
           </label>
           <label className={`${fieldRow} rounded-b-[19px]`} id="bio">
-            <span className="flex items-baseline justify-between text-[13px] text-[var(--muted)]">
+            <span className="flex items-baseline justify-between text-[12.5px] text-[var(--muted)]">
               <span className="font-bold">Bio</span>
               <span className="tabular-nums" style={bio.length > BIO_MAX - 20 ? { color: 'var(--navy)', fontWeight: 700 } : undefined}>{bio.length}/{BIO_MAX}</span>
             </span>
@@ -215,7 +215,7 @@ export default function EditProfilePage() {
           <DeleteAccount />
         </SettingsGroup>
 
-        <p className="mt-6 text-center text-[13px] text-[var(--muted)]">
+        <p className="mt-6 text-center text-[12.5px] text-[var(--muted)]">
           <Link href="/terms" className="font-semibold underline">Terms of Service</Link>
           {' · '}
           <Link href="/privacy" className="font-semibold underline">Privacy Policy</Link>

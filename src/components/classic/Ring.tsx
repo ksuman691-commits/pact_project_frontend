@@ -191,7 +191,7 @@ export default function Ring({
               className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full"
               style={{
                 background: lit ? 'var(--navy)' : 'var(--card)',
-                border: lit ? `2px solid var(--paper)` : `1.5px solid var(--seat-border)`,
+                border: lit ? `2px solid var(--paper)` : `0.5px solid var(--seat-border)`,
                 boxShadow: seat.isYou ? '0 0 0 2px var(--navy)' : undefined,
               }}
               title={isOverflow ? `${overflow} more members` : seat.name || undefined}

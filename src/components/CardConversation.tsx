@@ -72,12 +72,12 @@ export default function CardConversation({
       )}
 
       {photo?.note && (
-        <div className="line-clamp-3 break-words px-1 text-[14px] leading-[1.4]" style={{ color: INK }}>
+        <div className="line-clamp-3 break-words px-1 text-[13px] leading-[1.4]" style={{ color: INK }}>
           <span className="font-extrabold">{photo.poster}</span> {photo.note}
         </div>
       )}
       {topComment && (
-        <div className={`px-1 text-[14px] leading-[1.35] ${photo?.note ? 'pt-1' : 'pt-2.5'}`} style={{ color: INK }}>
+        <div className={`px-1 text-[13px] leading-[1.35] ${photo?.note ? 'pt-1' : 'pt-2.5'}`} style={{ color: INK }}>
           <span className="font-extrabold">{Number(user?.id) === topComment.user_id ? 'You' : first(topComment)}</span>{' '}
           <span className="break-words">{topComment.text}</span>
           {Number(topComment.like_count ?? 0) > 0 && (
@@ -89,18 +89,18 @@ export default function CardConversation({
         </div>
       )}
       {reply && (
-        <div className="px-1 pt-0.5 text-[13.5px] leading-[1.35]" style={{ color: '#3E4150' }}>
+        <div className="px-1 pt-0.5 text-[12.5px] leading-[1.35]" style={{ color: '#3E4150' }}>
           <span className="font-extrabold" style={{ color: INK }}>{isCreator ? 'You' : first(reply)}</span>{' '}
           <span className="mr-1 inline-block rounded-[6px] bg-[#DCFCE7] px-1.5 text-[10.5px] font-extrabold text-[#166534] align-middle">Creator</span>
           <span className="break-words">{reply.text}</span>
         </div>
       )}
       {commentCount > (photo ? said : topComment ? 1 : 0) ? (
-        <button type="button" onClick={() => onOpenComments()} className="-my-1 flex min-h-11 items-center px-1 text-[13px] font-bold" style={{ color: MUTED }}>
+        <button type="button" onClick={() => onOpenComments()} className="-my-1 flex min-h-11 items-center px-1 text-[12.5px] font-bold" style={{ color: MUTED }}>
           {commentCount === 1 ? 'View 1 comment' : `View all ${commentCount} comments`}
         </button>
       ) : photo && pactCommentCount > commentCount ? (
-        <button type="button" onClick={() => onOpenComments(true)} className="-my-1 flex min-h-11 items-center px-1 text-[13px] font-bold" style={{ color: MUTED }}>
+        <button type="button" onClick={() => onOpenComments(true)} className="-my-1 flex min-h-11 items-center px-1 text-[12.5px] font-bold" style={{ color: MUTED }}>
           {pactCommentCount === 1 ? 'View 1 comment on this pact' : `View all ${pactCommentCount} comments on this pact`}
         </button>
       ) : null}

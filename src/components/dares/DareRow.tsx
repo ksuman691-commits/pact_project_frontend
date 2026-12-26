@@ -44,8 +44,8 @@ export default function DareRow({ dare }: { dare: Dare }) {
         <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-1 text-[15px] font-extrabold leading-tight tracking-[-0.01em]">{dare.title}</span>
-        <span className="mt-0.5 block truncate text-[13px] text-[var(--muted)]">
+        <span className="line-clamp-1 text-[13.5px] font-extrabold leading-tight tracking-[-0.005em]">{dare.title}</span>
+        <span className="mt-0.5 block truncate text-[12.5px] text-[var(--muted)]">
           {who} · {when}
         </span>
         {/* A note sent with the proof reads as a quote, not a full-screen card. */}

@@ -49,15 +49,15 @@ function SuspendDialog({ person, onClose, onDone }: { person: PersonPage; onClos
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="suspend-title">
       <div className="w-full max-w-[500px] rounded-[22px] bg-[var(--paper)] p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
-          <h2 id="suspend-title" className="text-[22px] font-bold tracking-[-0.03em]">
+          <h2 id="suspend-title" className="text-[19px] font-bold tracking-[-0.015em]">
             Suspend @{person.username}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-[var(--muted)]">
             <X className="size-5" />
           </button>
         </div>
-        <p className="mt-1 text-[14px] text-[var(--muted)]">They can&apos;t sign in, and their profile, pacts and dares are hidden until it ends.</p>
-        <div className="mt-4 text-[13px] font-bold">For how long</div>
+        <p className="mt-1 text-[13px] text-[var(--muted)]">They can&apos;t sign in, and their profile, pacts and dares are hidden until it ends.</p>
+        <div className="mt-4 text-[12.5px] font-bold">For how long</div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {LENGTHS.map((l) => (
             <button
@@ -65,29 +65,29 @@ function SuspendDialog({ person, onClose, onDone }: { person: PersonPage; onClos
               type="button"
               onClick={() => setDays(l.days)}
               aria-pressed={days === l.days}
-              className={`h-[38px] rounded-full px-3.5 text-[14px] font-bold ${days === l.days ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+              className={`h-[38px] rounded-full px-3.5 text-[13px] font-bold ${days === l.days ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
             >
               {l.label}
             </button>
           ))}
         </div>
         <label className="mt-4 block">
-          <span className="text-[13px] font-bold">Reason (they see this)</span>
+          <span className="text-[12.5px] font-bold">Reason (they see this)</span>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             maxLength={300}
             rows={2}
             placeholder="Sent dares that could hurt people, after a warning."
-            className="mt-2 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[14.5px]"
+            className="mt-2 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px]"
           />
         </label>
-        <div className="mt-3 rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] text-[var(--muted)]">{endsAt(days)}</div>
+        <div className="mt-3 rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[12.5px] text-[var(--muted)]">{endsAt(days)}</div>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold">
+          <button type="button" onClick={onClose} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
             Cancel
           </button>
-          <button type="button" disabled={reason.trim().length < 5 || busy} onClick={() => void submit()} className="h-11 rounded-full px-4 text-[14.5px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
+          <button type="button" disabled={reason.trim().length < 5 || busy} onClick={() => void submit()} className="h-11 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
             {busy ? 'Suspending…' : days ? `Suspend for ${label}` : 'Suspend until lifted'}
           </button>
         </div>
@@ -100,7 +100,7 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <div className="text-[12px] text-[var(--muted)]">{label}</div>
-      <div className="text-[18px] font-bold">{value}</div>
+      <div className="text-[16px] font-bold">{value}</div>
     </div>
   );
 }
@@ -146,7 +146,7 @@ function Person() {
 
   return (
     <>
-      <Link href="/console/users" className="text-[13.5px] font-bold text-[var(--navy)]">
+      <Link href="/console/users" className="text-[12.5px] font-bold text-[var(--navy)]">
         ‹ Users
       </Link>
       {!person ? (
@@ -157,8 +157,8 @@ function Person() {
             <div className="flex items-center gap-3.5 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-[18px]">
               <Avatar name={person.name} avatarUrl={person.avatar_url} size={56} />
               <div className="min-w-0 flex-1">
-                <h1 className="text-[22px] font-bold tracking-[-0.03em]">{person.name}</h1>
-                <p className="text-[13.5px] text-[var(--muted)]">
+                <h1 className="text-[19px] font-bold tracking-[-0.015em]">{person.name}</h1>
+                <p className="text-[12.5px] text-[var(--muted)]">
                   @{person.username} · {person.email} · joined {shortDate(person.joined_at)} · last seen {person.last_seen_at ? ago(person.last_seen_at) : '–'}
                 </p>
               </div>
@@ -172,14 +172,14 @@ function Person() {
               <Stat label="Streak" value={`${person.stats.streak_days} ${person.stats.streak_days === 1 ? 'day' : 'days'}`} />
             </div>
 
-            <h2 className="mt-5 text-[13px] font-bold text-[var(--muted)]">Reports on their dares</h2>
+            <h2 className="mt-5 text-[12.5px] font-bold text-[var(--muted)]">Reports on their dares</h2>
             {person.reports.length === 0 ? (
-              <p className="mt-2 text-[14px] text-[var(--muted)]">None.</p>
+              <p className="mt-2 text-[13px] text-[var(--muted)]">None.</p>
             ) : (
               <div className="mt-2.5 overflow-x-auto rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
-                <table className="w-full border-collapse text-[14px]">
+                <table className="w-full border-collapse text-[13px]">
                   <thead>
-                    <tr className="bg-[#F6F1E6] text-left text-[12px] font-semibold text-[var(--muted)]">
+                    <tr className="bg-[#F7F8FA] text-left text-[12px] font-semibold text-[var(--muted)]">
                       <th className="px-3.5 py-2.5">Dare</th>
                       <th className="px-3.5 py-2.5">Reports</th>
                       <th className="px-3.5 py-2.5">Outcome</th>
@@ -187,7 +187,7 @@ function Person() {
                   </thead>
                   <tbody>
                     {person.reports.map((r) => (
-                      <tr key={r.dare_id} className="border-t border-[#E6DFD0]">
+                      <tr key={r.dare_id} className="border-t border-[#E3E6EB]">
                         <td className="px-3.5 py-3">
                           <b>{r.title}</b>
                           <span className="block text-[12.5px] text-[var(--muted)]">{ago(r.created_at)}</span>
@@ -204,7 +204,7 @@ function Person() {
                           ) : r.outcome === 'removed' ? (
                             <Pill bg="#FBEAE8" fg={RED}>Removed{r.resolved_by ? ` by ${r.resolved_by}` : ''}</Pill>
                           ) : (
-                            <Pill bg="#E6E1D6" fg="#5A5C63">Dismissed{r.resolved_by ? ` by ${r.resolved_by}` : ''}</Pill>
+                            <Pill bg="#ECEEF2" fg="#5A5C63">Dismissed{r.resolved_by ? ` by ${r.resolved_by}` : ''}</Pill>
                           )}
                         </td>
                       </tr>
@@ -214,8 +214,8 @@ function Person() {
               </div>
             )}
 
-            <h2 className="mt-5 text-[13px] font-bold text-[var(--muted)]">History</h2>
-            <ul className="mt-2.5 space-y-1 rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[13.5px] leading-[1.6]">
+            <h2 className="mt-5 text-[12.5px] font-bold text-[var(--muted)]">History</h2>
+            <ul className="mt-2.5 space-y-1 rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3 text-[12.5px] leading-[1.6]">
               {person.history.map((h, i) => (
                 <li key={i}>
                   <span className="text-[var(--muted)]">{shortDate(h.at)} ·</span> {h.summary}
@@ -225,27 +225,27 @@ function Person() {
           </div>
 
           <aside className="w-full rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-[18px] lg:w-[300px] lg:shrink-0">
-            <b className="text-[16px]">Account actions</b>
+            <b className="text-[14.5px]">Account actions</b>
             {person.status.state === 'suspended' ? (
               <>
-                <p className="mb-3.5 mt-1.5 text-[13px] leading-[1.5] text-[var(--muted)]">
+                <p className="mb-3.5 mt-1.5 text-[12.5px] leading-[1.5] text-[var(--muted)]">
                   Suspended {person.status.until ? `until ${shortDate(person.status.until)}` : 'until lifted'}. They were told: “{person.status.reason}”
                 </p>
-                <button type="button" disabled={busy} onClick={() => void lift()} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[14.5px] font-bold text-white disabled:opacity-40">
+                <button type="button" disabled={busy} onClick={() => void lift()} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
                   {busy ? 'Lifting…' : 'Lift suspension'}
                 </button>
               </>
             ) : person.status.state === 'active' ? (
               <>
-                <p className="mb-3.5 mt-1.5 text-[13px] leading-[1.5] text-[var(--muted)]">
+                <p className="mb-3.5 mt-1.5 text-[12.5px] leading-[1.5] text-[var(--muted)]">
                   Suspending signs them out everywhere and hides their profile, pacts and dares until it ends. Nothing is deleted.
                 </p>
-                <button type="button" onClick={() => setSuspending(true)} className="h-11 rounded-full px-4 text-[14.5px] font-bold text-white" style={{ background: RED }}>
+                <button type="button" onClick={() => setSuspending(true)} className="h-11 rounded-full px-4 text-[13px] font-bold text-white" style={{ background: RED }}>
                   Suspend…
                 </button>
               </>
             ) : (
-              <p className="mt-1.5 text-[13px] leading-[1.5] text-[var(--muted)]">They asked to delete their account, so it&apos;s already hidden.</p>
+              <p className="mt-1.5 text-[12.5px] leading-[1.5] text-[var(--muted)]">They asked to delete their account, so it&apos;s already hidden.</p>
             )}
             <p className="mt-2.5 text-[12px] text-[#8A8C93]">Asks for your authenticator code. They&apos;re told why, and when it ends.</p>
           </aside>

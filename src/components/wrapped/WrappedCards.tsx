@@ -11,10 +11,10 @@ export type CardTone = { bg: string; fg: string; bar: string; barDone: string }
 
 export const TONES: CardTone[] = [
   { bg: '#17181D', fg: '#FFFFFF', bar: '#4A4B52', barDone: '#FFFFFF' },
-  { bg: '#1F3A93', fg: '#FFFFFF', bar: 'rgba(255,255,255,0.3)', barDone: '#FFFFFF' },
-  { bg: '#F4EFE4', fg: '#17181D', bar: '#D9D2C2', barDone: '#17181D' },
+  { bg: '#456BDD', fg: '#FFFFFF', bar: 'rgba(255,255,255,0.3)', barDone: '#FFFFFF' },
+  { bg: '#FFFFFF', fg: '#17181D', bar: '#E3E6EB', barDone: '#17181D' },
   { bg: '#E5363B', fg: '#FFFFFF', bar: 'rgba(255,255,255,0.35)', barDone: '#FFFFFF' },
-  { bg: '#FFD23F', fg: '#17181D', bar: 'rgba(23,24,29,0.25)', barDone: '#17181D' },
+  { bg: '#FFE08A', fg: '#17181D', bar: 'rgba(23,24,29,0.25)', barDone: '#17181D' },
   { bg: '#17181D', fg: '#FFFFFF', bar: '#4A4B52', barDone: '#FFFFFF' },
 ]
 
@@ -26,16 +26,16 @@ export function IntroCard({ data }: { data: Wrapped }) {
       <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
         <circle cx="60" cy="60" r="50" fill="none" stroke="#2E2F36" strokeWidth="12" />
         <circle cx="60" cy="60" r="50" fill="none" stroke="#E5363B" strokeWidth="12" strokeLinecap="round" strokeDasharray="230 400" transform="rotate(-90 60 60)" className="wrapped-draw" />
-        <circle cx="60" cy="60" r="30" fill="none" stroke="#FFD23F" strokeWidth="10" strokeLinecap="round" strokeDasharray="120 300" transform="rotate(30 60 60)" className="wrapped-draw" />
+        <circle cx="60" cy="60" r="30" fill="none" stroke="#FFE08A" strokeWidth="10" strokeLinecap="round" strokeDasharray="120 300" transform="rotate(30 60 60)" className="wrapped-draw" />
       </svg>
-      <h1 className="text-[44px] font-extrabold leading-[1.02] tracking-[-0.045em]">
+      <h1 style={{ color: 'inherit' }} className="text-[36px] font-extrabold leading-[1.02] tracking-[-0.0225em]">
         {data.name ? `${data.name}, this was your ${data.year}.` : `This was your ${data.year}.`}
       </h1>
-      <p className="text-[18px] leading-[1.4]" style={sub('#C9C8CF')}>
+      <p className="text-[16px] leading-[1.4]" style={sub('#C9C8CF')}>
         Every day you showed up. Every day you didn’t. And every time you came back.
       </p>
       {data.first_moment && (
-        <p className="text-[13px]" style={sub('#8A8C93')}>
+        <p className="text-[12.5px]" style={sub('#8A8C93')}>
           Since {shortDate(data.first_moment)} · your first moment
         </p>
       )}
@@ -57,10 +57,10 @@ export function DaysCard({ data }: { data: Wrapped }) {
   const share = since && data.days_shown_up ? Math.round((data.days_shown_up / since) * 100) : null
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mt-6 text-[15px] font-bold" style={sub('#C9D3F5')}>You showed up on</div>
-      <div className="mt-1 text-[112px] font-extrabold leading-[0.95] tracking-[-0.06em]">{data.days_shown_up}</div>
-      <div className="text-[30px] font-extrabold tracking-[-0.03em]">{data.days_shown_up === 1 ? 'day this year' : 'days this year'}</div>
-      <p className="mt-2 text-[15px] leading-[1.4]" style={sub('#C9D3F5')}>
+      <div className="mt-6 text-[13.5px] font-bold" style={sub('#C9D3F5')}>You showed up on</div>
+      <div className="mt-1 text-[92px] font-extrabold leading-[0.95] tracking-[-0.03em]">{data.days_shown_up}</div>
+      <div className="text-[25px] font-extrabold tracking-[-0.015em]">{data.days_shown_up === 1 ? 'day this year' : 'days this year'}</div>
+      <p className="mt-2 text-[13.5px] leading-[1.4]" style={sub('#C9D3F5')}>
         {data.rest_days ? `Plus ${data.rest_days} rest ${data.rest_days === 1 ? 'day' : 'days'}. ` : ''}
         {share ? `That’s ${share}% of the days since your first moment.` : ''}
       </p>
@@ -70,14 +70,14 @@ export function DaysCard({ data }: { data: Wrapped }) {
             <span className="w-[26px] text-[10.5px] font-bold" style={sub('#C9D3F5')}>{month.name}</span>
             <div className="flex flex-1 gap-[2px]">
               {Array.from(month.days).map((c, d) => (
-                <i key={d} className="block h-[13px] flex-1 rounded-[2px]" style={{ background: c === 'p' ? '#FFD23F' : c === 'r' ? '#8FA2DF' : c === 'm' ? 'rgba(255,255,255,0.12)' : '#2C4BA8' }} />
+                <i key={d} className="block h-[13px] flex-1 rounded-[2px]" style={{ background: c === 'p' ? '#FFE08A' : c === 'r' ? '#8FA2DF' : c === 'm' ? 'rgba(255,255,255,0.12)' : '#2C4BA8' }} />
               ))}
             </div>
           </div>
         ))}
       </div>
       <div className="mt-auto flex flex-wrap gap-3.5 pt-4 text-[12.5px]" style={sub('#C9D3F5')}>
-        <Legend color="#FFD23F" label="Showed up" />
+        <Legend color="#FFE08A" label="Showed up" />
         <Legend color="#8FA2DF" label="Rest day" />
         <Legend color="rgba(255,255,255,0.12)" label="Missed" />
       </div>
@@ -106,21 +106,21 @@ export function PactsCard({ data }: { data: Wrapped }) {
   const audience = (a: string) => (a === 'public' ? 'Everyone' : a === 'private' ? 'Followers' : 'A circle')
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mt-6 text-[15px] font-bold" style={sub('#5A5C63')}>This year you were in</div>
-      <h2 className="mt-0.5 text-[42px] font-extrabold leading-[1.02] tracking-[-0.04em]">
+      <div className="mt-6 text-[13.5px] font-bold" style={sub('#5A5C63')}>This year you were in</div>
+      <h2 style={{ color: 'inherit' }} className="mt-0.5 text-[34px] font-extrabold leading-[1.02] tracking-[-0.02em]">
         {pacts.total} {pacts.total === 1 ? 'pact' : 'pacts'}.
         <br />
         You kept {pacts.kept}.
       </h2>
-      <p className="mt-2.5 text-[15px] leading-[1.4]" style={sub('#5A5C63')}>
+      <p className="mt-2.5 text-[13.5px] leading-[1.4]" style={sub('#5A5C63')}>
         {pacts.started} you started{pacts.joined ? `, ${pacts.joined} you did with someone else` : ''}. Kept means 75% of the days, rest days included.
       </p>
       <div className="mt-5 flex flex-col gap-2.5 overflow-hidden">
         {pacts.items.map((p) => (
-          <div key={p.id} className="rounded-[18px] border border-[#DCD3C1] bg-[#FBF8F1] px-3.5 py-3">
+          <div key={p.id} className="rounded-[18px] border border-[#CDD1D8] bg-[#FFFFFF] px-3.5 py-3">
             <div className="flex items-baseline justify-between gap-2">
-              <b className="truncate text-[15.5px]">{p.title}</b>
-              <span className="shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={p.verdict === 'kept' ? { background: '#17181D', color: '#fff' } : { background: '#ECE6D8', color: '#5A5C63' }}>
+              <b className="truncate text-[14px]">{p.title}</b>
+              <span className="shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={p.verdict === 'kept' ? { background: '#17181D', color: '#fff' } : { background: '#ECEEF2', color: '#5A5C63' }}>
                 {verdictLabel(p)}
               </span>
             </div>
@@ -132,7 +132,7 @@ export function PactsCard({ data }: { data: Wrapped }) {
                 <i
                   key={i}
                   className="block size-[7px] rounded-full"
-                  style={c === 'p' ? { background: '#E5363B' } : c === 'r' ? { background: '#FFD23F' } : c === 'f' ? { border: '1.5px dashed #D3CBBB' } : { border: '1.5px solid #B9B2A3' }}
+                  style={c === 'p' ? { background: '#E5363B' } : c === 'r' ? { background: '#FFE08A' } : c === 'f' ? { border: '0.5px dashed #CDD1D8' } : { border: '0.5px solid #9CA2AD' }}
                 />
               ))}
             </div>
@@ -150,12 +150,12 @@ export function StreakCard({ data }: { data: Wrapped }) {
     <div className="flex flex-1 flex-col">
       {streak && (
         <>
-          <div className="mt-6 text-[15px] font-bold" style={sub('#FFE1DF')}>Your longest streak</div>
+          <div className="mt-6 text-[13.5px] font-bold" style={sub('#FFE1DF')}>Your longest streak</div>
           <div className="mt-0.5 flex items-baseline gap-2.5">
-            <span className="text-[104px] font-extrabold leading-[0.95] tracking-[-0.06em]">{streak.days}</span>
-            <span className="text-[26px] font-extrabold tracking-[-0.02em]">{streak.days === 1 ? 'day' : 'days in a row'}</span>
+            <span className="text-[85px] font-extrabold leading-[0.95] tracking-[-0.03em]">{streak.days}</span>
+            <span className="text-[22px] font-extrabold tracking-[-0.01em]">{streak.days === 1 ? 'day' : 'days in a row'}</span>
           </div>
-          <p className="mt-1.5 text-[15px]" style={sub('#FFE1DF')}>
+          <p className="mt-1.5 text-[13.5px]" style={sub('#FFE1DF')}>
             {shortDate(streak.from)} – {shortDate(streak.to)}
             {streak.pact_title ? `, during “${streak.pact_title}”.` : '.'}
           </p>
@@ -167,23 +167,23 @@ export function StreakCard({ data }: { data: Wrapped }) {
         </>
       )}
       <div className="mt-10 rounded-[24px] bg-[#17181D] p-[18px] text-white">
-        <div className="text-[12px] font-bold uppercase tracking-[0.14em]" style={sub('#FFD23F')}>
+        <div className="text-[12px] font-bold uppercase tracking-[0.14em]" style={sub('#FFE08A')}>
           {comeback ? 'Best comeback' : 'Every day counted'}
         </div>
         {comeback ? (
           <>
-            <div className="mt-2 text-[26px] font-extrabold leading-[1.12] tracking-[-0.025em]">
+            <div className="mt-2 text-[22px] font-extrabold leading-[1.12] tracking-[-0.0125em]">
               You missed {comeback.missed} days in {comeback.month}. Then you came back for {comeback.came_back_for}.
             </div>
-            <p className="mt-3 text-[14px] leading-[1.4]" style={sub('#C9C8CF')}>
+            <p className="mt-3 text-[13px] leading-[1.4]" style={sub('#C9C8CF')}>
               Coming back is the hard part.{comeback.comebacks > 1 ? ` You did it ${comeback.comebacks} times this year.` : ''}
             </p>
           </>
         ) : (
-          <div className="mt-2 text-[24px] font-extrabold leading-[1.15] tracking-[-0.02em]">No long breaks this year. You kept coming back.</div>
+          <div className="mt-2 text-[20px] font-extrabold leading-[1.15] tracking-[-0.01em]">No long breaks this year. You kept coming back.</div>
         )}
       </div>
-      <p className="mt-auto pt-4 text-[13px]" style={sub('#FFE1DF')}>A streak counts any day with a moment in any pact. Rest days don’t break it.</p>
+      <p className="mt-auto pt-4 text-[12.5px]" style={sub('#FFE1DF')}>A streak counts any day with a moment in any pact. Rest days don’t break it.</p>
     </div>
   )
 }
@@ -196,19 +196,19 @@ export function PeopleCard({ data }: { data: Wrapped }) {
     <div className="flex flex-1 flex-col">
       {people.length > 0 && (
         <>
-          <div className="mt-6 text-[15px] font-bold" style={sub('#4A3F12')}>You didn’t do it alone</div>
-          <h2 className="mt-0.5 text-[38px] font-extrabold leading-[1.04] tracking-[-0.04em]">Who showed up with you</h2>
+          <div className="mt-6 text-[13.5px] font-bold" style={sub('#4A3F12')}>You didn’t do it alone</div>
+          <h2 style={{ color: 'inherit' }} className="mt-0.5 text-[31px] font-extrabold leading-[1.04] tracking-[-0.02em]">Who showed up with you</h2>
           <div className="mt-5 flex flex-col gap-2.5">
             {people.map((p) => (
               <div key={p.id} className="flex items-center gap-3 rounded-[18px] bg-[#17181D] px-3.5 py-3 text-white">
-                <span className="shrink-0 rounded-full" style={{ boxShadow: '0 0 0 2.5px #FFD23F' }}>
+                <span className="shrink-0 rounded-full" style={{ boxShadow: '0 0 0 2.5px #FFE08A' }}>
                   <Avatar name={p.name} avatarUrl={p.avatar_url} size={44} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <b className="text-[16px]">{p.name}</b>
-                  <div className="truncate text-[13px]" style={sub('#C9C8CF')}>{p.pact_title}</div>
+                  <b className="text-[14.5px]">{p.name}</b>
+                  <div className="truncate text-[12.5px]" style={sub('#C9C8CF')}>{p.pact_title}</div>
                 </div>
-                <span className="text-[22px] font-extrabold" style={sub('#FFD23F')}>{p.days}</span>
+                <span className="text-[19px] font-extrabold" style={sub('#FFE08A')}>{p.days}</span>
               </div>
             ))}
           </div>
@@ -217,8 +217,8 @@ export function PeopleCard({ data }: { data: Wrapped }) {
       )}
       {hours && (
         <div className={`${people.length ? 'mt-6' : 'mt-10'} rounded-[22px] bg-[#FFF3C2] p-4`}>
-          <div className="text-[13px] font-bold" style={sub('#4A3F12')}>When you show up</div>
-          <div className="mt-1 text-[24px] font-extrabold tracking-[-0.02em]">
+          <div className="text-[12.5px] font-bold" style={sub('#4A3F12')}>When you show up</div>
+          <div className="mt-1 text-[20px] font-extrabold tracking-[-0.01em]">
             {KIND_LABEL[hours.kind]}. {hours.share}% {hours.phrase}.
           </div>
           <div className="mt-3 flex h-[54px] items-end gap-[3px]" aria-hidden="true">

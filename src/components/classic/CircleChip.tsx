@@ -54,7 +54,7 @@ export default function CircleChip({ circleId, circleName, variant = 'lead', onD
           width: s.disc,
           height: s.disc,
           boxSizing: 'border-box',
-          border: `1.5px solid ${muted ? 'var(--seat-border)' : 'var(--navy)'}`,
+          border: `0.5px solid ${muted ? 'var(--seat-border)' : 'var(--navy)'}`,
           background: 'var(--paper)',
           color: muted ? 'var(--muted)' : 'var(--navy)',
           fontSize: s.font,
@@ -74,6 +74,6 @@ export default function CircleChip({ circleId, circleName, variant = 'lead', onD
 /** Plain text for a pact with no circle. Never invents a circle to show. */
 export function PersonalPactLabel({ className = '' }: { className?: string }) {
   return (
-    <span className={`text-[14px] text-[var(--muted)] ${className}`}>Just you</span>
+    <span className={`text-[13px] text-[var(--muted)] ${className}`}>Just you</span>
   )
 }

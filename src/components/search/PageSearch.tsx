@@ -18,8 +18,8 @@ import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import type { SearchKind } from '@/services/api'
 
 const TONE = {
-  navy: { bar: 'var(--navy)', text: '#FFFFFF', button: 'var(--navy)', buttonText: '#FFFFFF' },
-  circle: { bar: 'var(--circles)', text: '#FFFFFF', button: '#B42318', buttonText: '#FFFFFF' },
+  navy: { bar: 'var(--pacts-bg)', text: 'var(--ink)', button: 'var(--navy)', buttonText: '#FFFFFF' },
+  circle: { bar: 'var(--circles)', text: 'var(--ink)', button: 'var(--ink)', buttonText: 'var(--circles)' },
   dare: { bar: 'var(--dare)', text: 'var(--ink)', button: 'var(--ink)', buttonText: 'var(--dare)' },
 } as const
 
@@ -153,7 +153,7 @@ function Open({ tone, placeholder, label, storageKey, items, suggested, empty, o
               }}
               placeholder={placeholder}
             />
-            <button type="button" onClick={onClose} className="h-11 shrink-0 px-2.5 text-[15px] font-bold" style={{ color: t.text }}>
+            <button type="button" onClick={onClose} className="h-11 shrink-0 px-2.5 text-[13.5px] font-bold" style={{ color: t.text }}>
               Cancel
             </button>
           </div>
@@ -161,16 +161,16 @@ function Open({ tone, placeholder, label, storageKey, items, suggested, empty, o
         <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto overscroll-contain px-4 pb-[120px] pt-4">
           {nothing ? (
             <div className="flex flex-col items-center px-3 pt-4 text-center">
-              <h2 className="break-words text-[20px] font-extrabold leading-[1.2] tracking-[-0.025em]">{nothing.title}</h2>
-              <p className="mt-1.5 text-[14.5px] text-[var(--muted)]">{nothing.body}</p>
+              <h2 className="break-words text-[17px] font-extrabold leading-[1.2] tracking-[-0.0125em]">{nothing.title}</h2>
+              <p className="mt-1.5 text-[13px] text-[var(--muted)]">{nothing.body}</p>
               <div className="mt-5 flex w-full max-w-sm flex-col gap-2">
                 {nothing.primary && (
-                  <button type="button" onClick={() => closeThenNavigate(onClose, nothing.primary!.run)} className="h-[52px] w-full truncate rounded-full px-5 text-[16px] font-bold active:scale-[0.98]" style={{ background: t.button, color: t.buttonText }}>
+                  <button type="button" onClick={() => closeThenNavigate(onClose, nothing.primary!.run)} className="h-[52px] w-full truncate rounded-full px-5 text-[14.5px] font-bold active:scale-[0.98]" style={{ background: t.button, color: t.buttonText }}>
                     {nothing.primary.label}
                   </button>
                 )}
                 {nothing.everywhere && (
-                  <button type="button" onClick={() => setEverywhere(nothing.everywhere!.kind)} className="h-[52px] w-full rounded-full bg-[#E8E2D4] px-5 text-[16px] font-bold active:scale-[0.98]">
+                  <button type="button" onClick={() => setEverywhere(nothing.everywhere!.kind)} className="h-[52px] w-full rounded-full bg-[#ECEEF2] px-5 text-[14.5px] font-bold active:scale-[0.98]">
                     {nothing.everywhere.label}
                   </button>
                 )}
@@ -185,7 +185,7 @@ function Open({ tone, placeholder, label, storageKey, items, suggested, empty, o
                 <SearchSection title="Recent">
                   <div className="flex flex-wrap gap-2">
                     {recent.map((r) => (
-                      <button key={r} type="button" onClick={() => setText(r)} className="h-11 max-w-full truncate rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-semibold">
+                      <button key={r} type="button" onClick={() => setText(r)} className="h-11 max-w-full truncate rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-semibold">
                         {r}
                       </button>
                     ))}

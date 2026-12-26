@@ -16,7 +16,7 @@ type LogoMarkProps = {
 
 /**
  * The CirclePact logo: the red mark (a circle with one slice missing) and the
- * wordmark in Inter Tight 700 with tight tracking.
+ * wordmark in Figtree 700 with tight tracking.
  */
 export default function LogoMark({ size = 20, tone = 'ink', mark = true, animate = false, className = '', style }: LogoMarkProps) {
   return (
@@ -25,7 +25,7 @@ export default function LogoMark({ size = 20, tone = 'ink', mark = true, animate
       <span
         aria-hidden="true"
         className="font-bold leading-none"
-        style={{ fontSize: size, letterSpacing: '-0.045em', color: tone === 'cream' ? '#F4EFE4' : 'var(--ink)' }}
+        style={{ fontSize: size, letterSpacing: '-0.045em', color: tone === 'cream' ? '#FFFFFF' : 'var(--ink)' }}
       >
         CirclePact
       </span>

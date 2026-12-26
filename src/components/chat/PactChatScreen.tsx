@@ -109,11 +109,11 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
   if (error || !data) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-[var(--paper)] px-8 text-center">
-        <p className="text-[16px] font-bold">{errorText(error)}</p>
+        <p className="text-[14.5px] font-bold">{errorText(error)}</p>
         <div className="flex gap-2">
-          <Link href={`/pacts/${pactId}`} className="flex h-11 items-center rounded-full border border-[var(--line)] px-5 text-[14px] font-bold">Back to the pact</Link>
+          <Link href={`/pacts/${pactId}`} className="flex h-11 items-center rounded-full border border-[var(--line)] px-5 text-[13px] font-bold">Back to the pact</Link>
           {(error as any)?.response?.status >= 500 && (
-            <button type="button" onClick={() => refetch()} className="h-11 rounded-full bg-[var(--navy)] px-5 text-[14px] font-bold text-white">Try again</button>
+            <button type="button" onClick={() => refetch()} className="h-11 rounded-full bg-[var(--navy)] px-5 text-[13px] font-bold text-white">Try again</button>
           )}
         </div>
       </div>
@@ -131,9 +131,9 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
           <ChevronLeft className="size-6" aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[16px] font-extrabold tracking-[-0.01em]">
+          <p className="flex items-center gap-1.5 text-[14.5px] font-extrabold tracking-[-0.005em]">
             {title}
-            {room === 'watchers' && <span className="rounded-full bg-[var(--dare,#FFD23F)] px-1.5 py-px text-[10.5px] font-extrabold text-[var(--ink)]">PAID</span>}
+            {room === 'watchers' && <span className="rounded-full bg-[var(--dare,#FFE08A)] px-1.5 py-px text-[10.5px] font-extrabold text-[var(--ink)]">PAID</span>}
           </p>
           <p className={`truncate text-[12.5px] font-semibold ${room === 'watchers' ? 'text-white/75' : 'text-[var(--muted)]'}`}>
             {data.pact.title} · {data.people} {data.people === 1 ? 'person' : 'people'}
@@ -142,7 +142,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
         {data.is_creator && data.pact.rooms.length > 1 && (
           <Link
             href={`/pacts/${pactId}/chat?room=${room === 'members' ? 'watchers' : 'members'}`}
-            className={`flex h-9 items-center rounded-full px-3 text-[12.5px] font-extrabold ${room === 'watchers' ? 'bg-white/15' : 'bg-[var(--navy)]/10 text-[var(--navy)]'}`}
+            className={`flex h-9 items-center rounded-full px-3 text-[12.5px] font-extrabold ${room === 'watchers' ? 'bg-white/15' : 'bg-[var(--navy)]/10 text-[var(--pacts-ink)]'}`}
           >
             {room === 'members' ? 'Watchers’ room' : 'Pact chat'}
           </Link>
@@ -153,26 +153,26 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
       </header>
 
       <div ref={listRef} className="flex-1 overflow-y-auto px-3.5 py-3">
-        <p className="mx-auto mb-3 flex w-fit items-center gap-1.5 rounded-xl bg-[#E8E2D4] px-3 py-1.5 text-[12px] font-bold text-[#3F4148]">
+        <p className="mx-auto mb-3 flex w-fit items-center gap-1.5 rounded-xl bg-[#ECEEF2] px-3 py-1.5 text-[12px] font-bold text-[#3F4148]">
           <Lock className="size-3.5" aria-hidden="true" />
-          {room === 'watchers' ? `Only ${creatorFirst} and the watchers see this room` : `Only the ${data.people} people in this pact see this chat`}
+          {room === 'watchers' ? `Only ${creatorFirst} and the watchers see this room` : data.people === 1 ? 'Only you see this chat for now' : `Only the ${data.people} people in this pact see this chat`}
         </p>
 
         {data.pinned && (
-          <div className="mb-3 rounded-2xl bg-white px-3 py-2.5 shadow-[inset_0_0_0_1.5px_#FFD23F]">
-            <p className="text-[11.5px] font-extrabold tracking-wide text-[#8A6A00]">PINNED</p>
-            <p className="mt-1 text-[14px] font-semibold leading-snug">{data.pinned.body}</p>
+          <div className="mb-3 rounded-2xl bg-white px-3 py-2.5 shadow-[inset_0_0_0_0.75px_#FFE08A]">
+            <p className="text-[11.5px] font-extrabold tracking-wide text-[#8A6A00]">Pinned</p>
+            <p className="mt-1 text-[13px] font-semibold leading-snug">{data.pinned.body}</p>
           </div>
         )}
 
         {(hasMoreOlder ?? data.has_more) && (
-          <button type="button" onClick={() => void loadOlder()} className="mx-auto mb-3 flex h-9 items-center rounded-full border border-[var(--line)] px-4 text-[13px] font-bold">
+          <button type="button" onClick={() => void loadOlder()} className="mx-auto mb-3 flex h-9 items-center rounded-full border border-[var(--line)] px-4 text-[12.5px] font-bold">
             Load earlier
           </button>
         )}
 
         {messages.length === 0 && (
-          <p className="mt-10 text-center text-[14px] text-[var(--muted)]">
+          <p className="mt-10 text-center text-[13px] text-[var(--muted)]">
             {data.closed ? 'Nobody wrote here.' : asking ? `Ask ${creatorFirst} something. One question a day.` : 'Say the first thing.'}
           </p>
         )}
@@ -185,7 +185,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
             const gone = m.state !== 'ok'
             return (
               <li key={m.id} className="flex flex-col">
-                {newDay && <p className="my-2 self-center text-[13px] font-bold text-[var(--muted)]">{dayLabel(m, data)}</p>}
+                {newDay && <p className="my-2 self-center text-[12.5px] font-bold text-[var(--muted)]">{dayLabel(m, data)}</p>}
                 <div className={`flex items-end gap-2 ${m.is_mine ? 'justify-end' : ''}`}>
                   {!m.is_mine && (
                     showName && m.user.username ? (
@@ -216,16 +216,16 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                         if (!gone) setSelected(m)
                       }}
                       aria-label={gone ? 'Message not shown' : `Message from ${m.is_mine ? 'you' : m.user.name}. Press and hold for options.`}
-                      className={`select-text rounded-[18px] px-3 py-2 text-left text-[14.5px] leading-snug ${
+                      className={`select-text rounded-[18px] px-3 py-2 text-left text-[13px] leading-snug ${
                         gone
-                          ? 'bg-transparent italic text-[var(--muted)] shadow-[inset_0_0_0_1px_var(--line)]'
+                          ? 'bg-transparent italic text-[var(--muted)] shadow-[inset_0_0_0_0.75px_var(--line)]'
                           : m.is_mine
                             ? 'rounded-br-md bg-[var(--navy)] text-white'
                             : 'rounded-bl-md bg-white'
                       }`}
                     >
                       {!gone && m.kind === 'question' && (
-                        <span className={`mb-1 block text-[13px] font-bold ${m.is_mine ? 'text-white/80' : 'text-[var(--muted)]'}`}>
+                        <span className={`mb-1 block text-[12.5px] font-bold ${m.is_mine ? 'text-white/80' : 'text-[var(--muted)]'}`}>
                           Question{m.answered ? ' · answered' : ''}
                         </span>
                       )}
@@ -250,7 +250,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                             disabled={data.closed}
                             onClick={() => void react(m, r.emoji)}
                             aria-label={`${r.emoji} ${r.count}${r.mine ? ', yours' : ''}`}
-                            className={`flex h-7 items-center gap-0.5 rounded-full px-2 text-[12.5px] font-extrabold ${r.mine ? 'bg-[var(--navy)]/15 shadow-[0_0_0_1px_var(--navy)]' : 'bg-[var(--card)] shadow-[0_0_0_1px_var(--line)]'}`}
+                            className={`flex h-7 items-center gap-0.5 rounded-full px-2 text-[12.5px] font-extrabold ${r.mine ? 'bg-[var(--navy)]/15 shadow-[0_0_0_0.75px_var(--navy)]' : 'bg-[var(--card)] shadow-[0_0_0_0.75px_var(--line)]'}`}
                           >
                             {r.emoji} {r.count}
                           </button>
@@ -267,7 +267,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
 
       {data.closed ? (
         <footer className="border-t border-[var(--line)] bg-[var(--card)] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5">
-          <p className="flex gap-2.5 text-[13.5px] font-semibold leading-snug text-[#3F4148]">
+          <p className="flex gap-2.5 text-[12.5px] font-semibold leading-snug text-[#3F4148]">
             <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
               <b className="text-[var(--ink)]">This chat is closed.</b> It stays here, read-only, for the people in it. It doesn’t carry over to a new pact.
@@ -277,7 +277,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
       ) : (
         <footer className="border-t border-[var(--line)] bg-[var(--card)] px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
           {replyTo && (
-            <div className="mb-2 flex items-center gap-2 rounded-xl bg-[var(--paper)] px-3 py-2 text-[13px]">
+            <div className="mb-2 flex items-center gap-2 rounded-xl bg-[var(--paper)] px-3 py-2 text-[12.5px]">
               <span className="min-w-0 flex-1 truncate">
                 Replying to <b>{replyTo.user.name.split(' ')[0]}</b>: {replyTo.body}
               </span>
@@ -287,7 +287,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
             </div>
           )}
           {!data.can_post && !asking ? (
-            <p className="px-2 py-2.5 text-center text-[13.5px] font-semibold text-[var(--muted)]">{data.post_hint || 'You can read this room.'}</p>
+            <p className="px-2 py-2.5 text-center text-[12.5px] font-semibold text-[var(--muted)]">{data.post_hint || 'You can read this room.'}</p>
           ) : (
             <form
               className="flex items-end gap-2"
@@ -296,7 +296,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                 void send()
               }}
             >
-              <label className="flex min-h-[46px] flex-1 items-center rounded-[23px] bg-white px-3.5 shadow-[inset_0_0_0_1px_var(--line)]">
+              <label className="flex min-h-[46px] flex-1 items-center rounded-[23px] bg-white px-3.5 shadow-[inset_0_0_0_0.75px_var(--line)]">
                 <span className="sr-only">{placeholder}</span>
                 <textarea
                   value={text}
@@ -311,7 +311,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                       void send()
                     }
                   }}
-                  className="max-h-32 w-full resize-none bg-transparent py-3 text-[16px] leading-snug outline-none placeholder:text-[#8A8578] disabled:opacity-70"
+                  className="max-h-32 w-full resize-none bg-transparent py-3 text-[16px] leading-snug outline-none placeholder:text-[#6B7079] disabled:opacity-70"
                 />
               </label>
               <button type="submit" disabled={!text.trim() || sending || !data.can_post} aria-label="Send" className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white disabled:opacity-50">

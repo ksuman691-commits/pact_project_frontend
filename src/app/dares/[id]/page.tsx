@@ -53,8 +53,8 @@ export default function DareDetailPage() {
         <DetailPageHeader title="Dare" backHref="/dares" />
         <div className="mx-auto flex min-h-[60vh] max-w-2xl items-center justify-center px-6 text-center">
           <div>
-            <p className="text-[18px] font-extrabold text-[var(--ink)]">This dare isn&apos;t available</p>
-            <p className="mt-2 text-[14px] text-[var(--muted)]">It may be private to the two people in it, or it was removed.</p>
+            <p className="text-[16px] font-extrabold text-[var(--ink)]">This dare isn&apos;t available</p>
+            <p className="mt-2 text-[13px] text-[var(--muted)]">It may be private to the two people in it, or it was removed.</p>
           </div>
         </div>
       </main>
@@ -108,7 +108,7 @@ export default function DareDetailPage() {
             type="button"
             onClick={() => void shareWin()}
             disabled={sharing}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[16px] font-extrabold text-white transition active:scale-[0.98] disabled:opacity-60"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-extrabold text-white transition active:scale-[0.98] disabled:opacity-60"
           >
             <Share2 className="size-4" strokeWidth={2.4} aria-hidden="true" />
             {sharing ? 'Making your picture…' : 'Share your win'}
@@ -121,8 +121,8 @@ export default function DareDetailPage() {
           <div role="region" className="flex items-center gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-4 py-3" aria-label="Discover">
             <Globe className="size-5 shrink-0 text-[var(--navy)]" strokeWidth={2} aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-extrabold">{dare.shared_publicly ? 'Showing in Discover' : 'Show in Discover'}</p>
-              <p className="text-[13px] leading-[1.4] text-[var(--muted)]">
+              <p className="text-[13.5px] font-extrabold">{dare.shared_publicly ? 'Showing in Discover' : 'Show in Discover'}</p>
+              <p className="text-[12.5px] leading-[1.4] text-[var(--muted)]">
                 {dare.shared_publicly
                   ? 'Anyone on CirclePact can see the proof. The reward is never shown.'
                   : `Let people see you did it. ${firstName(creator.name)}'s name shows as the one who dared you; the reward stays private.`}
@@ -133,7 +133,7 @@ export default function DareDetailPage() {
                 type="button"
                 disabled={share.isPending}
                 onClick={() => share.mutate({ dareId: dare.id, shared: false })}
-                className="h-11 shrink-0 rounded-full border-[1.5px] border-[var(--line)] px-4 text-[14px] font-extrabold disabled:opacity-50"
+                className="h-11 shrink-0 rounded-full border border-[var(--line)] px-4 text-[13px] font-extrabold disabled:opacity-50"
               >
                 Remove
               </button>
@@ -142,7 +142,7 @@ export default function DareDetailPage() {
                 type="button"
                 disabled={share.isPending}
                 onClick={() => share.mutate({ dareId: dare.id, shared: true })}
-                className="h-11 shrink-0 rounded-full bg-[var(--navy)] px-4 text-[14px] font-extrabold text-white disabled:opacity-50"
+                className="h-11 shrink-0 rounded-full bg-[var(--navy)] px-4 text-[13px] font-extrabold text-white disabled:opacity-50"
               >
                 Share
               </button>

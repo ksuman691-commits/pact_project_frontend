@@ -92,7 +92,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
             [0, 1].map((i) => (
               <motion.span
                 key={i}
-                className="absolute inset-0 rounded-full border-2 border-[var(--ink)]"
+                className="absolute inset-0 rounded-full border border-[var(--ink)]"
                 initial={{ scale: 1, opacity: 0.55 }}
                 animate={{ scale: 1.7 + i * 0.4, opacity: 0 }}
                 transition={{ duration: 0.9, delay: i * 0.14, ease: 'easeOut' }}
@@ -113,23 +113,23 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
           </motion.span>
         </div>
 
-        <motion.h2 {...rise(0.75)} className="mt-6 max-w-full break-words text-[46px] font-bold leading-none tracking-[-0.05em]">
+        <motion.h2 {...rise(0.75)} className="mt-6 max-w-full break-words text-[38px] font-bold leading-none tracking-[-0.025em]">
           {sender ? `${other}’s in!` : 'You’re in!'}
         </motion.h2>
-        <motion.p {...rise(0.85)} className="mt-2.5 max-w-[310px] text-[17px] font-medium leading-[1.4]">
+        <motion.p {...rise(0.85)} className="mt-2.5 max-w-[310px] text-[15px] font-medium leading-[1.4]">
           {sender ? 'They said yes to your dare. The clock is running.' : dare.is_official ? 'The clock is running. Go get it.' : `${other} knows you said yes. The clock is running.`}
         </motion.p>
 
         <motion.section {...rise(1)} className="cp-inline mt-6 w-full max-w-[420px] rounded-[22px] bg-[var(--ink)] px-4 py-3.5 text-left text-white [--cp-r:22px]" aria-label="The dare">
-          <p className="flex items-center justify-between gap-3 text-[13px] font-bold text-[var(--dare)]">
+          <p className="flex items-center justify-between gap-3 text-[12.5px] font-bold text-[var(--dare)]">
             <span className="flex items-center gap-1.5">
               <Check className="size-4" strokeWidth={3} aria-hidden="true" />
               Dare accepted
             </span>
             {left && <span className="rounded-full bg-[var(--dare)] px-2.5 py-0.5 tabular-nums text-[var(--ink)]">{left} left</span>}
           </p>
-          <p className="mt-1.5 line-clamp-3 text-[22px] font-bold leading-[1.15] tracking-[-0.02em]">{dare.title}</p>
-          <p className="mt-2 text-[13px] leading-[1.4]" style={{ color: '#C9C8CF' }}>
+          <p className="mt-1.5 line-clamp-3 text-[19px] font-bold leading-[1.15] tracking-[-0.01em]">{dare.title}</p>
+          <p className="mt-2 text-[12.5px] leading-[1.4]" style={{ color: '#C9C8CF' }}>
             {sender
               ? `We'll tell you when the ${video ? 'video' : 'photo'} is in.${reward ? ` You pay ₹${reward} once you mark it done.` : ''}`
               : `Post a ${video ? 'video' : 'photo'} before time runs out.${reward ? ` ₹${reward} is yours when ${other} marks it done.` : ''}`}
@@ -141,12 +141,12 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
         <button
           type="button"
           onClick={sender ? () => void cheer() : onGo}
-          className="flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[16px] font-bold text-white transition active:scale-[0.97]"
+          className="flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-white transition active:scale-[0.97]"
         >
           {sender ? <Send className="size-4" strokeWidth={2.4} aria-hidden="true" /> : <Zap className="size-4 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
           {sender ? `Cheer ${other} on` : "Let's do it"}
         </button>
-        <button type="button" onClick={sender ? onGo : onClose} className="h-11 px-4 text-[15px] font-bold underline underline-offset-4">
+        <button type="button" onClick={sender ? onGo : onClose} className="h-11 px-4 text-[13.5px] font-bold underline underline-offset-4">
           {sender ? 'See the dare' : 'Later'}
         </button>
       </motion.div>

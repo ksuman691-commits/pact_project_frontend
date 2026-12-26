@@ -41,7 +41,7 @@ export default function DareStoryCard({ dare, role }: { dare: Dare; role: DareRo
           <Side face={creatorFace(dare)} label={role === 'creator' ? 'You' : null} note="Dared" mark={dare.is_official} />
           <div className="relative flex h-[60px] min-w-0 flex-1 items-center justify-center" aria-hidden={reward ? undefined : true}>
             <span className="absolute inset-x-1 top-1/2 border-t-2 border-dashed border-[rgba(23,24,29,0.45)]" />
-            <span className="relative flex h-9 items-center gap-1 rounded-full bg-[var(--ink)] px-3 text-[15px] font-extrabold tabular-nums text-[var(--dare)]">
+            <span className="relative flex h-9 items-center gap-1 rounded-full bg-[var(--ink)] px-3 text-[13.5px] font-extrabold tabular-nums text-[var(--dare)]">
               <Zap className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
               {reward ? `₹${reward}` : null}
             </span>
@@ -78,11 +78,11 @@ function Side({ face, label, note, mark = false, everyone = false }: { face?: Da
   const name = everyone ? 'Everyone' : label ?? (mark ? 'CirclePact' : firstName(face?.name ?? 'Someone'))
   return (
     <div className="flex w-[92px] shrink-0 flex-col items-center text-center">
-      <span className="flex size-[60px] items-center justify-center overflow-hidden rounded-full border-2 border-[var(--ink)] bg-[var(--card)]">
+      <span className="flex size-[60px] items-center justify-center overflow-hidden rounded-full border border-[var(--ink)] bg-[var(--card)]">
         {everyone ? <Globe className="size-7" strokeWidth={1.8} aria-hidden="true" /> : mark ? <CircleMark size={36} /> : <Avatar name={face?.name ?? 'Someone'} avatarUrl={face?.avatarUrl} size={56} />}
       </span>
-      <span className="mt-2 w-full truncate text-[16px] font-extrabold leading-tight tracking-[-0.02em]">{name}</span>
-      <span className="mt-0.5 text-[13px] font-medium leading-tight">{note}</span>
+      <span className="mt-2 w-full truncate text-[14.5px] font-extrabold leading-tight tracking-[-0.01em]">{name}</span>
+      <span className="mt-0.5 text-[12.5px] font-medium leading-tight">{note}</span>
     </div>
   )
 }
@@ -111,10 +111,10 @@ function StepRow({ step, next, video }: { step: DareStep; next?: DareStep; video
     status === 'done'
       ? 'bg-[var(--ink)] text-[var(--dare)]'
       : status === 'now'
-        ? 'bg-[var(--dare)] text-[var(--ink)] border-2 border-[var(--ink)]'
+        ? 'bg-[var(--dare)] text-[var(--ink)] border border-[var(--ink)]'
         : status === 'stopped'
           ? 'bg-[var(--muted)] text-white'
-          : 'border-[1.5px] border-dashed border-[var(--muted)] text-[var(--muted)]'
+          : 'border border-dashed border-[var(--muted)] text-[var(--muted)]'
 
   return (
     <li className="relative flex gap-3 pb-5 last:pb-0" aria-current={status === 'now' ? 'step' : undefined}>
@@ -128,12 +128,12 @@ function StepRow({ step, next, video }: { step: DareStep; next?: DareStep; video
         {icon}
       </span>
       <div className="min-w-0 flex-1 pt-[5px]">
-        <p className={`text-[16px] leading-[1.3] tracking-[-0.01em] ${status === 'now' ? 'font-extrabold' : status === 'next' ? 'font-semibold text-[var(--muted)]' : 'font-bold'}`}>{step.title}</p>
+        <p className={`text-[14.5px] leading-[1.3] tracking-[-0.005em] ${status === 'now' ? 'font-extrabold' : status === 'next' ? 'font-semibold text-[var(--muted)]' : 'font-bold'}`}>{step.title}</p>
         {(step.detail || step.left) && (
-          <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[13.5px] leading-[1.35] text-[var(--muted)]">
+          <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[12.5px] leading-[1.35] text-[var(--muted)]">
             {step.detail && <p className="min-w-0">{step.detail}</p>}
             {status === 'now' && step.left && (
-              <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-[3px] text-[13px] font-extrabold tabular-nums text-[var(--dare)]">{step.left} left</span>
+              <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-[3px] text-[12.5px] font-extrabold tabular-nums text-[var(--dare)]">{step.left} left</span>
             )}
           </div>
         )}

@@ -84,12 +84,12 @@ export default function TipSettingsPage() {
           <button type="button" onClick={goBack} aria-label="Go back" className="-ml-2 flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
             <ChevronLeft className="size-6" />
           </button>
-          <div className="flex-1 text-center text-[16px] font-bold" style={{ color: INK }}>Tips</div>
+          <div className="flex-1 text-center text-[14.5px] font-bold" style={{ color: INK }}>Tips</div>
           <span className="size-11" />
         </header>
 
-        <div className="mt-2 text-[26px] font-extrabold leading-tight tracking-[-0.025em]" style={{ color: INK }}>Let people tip you</div>
-        <div className="mt-2 text-[15px] leading-relaxed" style={{ color: MUTED }}>
+        <div className="mt-2 text-[22px] font-extrabold leading-tight tracking-[-0.0125em]" style={{ color: INK }}>Let people tip you</div>
+        <div className="mt-2 text-[13.5px] leading-relaxed" style={{ color: MUTED }}>
           A Tip button shows on your pacts and your profile. Tips go straight to your UPI. CirclePact never sees or holds the money.
         </div>
 
@@ -98,14 +98,14 @@ export default function TipSettingsPage() {
           onClick={() => fileRef.current?.click()}
           disabled={reading}
           className="mt-6 flex w-full items-center gap-3 rounded-[18px] px-4 py-4 text-left disabled:opacity-60"
-          style={{ border: `1.5px dashed ${NAVY}`, background: CARD }}
+          style={{ border: `0.5px dashed ${NAVY}`, background: CARD }}
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full" style={{ background: NAVY, color: '#FFFFFF' }}>
             <QrCode className="size-5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-[15px] font-extrabold" style={{ color: INK }}>{reading ? 'Reading your QR…' : 'Upload your GPay QR'}</span>
-            <span className="block text-[13px]" style={{ color: MUTED }}>A screenshot of your scan-to-pay QR works. We read the UPI ID from it.</span>
+            <span className="block text-[13.5px] font-extrabold" style={{ color: INK }}>{reading ? 'Reading your QR…' : 'Upload your GPay QR'}</span>
+            <span className="block text-[12.5px]" style={{ color: MUTED }}>A screenshot of your scan-to-pay QR works. We read the UPI ID from it.</span>
           </span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={(e) => void onPickQr(e)} tabIndex={-1} aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function TipSettingsPage() {
         </div>
 
         <label className="block">
-          <span className="block text-[13px] font-bold" style={{ color: INK }}>UPI ID</span>
+          <span className="block text-[12.5px] font-bold" style={{ color: INK }}>UPI ID</span>
           <input
             value={upiId}
             onChange={(e) => setUpiId(e.target.value)}
@@ -127,28 +127,28 @@ export default function TipSettingsPage() {
             spellCheck={false}
             inputMode="email"
             disabled={isLoading}
-            className="mt-2 h-12 w-full rounded-[14px] px-4 text-[16px] outline-none"
-            style={{ border: `1.5px solid ${showError ? '#C0392B' : LINE}`, color: INK, background: CARD }}
+            className="mt-2 h-12 w-full rounded-[14px] px-4 text-[14.5px] outline-none"
+            style={{ border: `0.5px solid ${showError ? '#C0392B' : LINE}`, color: INK, background: CARD }}
           />
-          {showError && <span className="mt-1 block text-[13px]" style={{ color: '#C0392B' }}>That doesn&apos;t look like a UPI ID. It should look like name@bank.</span>}
+          {showError && <span className="mt-1 block text-[12.5px]" style={{ color: '#C0392B' }}>That doesn&apos;t look like a UPI ID. It should look like name@bank.</span>}
         </label>
 
         <label className="mt-4 block">
-          <span className="block text-[13px] font-bold" style={{ color: INK }}>Name people see</span>
+          <span className="block text-[12.5px] font-bold" style={{ color: INK }}>Name people see</span>
           <input
             value={payeeName}
             onChange={(e) => setPayeeName(e.target.value)}
             maxLength={100}
             placeholder="Your name"
-            className="mt-2 h-12 w-full rounded-[14px] px-4 text-[16px] outline-none"
-            style={{ border: `1.5px solid ${LINE}`, color: INK, background: CARD }}
+            className="mt-2 h-12 w-full rounded-[14px] px-4 text-[14.5px] outline-none"
+            style={{ border: `0.5px solid ${LINE}`, color: INK, background: CARD }}
           />
         </label>
 
-        <div className="mt-5 flex items-center gap-3 rounded-[18px] px-4 py-3" style={{ border: `1px solid ${LINE}`, background: CARD }}>
+        <div className="mt-5 flex items-center gap-3 rounded-[18px] px-4 py-3" style={{ border: `0.5px solid ${LINE}`, background: CARD }}>
           <div className="min-w-0 flex-1">
-            <div className="text-[15px] font-extrabold" style={{ color: INK }}>Show the Tip button</div>
-            <div className="text-[13px]" style={{ color: MUTED }}>On your pacts and your profile</div>
+            <div className="text-[13.5px] font-extrabold" style={{ color: INK }}>Show the Tip button</div>
+            <div className="text-[12.5px]" style={{ color: MUTED }}>On your pacts and your profile</div>
           </div>
           <button
             type="button"
@@ -164,12 +164,12 @@ export default function TipSettingsPage() {
         </div>
 
         {valid && enabled && (
-          <div className="mt-5 flex items-center gap-4 rounded-[18px] px-4 py-4" style={{ background: CARD, border: `1px solid ${LINE}` }}>
+          <div className="mt-5 flex items-center gap-4 rounded-[18px] px-4 py-4" style={{ background: CARD, border: `0.5px solid ${LINE}` }}>
             <div className="rounded-[12px] p-2" style={{ background: '#FFFFFF' }}>
               <CircleQR url={buildUpiUri({ upiId: trimmed, payeeName: payeeName.trim() || undefined })} size={88} label="Preview of your tip QR" />
             </div>
-            <div className="min-w-0 text-[13px] leading-snug" style={{ color: MUTED }}>
-              <span className="block text-[14px] font-extrabold" style={{ color: INK }}>This is what people scan</span>
+            <div className="min-w-0 text-[12.5px] leading-snug" style={{ color: MUTED }}>
+              <span className="block text-[13px] font-extrabold" style={{ color: INK }}>This is what people scan</span>
               Scan it with another phone to check it opens your UPI.
             </div>
           </div>
@@ -183,7 +183,7 @@ export default function TipSettingsPage() {
           type="button"
           onClick={() => void onSave()}
           disabled={save.isPending}
-          className="mt-6 h-14 w-full rounded-full text-[16px] font-extrabold disabled:opacity-60"
+          className="mt-6 h-14 w-full rounded-full text-[14.5px] font-extrabold disabled:opacity-60"
           style={{ background: NAVY, color: '#FFFFFF' }}
         >
           {save.isPending ? 'Saving…' : 'Save'}

@@ -17,8 +17,8 @@ export default function NotFoundView() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => setSignedIn(mayBeSignedIn()), []);
 
-  const primary = 'inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-7 text-[15px] font-bold text-white transition hover:bg-[var(--navy-hover)]';
-  const secondary = 'inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[15px] font-bold text-[var(--ink)] transition hover:border-[var(--ink)]';
+  const primary = 'inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-7 text-[13.5px] font-bold text-white transition hover:bg-[var(--navy-hover)]';
+  const secondary = 'inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[13.5px] font-bold text-[var(--ink)] transition hover:border-[var(--ink)]';
 
   return (
     <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-[var(--paper)] px-6 py-16 text-center">
@@ -30,9 +30,9 @@ export default function NotFoundView() {
         <Compass className="size-9 text-[var(--navy)]" />
       </span>
 
-      <p className="mt-6 text-[13px] font-semibold text-[var(--muted)]">404</p>
-      <h1 className="mt-2 text-[28px] font-extrabold tracking-tight text-[var(--ink)]">This page doesn&apos;t exist</h1>
-      <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[var(--muted)]">
+      <p className="mt-6 text-[12.5px] font-semibold text-[var(--muted)]">404</p>
+      <h1 className="mt-2 text-[24px] font-extrabold tracking-tight text-[var(--ink)]">This page doesn&apos;t exist</h1>
+      <p className="mt-3 max-w-sm text-[13.5px] leading-relaxed text-[var(--muted)]">
         {signedIn
           ? 'It may have been moved or deleted, or the link has a typo. Your pacts and circles are right where you left them.'
           : 'It may have been moved or deleted, or the link has a typo. If someone shared it with you, ask them for the link again.'}

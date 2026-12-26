@@ -23,11 +23,11 @@ export default function Login() {
     <AuthShell heading="Welcome back" subheading="Sign in to see today's pacts and your circles.">
       <GoogleSignInButton />
 
-      <p className="mt-4 text-center text-[13px] leading-snug text-[var(--muted)]">
+      <p className="mt-4 text-center text-[12.5px] leading-snug text-[var(--muted)]">
         Signed up with an email and password before? Continue with Google using that same email address. Your pacts and circles are all there.
       </p>
 
-      <p className="mt-6 text-center text-[14px] text-[var(--muted)]">
+      <p className="mt-6 text-center text-[13px] text-[var(--muted)]">
         New here?{' '}
         <Link href={registerHref} className="font-semibold text-[var(--navy)] hover:text-[var(--navy-hover)] hover:underline">
           Create an account

@@ -238,7 +238,7 @@ function PactsTabInner() {
   const news = [
     streak ? <b key="streak">{streak} day streak</b> : null,
     scoreValue != null ? (
-      <button key="score" type="button" data-stat="score" onClick={() => setScoreOpen(true)} aria-label={`CP Score ${scoreValue}. Opens a quick look`} className="relative underline decoration-white/50 underline-offset-2 before:absolute before:-inset-x-2 before:-bottom-2 before:-top-1 before:content-['']">
+      <button key="score" type="button" data-stat="score" onClick={() => setScoreOpen(true)} aria-label={`CP Score ${scoreValue}. Opens a quick look`} className="relative underline decoration-black/30 underline-offset-2 before:absolute before:-inset-x-2 before:-bottom-2 before:-top-1 before:content-['']">
         Score {scoreValue}
       </button>
     ) : null,
@@ -298,7 +298,7 @@ function PactsTabInner() {
         {query.isError && (
           <div className="p-3">
             <EmptyTicket tone="over" title="Couldn't load your pacts" body="They're safe. Check your internet and try again.">
-              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
                 Try again
               </button>
             </EmptyTicket>
@@ -320,7 +320,7 @@ function PactsTabInner() {
         ) : nothingToShow && !query.isError && filter === 'Watching' ? (
           <div className="p-3">
             <EmptyTicket tone="pact" icon={<Eye className="size-9" strokeWidth={1.9} aria-hidden="true" />} title="Pacts you watch live here" body="When you pay to watch a pact and the creator accepts you, it shows up here, and it stays at the top of your feed.">
-              <Link href="/feed?paid=1" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+              <Link href="/feed?paid=1" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
                 Browse the feed
               </Link>
             </EmptyTicket>
@@ -329,7 +329,7 @@ function PactsTabInner() {
           <div className="p-3">
             {pacts.length === 0 && watchingAll.length === 0 ? (
               <EmptyTicket tone="pact" animateKey={filter} title={TAGLINE} body="A pact is one thing you'll do for a set number of days, with a photo each day to show for it.">
-                <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+                <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
                   <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
                   Make your first pact
                 </Link>
@@ -337,7 +337,7 @@ function PactsTabInner() {
             ) : (
               <EmptyTicket tone="pact" animateKey={filter} title={filter === 'Completed' ? 'No ended pacts yet' : 'No active pacts right now'} body={filter === 'Completed' ? 'When a pact reaches its last day, it lands here.' : 'Pick one thing and a number of days.'}>
                 {filter === 'Active' && (
-                  <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+                  <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
                     <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
                     Start a pact
                   </Link>
@@ -349,11 +349,11 @@ function PactsTabInner() {
           <div>
             {filter === 'Watching' && visibleRequests.length > 0 && (
               <>
-                <Panel className="m-3" title="Asked to watch" aside={<span className="text-[14px] font-bold tabular-nums">{visibleRequests.length}</span>}>
+                <Panel className="m-3" title="Asked to watch" aside={<span className="text-[13px] font-bold tabular-nums">{visibleRequests.length}</span>}>
                   {visibleRequests.map((r) => (
                     <div key={requestId(r)} className="flex items-center gap-3 px-4 py-3">
                       <Link href={`/pacts/${r.pact_id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[13px] font-extrabold text-white">
+                        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[12.5px] font-extrabold text-white">
                           {r.creator?.avatar_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={r.creator.avatar_url} alt="" className="size-full object-cover" />
@@ -362,7 +362,7 @@ function PactsTabInner() {
                           )}
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate text-[14px] font-extrabold">{r.pact_title}</span>
+                          <span className="block truncate text-[13px] font-extrabold">{r.pact_title}</span>
                           <span className="block truncate text-[12.5px] text-[var(--muted)]">
                             {r.status === 'pending'
                               ? `Waiting for ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`
@@ -373,7 +373,7 @@ function PactsTabInner() {
                       <button
                         type="button"
                         onClick={() => (r.status === 'pending' ? void cancelRequest(r) : dismissRequest(r))}
-                        className="h-10 shrink-0 rounded-full border-[1.5px] border-[var(--ink)] px-3.5 text-[13.5px] font-bold text-[var(--ink)]"
+                        className="h-10 shrink-0 rounded-full border border-[var(--ink)] px-3.5 text-[12.5px] font-bold text-[var(--ink)]"
                       >
                         {r.status === 'pending' ? 'Cancel' : 'Dismiss'}
                       </button>
@@ -428,7 +428,7 @@ function PactsTabInner() {
                 type="button"
                 onClick={() => setPactLimit((current) => (current === 30 ? 60 : 100))}
                 disabled={query.isFetching}
-                className="mx-auto my-3 flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-5 text-[14px] font-semibold text-[var(--navy)] disabled:opacity-60"
+                className="mx-auto my-3 flex h-11 items-center rounded-full border border-[var(--navy)] px-5 text-[13px] font-semibold text-[var(--navy)] disabled:opacity-60"
               >
                 {query.isFetching ? 'Loading…' : 'Load more'}
               </button>

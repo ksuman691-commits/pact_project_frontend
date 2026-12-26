@@ -11,7 +11,7 @@ import { ChevronRight } from 'lucide-react'
 export function SettingsGroup({ title, note, children }: { title?: string; note?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="mt-7">
-      {title && <h2 className="mb-2.5 px-1 text-[17px] font-extrabold leading-tight tracking-[-0.015em] text-[var(--ink)]">{title}</h2>}
+      {title && <h2 className="mb-2.5 px-1 text-[15px] font-extrabold leading-tight tracking-[-0.0075em] text-[var(--ink)]">{title}</h2>}
       <div className="divide-y divide-[var(--hairline)] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]">{children}</div>
       {note && <p className="mt-2 px-1 text-[12.5px] leading-snug text-[var(--muted)]">{note}</p>}
     </div>
@@ -33,15 +33,15 @@ function RowBody({ icon, title, sub, value, danger, arrow }: RowProps & { arrow?
       <span
         aria-hidden="true"
         className="flex size-9 shrink-0 items-center justify-center rounded-full [&>svg]:size-[17px]"
-        style={danger ? { background: '#FDECEA', color: '#B42318' } : { background: '#E8E2D4', color: 'var(--ink)' }}
+        style={danger ? { background: '#FDECEA', color: '#B42318' } : { background: '#ECEEF2', color: 'var(--ink)' }}
       >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold leading-snug" style={{ color: danger ? '#B42318' : 'var(--ink)' }}>{title}</span>
-        {sub && <span className="block break-words text-[13px] leading-snug text-[var(--muted)]">{sub}</span>}
+        <span className="block text-[13.5px] font-bold leading-snug" style={{ color: danger ? '#B42318' : 'var(--ink)' }}>{title}</span>
+        {sub && <span className="block break-words text-[12.5px] leading-snug text-[var(--muted)]">{sub}</span>}
       </span>
-      {value && <span className="shrink-0 text-[14px] font-semibold text-[var(--muted)]">{value}</span>}
+      {value && <span className="shrink-0 text-[13px] font-semibold text-[var(--muted)]">{value}</span>}
       {arrow && <ChevronRight className="-mr-1 size-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />}
     </>
   )
@@ -77,12 +77,12 @@ export function SettingsSwitch({ icon, title, sub, on, busy, onToggle }: { icon?
       onClick={onToggle}
       className={`flex w-full items-center px-4 text-left ${icon ? 'min-h-[62px] gap-3 py-2.5' : 'gap-4 py-3.5'}`}
     >
-      {icon && <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E8E2D4] text-[var(--ink)] [&>svg]:size-[17px]">{icon}</span>}
+      {icon && <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#ECEEF2] text-[var(--ink)] [&>svg]:size-[17px]">{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold leading-snug text-[var(--ink)]">{title}</span>
-        {sub != null && <span className="mt-0.5 block min-h-[18px] text-[13px] leading-snug text-[var(--muted)]">{sub}</span>}
+        <span className="block text-[13.5px] font-bold leading-snug text-[var(--ink)]">{title}</span>
+        {sub != null && <span className="mt-0.5 block min-h-[18px] text-[12.5px] leading-snug text-[var(--muted)]">{sub}</span>}
       </span>
-      <span aria-hidden="true" className="relative h-[30px] w-[50px] shrink-0 rounded-full" style={{ background: on ? 'var(--navy)' : '#CFC7B6', opacity: on === undefined ? 0.5 : 1 }}>
+      <span aria-hidden="true" className="relative h-[30px] w-[50px] shrink-0 rounded-full" style={{ background: on ? 'var(--navy)' : '#CDD1D8', opacity: on === undefined ? 0.5 : 1 }}>
         <span className="absolute top-[3px] size-6 rounded-full bg-white" style={{ left: on ? 23 : 3, boxShadow: '0 1px 2px rgba(23,24,29,0.3)' }} />
       </span>
     </button>

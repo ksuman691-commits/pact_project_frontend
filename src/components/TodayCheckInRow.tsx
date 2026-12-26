@@ -74,7 +74,7 @@ const dayLabelOf = (pact: TodayPact) => (pact.day && pact.total_days ? slotOf(pa
 
 function Flame() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--dare)" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true">
       <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" />
     </svg>
   )
@@ -94,20 +94,20 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
   const lastHours = !starts && w.lastHours
   return (
     <div
-      className="cp-inline flex h-[60px] items-center gap-2.5 rounded-[24px] bg-[var(--navy)] pl-[18px] pr-2 text-white [--cp-inline-gap:3px] [--cp-r:24px]"
+      className="flex h-[60px] items-center gap-2.5 rounded-[24px] bg-[var(--pacts-bg)] pl-[18px] pr-2 text-[var(--ink)]"
       role="group"
       aria-label={starts ? `${title}, starts ${starts}` : `Check in: ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
     >
       <div className="min-w-0 flex-1">
-        <Link href={`/pacts/${pact.id}`} className="-my-[3px] block truncate py-[3px] text-[15.5px] font-bold leading-[19px] tracking-[-0.01em]">
+        <Link href={`/pacts/${pact.id}`} className="-my-[3px] block truncate py-[3px] text-[14px] font-bold leading-[19px] tracking-[-0.005em]">
           {title}
         </Link>
-        <div className="mt-0.5 flex items-center text-[13px] font-semibold leading-4 text-[#D4DBFA]">
+        <div className="mt-0.5 flex items-center text-[12.5px] font-semibold leading-4 text-[var(--muted)]">
           {nudge ? (
-            <span className="truncate text-[var(--dare)]">{nudge}</span>
+            <span className="truncate font-bold text-[var(--navy)]">{nudge}</span>
           ) : (
             <>
-              {time && <span className={`shrink-0 tabular-nums ${lastHours ? 'text-[var(--dare)]' : ''}`}>{time}</span>}
+              {time && <span className={`shrink-0 tabular-nums ${lastHours ? 'font-bold text-[var(--warn-ink)]' : ''}`}>{time}</span>}
               {time && (place || dayLabel) && <span className="shrink-0 whitespace-pre"> · </span>}
               {place ? (
                 <button type="button" onClick={onSeeAll} aria-label={`${place}: see ${starts ? 'all your pacts' : "all of today's pacts"}`} className="cp-hit relative min-w-0 truncate" style={{ ['--cp-hit' as string]: '12px' }}>
@@ -124,7 +124,7 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
         type="button"
         onClick={() => onCapture(pact)}
         aria-label={starts ? `${pact.posted_today ? 'Add another Day 0 moment to' : 'Post Day 0 to'} ${title}` : `Check in to ${title}`}
-        className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--dare)] px-[18px] text-[14.5px] font-bold text-[var(--ink)] transition active:scale-[0.96]"
+        className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--navy)] px-[18px] text-[13px] font-bold text-white transition active:scale-[0.96]"
       >
         {!starts ? 'Check in' : pact.posted_today ? 'Add' : 'Post Day 0'}
       </button>
@@ -142,16 +142,16 @@ function FoldedCheckIn({ pact, onCapture }: { pact: TodayPact; onCapture: (pact:
       type="button"
       onClick={() => onCapture(pact)}
       aria-label={starts ? `Post Day 0 to ${title}, starts ${starts}` : `Check in to ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
-      className="flex h-11 w-full items-center gap-2 rounded-full bg-[var(--navy)] pl-1.5 pr-1 text-left text-white transition active:scale-[0.98]"
+      className="flex h-11 w-full items-center gap-2 rounded-full bg-[var(--pacts-bg)] pl-1.5 pr-1 text-left text-[var(--ink)] transition active:scale-[0.98]"
     >
       {w.ms != null && !starts ? (
         <CircleWatch size={32} elapsed={1 - Math.min(1, w.ms / w.span)} endsAt={w.endsAt} state="running" title={`${w.left} left to check in ${w.when}`} />
       ) : (
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white">
           <CircleMark size={20} />
         </span>
       )}
-      <span className={`min-w-0 flex-1 truncate text-[14.5px] font-bold tabular-nums ${w.lastHours && !starts ? 'text-[var(--dare)]' : ''}`}>
+      <span className={`min-w-0 flex-1 truncate text-[13px] font-bold tabular-nums ${w.lastHours && !starts ? 'text-[var(--warn-ink)]' : ''}`}>
         {starts ? (
           'Day 0'
         ) : w.left ? (
@@ -163,7 +163,7 @@ function FoldedCheckIn({ pact, onCapture }: { pact: TodayPact; onCapture: (pact:
           title
         )}
       </span>
-      <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--dare-btn)] text-[var(--ink)] max-[389px]:w-10" aria-hidden="true">
+      <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white max-[389px]:w-10" aria-hidden="true">
         <Camera className="size-5" strokeWidth={2.2} />
       </span>
     </button>
@@ -182,8 +182,8 @@ function FoldedDone({ count, onAdd }: { count: number; onAdd: () => void }) {
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
         <Check className="size-4 text-white" strokeWidth={3} aria-hidden="true" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-[var(--ink)]">All in today</span>
-      <span className="shrink-0 text-[13.5px] font-bold text-[var(--navy)] max-[389px]:hidden">Add</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-[var(--ink)]">All in today</span>
+      <span className="shrink-0 text-[12.5px] font-bold text-[var(--navy)] max-[389px]:hidden">Add</span>
     </button>
   )
 }
@@ -196,7 +196,7 @@ function DoneSlide({ count, streak, onAdd }: { count: number; streak: number; on
         <Check className="size-5 text-white" strokeWidth={3} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[15px] font-extrabold text-[var(--ink)]">{count === 1 ? 'Checked in today!' : `All ${count} checked in!`}</div>
+        <div className="truncate text-[13.5px] font-extrabold text-[var(--ink)]">{count === 1 ? 'Checked in today!' : `All ${count} checked in!`}</div>
         <p className="flex items-center gap-1 truncate text-[12px] text-[var(--muted)]">
           {streak > 0 ? (
             <>
@@ -208,14 +208,14 @@ function DoneSlide({ count, streak, onAdd }: { count: number; streak: number; on
           )}
         </p>
       </div>
-      <button type="button" onClick={onAdd} className="flex h-11 shrink-0 items-center rounded-full bg-[#E8ECF7] px-[18px] text-[14.5px] font-bold text-[var(--ink)] transition active:scale-[0.96]">
+      <button type="button" onClick={onAdd} className="flex h-11 shrink-0 items-center rounded-full bg-[#E8ECF7] px-[18px] text-[13px] font-bold text-[var(--ink)] transition active:scale-[0.96]">
         Add
       </button>
     </div>
   )
 }
 
-/** A circle run by CirclePact, suggested in the strip: red like the Circles tab, one tap to join. */
+/** A circle run by CirclePact, suggested in the strip: butter like the Circles tab, one tap to join. */
 function CircleSlide({ circle }: { circle: DiscoverCircle }) {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -235,22 +235,22 @@ function CircleSlide({ circle }: { circle: DiscoverCircle }) {
   }
   const members = circle.member_count >= 10 ? `${circle.member_count.toLocaleString('en-IN')} members` : 'Open to join'
   return (
-    <div className="cp-inline flex h-[60px] items-center gap-3 rounded-[24px] bg-[var(--circles)] pl-3 pr-2 text-white [--cp-inline-gap:3px] [--cp-r:24px]">
-      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-white text-[20px]" aria-hidden="true">
+    <div className="flex h-[60px] items-center gap-3 rounded-[24px] bg-[var(--circles)] pl-3 pr-2 text-[var(--ink)]">
+      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-white text-[17px]" aria-hidden="true">
         {circle.icon_emoji || circle.name.charAt(0)}
       </span>
       <Link href={`/circles/${circle.id}`} className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-extrabold leading-tight tracking-[-0.015em]">{circle.name}</span>
-        <span className="mt-0.5 block truncate text-[12px] font-semibold text-[#FFD9D6]">
+        <span className="block truncate text-[13.5px] font-extrabold leading-tight tracking-[-0.0075em]">{circle.name}</span>
+        <span className="mt-0.5 block truncate text-[12px] font-semibold text-[var(--muted)]">
           {circle.active_this_week > 0 ? `${circle.active_this_week} showed up this week` : members} · join them?
         </span>
       </Link>
       {state === 'in' ? (
-        <button type="button" onClick={() => router.push(`/circles/${circle.id}`)} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-white px-[18px] text-[14.5px] font-bold text-[var(--circles-deep)]">
+        <button type="button" onClick={() => router.push(`/circles/${circle.id}`)} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--ink)] px-[18px] text-[13px] font-bold text-[var(--circles)]">
           Open
         </button>
       ) : (
-        <button type="button" onClick={() => void join()} disabled={state === 'joining'} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-white px-[18px] text-[14.5px] font-bold text-[var(--circles-deep)] transition active:scale-[0.96] disabled:opacity-70">
+        <button type="button" onClick={() => void join()} disabled={state === 'joining'} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--ink)] px-[18px] text-[13px] font-bold text-[var(--circles)] transition active:scale-[0.96] disabled:opacity-70">
           {state === 'joining' ? 'Joining…' : 'Join'}
         </button>
       )}
@@ -402,19 +402,19 @@ export default function TodayCheckInRow({
       ) : pacts.length === 0 && early.length === 0 && !showFirst ? (
         <>
           <div className="flex items-center gap-2 px-0.5">
-            <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">Today</h2>
+            <h2 className="text-[15px] font-extrabold tracking-[-0.005em] text-[var(--ink)]">Today</h2>
             {streak > 0 && <StreakChip streak={streak} />}
           </div>
           <div className="flex items-center gap-3 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] p-3">
             <CircleMark size={34} animation="draw" className="ml-1" />
             <div className="min-w-0 flex-1 px-1">
-              <div className="text-[14.5px] font-bold text-[var(--ink)]">No active pact yet</div>
+              <div className="text-[13px] font-bold text-[var(--ink)]">No active pact yet</div>
               <p className="mt-0.5 text-[12.5px] text-[var(--muted)]">Start one and show your circle how it goes.</p>
             </div>
             <button
               type="button"
               onClick={onCreatePact}
-              className="flex h-11 shrink-0 items-center rounded-full bg-[var(--navy)] px-4 text-[14px] font-bold text-white transition hover:bg-[var(--navy-hover)] active:scale-[0.97]"
+              className="flex h-11 shrink-0 items-center rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white transition hover:bg-[var(--navy-hover)] active:scale-[0.97]"
             >
               New pact
             </button>

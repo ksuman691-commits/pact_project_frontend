@@ -11,7 +11,7 @@ import { slot, slotOf } from '@/lib/pactWhen'
 
 const W = 1080
 const H = 1920
-const NAVY = '#1F3A93'
+const NAVY = '#456BDD'
 const YELLOW = '#FFD23F'
 const RED = '#E5363B'
 
@@ -102,7 +102,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
   if (photo) {
     cover(ctx, photo, 0, 0, W, photoH)
     const fade = ctx.createLinearGradient(0, photoH - 300, 0, photoH)
-    fade.addColorStop(0, 'rgba(31,58,147,0)')
+    fade.addColorStop(0, 'rgba(53,89,207,0)')
     fade.addColorStop(1, NAVY)
     ctx.fillStyle = fade
     ctx.fillRect(0, photoH - 300, W, 300)

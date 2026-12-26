@@ -50,14 +50,14 @@ export default function AppSplash() {
           key="splash"
           aria-hidden="true"
           className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-5"
-          style={{ background: 'var(--paper, #F4EFE4)' }}
+          style={{ background: 'var(--paper, #FFFFFF)' }}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.28 }}
         >
           <CircleMark size={96} variant="disc" animation="draw" delay={0.08} />
           <motion.span
-            className="text-[30px] font-bold leading-none tracking-[-0.045em]"
+            className="text-[25px] font-bold leading-none tracking-[-0.0225em]"
             style={{ color: 'var(--ink, #17181D)' }}
             initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}

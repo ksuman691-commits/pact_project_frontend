@@ -37,6 +37,11 @@ const config: Config = {
         serif: ['var(--font-pact-display)', 'Arial', 'sans-serif'],
         mono: ['var(--font-pact-display)', 'Arial', 'sans-serif'],
       },
+      // Hairlines everywhere: half a CSS pixel is one real pixel on a phone (owner, 26 Dec 2026).
+      borderWidth: { DEFAULT: '0.5px' },
+      divideWidth: { DEFAULT: '0.5px' },
+      // Lighter type: small text in a clear face needs less weight to stand out.
+      fontWeight: { semibold: '550', bold: '600', extrabold: '700' },
       borderRadius: {
         card: '6px',
         thumb: '3px',

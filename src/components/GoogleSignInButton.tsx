@@ -121,8 +121,8 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
           className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 sm:items-center sm:p-6"
         >
           <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[22px] bg-[var(--paper)] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-5 sm:rounded-[22px]">
-            <h2 className="m-0 mb-1 text-[20px] font-bold text-[var(--ink)]">Before we create your account</h2>
-            <p className="m-0 mb-4 text-[14px] text-[var(--muted)]">Nothing is saved until you agree.</p>
+            <h2 className="m-0 mb-1 text-[17px] font-bold text-[var(--ink)]">Before we create your account</h2>
+            <p className="m-0 mb-4 text-[13px] text-[var(--muted)]">Nothing is saved until you agree.</p>
             <ConsentNotice value={choices} onChange={setChoices} idPrefix="google-consent" />
             <button
               type="button"
@@ -134,14 +134,14 @@ export default function GoogleSignInButton({ consent }: { consent?: ConsentChoic
               {isLoading ? 'Creating account…' : 'Agree and continue'}
             </button>
             {!choices.accepted && (
-              <p id="google-consent-hint" className="m-0 mt-2 text-center text-[13px] text-[var(--muted)]">
+              <p id="google-consent-hint" className="m-0 mt-2 text-center text-[12.5px] text-[var(--muted)]">
                 Tick &ldquo;I&apos;ve read this and agree&rdquo; above to continue.
               </p>
             )}
             <button
               type="button"
               onClick={() => setPendingCredential(null)}
-              className="mt-2 h-11 w-full text-[15px] font-semibold text-[var(--muted)]"
+              className="mt-2 h-11 w-full text-[13.5px] font-semibold text-[var(--muted)]"
             >
               Cancel
             </button>

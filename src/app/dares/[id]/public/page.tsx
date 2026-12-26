@@ -77,12 +77,6 @@ function TopBar() {
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <LogoMark size={30} />
-          <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-bold lowercase tracking-[-0.03em]">pact</p>
-            <p className="hidden truncate text-[0.68rem] text-[var(--pact-text-faint)] sm:block">
-              Real goals. Real proof. Real people.
-            </p>
-          </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Link
@@ -109,7 +103,7 @@ function ProofHero({ share }: { share: DarePublicShare }) {
   return (
     <header className="pb-6">
       <p className="text-xs font-bold text-[var(--pact-violet)]">Dare completed</p>
-      <h1 className="mt-2 text-balance text-3xl font-black tracking-[-0.05em] text-[var(--pact-text)]">{share.title}</h1>
+      <h1 className="mt-2 text-balance text-3xl font-black tracking-[-0.025em] text-[var(--pact-text)]">{share.title}</h1>
       {share.description && (
         <p className="mt-2 text-pretty text-sm leading-relaxed text-[var(--pact-text-muted)]">{share.description}</p>
       )}

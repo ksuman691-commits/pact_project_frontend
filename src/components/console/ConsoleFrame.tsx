@@ -14,7 +14,7 @@ export const useConsoleMember = () => useContext(MemberContext);
 export const ROLE_LABEL: Record<TeamRole, string> = { owner: 'Owner', staff: 'Staff', moderator: 'Moderator', creator: 'Creator' };
 export const ROLE_STYLE: Record<TeamRole, React.CSSProperties> = {
   owner: { background: 'var(--ink)', color: '#fff' },
-  staff: { background: '#E3E8F7', color: 'var(--navy)' },
+  staff: { background: '#E3E8F7', color: 'var(--pacts-ink)' },
   moderator: { background: '#FDE4E1', color: '#9A1E14' },
   creator: { background: '#FFF1C2', color: '#6B4A00' },
 };
@@ -136,7 +136,7 @@ export default function ConsoleFrame({ children, ownerOnly = false }: { children
             <Link href="/console" aria-label="Console home">
               <ConsoleBrand size={19} tone="cream" />
             </Link>
-            <button type="button" onClick={() => void signOut()} className="text-[13px] font-semibold text-[#C9C8CF] md:hidden">
+            <button type="button" onClick={() => void signOut()} className="text-[12.5px] font-semibold text-[#C9C8CF] md:hidden">
               Sign out
             </button>
           </div>
@@ -148,7 +148,7 @@ export default function ConsoleFrame({ children, ownerOnly = false }: { children
                   key={item.href}
                   href={item.href}
                   aria-current={current ? 'page' : undefined}
-                  className={`flex h-10 shrink-0 items-center rounded-[10px] px-2.5 text-[14.5px] transition ${current ? 'bg-[#2A2B31] font-bold text-white' : 'font-semibold text-[#C9C8CF] hover:bg-[#222329] hover:text-white'}`}
+                  className={`flex h-10 shrink-0 items-center rounded-[10px] px-2.5 text-[13px] transition ${current ? 'bg-[#2A2B31] font-bold text-white' : 'font-semibold text-[#C9C8CF] hover:bg-[#222329] hover:text-white'}`}
                 >
                   {item.label}
                 </Link>
@@ -158,7 +158,7 @@ export default function ConsoleFrame({ children, ownerOnly = false }: { children
           <div className="mt-auto hidden items-center gap-2.5 border-t border-[#2E2F36] px-2 pt-3.5 md:flex">
             <Avatar name={member.name} size={34} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-bold">{member.name}</span>
+              <span className="block truncate text-[13px] font-bold">{member.name}</span>
               <span className="block text-[12px] text-[#C9C8CF]">{ROLE_LABEL[member.role]}</span>
             </span>
             <button type="button" onClick={() => void signOut()} className="text-[12.5px] font-semibold text-[#C9C8CF] hover:text-white">
@@ -171,8 +171,8 @@ export default function ConsoleFrame({ children, ownerOnly = false }: { children
           <div className="max-w-[960px]">
             {blocked ? (
               <div className="rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] p-6">
-                <h1 className="text-[22px] font-bold tracking-[-0.03em]">Only the owner can open this</h1>
-                <p className="mt-1.5 text-[14.5px] text-[var(--muted)]">Ask the owner if you need something changed here.</p>
+                <h1 className="text-[19px] font-bold tracking-[-0.015em]">Only the owner can open this</h1>
+                <p className="mt-1.5 text-[13px] text-[var(--muted)]">Ask the owner if you need something changed here.</p>
               </div>
             ) : (
               children
@@ -184,21 +184,21 @@ export default function ConsoleFrame({ children, ownerOnly = false }: { children
       {prompt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="reauth-title">
           <div className="w-full max-w-[400px] rounded-[24px] bg-[var(--card)] p-6">
-            <h2 id="reauth-title" className="text-[22px] font-bold tracking-[-0.03em]">Enter your code to confirm</h2>
-            <p className="mt-1.5 text-[14px] leading-[1.45] text-[var(--muted)]">This change matters, so we check it&apos;s really you. You won&apos;t be asked again for 5 minutes.</p>
+            <h2 id="reauth-title" className="text-[19px] font-bold tracking-[-0.015em]">Enter your code to confirm</h2>
+            <p className="mt-1.5 text-[13px] leading-[1.45] text-[var(--muted)]">This change matters, so we check it&apos;s really you. You won&apos;t be asked again for 5 minutes.</p>
             <div className="mt-5">
               <CodeInput value={code} onChange={setCode} onComplete={(v) => void submit(v)} disabled={busy} />
             </div>
             {codeError && (
-              <p className="mt-3 text-[13.5px] font-semibold text-[#B3261E]" role="alert">
+              <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">
                 {codeError}
               </p>
             )}
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => finish(false)} className="h-11 rounded-full border border-[var(--hairline)] px-5 text-[15px] font-bold">
+              <button type="button" onClick={() => finish(false)} className="h-11 rounded-full border border-[var(--hairline)] px-5 text-[13.5px] font-bold">
                 Cancel
               </button>
-              <button type="button" disabled={code.length !== 6 || busy} onClick={() => void submit(code)} className="h-11 rounded-full bg-[var(--ink)] px-5 text-[15px] font-bold text-white disabled:opacity-40">
+              <button type="button" disabled={code.length !== 6 || busy} onClick={() => void submit(code)} className="h-11 rounded-full bg-[var(--ink)] px-5 text-[13.5px] font-bold text-white disabled:opacity-40">
                 {busy ? 'Checking…' : 'Confirm'}
               </button>
             </div>

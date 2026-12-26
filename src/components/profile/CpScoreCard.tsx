@@ -7,11 +7,11 @@ import { useCpScore } from '@/hooks/useCpScore'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const LINE = '#DCD3C1'
-const CARD = '#FBF8F1'
+const LINE = '#CDD1D8'
+const CARD = '#FFFFFF'
 
 const ROW = 'mt-3 flex min-h-[62px] items-center gap-3 rounded-[16px] px-3 py-2.5'
-const ROW_STYLE = { background: CARD, border: `1px solid ${LINE}`, color: INK }
+const ROW_STYLE = { background: CARD, border: `0.5px solid ${LINE}`, color: INK }
 
 /**
  * The CP Score on a profile, as one slim row (12 Dec 2026 redesign): a small ring, "CP Score ·
@@ -25,8 +25,8 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
     return (
       <div className={ROW} style={ROW_STYLE}>
         <ScoreRing score={null} size={42} stroke={12} label="" />
-        <span className="min-w-0 flex-1 text-[14px] font-bold">Couldn&apos;t load {isOwn ? 'your' : 'this'} CP Score</span>
-        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 shrink-0 rounded-full px-4 text-[13.5px] font-bold text-white disabled:opacity-60" style={{ background: '#1F3A93' }}>
+        <span className="min-w-0 flex-1 text-[13px] font-bold">Couldn&apos;t load {isOwn ? 'your' : 'this'} CP Score</span>
+        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 shrink-0 rounded-full px-4 text-[12.5px] font-bold text-white disabled:opacity-60" style={{ background: '#456BDD' }}>
           {isFetching ? 'Loading…' : 'Try again'}
         </button>
       </div>
@@ -51,7 +51,7 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
       <Link href={href} className={ROW} style={ROW_STYLE}>
         <ScoreRing score={null} size={42} stroke={12} label="" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[14.5px] font-bold">CP Score · building, day {day} of {data.building_days ?? 7}</span>
+          <span className="block text-[13px] font-bold">CP Score · building, day {day} of {data.building_days ?? 7}</span>
           <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>
             {isOwn ? 'Post on your pacts this week and it appears' : 'It appears after their first week'}
           </span>
@@ -67,9 +67,9 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
       <ScoreRing score={data.score} size={42} stroke={12} label="" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-[14.5px] font-bold">CP Score · {data.band}</span>
+          <span className="truncate text-[13px] font-bold">CP Score · {data.band}</span>
           {data.status === 'resting' && (
-            <span className="shrink-0 rounded-full px-2 py-px text-[11.5px] font-bold" style={{ background: '#ECE6D8', color: MUTED }}>Resting</span>
+            <span className="shrink-0 rounded-full px-2 py-px text-[11.5px] font-bold" style={{ background: '#ECEEF2', color: MUTED }}>Resting</span>
           )}
           {change != null && change !== 0 && (
             <span className="shrink-0 rounded-full px-2 py-px text-[11.5px] font-extrabold" style={change > 0 ? { background: '#E6F2EA', color: '#22663F' } : { background: '#F8E3DF', color: '#A23B2A' }}>
@@ -102,7 +102,7 @@ export function CpScoreLine({ userId, username, after }: { userId: number | null
     )
   if (!score && !after) return <div className="mt-1.5 h-5" />
   return (
-    <p className="mt-1.5 text-[14px] leading-5 text-[var(--muted)]">
+    <p className="mt-1.5 text-[13px] leading-5 text-[var(--muted)]">
       {score && (
         <Link href={`/profile/${encodeURIComponent(username)}/score`} className="relative after:absolute after:-inset-x-1 after:-inset-y-3">
           {score}

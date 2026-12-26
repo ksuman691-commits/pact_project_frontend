@@ -132,7 +132,7 @@ export default function ProofEditor({
       </div>
 
       {!canEdit ? (
-        <p className="text-center text-[13px] text-[var(--muted)]">Text and filters on video need Chrome on Android or desktop. This will send as shot.</p>
+        <p className="text-center text-[12.5px] text-[var(--muted)]">Text and filters on video need Chrome on Android or desktop. This will send as shot.</p>
       ) : (
         <div className="flex w-full max-w-[340px] flex-col gap-3">
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="radiogroup" aria-label="Filter">
@@ -144,7 +144,7 @@ export default function ProofEditor({
                 aria-checked={edits.filterId === f.id}
                 disabled={disabled}
                 onClick={() => onChange({ ...edits, filterId: f.id })}
-                className={`h-9 shrink-0 rounded-full px-3.5 text-[13px] font-bold disabled:opacity-50 ${
+                className={`h-9 shrink-0 rounded-full px-3.5 text-[12.5px] font-bold disabled:opacity-50 ${
                   edits.filterId === f.id ? 'bg-[var(--ink)] text-[var(--card)]' : 'border border-[var(--line)] text-[var(--ink-soft)]'
                 }`}
               >
@@ -168,9 +168,9 @@ export default function ProofEditor({
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Type something"
                 aria-label="Text to add"
-                className="h-11 min-w-0 flex-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 text-[15px] outline-none focus:border-[var(--navy)]"
+                className="h-11 min-w-0 flex-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 text-[13.5px] outline-none focus:border-[var(--navy)]"
               />
-              <button type="submit" className="h-11 rounded-full bg-[var(--navy)] px-5 text-[14px] font-semibold text-white">
+              <button type="submit" className="h-11 rounded-full bg-[var(--navy)] px-5 text-[13px] font-semibold text-white">
                 Add
               </button>
             </form>
@@ -186,7 +186,7 @@ export default function ProofEditor({
                     aria-label={`Colour ${c}`}
                     onClick={() => setText(picked.id, { color: c })}
                     className="size-7 rounded-full"
-                    style={{ background: c, outline: picked.color === c ? '2px solid var(--navy)' : '1px solid var(--line)', outlineOffset: 2 }}
+                    style={{ background: c, outline: picked.color === c ? '2px solid var(--navy)' : '0.5px solid var(--line)', outlineOffset: 2 }}
                   />
                 ))}
               </div>
@@ -216,13 +216,13 @@ export default function ProofEditor({
                 type="button"
                 disabled={disabled}
                 onClick={() => setDraft('')}
-                className="flex h-11 items-center gap-2 rounded-full border-[1.5px] border-[var(--navy)] px-5 text-[14px] font-semibold text-[var(--navy)] disabled:opacity-50"
+                className="flex h-11 items-center gap-2 rounded-full border border-[var(--navy)] px-5 text-[13px] font-semibold text-[var(--navy)] disabled:opacity-50"
               >
                 <Type className="size-4" aria-hidden="true" />
                 Add text
               </button>
               {hasEdits(edits) && (
-                <button type="button" disabled={disabled} onClick={() => onChange(NO_EDITS)} className="h-11 px-3 text-[14px] font-semibold text-[var(--muted)] underline underline-offset-4 disabled:opacity-50">
+                <button type="button" disabled={disabled} onClick={() => onChange(NO_EDITS)} className="h-11 px-3 text-[13px] font-semibold text-[var(--muted)] underline underline-offset-4 disabled:opacity-50">
                   Reset
                 </button>
               )}

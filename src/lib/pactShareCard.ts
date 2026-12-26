@@ -101,7 +101,7 @@ export function buildPactCard(input: PactCardInput): Promise<Blob> {
 
   const bg = ctx.createLinearGradient(0, 0, 0, H)
   bg.addColorStop(0, '#2546A6')
-  bg.addColorStop(0.6, '#1F3A93')
+  bg.addColorStop(0.6, '#456BDD')
   bg.addColorStop(1, '#162C74')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)

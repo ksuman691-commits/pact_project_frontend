@@ -33,20 +33,20 @@ function CircleRow({ circle, targetUserId }: { circle: any; targetUserId: number
 
   return (
     <div className="flex min-h-[62px] items-center gap-3 px-3.5 py-2.5">
-      <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FBE3E2] text-[19px]" aria-hidden="true">
+      <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FBE3E2] text-[16px]" aria-hidden="true">
         {circle.icon_emoji || circleInitials(circle.name)}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15.5px] font-bold leading-snug">{circle.name}</span>
-        <span className="block truncate text-[13px] text-[var(--muted)]">{circle.member_count === 1 ? '1 member' : `${circle.member_count ?? 0} members`}</span>
+        <span className="block truncate text-[14px] font-bold leading-snug">{circle.name}</span>
+        <span className="block truncate text-[12.5px] text-[var(--muted)]">{circle.member_count === 1 ? '1 member' : `${circle.member_count ?? 0} members`}</span>
       </span>
       {added ? (
-        <span className="flex h-11 shrink-0 items-center gap-1.5 px-2 text-[14px] font-bold text-[var(--muted)]">
+        <span className="flex h-11 shrink-0 items-center gap-1.5 px-2 text-[13px] font-bold text-[var(--muted)]">
           <Check className="size-4" strokeWidth={3} aria-hidden="true" />
           Invited
         </span>
       ) : (
-        <button type="button" onClick={handleAdd} disabled={invite.isPending} aria-label={`Invite to ${circle.name}`} className="h-11 shrink-0 rounded-full bg-[#E8ECF7] px-4 text-[14px] font-bold text-[var(--navy)] disabled:opacity-60">
+        <button type="button" onClick={handleAdd} disabled={invite.isPending} aria-label={`Invite to ${circle.name}`} className="h-11 shrink-0 rounded-full bg-[#E8ECF7] px-4 text-[13px] font-bold text-[var(--pacts-ink)] disabled:opacity-60">
           {invite.isPending ? 'Sending' : 'Invite'}
         </button>
       )}
@@ -76,7 +76,7 @@ export default function AddToCircleSheet({ isOpen, onClose, targetUserId, target
       {circlesQuery.isLoading ? (
         <span className="pact-shimmer block h-[124px] rounded-[20px]" aria-busy="true" />
       ) : myCircles.length === 0 ? (
-        <p className="px-1 text-[15px] text-[var(--muted)]">You&apos;re not in any circles yet. Start one together.</p>
+        <p className="px-1 text-[13.5px] text-[var(--muted)]">You&apos;re not in any circles yet. Start one together.</p>
       ) : (
         <SheetGroup>
           {myCircles.map((circle: any) => (

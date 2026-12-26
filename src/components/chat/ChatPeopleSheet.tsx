@@ -75,7 +75,7 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
 
         {page.is_creator && watchers && (
           <div>
-            <h3 className="mb-2 px-1 text-[15px] font-extrabold tracking-[-0.01em]">Who can post</h3>
+            <h3 className="mb-2 px-1 text-[13.5px] font-extrabold tracking-[-0.005em]">Who can post</h3>
             <SheetChoices
               label="Who can post"
               value={page.watchers_mode ?? null}
@@ -106,8 +106,8 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
                 <button type="button" disabled={!p.username} onClick={() => openProfile(p)} className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left">
                   <Avatar name={p.name} avatarUrl={p.avatar_url} size={42} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15.5px] font-bold leading-snug">{you ? 'You' : p.name}</span>
-                    <span className="block truncate text-[13px] text-[var(--muted)]">{p.removed ? "Can't see this chat" : p.is_creator ? 'Started it' : p.username ? `@${p.username}` : ''}</span>
+                    <span className="block truncate text-[14px] font-bold leading-snug">{you ? 'You' : p.name}</span>
+                    <span className="block truncate text-[12.5px] text-[var(--muted)]">{p.removed ? "Can't see this chat" : p.is_creator ? 'Started it' : p.username ? `@${p.username}` : ''}</span>
                   </span>
                 </button>
                 {page.is_creator && !p.is_creator && (
@@ -127,8 +127,8 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
             <div className="flex items-center gap-3 px-1">
               <Avatar name={picked.name} avatarUrl={picked.avatar_url} size={44} />
               <span className="min-w-0">
-                <span className="block truncate text-[17px] font-extrabold leading-snug tracking-[-0.01em]">{picked.name}</span>
-                {picked.username && <span className="block truncate text-[13.5px] text-[var(--muted)]">@{picked.username}</span>}
+                <span className="block truncate text-[15px] font-extrabold leading-snug tracking-[-0.005em]">{picked.name}</span>
+                {picked.username && <span className="block truncate text-[12.5px] text-[var(--muted)]">@{picked.username}</span>}
               </span>
             </div>
             <SheetGroup>

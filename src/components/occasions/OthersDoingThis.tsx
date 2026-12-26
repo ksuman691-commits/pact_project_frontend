@@ -15,7 +15,7 @@ export default function OthersDoingThis({ pactId, onPick }: { pactId: number; on
 
   return (
     <section aria-labelledby="others-doing-this" className="mt-6 w-full max-w-[360px] text-left">
-      <h3 id="others-doing-this" className="mb-2 text-[13px] font-bold text-white/75">
+      <h3 id="others-doing-this" className="mb-2 text-[12.5px] font-bold text-white/75">
         Others doing this
       </h3>
       <div className="scrollbar-hide -mx-6 flex gap-2.5 overflow-x-auto px-6 pb-1">
@@ -32,11 +32,11 @@ export default function OthersDoingThis({ pactId, onPick }: { pactId: number; on
                 onPick(id)
               }}
               className="w-[168px] shrink-0 rounded-[16px] px-3 py-2.5 text-left active:scale-[0.98]"
-              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)' }}
+              style={{ background: 'rgba(255,255,255,0.1)', border: '0.5px solid rgba(255,255,255,0.18)' }}
             >
-              <span className="line-clamp-2 text-[14px] font-extrabold leading-snug text-white">{pact.title}</span>
+              <span className="line-clamp-2 text-[13px] font-extrabold leading-snug text-white">{pact.title}</span>
               <span className="mt-1 block truncate text-[12px] font-semibold text-white/70">{name}</span>
-              <span className="mt-1 line-clamp-2 block text-[12px] font-bold leading-snug" style={{ color: '#FFD23F' }}>
+              <span className="mt-1 line-clamp-2 block text-[12px] font-bold leading-snug" style={{ color: '#FFE08A' }}>
                 {item.reason}
               </span>
             </button>

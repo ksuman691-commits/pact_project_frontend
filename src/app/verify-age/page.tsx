@@ -104,7 +104,7 @@ export default function VerifyAgePage() {
   if (removed) {
     return (
       <AuthShell heading="CirclePact is for adults">
-        <p className="text-center text-[15px] leading-relaxed text-[var(--ink-soft)]">
+        <p className="text-center text-[13.5px] leading-relaxed text-[var(--ink-soft)]">
           You need to be {MIN_AGE} or older to use CirclePact, so we&apos;ve deleted this account and its details.
         </p>
         {/* A full page load on purpose: it clears everything the app held for the deleted account. */}
@@ -122,7 +122,7 @@ export default function VerifyAgePage() {
     <AuthShell heading="Confirm your age">
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div>
-          <label htmlFor="date_of_birth" className="mb-1.5 block text-[13px] font-medium text-ink-soft">
+          <label htmlFor="date_of_birth" className="mb-1.5 block text-[12.5px] font-medium text-ink-soft">
             Date of birth
           </label>
           <input
@@ -136,7 +136,7 @@ export default function VerifyAgePage() {
             }}
             required
             aria-label="date of birth"
-            className="h-12 w-full rounded-[6px] border border-[#DCD3C1] bg-card px-3.5 text-sm text-ink outline-none focus:ring-2 focus:ring-navy"
+            className="h-12 w-full rounded-[6px] border border-[#CDD1D8] bg-card px-3.5 text-sm text-ink outline-none focus:ring-2 focus:ring-navy"
           />
         </div>
 
@@ -150,7 +150,7 @@ export default function VerifyAgePage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="min-h-[52px] w-full rounded-full bg-navy text-base font-semibold text-card transition hover:bg-[#142766] disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[52px] w-full rounded-full bg-navy text-base font-semibold text-card transition hover:bg-[#3558C4] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Verifying…' : 'Continue'}
         </button>

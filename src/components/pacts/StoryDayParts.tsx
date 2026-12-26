@@ -57,7 +57,7 @@ export function DayLine({
       {milestone && (
         <span
           className={`flex items-center gap-1 rounded-[8px] px-2 py-[3px] ${comeback ? '' : plain}`}
-          style={comeback ? { background: '#FFD23F', color: '#17181D', textShadow: 'none' } : undefined}
+          style={comeback ? { background: '#FFE08A', color: '#17181D', textShadow: 'none' } : undefined}
         >
           {comeback ? <RotateCcw className="size-3" strokeWidth={3} aria-hidden="true" /> : <Sparkles className="size-3" strokeWidth={2.6} aria-hidden="true" />}
           {milestone.label}
@@ -123,23 +123,23 @@ export function EmptyDay({
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
   return (
     // pt-12: clear of the back button and menu.
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)] px-8 pb-4 pt-12 text-center text-white">
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#456BDD_55%,#3558C4_100%)] px-8 pb-4 pt-12 text-center text-white">
       <span
         className="mb-5 flex size-20 items-center justify-center rounded-full"
-        style={state === 'rest' ? { background: '#FFD23F', color: '#17181D' } : state === 'missed' ? { border: '2.5px solid rgba(255,255,255,0.75)' } : { border: '2.5px dashed rgba(255,255,255,0.6)' }}
+        style={state === 'rest' ? { background: '#FFE08A', color: '#17181D' } : state === 'missed' ? { border: '2.5px solid rgba(255,255,255,0.75)' } : { border: '2.5px dashed rgba(255,255,255,0.6)' }}
         aria-hidden="true"
       >
         <Icon className="size-8" strokeWidth={2} />
       </span>
-      <h3 className="text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">{copy.title}</h3>
-      {date && <p className="mt-1 text-[15px] font-bold text-white/80">{weekly ? slotOf(day, total, true) : `${dayDate(date)} · Day ${day} of ${total}`}</p>}
+      <h3 className="text-[22px] font-extrabold leading-[1.1] tracking-[-0.015em] text-white">{copy.title}</h3>
+      {date && <p className="mt-1 text-[13.5px] font-bold text-white/80">{weekly ? slotOf(day, total, true) : `${dayDate(date)} · Day ${day} of ${total}`}</p>}
       {(copy.body || (state === 'today' && canPost)) && (
-        <p className="mt-2 max-w-[270px] text-[14.5px] leading-[1.4] text-white/80">{state === 'today' && canPost ? (weekly ? 'One post any day this week counts.' : 'Post today’s moment below.') : copy.body}</p>
+        <p className="mt-2 max-w-[270px] text-[13px] leading-[1.4] text-white/80">{state === 'today' && canPost ? (weekly ? 'One post any day this week counts.' : 'Post today’s moment below.') : copy.body}</p>
       )}
       {notes.length > 0 && (
         <div className="mt-4 flex w-full max-w-[300px] flex-col gap-2">
           {notes.map((n, i) => (
-            <p key={i} className="rounded-[16px] bg-white/[0.12] px-3.5 py-2.5 text-left text-[15px] font-semibold leading-[1.35]">
+            <p key={i} className="rounded-[16px] bg-white/[0.12] px-3.5 py-2.5 text-left text-[13.5px] font-semibold leading-[1.35]">
               “{n.text}”
               {!n.mine && n.name && <span className="mt-0.5 block text-[12px] font-bold text-white/70">{n.name}</span>}
             </p>
@@ -147,7 +147,7 @@ export function EmptyDay({
         </div>
       )}
       {onNote && (
-        <button type="button" onClick={onNote} className="relative z-20 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-extrabold text-[#1F3A93]">
+        <button type="button" onClick={onNote} className="relative z-20 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-extrabold text-[#456BDD]">
           <Pencil className="size-4" strokeWidth={2.4} aria-hidden="true" />
           {myNote ? 'Edit your note' : `Add a note for this ${weekly ? 'week' : 'day'}`}
         </button>
@@ -190,14 +190,14 @@ export function ShowedUpRow({
               className="flex size-9 items-center justify-center"
               style={{ textShadow: 'none' }}
             >
-              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#FFD23F]' : light ? 'ring-[1.5px] ring-[var(--card)]' : 'ring-[1.5px] ring-white/80'}`}>
+              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#FFE08A]' : light ? 'ring-[1.5px] ring-[var(--card)]' : 'ring-[1.5px] ring-white/80'}`}>
                 <Avatar name={p.name} avatarUrl={p.avatarUrl ?? null} size={26} />
               </span>
             </button>
           ))}
         </div>
       )}
-      <span className={`text-[13px] font-bold ${light ? 'text-[var(--muted)]' : 'text-white/90'}`}>
+      <span className={`text-[12.5px] font-bold ${light ? 'text-[var(--muted)]' : 'text-white/90'}`}>
         {day === 0 ? `${people.length} posted on Day 0` : `${people.length} of ${members} showed up ${weekly ? 'in' : 'on'} ${weekly ? slot(day, true).toLowerCase() : `Day ${day}`}`}
       </span>
     </div>
@@ -252,7 +252,7 @@ export function JumpChips({
             type="button"
             onClick={() => onJump(chip.day as number)}
             aria-pressed={same(chip.day as number, current)}
-            className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-extrabold"
+            className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-extrabold"
             style={
               same(chip.day as number, current)
                 ? { color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: 4, textDecorationThickness: 2 }
@@ -266,7 +266,7 @@ export function JumpChips({
           </button>
         ))}
       {onAllDays && (
-        <button type="button" onClick={onAllDays} className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-extrabold" style={{ color: 'var(--navy)' }}>
+        <button type="button" onClick={onAllDays} className="flex h-11 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-extrabold" style={{ color: 'var(--navy)' }}>
           <CalendarDays className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
           All days
         </button>

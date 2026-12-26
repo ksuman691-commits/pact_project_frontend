@@ -74,16 +74,16 @@ export default function CirclesPeoplePage() {
           </div>
         ) : people.length === 0 ? (
           <EmptyTicket tone="circle" title="No one else yet" body="People you share a circle with show up here. Open a circle and invite someone.">
-            <Link href="/circles" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">See your circles</Link>
+            <Link href="/circles" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">See your circles</Link>
           </EmptyTicket>
         ) : (
-          <Panel title="In your circles" aside={<span className="shrink-0 text-[14px] font-bold tabular-nums">{people.length} {people.length === 1 ? 'person' : 'people'}</span>}>
+          <Panel title="In your circles" aside={<span className="shrink-0 text-[13px] font-bold tabular-nums">{people.length} {people.length === 1 ? 'person' : 'people'}</span>}>
             {people.map((person) => (
               <div key={person.user_id} className="flex min-h-[68px] items-center gap-3 px-4 py-2.5">
                 <UserAvatarLink name={person.full_name || person.username} avatarUrl={person.avatar_url} username={person.username} size={44} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16px] font-bold">{person.full_name || person.username}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug text-[var(--muted)]">{person.circles.join(', ')}</p>
+                  <p className="truncate text-[14.5px] font-bold">{person.full_name || person.username}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-[var(--muted)]">{person.circles.join(', ')}</p>
                 </div>
               </div>
             ))}

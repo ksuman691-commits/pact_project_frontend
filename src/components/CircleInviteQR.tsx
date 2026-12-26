@@ -36,7 +36,8 @@ export const circleWallUrl = (id: number, key?: string | null) => {
 };
 
 const INK = '#17181D';
-const FONT = "'Inter Tight', 'Helvetica Neue', Arial, sans-serif";
+// The app's own font: next/font gives it a made-up name, so it is read off the page.
+const appFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
 const QUIET_MODULES = 4;
 
 type Matrix = { size: number; data: boolean[] };
@@ -75,11 +76,11 @@ function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
 function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, maxPx: number, minPx: number, maxWidth: number) {
   let px = maxPx;
   while (px > minPx) {
-    ctx.font = `${weight} ${px}px ${FONT}`;
+    ctx.font = `${weight} ${px}px ${appFont()}`;
     if (ctx.measureText(text).width <= maxWidth) break;
     px -= 2;
   }
-  ctx.font = `${weight} ${px}px ${FONT}`;
+  ctx.font = `${weight} ${px}px ${appFont()}`;
 }
 
 /**
@@ -96,14 +97,14 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#F4EFE4';
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
   // Brand
   ctx.fillStyle = '#5A5C63';
-  ctx.font = `700 34px ${FONT}`;
+  ctx.font = `700 34px ${appFont()}`;
   ctx.fillText('CIRCLEPACT', width / 2, 96);
 
   // Monogram
@@ -112,8 +113,8 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
   ctx.beginPath();
   ctx.arc(width / 2, cy, 64, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#F4EFE4';
-  ctx.font = `800 48px ${FONT}`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 48px ${appFont()}`;
   ctx.textBaseline = 'middle';
   ctx.fillText(monogram(circle), width / 2, cy + 3);
   ctx.textBaseline = 'alphabetic';
@@ -123,7 +124,7 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
   fitFont(ctx, circle.name, 700, 72, 40, 900);
   ctx.fillText(circle.name, width / 2, 350);
   ctx.fillStyle = '#5A5C63';
-  ctx.font = `400 32px ${FONT}`;
+  ctx.font = `400 32px ${appFont()}`;
   const members = circle.member_count && circle.member_count > 0 ? ` · ${circle.member_count} ${circle.member_count === 1 ? 'member' : 'members'}` : '';
   ctx.fillText(`A circle on CirclePact${members}`, width / 2, 404);
 
@@ -152,9 +153,9 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
 
   // Call to action + link
   ctx.fillStyle = INK;
-  ctx.font = `700 52px ${FONT}`;
+  ctx.font = `700 52px ${appFont()}`;
   ctx.fillText('Scan to join', width / 2, cardY + card + 96);
-  ctx.fillStyle = '#1F3A93';
+  ctx.fillStyle = '#456BDD';
   fitFont(ctx, url.replace(/^https?:\/\//, ''), 600, 30, 20, 940);
   ctx.fillText(url.replace(/^https?:\/\//, ''), width / 2, cardY + card + 148);
 
@@ -244,9 +245,9 @@ export default function CircleInviteSheet({ circle, onClose, memberIds, canInvit
               )}
             </svg>
             <div className="min-w-0">
-              <p className="text-[14px] font-semibold">Join us in</p>
-              <p className="mt-0.5 line-clamp-3 break-words text-[24px] font-extrabold leading-[1.1] tracking-[-0.03em]">{circle.name}</p>
-              {members > 0 && <p className="mt-1.5 text-[14px] font-semibold">{members === 1 ? '1 member' : `${members} members`}</p>}
+              <p className="text-[13px] font-semibold">Join us in</p>
+              <p className="mt-0.5 line-clamp-3 break-words text-[20px] font-extrabold leading-[1.1] tracking-[-0.015em]">{circle.name}</p>
+              {members > 0 && <p className="mt-1.5 text-[13px] font-semibold">{members === 1 ? '1 member' : `${members} members`}</p>}
             </div>
           </div>
           <SheetTiles
@@ -256,7 +257,7 @@ export default function CircleInviteSheet({ circle, onClose, memberIds, canInvit
               { icon: <Download strokeWidth={2.1} />, label: 'Save image', disabled: busy !== null, onClick: () => void saveImage() },
             ]}
           />
-          <p className="px-1 text-[13px] leading-snug text-[var(--muted)]">{isPrivate ? 'People with the link can ask to join. You let each person in.' : 'Anyone with the link can join.'}</p>
+          <p className="px-1 text-[12.5px] leading-snug text-[var(--muted)]">{isPrivate ? 'People with the link can ask to join. You let each person in.' : 'Anyone with the link can join.'}</p>
         </>
       )}
       {canInvite && <InviteByName title={query.trim() ? `Invite to ${circle.name}` : 'Or add someone you know'} circleId={circle.id} memberIds={memberIds} query={query} setQuery={setQuery} />}
@@ -277,23 +278,23 @@ function InviteByName({ title, circleId, memberIds, query, setQuery }: { title: 
 
   return (
     <div>
-      <h3 className="mb-2 px-1 text-[15px] font-extrabold tracking-[-0.01em]">{title}</h3>
+      <h3 className="mb-2 px-1 text-[13.5px] font-extrabold tracking-[-0.005em]">{title}</h3>
       <SearchField label="Find someone to invite" placeholder="Name or @username" value={query} onChange={setQuery} />
       {trimmed && isLoading ? (
         <div className="pact-shimmer mt-3 h-[124px] rounded-[20px]" aria-busy="true" />
       ) : people.length > 0 ? (
-        <ul className="mt-3 divide-y divide-[#ECE6D8] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">
+        <ul className="mt-3 divide-y divide-[#ECEEF2] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white">
           {people.map((person) => {
             const sending = invite.isPending && invite.variables?.userId === person.id;
             return (
               <li key={person.id} className="flex min-h-[62px] items-center gap-3 px-3.5 py-2">
                 <Avatar name={person.name} avatarUrl={person.avatarUrl} size={42} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15.5px] font-bold leading-snug">{person.name}</span>
-                  <span className="block truncate text-[13px] text-[var(--muted)]">{person.sub}</span>
+                  <span className="block truncate text-[14px] font-bold leading-snug">{person.name}</span>
+                  <span className="block truncate text-[12.5px] text-[var(--muted)]">{person.sub}</span>
                 </span>
                 {memberIds.includes(person.id) ? (
-                  <span className="shrink-0 px-1 text-[14px] font-bold text-[var(--muted)]">Already in</span>
+                  <span className="shrink-0 px-1 text-[13px] font-bold text-[var(--muted)]">Already in</span>
                 ) : (
                   <RowAction label="Invite" doneLabel="Invited" name={person.name} done={invitedIds.includes(person.id)} busy={sending} onClick={() => !invite.isPending && invite.mutate({ userId: person.id })} />
                 )}
@@ -302,7 +303,7 @@ function InviteByName({ title, circleId, memberIds, query, setQuery }: { title: 
           })}
         </ul>
       ) : trimmed ? (
-        <p className="px-1 pt-3 text-[14.5px] text-[var(--muted)]">No one called “{trimmed}” here. Send them the link instead.</p>
+        <p className="px-1 pt-3 text-[13px] text-[var(--muted)]">No one called “{trimmed}” here. Send them the link instead.</p>
       ) : null}
     </div>
   );

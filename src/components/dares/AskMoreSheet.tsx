@@ -60,15 +60,15 @@ export default function AskMoreSheet({
     <Sheet open={isOpen} onClose={onClose} label="Ask for more" locked={ask.isPending}>
       <SheetTitle sub={current ? `${creatorName} is offering ₹${current}.` : `${creatorName} didn't put money on this one.`}>Ask for more</SheetTitle>
       <div>
-        <label className="flex h-16 items-center gap-1 rounded-[18px] border border-[var(--hairline)] bg-white px-4 focus-within:border-[var(--ink)] focus-within:shadow-[inset_0_0_0_1px_var(--ink)]">
-          <span className="text-[28px] font-extrabold" aria-hidden="true">₹</span>
+        <label className="flex h-16 items-center gap-1 rounded-[18px] border border-[var(--hairline)] bg-white px-4 focus-within:border-[var(--ink)] focus-within:shadow-[inset_0_0_0_0.75px_var(--ink)]">
+          <span className="text-[24px] font-extrabold" aria-hidden="true">₹</span>
           <input
             aria-label="Amount in rupees"
             type="text"
             inputMode="numeric"
             value={amount}
             onChange={(event) => setAmount(event.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[30px] font-extrabold tabular-nums tracking-[-0.02em] !outline-none focus:ring-0"
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[25px] font-extrabold tabular-nums tracking-[-0.01em] !outline-none focus:ring-0"
           />
         </label>
         {suggestions.length > 0 && (
@@ -79,7 +79,7 @@ export default function AskMoreSheet({
                 type="button"
                 onClick={() => setAmount(String(option))}
                 aria-pressed={value === option}
-                className="h-11 rounded-full border px-4 text-[15px] font-bold tabular-nums"
+                className="h-11 rounded-full border px-4 text-[13.5px] font-bold tabular-nums"
                 style={value === option ? { background: 'var(--ink)', borderColor: 'var(--ink)', color: 'var(--dare)' } : { background: '#FFFFFF', borderColor: 'var(--hairline)' }}
               >
                 ₹{option}
@@ -87,7 +87,7 @@ export default function AskMoreSheet({
             ))}
           </div>
         )}
-        <p className="mt-2 px-1 text-[13px] leading-snug text-[var(--muted)]" aria-live="polite">{hint}</p>
+        <p className="mt-2 px-1 text-[12.5px] leading-snug text-[var(--muted)]" aria-live="polite">{hint}</p>
       </div>
       <div>
         <label htmlFor="ask-more-why" className={sheetLabel}>Why? Only if you want to.</label>

@@ -32,7 +32,7 @@ export default function OnboardingBadge({ icon: Icon, accent }: OnboardingBadgeP
       </div>
       <div
         className="relative flex h-24 w-24 items-center justify-center rounded-full"
-        style={{ background: 'var(--pact-surface-raised)', border: '1px solid var(--pact-hairline)' }}
+        style={{ background: 'var(--pact-surface-raised)', border: '0.5px solid var(--pact-hairline)' }}
       >
         <Icon className="h-10 w-10" style={{ color: accent }} strokeWidth={1.75} />
       </div>

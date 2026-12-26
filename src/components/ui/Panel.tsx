@@ -5,10 +5,10 @@ export type PanelTone = 'plain' | 'pact' | 'talk' | 'days' | 'people'
 
 const STRIP: Record<PanelTone, string> = {
   plain: 'bg-[var(--card-muted)]',
-  pact: 'bg-[var(--navy)] text-white',
+  pact: 'bg-[var(--pacts-bg)]',
   talk: 'bg-white',
-  days: 'bg-[#F6E2B8]',
-  people: 'bg-[#D3EBDB]',
+  days: 'bg-[var(--circles)]',
+  people: 'bg-[#E3F3E8]',
 }
 
 /**
@@ -40,13 +40,13 @@ export default function Panel({
 }) {
   const Heading = level === 1 ? 'h1' : 'h2'
   const size = tone === 'plain' ? 'min-h-[52px] py-2' : tone === 'pact' ? 'py-3' : 'min-h-[44px]'
-  const text = tone === 'pact' ? 'line-clamp-2 text-[20px] leading-[1.2] tracking-[-0.025em]' : tone === 'plain' ? 'text-[17px] leading-tight tracking-[-0.02em]' : 'text-[15px] leading-tight tracking-[-0.01em]'
+  const text = tone === 'pact' ? 'line-clamp-2 text-[17px] leading-[1.2] tracking-[-0.0125em]' : tone === 'plain' ? 'text-[15px] leading-tight tracking-[-0.01em]' : 'text-[13.5px] leading-tight tracking-[-0.005em]'
   return (
-    <div role="region" aria-label={title} className={`shrink-0 overflow-hidden rounded-[22px] border-[1.5px] border-[var(--ink)] ${tone === 'talk' ? 'bg-white' : 'bg-[var(--card)]'} text-[var(--ink)] ${className}`}>
-      <div className={`flex items-center justify-between gap-3 px-4 ${children ? 'border-b-[1.5px] border-[var(--ink)]' : ''} ${size} ${STRIP[tone]}`}>
+    <div role="region" aria-label={title} className={`shrink-0 overflow-hidden rounded-[22px] border border-[var(--ink)] ${tone === 'talk' ? 'bg-white' : 'bg-[var(--card)]'} text-[var(--ink)] ${className}`}>
+      <div className={`flex items-center justify-between gap-3 px-4 ${children ? 'border-b border-[var(--ink)]' : ''} ${size} ${STRIP[tone]}`}>
         <div className="min-w-0">
-          <Heading className={`break-words font-extrabold ${tone === 'pact' ? 'text-white' : ''} ${text}`}>{title}</Heading>
-          {sub && <p className="mt-0.5 text-[13.5px] font-semibold leading-snug opacity-85">{sub}</p>}
+          <Heading className={`break-words font-extrabold ${text}`}>{title}</Heading>
+          {sub && <p className="mt-0.5 text-[12.5px] font-semibold leading-snug opacity-85">{sub}</p>}
         </div>
         {aside}
       </div>

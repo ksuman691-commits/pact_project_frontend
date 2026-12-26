@@ -20,7 +20,7 @@ function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: (
       aria-label={label}
       onClick={onClick}
       className="relative inline-block h-7 w-[46px] shrink-0 rounded-full transition"
-      style={{ background: on ? GREEN : '#C9C3B6' }}
+      style={{ background: on ? GREEN : '#CDD1D8' }}
     >
       <span className="absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white transition-all" style={{ left: on ? 21 : 3 }} />
     </button>
@@ -78,7 +78,7 @@ function SwitchesPage() {
     <>
       <PageHeader title="Switches" sub="Turn part of the app off at once, without a new release." />
       {data && (
-        <div className={`mt-3.5 rounded-[14px] border px-3.5 py-3 text-[14px] ${off.length ? 'border-[#F0DC8E] bg-[#FFF6D6]' : 'border-[var(--hairline)] bg-[var(--card)]'}`}>
+        <div className={`mt-3.5 rounded-[14px] border px-3.5 py-3 text-[13px] ${off.length ? 'border-[#F0DC8E] bg-[#FFF6D6]' : 'border-[var(--hairline)] bg-[var(--card)]'}`}>
           <b>{off.length ? `${off.length} ${off.length === 1 ? 'switch is' : 'switches are'} off.` : 'Everything is on.'}</b> When something is off, people see a short “paused for a bit” note instead of the button, and the server refuses it too.
         </div>
       )}
@@ -88,9 +88,9 @@ function SwitchesPage() {
         <>
           <div className="mt-3.5 overflow-hidden rounded-[18px] border border-[var(--hairline)] bg-[var(--card)]">
             {data.switches.map((row, i) => (
-              <div key={row.key} className={`flex items-center gap-4 px-3.5 py-3 ${i ? 'border-t border-[#E6DFD0]' : ''}`}>
+              <div key={row.key} className={`flex items-center gap-4 px-3.5 py-3 ${i ? 'border-t border-[#E3E6EB]' : ''}`}>
                 <div className="min-w-0 flex-1">
-                  <b className="text-[14px]">{row.label}</b>
+                  <b className="text-[13px]">{row.label}</b>
                   <span className="block text-[12.5px] text-[var(--muted)]">{row.about}</span>
                   {!row.enabled && (
                     <span className="mt-0.5 block text-[12.5px]" style={{ color: RED }}>
@@ -106,15 +106,15 @@ function SwitchesPage() {
           </div>
 
           <div className="mt-3.5 rounded-[16px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3.5">
-            <b className="text-[14px]">Banner for everyone</b>
-            <div className="mt-0.5 text-[13px] text-[var(--muted)]">A one-line note at the top of the app, e.g. planned maintenance.</div>
+            <b className="text-[13px]">Banner for everyone</b>
+            <div className="mt-0.5 text-[12.5px] text-[var(--muted)]">A one-line note at the top of the app, e.g. planned maintenance.</div>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <input
                 value={banner}
                 onChange={(e) => setBanner(e.target.value.slice(0, 160))}
                 placeholder="Nothing showing"
                 aria-label="Banner text"
-                className="h-[42px] min-w-[220px] flex-1 rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[14px] outline-none focus:border-[var(--ink)]"
+                className="h-[42px] min-w-[220px] flex-1 rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px] outline-none focus:border-[var(--ink)]"
               />
               <button
                 type="button"
@@ -123,7 +123,7 @@ function SwitchesPage() {
                   setReason('');
                   setPending({ key: 'banner', label: 'Banner', enabled: true, text: banner.trim() });
                 }}
-                className="h-[42px] rounded-full border border-[var(--hairline)] bg-white px-4 text-[14px] font-bold disabled:opacity-40"
+                className="h-[42px] rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold disabled:opacity-40"
               >
                 {data.banner.text ? 'Update banner' : 'Show banner'}
               </button>
@@ -134,7 +134,7 @@ function SwitchesPage() {
                     setReason('');
                     setPending({ key: 'banner', label: 'Banner', enabled: false, text: '' });
                   }}
-                  className="h-[42px] rounded-full px-4 text-[14px] font-bold"
+                  className="h-[42px] rounded-full px-4 text-[13px] font-bold"
                   style={{ color: RED }}
                 >
                   Take down
@@ -150,10 +150,10 @@ function SwitchesPage() {
       {pending && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(23,24,29,.45)] p-4" role="dialog" aria-modal="true" aria-labelledby="switch-title">
           <div className="w-full max-w-[460px] rounded-[22px] bg-[var(--paper)] p-6">
-            <h2 id="switch-title" className="text-[22px] font-bold tracking-[-0.03em]">
+            <h2 id="switch-title" className="text-[19px] font-bold tracking-[-0.015em]">
               {pending.key === 'banner' ? (pending.enabled ? 'Show this banner?' : 'Take the banner down?') : `Turn ${pending.label.toLowerCase()} ${pending.enabled ? 'on' : 'off'}?`}
             </h2>
-            <p className="mt-1 text-[14px] leading-[1.45] text-[var(--muted)]">
+            <p className="mt-1 text-[13px] leading-[1.45] text-[var(--muted)]">
               {pending.key === 'banner'
                 ? pending.enabled
                   ? `Everyone sees “${pending.text}” at the top of the app.`
@@ -163,24 +163,24 @@ function SwitchesPage() {
                   : 'It stops for everyone straight away. People see a short “paused for a bit” note.'}
             </p>
             <label className="mt-4 block">
-              <span className="text-[13px] font-bold">Why (for the activity log)</span>
+              <span className="text-[12.5px] font-bold">Why (for the activity log)</span>
               <input
                 value={reason}
                 onChange={(e) => setReason(e.target.value.slice(0, 300))}
                 autoFocus
                 placeholder={pending.enabled ? 'e.g. Fixed' : 'e.g. Checking a scam pattern'}
-                className="mt-1.5 h-[44px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[14.5px] outline-none focus:border-[var(--ink)]"
+                className="mt-1.5 h-[44px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px] outline-none focus:border-[var(--ink)]"
               />
             </label>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setPending(null)} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[14.5px] font-bold">
+              <button type="button" onClick={() => setPending(null)} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
                 Cancel
               </button>
               <button
                 type="button"
                 disabled={reason.trim().length < 3 || busy}
                 onClick={() => void confirm()}
-                className="h-11 rounded-full px-4 text-[14.5px] font-bold text-white disabled:opacity-40"
+                className="h-11 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-40"
                 style={{ background: pending.enabled ? 'var(--ink)' : RED }}
               >
                 {busy ? 'Saving…' : pending.key === 'banner' ? (pending.enabled ? 'Show banner' : 'Take down') : pending.enabled ? 'Turn on' : 'Turn off'}

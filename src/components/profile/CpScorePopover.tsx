@@ -11,11 +11,11 @@ import type { CpScore } from '@/lib/api/cpScore'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
-const SOFT = '#ECE6D8'
+const NAVY = '#456BDD'
+const SOFT = '#ECEEF2'
 const UP = { background: '#E6F2EA', color: '#22663F' }
 const DOWN = { background: '#F8E3DF', color: '#A23B2A' }
-const FLAT = { background: '#F3EEE4', color: INK }
+const FLAT = { background: '#F1F3F6', color: INK }
 
 /** The score as a metal ring that fills up when the pop-up opens. */
 function MetalRing({ score, size = 128 }: { score: number; size?: number }) {
@@ -55,7 +55,7 @@ function MetalRing({ score, size = 128 }: { score: number; size?: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[40px] font-extrabold leading-none tracking-[-0.05em] tabular-nums" style={{ color: INK }}>
+        <span className="text-[33px] font-extrabold leading-none tracking-[-0.025em] tabular-nums" style={{ color: INK }}>
           <CountUp value={Math.round(score)} />
         </span>
         <span className="text-[12px] font-semibold" style={{ color: MUTED }}>of 100</span>
@@ -86,7 +86,7 @@ function Trend({ points }: { points: NonNullable<CpScore['trend']> }) {
         </span>
       </div>
       <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`Score over the last 90 days, from ${first.score} to ${last.score}`} className="mt-1.5 block overflow-visible">
-        <line x1="0" y1={height - 1} x2={width} y2={height - 1} stroke="#E7E1D3" strokeWidth="1" />
+        <line x1="0" y1={height - 1} x2={width} y2={height - 1} stroke="#ECEEF2" strokeWidth="1" />
         <path d={d} fill="none" stroke={NAVY} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" pathLength={1} className="cp-draw-line" />
         <circle cx={ex} cy={ey} r={4} fill={last.score >= first.score ? '#22C55E' : '#E5363B'} stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </svg>
@@ -109,7 +109,7 @@ function Stat({ label, value, tone, delay }: { label: string; value: React.React
       style={{ background: tone.background }}
     >
       <span className="text-[12px] font-semibold" style={{ color: tone.color }}>{label}</span>
-      <span className="text-[15px] font-extrabold tabular-nums" style={{ color: tone.color }}>{value}</span>
+      <span className="text-[13.5px] font-extrabold tabular-nums" style={{ color: tone.color }}>{value}</span>
     </motion.div>
   )
 }
@@ -227,16 +227,16 @@ export default function CpScorePopover({
               <span
                 aria-hidden="true"
                 className="absolute -top-2 size-[18px] rotate-45 rounded-[3px]"
-                style={{ left: `calc(${pos.arrowX}px - 12px - 9px - max(0px, (100vw - 24px - 420px) / 2))`, background: '#FFFDF8' }}
+                style={{ left: `calc(${pos.arrowX}px - 12px - 9px - max(0px, (100vw - 24px - 420px) / 2))`, background: '#FFFFFF' }}
               />
             )}
             <div
               ref={scrollRef}
               className="relative flex flex-col gap-3.5 overflow-y-auto rounded-[24px] px-4 pb-4 pt-3.5"
-              style={{ maxHeight: pos.maxH, background: '#FFFDF8', boxShadow: '0 20px 50px rgba(10,20,60,0.35)', color: INK }}
+              style={{ maxHeight: pos.maxH, background: '#FFFFFF', boxShadow: '0 20px 50px rgba(10,20,60,0.35)', color: INK }}
             >
               <div className="flex items-center gap-2">
-                <span className="text-[17px] font-extrabold tracking-[-0.02em]">Your CP Score</span>
+                <span className="text-[15px] font-extrabold tracking-[-0.01em]">Your CP Score</span>
                 {score != null && (
                   <span className="rounded-full px-2.5 py-1 text-[12px] font-extrabold" style={{ background: metal.pillBg, color: metal.pillFg }}>
                     {metal.name}
@@ -251,9 +251,9 @@ export default function CpScorePopover({
               {!data ? (
                 <div className="mx-auto size-[128px] rounded-full pact-shimmer" aria-hidden="true" />
               ) : data.status === 'unavailable' ? (
-                <p className="text-[14px]" style={{ color: MUTED }}>Couldn&apos;t load your score right now. Try again in a minute.</p>
+                <p className="text-[13px]" style={{ color: MUTED }}>Couldn&apos;t load your score right now. Try again in a minute.</p>
               ) : data.status === 'building' ? (
-                <p className="text-[14px] leading-snug" style={{ color: MUTED }}>
+                <p className="text-[13px] leading-snug" style={{ color: MUTED }}>
                   Day {data.building_day ?? 0} of {data.building_days ?? 7}. Your score shows after your first week.
                 </p>
               ) : (
@@ -270,7 +270,7 @@ export default function CpScorePopover({
                   <Trend points={trend} />
 
                   {data.status === 'resting' ? (
-                    <p className="rounded-[14px] px-3 py-2.5 text-[12.5px] font-semibold leading-snug" style={{ background: '#F3EEE4', color: MUTED }}>
+                    <p className="rounded-[14px] px-3 py-2.5 text-[12.5px] font-semibold leading-snug" style={{ background: '#F1F3F6', color: MUTED }}>
                       No pacts in the last 90 days, so your score is kept as it was. Start a pact to move it again.
                     </p>
                   ) : (
@@ -307,8 +307,8 @@ export default function CpScorePopover({
                           {(data.parts ?? []).map((part, i) => (
                             <div key={part.key} className="flex flex-col gap-1.5">
                               <div className="flex items-baseline justify-between">
-                                <span className="text-[14px] font-extrabold">{part.name}</span>
-                                <span className="text-[13px] font-extrabold">
+                                <span className="text-[13px] font-extrabold">{part.name}</span>
+                                <span className="text-[12.5px] font-extrabold">
                                   {part.got}
                                   <span className="font-semibold" style={{ color: MUTED }}> of {part.max}</span>
                                 </span>

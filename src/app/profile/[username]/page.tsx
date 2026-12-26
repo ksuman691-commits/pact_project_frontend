@@ -169,7 +169,7 @@ export default function PublicProfilePage() {
 
   if (!profileUser) {
     return (
-      <main id="main" className="flex min-h-screen items-center justify-center px-6 text-center text-[15px]" style={{ background: 'var(--paper)', color: MUTED }}>
+      <main id="main" className="flex min-h-screen items-center justify-center px-6 text-center text-[13.5px]" style={{ background: 'var(--paper)', color: MUTED }}>
         We couldn&apos;t find that profile.
       </main>
     );
@@ -195,11 +195,11 @@ export default function PublicProfilePage() {
 
   return (
     <main id="main" className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(244,239,228,0.94)', backdropFilter: 'blur(12px)' }}>
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-1 px-2" style={{ background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(12px)' }}>
         <button type="button" onClick={goBack} aria-label="Go back" className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <ChevronLeft className="size-6" />
         </button>
-        <div className="min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>{profileUser.username}</div>
+        <div className="min-w-0 flex-1 truncate text-[15px] font-extrabold tracking-[-0.005em]" style={{ color: INK }}>{profileUser.username}</div>
         <button type="button" onClick={() => setMenuOpen(true)} aria-label={`More about ${firstName}`} className="flex size-11 items-center justify-center rounded-full" style={{ color: INK }}>
           <MoreHorizontal className="size-[22px]" />
         </button>
@@ -257,7 +257,7 @@ export default function PublicProfilePage() {
           footer={
             <>
               {incomingStatus === 'pending' && incomingFollowId && (
-                <button type="button" onClick={() => rejectFollow.mutate(incomingFollowId)} disabled={isBusy} className="h-11 rounded-full text-[15px] font-bold" style={profileButton.quiet}>
+                <button type="button" onClick={() => rejectFollow.mutate(incomingFollowId)} disabled={isBusy} className="h-11 rounded-full text-[13.5px] font-bold" style={profileButton.quiet}>
                   Decline follow request
                 </button>
               )}
@@ -275,7 +275,7 @@ export default function PublicProfilePage() {
                       </span>
                     ))}
                   </span>
-                  <span className="text-[13px] leading-snug" style={{ color: MUTED }}>
+                  <span className="text-[12.5px] leading-snug" style={{ color: MUTED }}>
                     <span className="font-extrabold" style={{ color: INK }}>Tipped by {supporters.count} {supporters.count === 1 ? 'person' : 'people'}</span> · confirmed by {firstName}
                   </span>
                 </div>
@@ -327,14 +327,14 @@ export default function PublicProfilePage() {
                   type="button"
                   onClick={() => router.push(`/circles/${circle.id}`)}
                   className="flex items-center gap-3 rounded-[22px] p-3.5 text-left"
-                  style={{ background: '#FBF8F1', border: '1px solid #DCD3C1' }}
+                  style={{ background: '#FFFFFF', border: '0.5px solid #CDD1D8' }}
                 >
                   <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-full text-xl" style={{ background: 'var(--card-muted)' }}>
                     {circle.photo_url ? <Image src={circle.photo_url} alt="" fill sizes="44px" className="object-cover" /> : circle.icon_emoji || circleInitials(circle.name)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-bold" style={{ color: INK }}>{circle.name}</span>
-                    <span className="block text-[13px]" style={{ color: MUTED }}>
+                    <span className="block truncate text-[13.5px] font-bold" style={{ color: INK }}>{circle.name}</span>
+                    <span className="block text-[12.5px]" style={{ color: MUTED }}>
                       {circle.member_count ?? 0} members{sharedCircleIds.includes(Number(circle.id)) ? ' · you’re in it' : ''}
                     </span>
                   </span>
@@ -367,12 +367,12 @@ export default function PublicProfilePage() {
       />
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label={`More about ${firstName}`}>
         <div className="flex items-center gap-3 px-1">
-          <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[15px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
+          <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13.5px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
             <ProfilePhoto name={name} url={profileUser.avatar_url} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[17px] font-extrabold leading-snug tracking-[-0.01em]">{name}</span>
-            <span className="block truncate text-[13.5px] text-[var(--muted)]">@{profileUser.username}</span>
+            <span className="block truncate text-[15px] font-extrabold leading-snug tracking-[-0.005em]">{name}</span>
+            <span className="block truncate text-[12.5px] text-[var(--muted)]">@{profileUser.username}</span>
           </span>
         </div>
         <SheetGroup>

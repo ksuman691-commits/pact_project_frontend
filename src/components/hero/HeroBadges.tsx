@@ -39,7 +39,7 @@ export function FlameBadge() {
       <g className="cp-b-flame-inner">
         <path
           d="M16 15.8c.4 1.7 1.9 2.6 2.6 3.8.4.7.5 1.4.5 2 0 1.8-1.4 3.1-3.1 3.1s-3.1-1.3-3.1-3.1c0-1.5.8-2.7 1.8-3.6.1.8.5 1.4 1.1 1.6-.2-1.4 0-2.8.2-3.8z"
-          fill="#FFD23F"
+          fill="#FFE08A"
         />
       </g>
     </Disc>
@@ -107,7 +107,7 @@ export function cpMetal(score: number | null | undefined): CpMetal {
 export const CP_METALS: Record<CpMetal, { name: string; light: string; mid: string; dark: string; face: string; hand: string; onNavy: string; pillBg: string; pillFg: string }> = {
   bronze: { name: 'Bronze', light: '#FFD9B8', mid: '#C77B3F', dark: '#7A3F12', face: '#FFF4EB', hand: '#4A2308', onNavy: '#FFC9A3', pillBg: '#F8E6D6', pillFg: '#6B3510' },
   silver: { name: 'Silver', light: '#FFFFFF', mid: '#BFC5CF', dark: '#5E6673', face: '#FBFCFD', hand: '#262B33', onNavy: '#E6E9EE', pillBg: '#ECEEF2', pillFg: '#333A45' },
-  gold: { name: 'Gold', light: '#FFF0B3', mid: '#E8B23A', dark: '#9C6208', face: '#FFF8E3', hand: '#5A3803', onNavy: '#FCE38A', pillBg: '#FFF2CC', pillFg: '#6B4700' },
+  gold: { name: 'Gold', light: '#FFF0B3', mid: '#E8B23A', dark: '#9C6208', face: '#F7F8FA', hand: '#5A3803', onNavy: '#FCE38A', pillBg: '#FFF2CC', pillFg: '#6B4700' },
 }
 
 /** The phone's time, ticking once a second (still with reduced motion: a clock is information). */
@@ -155,7 +155,7 @@ export function CpClockBadge({ value, size = 32 }: { value: number | null; size?
 
 export function BoltBadge() {
   return (
-    <Disc fill="#FFD23F">
+    <Disc fill="#FFE08A">
       <g className="cp-b-bolt">
         <path d="M17.6 6.8l-7.2 10h5l-1.4 8.4 7.6-10.6h-5.2z" fill={INK} stroke={INK} strokeWidth={1} strokeLinejoin="round" />
       </g>

@@ -73,7 +73,7 @@ export default function SlideToSend({ label, busyLabel = 'Sending…', busy = fa
       >
         <Zap className="h-6 w-6 text-[var(--ink)]" fill="currentColor" strokeWidth={0} />
       </span>
-      <span className="pointer-events-none absolute inset-x-0 text-center text-[16px] font-bold text-white" style={{ paddingLeft: THUMB, opacity: busy ? 1 : Math.max(0, 1 - offset / (room() * 0.6)) }} aria-hidden="true">
+      <span className="pointer-events-none absolute inset-x-0 text-center text-[14.5px] font-bold text-white" style={{ paddingLeft: THUMB, opacity: busy ? 1 : Math.max(0, 1 - offset / (room() * 0.6)) }} aria-hidden="true">
         {busy ? busyLabel : label}
       </span>
     </button>

@@ -37,7 +37,7 @@ const PRIVACY_LABEL: Record<string, string> = {
   private: 'Private · ask to join',
 }
 
-const COVER_BUTTON = 'flex h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--ink)] bg-white text-[var(--ink)] transition active:scale-95'
+const COVER_BUTTON = 'flex h-11 min-w-11 items-center justify-center rounded-full border border-[var(--ink)] bg-white text-[var(--ink)] transition active:scale-95'
 
 export default function CircleDetailPage() {
   const router = useRouter(); const params = useParams(); const { user, isInitialized } = useRequireAuth(); const circleId = Number(params.id)
@@ -72,7 +72,7 @@ export default function CircleDetailPage() {
   // Real not-found state instead of a blank screen — reachable when the load
   // effect's catch block hasn't redirected away yet (or a future change stops
   // redirecting), matching the Pact detail page's "not found" pattern.
-  if (!circle) return <div className="flex min-h-screen items-center justify-center bg-[var(--paper)] px-5 text-center text-[var(--ink)]"><div><p className="font-serif text-lg">Circle not found</p><p className="mt-2 text-[13px] text-[var(--muted)]">This circle could not be loaded or is no longer available.</p><button type="button" onClick={() => router.push('/circles')} className="mt-4 h-11 rounded-full bg-[var(--navy)] px-6 text-[14px] font-semibold text-[var(--card)]">Back to circles</button></div></div>
+  if (!circle) return <div className="flex min-h-screen items-center justify-center bg-[var(--paper)] px-5 text-center text-[var(--ink)]"><div><p className="font-serif text-lg">Circle not found</p><p className="mt-2 text-[12.5px] text-[var(--muted)]">This circle could not be loaded or is no longer available.</p><button type="button" onClick={() => router.push('/circles')} className="mt-4 h-11 rounded-full bg-[var(--navy)] px-6 text-[13px] font-semibold text-[var(--card)]">Back to circles</button></div></div>
   const isPrivateCircle = ((circle as any)?.visibility || 'public') === 'private'
   const reloadAfterJoin = async () => { const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); if (m.status === 'fulfilled') setMembers(m.value.data || []); if (p.status === 'fulfilled') setPacts(p.value.data || []) }
   const handleJoin = async () => {
@@ -301,11 +301,11 @@ export default function CircleDetailPage() {
             </button>
           ) : null}
         />
-        <h1 className="mt-3 text-balance text-[32px] font-extrabold leading-none tracking-[-0.04em]" style={{ color: '#17181D' }}>
+        <h1 className="mt-3 text-balance text-[26px] font-extrabold leading-none tracking-[-0.02em]" style={{ color: '#17181D' }}>
           {circle.name}
           {isPrivateCircle && <Lock className="ml-2 inline size-5 align-[-2px]" strokeWidth={2.4} style={{ color: '#5A5C63' }} aria-label="Private circle" />}
         </h1>
-        {circle.description && <p className="mt-2 max-w-[320px] text-[15px] leading-[1.45]" style={{ color: '#5A5C63' }}>{circle.description}</p>}
+        {circle.description && <p className="mt-2 max-w-[320px] text-[13.5px] leading-[1.45]" style={{ color: '#5A5C63' }}>{circle.description}</p>}
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
           {isOfficial && (
             <span className="flex items-center gap-1 rounded-full px-3 py-1 text-[12.5px] font-extrabold text-white" style={{ background: '#17181D' }}>
@@ -315,15 +315,15 @@ export default function CircleDetailPage() {
           )}
           {!showsWeek && (
             <>
-              <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: '#1F3A93' } : { background: '#FFF1C2', color: '#6B4E00', boxShadow: 'inset 0 0 0 1px #F0D27A' }}>
+              <span className="rounded-full px-3 py-1 text-[12.5px] font-extrabold" style={showedUpCount ? { background: '#E8ECF7', color: 'var(--pacts-ink)' } : { background: '#FFF1C2', color: '#6B4E00', boxShadow: 'inset 0 0 0 0.75px #F0D27A' }}>
                 {showedUpCount ? `${showedUpCount} of ${memberCount} showed up this week` : 'Quiet this week'}
               </span>
-              <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
+              <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FFFFFF', border: '0.5px solid #CDD1D8', color: '#17181D' }}>
                 {memberCount} {memberCount === 1 ? 'member' : 'members'}
               </span>
             </>
           )}
-          <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FBF8F1', border: '1px solid #DCD3C1', color: '#17181D' }}>
+          <span className="rounded-full px-3 py-1 text-[12.5px] font-bold" style={{ background: '#FFFFFF', border: '0.5px solid #CDD1D8', color: '#17181D' }}>
             {privacyLabel}
           </span>
         </div>
@@ -348,17 +348,17 @@ export default function CircleDetailPage() {
           />
         ) : !isMember ? (
           requested ? (
-            <div className="flex h-[52px] w-full items-center justify-center rounded-full border-[1.5px] border-[var(--line)] text-[15px] font-semibold text-[var(--muted)]">Requested · waiting for the owner</div>
+            <div className="flex h-[52px] w-full items-center justify-center rounded-full border border-[var(--line)] text-[13.5px] font-semibold text-[var(--muted)]">Requested · waiting for the owner</div>
           ) : (
-            <button onClick={handleJoin} className="flex h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] text-[16px] font-extrabold text-white transition hover:bg-[var(--navy-hover)]">{isPrivateCircle ? 'Ask to join' : 'Join circle'}</button>
+            <button onClick={handleJoin} className="flex h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] text-[14.5px] font-extrabold text-white transition hover:bg-[var(--navy-hover)]">{isPrivateCircle ? 'Ask to join' : 'Join circle'}</button>
           )
         ) : (
           <>
-            <button onClick={() => router.push(`/pacts/create?circleId=${circleId}`)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[15px] font-extrabold text-white">
+            <button onClick={() => router.push(`/pacts/create?circleId=${circleId}`)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[13.5px] font-extrabold text-white">
               <Plus className="h-4 w-4" strokeWidth={2.4} />
               {pacts.length === 0 ? 'First pact' : 'New pact'}
             </button>
-            <button onClick={() => setInviteModal(true)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--navy)] text-[15px] font-extrabold text-[var(--navy)]">
+            <button onClick={() => setInviteModal(true)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--navy)] text-[13.5px] font-extrabold text-[var(--navy)]">
               <UserPlus className="h-4 w-4" strokeWidth={2.2} />
               Invite
             </button>
@@ -380,38 +380,38 @@ export default function CircleDetailPage() {
       )}
 
       <div className="mx-4 mt-8">
-        <h2 className="px-1 text-[22px] font-extrabold tracking-[-0.03em]">{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
+        <h2 className="px-1 text-[19px] font-extrabold tracking-[-0.015em]">{pacts.length ? `Live pacts · ${livePacts.length}` : 'Pacts'}</h2>
         <div className="mt-3 flex flex-col gap-3.5">
           {!isMember && (isPrivateCircle || pacts.length === 0) ? (
-            <p className="px-1 text-[14.5px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
+            <p className="px-1 text-[13px] text-[var(--muted)]">{invite ? 'Accept the invite to see its pacts.' : isPrivateCircle ? 'Members only. Ask to join to see its pacts.' : 'Join this circle to see its pacts.'}</p>
           ) : (
             <>
               {livePacts.length === 0 && isMember && (
                 <button
                   type="button"
                   onClick={() => router.push(`/pacts/create?circleId=${circleId}`)}
-                  className="flex min-h-[76px] items-center gap-3.5 rounded-[22px] border-[1.5px] border-dashed border-[var(--ink)] px-4 py-3 text-left transition active:scale-[0.99]"
+                  className="flex min-h-[76px] items-center gap-3.5 rounded-[22px] border border-dashed border-[var(--ink)] px-4 py-3 text-left transition active:scale-[0.99]"
                 >
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
                     <Plus className="size-5" strokeWidth={2.6} aria-hidden="true" />
                   </span>
-                  <span className="text-[14px] leading-snug text-[var(--muted)]">
-                    <b className="block text-[16px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">{pacts.length === 0 ? 'Start the first pact' : 'Nothing live right now'}</b>
+                  <span className="text-[13px] leading-snug text-[var(--muted)]">
+                    <b className="block text-[14.5px] font-extrabold tracking-[-0.005em] text-[var(--ink)]">{pacts.length === 0 ? 'Start the first pact' : 'Nothing live right now'}</b>
                     {pacts.length === 0 ? 'One thing, a set number of days, a photo each day.' : 'Start a pact and the circle sees it first.'}
                   </span>
                 </button>
               )}
-              {livePacts.length === 0 && !isMember && <p className="px-1 text-[14.5px] text-[var(--muted)]">Nothing live right now.</p>}
+              {livePacts.length === 0 && !isMember && <p className="px-1 text-[13px] text-[var(--muted)]">Nothing live right now.</p>}
               {livePacts.map(pactCard)}
               {endedPacts.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setShowEnded((open) => !open)}
                   aria-expanded={showEnded}
-                  className="flex min-h-11 items-center justify-between rounded-full px-1 text-[15px] font-extrabold text-[var(--ink)]"
+                  className="flex min-h-11 items-center justify-between rounded-full px-1 text-[13.5px] font-extrabold text-[var(--ink)]"
                 >
                   Ended · {endedPacts.length}
-                  <span className="text-[13px] font-bold text-[var(--navy)]">{showEnded ? 'Hide' : 'Show'}</span>
+                  <span className="text-[12.5px] font-bold text-[var(--navy)]">{showEnded ? 'Hide' : 'Show'}</span>
                 </button>
               )}
               {showEnded && endedPacts.map(pactCard)}
@@ -422,14 +422,14 @@ export default function CircleDetailPage() {
 
       {isMember && !isBig && members.length > 1 && Number((circle as any).quiet_days ?? 0) >= 5 && (
         // A quiet circle: offer a short, shared restart instead of a guilt trip.
-        <div role="region" className="cp-inline mx-4 mt-5 rounded-[22px] bg-[var(--navy)] p-[18px] text-white [--cp-inline-gap:4px] [--cp-r:22px]" aria-label="Start a sprint">
-          <p className="text-[14px] font-bold text-[#D4DBFA]">Quiet for {(circle as any).quiet_days} days</p>
-          <h2 className="mt-1 text-[24px] font-extrabold leading-[1.1] tracking-[-0.035em] text-white">Start a 7-day sprint together</h2>
-          <p className="mt-2 text-[14.5px] leading-snug">Pick one small thing and post it for 7 days. Everyone in {circle.name} gets asked to join.</p>
+        <div role="region" className="mx-4 mt-5 rounded-[22px] bg-[var(--pacts-bg)] p-[18px]" aria-label="Start a sprint">
+          <p className="text-[13px] font-bold text-[var(--muted)]">Quiet for {(circle as any).quiet_days} days</p>
+          <h2 className="mt-1 text-[20px] font-extrabold leading-[1.1] tracking-[-0.0175em]">Start a 7-day sprint together</h2>
+          <p className="mt-2 text-[13px] leading-snug">Pick one small thing and post it for 7 days. Everyone in {circle.name} gets asked to join.</p>
           <button
             type="button"
             onClick={() => router.push(`/pacts/create?circleId=${circleId}&sprint=1`)}
-            className="relative z-[4] mt-4 h-12 w-full rounded-full bg-white text-[15.5px] font-extrabold text-[var(--navy)] transition active:scale-[0.98]"
+            className="relative z-[4] mt-4 h-12 w-full rounded-full bg-[var(--navy)] text-[14px] font-extrabold text-white transition active:scale-[0.98]"
           >
             Start a sprint
           </button>
@@ -453,17 +453,17 @@ export default function CircleDetailPage() {
         <Panel title="Circle settings" className="mx-4 mt-5">
           {editing ? (
             <div className="flex flex-col gap-3 px-4 py-4">
-              <label className="text-[14px] font-bold">
+              <label className="text-[13px] font-bold">
                 Name
-                <input value={draftName} onChange={(e) => setDraftName(e.target.value.slice(0, 120))} className="mt-1.5 h-12 w-full rounded-[14px] border-[1.5px] border-[var(--seat-border)] bg-white px-3.5 text-[16px] font-semibold outline-none focus:border-[var(--navy)]" />
+                <input value={draftName} onChange={(e) => setDraftName(e.target.value.slice(0, 120))} className="mt-1.5 h-12 w-full rounded-[14px] border border-[var(--seat-border)] bg-white px-3.5 text-[14.5px] font-semibold outline-none focus:border-[var(--navy)]" />
               </label>
-              <label className="text-[14px] font-bold">
+              <label className="text-[13px] font-bold">
                 What it&apos;s for
-                <input value={draftDescription} onChange={(e) => setDraftDescription(e.target.value.slice(0, 280))} placeholder="One line people see first" className="mt-1.5 h-12 w-full rounded-[14px] border-[1.5px] border-[var(--seat-border)] bg-white px-3.5 text-[16px] font-normal outline-none focus:border-[var(--navy)]" />
+                <input value={draftDescription} onChange={(e) => setDraftDescription(e.target.value.slice(0, 280))} placeholder="One line people see first" className="mt-1.5 h-12 w-full rounded-[14px] border border-[var(--seat-border)] bg-white px-3.5 text-[14.5px] font-normal outline-none focus:border-[var(--navy)]" />
               </label>
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onClick={() => setEditing(false)} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] text-[15px] font-bold">Cancel</button>
-                <button type="button" onClick={() => void saveDetails()} disabled={savingDetails || !draftName.trim()} className="h-12 rounded-full bg-[var(--navy)] text-[15px] font-extrabold text-white disabled:opacity-60">{savingDetails ? 'Saving…' : 'Save'}</button>
+                <button type="button" onClick={() => setEditing(false)} className="h-12 rounded-full border border-[var(--ink)] text-[13.5px] font-bold">Cancel</button>
+                <button type="button" onClick={() => void saveDetails()} disabled={savingDetails || !draftName.trim()} className="h-12 rounded-full bg-[var(--navy)] text-[13.5px] font-extrabold text-white disabled:opacity-60">{savingDetails ? 'Saving…' : 'Save'}</button>
               </div>
             </div>
           ) : (
@@ -478,7 +478,7 @@ export default function CircleDetailPage() {
       )}
 
       {isMember && !isOwner && (
-        <div className="mt-10 text-center"><button onClick={() => setLeaveModal(true)} className="h-11 px-4 text-[14px] text-[var(--muted)]">Leave circle</button></div>
+        <div className="mt-10 text-center"><button onClick={() => setLeaveModal(true)} className="h-11 px-4 text-[13px] text-[var(--muted)]">Leave circle</button></div>
       )}
       {isOwner && (
         <ConfirmModal isOpen={deleteModal} onClose={() => (deletingCircle ? undefined : setDeleteModal(false))} onConfirm={handleDeleteCircle} title="Delete this circle?" description={`${circle.name} will be removed for everyone in it${(circle as any).member_count > 1 ? ` (${(circle as any).member_count} members, who'll be told)` : ''}. Pacts made here stay with the people who made them and become private. This can't be undone.`} confirmLabel="Delete circle" destructive loading={deletingCircle} />

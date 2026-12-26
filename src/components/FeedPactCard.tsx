@@ -779,7 +779,7 @@ export default function FeedPactCard({
         particleCount: 90,
         spread: 70,
         origin: { y: 0.68 },
-        colors: ['#1F3A93', '#17181D', '#A29C8D', '#D9CFBA'],
+        colors: ['#456BDD', '#17181D', '#9CA2AD', '#CDD1D8'],
       });
     } catch (error: any) {
       // The join endpoint's rejection ("You cannot join this pact", 403) is
@@ -859,7 +859,7 @@ export default function FeedPactCard({
         onClick={() => setMoreMenuOpen(true)}
         aria-label={`More about ${cleanTitle(pact.title)}`}
         aria-haspopup="dialog"
-        className={`flex h-11 w-11 items-center justify-center rounded-full ${onPhoto ? 'text-white' : 'text-[var(--muted)]'}`}
+        className={`flex h-11 w-11 items-center justify-center rounded-full ${onPhoto ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}
       >
         <MoreHorizontal className="h-[22px] w-[22px]" />
       </button>
@@ -922,13 +922,13 @@ export default function FeedPactCard({
         )}
       </span>
       )}
-      <div className={`min-w-0 ${onPhoto ? 'text-white' : 'text-[var(--ink)]'}`}>
-        <div className={`truncate font-bold tracking-[-0.01em] ${fit ? 'text-[14.5px] leading-[17px]' : 'text-[15.5px] leading-[1.25]'}`}>{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
+      <div className="min-w-0 text-[var(--ink)]">
+        <div className={`truncate font-bold tracking-[-0.005em] ${fit ? 'text-[13px] leading-[17px]' : 'text-[14px] leading-[1.25]'}`}>{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
         {headerSub && (
-          <div className={`truncate ${fit ? 'text-[12.5px] leading-[15px]' : 'text-[13px] leading-[1.3]'} ${onPhoto ? 'text-[#D4DBFA]' : 'text-[var(--muted)]'}`}>
+          <div className={`truncate ${fit ? 'text-[12.5px] leading-[15px]' : 'text-[12.5px] leading-[1.3]'} text-[var(--muted)]`}>
             {headerSub}
             {/* Home's Today strip already says the time left; elsewhere the card does. */}
-            {onPhoto && !edgeToEdge && todayWatch && !todayWatch.done && <span className="font-semibold text-[var(--dare)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
+            {onPhoto && !edgeToEdge && todayWatch && !todayWatch.done && <span className="font-bold text-[var(--pacts-ink)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
           </div>
         )}
       </div>
@@ -951,11 +951,11 @@ export default function FeedPactCard({
     !watch && privateTag ? { text: privateTag, lock: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
   ].filter(Boolean) as { text: string; tick?: boolean; lock?: boolean; style: React.CSSProperties }[];
   const noPhotoCaption = (
-    <div className={`pointer-events-none text-white ${fit ? 'px-3.5 pb-3.5 pt-2.5' : 'px-[18px] pb-4 pt-3.5'}`}>
+    <div className={`pointer-events-none text-[var(--ink)] ${fit ? 'px-3.5 pb-3.5 pt-2.5' : 'px-[18px] pb-4 pt-3.5'}`}>
       {pills.length > 0 && (
         <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
           {pills.map((pill) => (
-            <span key={pill.text} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-bold" style={pill.style}>
+            <span key={pill.text} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-bold" style={pill.style}>
               {pill.tick && <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />}
               {pill.lock && <Lock className="size-3" strokeWidth={2.6} aria-hidden="true" />}
               {pill.text}
@@ -963,15 +963,15 @@ export default function FeedPactCard({
           ))}
         </div>
       )}
-      <h2 className={`line-clamp-3 text-balance break-words ${fit ? 'text-[26px]' : 'text-[29px]'} font-extrabold leading-[1.08] tracking-[-0.035em] text-white`}>{cleanTitle(pact.title)}</h2>
+      <h2 className={`line-clamp-3 text-balance break-words ${fit ? 'text-[22px]' : 'text-[24px]'} font-extrabold leading-[1.08] tracking-[-0.0175em]`}>{cleanTitle(pact.title)}</h2>
       {totalDays > 0 && (
         <div className="mt-4">
-          <div className="flex justify-between gap-3 text-[13.5px] font-semibold tabular-nums">
+          <div className="flex justify-between gap-3 text-[12.5px] font-semibold tabular-nums">
             <span className="shrink-0">{badgeText}</span>
-            {finish && <span className="truncate text-[#D4DBFA]">{finish.long}</span>}
+            {finish && <span className="truncate text-[var(--muted)]">{finish.long}</span>}
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25">
-            <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#4ADE80' }} />
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
+            <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#16A34A' }} />
           </div>
         </div>
       )}
@@ -990,7 +990,7 @@ export default function FeedPactCard({
         todayWatch.done
           ? 'bg-[#DCFCE7] text-[#166534]'
           : todayWatch.endsAt - Date.now() < 3 * 3_600_000
-            ? 'bg-[#FFD23F] text-[#17181D]'
+            ? 'bg-[#FFE08A] text-[#17181D]'
             : 'bg-[var(--card-muted)] text-[var(--ink)]'
       }`}
     >
@@ -1053,16 +1053,16 @@ export default function FeedPactCard({
   const belowPhotoCaption = (
     <div className="px-3.5 pt-0.5">
       {/* The pact's name, bold, so it's clear what this pact is about. */}
-      <h2 className="line-clamp-2 text-[16px] font-extrabold leading-[1.3] tracking-[-0.01em] text-[var(--ink)]">{cleanTitle(pact.title)}</h2>
+      <h2 className="line-clamp-2 text-[14.5px] font-extrabold leading-[1.3] tracking-[-0.005em] text-[var(--ink)]">{cleanTitle(pact.title)}</h2>
       {(watch || privateTag) && (
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {watch ? (
-            <span className="flex items-center gap-1 rounded-full bg-[var(--navy)]/10 px-2.5 py-0.5 text-[12px] font-extrabold text-[var(--navy)]">
+            <span className="flex items-center gap-1 rounded-full bg-[var(--navy)]/10 px-2.5 py-0.5 text-[12px] font-extrabold text-[var(--pacts-ink)]">
               <Check className="size-3" strokeWidth={3} aria-hidden="true" />
               Watching
             </span>
           ) : (
-            <span className="flex items-center gap-1 rounded-full bg-[var(--navy)]/10 px-2.5 py-0.5 text-[12px] font-extrabold text-[var(--navy)]">
+            <span className="flex items-center gap-1 rounded-full bg-[var(--navy)]/10 px-2.5 py-0.5 text-[12px] font-extrabold text-[var(--pacts-ink)]">
               <Lock className="size-3" strokeWidth={2.6} aria-hidden="true" />
               {privateTag}
             </span>
@@ -1093,18 +1093,18 @@ export default function FeedPactCard({
     // empty:hidden: with no button and no tips there is nothing to show, so no blank strip.
     <div className={`flex items-center gap-2 px-3 pb-3 pt-3 empty:hidden ${showPostButton || (showJoinCta && !showAddPill) ? '' : 'justify-end'}`} onClick={(event) => event.stopPropagation()}>
       {watch && watchNew > 0 && (
-        <span className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)]/10 px-3 text-[13px] font-extrabold text-[var(--navy)]">
+        <span className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)]/10 px-3 text-[12.5px] font-extrabold text-[var(--pacts-ink)]">
           <span className="size-2 rounded-full bg-[var(--navy)]" aria-hidden="true" />
           {watchNew} new
         </span>
       )}
       {showPostButton ? (
-        <button type="button" onClick={openCamera} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[15.5px] font-bold text-white transition active:scale-[0.98]">
+        <button type="button" onClick={openCamera} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14px] font-bold text-white transition active:scale-[0.98]">
           <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
           {postLabel}{!starts && todayWatch && !todayWatch.done ? ` · ${todayWatch.leftLabel} left` : ''}
         </button>
       ) : showJoinCta && !showAddPill ? (
-        <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15.5px] font-bold transition active:scale-[0.98] ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
+        <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[14px] font-bold transition active:scale-[0.98] ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
           {showJoinedState && <Check className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />}
           {showJoinedState ? 'Joined' : isJoining ? 'Joining…' : 'Join this pact'}
         </button>
@@ -1132,7 +1132,7 @@ export default function FeedPactCard({
         onClick={() => void handleLikeTap()}
         aria-label={liked ? 'unlike this pact' : 'like this pact'}
         aria-pressed={liked}
-        className={`flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${isLikeBouncing ? 'scale-110' : 'scale-100'}`}
+        className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${isLikeBouncing ? 'scale-110' : 'scale-100'}`}
         style={{ transitionDuration: '150ms' }}
       >
         <span className="relative inline-flex">
@@ -1147,7 +1147,7 @@ export default function FeedPactCard({
         </span>
         {likeLabelCount}
       </button>
-      <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
+      <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95">
         <MessageCircle className="h-[23px] w-[23px]" strokeWidth={2} />
         {chatLabelCount}
       </button>
@@ -1158,7 +1158,7 @@ export default function FeedPactCard({
   );
 
   // In the thin rows of a whole-at-a-glance card the button is slimmer than its tap area.
-  const pillSize = (usual: string) => (fit ? 'h-9 gap-1.5 px-3.5 text-[14.5px]' : `h-11 text-[15px] ${usual}`);
+  const pillSize = (usual: string) => (fit ? 'h-9 gap-1.5 px-3.5 text-[13px]' : `h-11 text-[13.5px] ${usual}`);
   const actionBar = () => (
     <div
       className={`flex items-center pl-1.5 pr-2 ${fit ? '' : 'py-1'}`}
@@ -1169,7 +1169,7 @@ export default function FeedPactCard({
         onClick={() => void handleLikeTap()}
         aria-label={liked ? 'unlike this pact' : 'like this pact'}
         aria-pressed={liked}
-        className={`flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${isLikeBouncing ? 'scale-110' : 'scale-100'}`}
+        className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${isLikeBouncing ? 'scale-110' : 'scale-100'}`}
         style={{ transitionDuration: '150ms' }}
       >
         <span className="relative inline-flex">
@@ -1184,7 +1184,7 @@ export default function FeedPactCard({
         </span>
         {likeLabelCount}
       </button>
-      <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[14px] font-extrabold text-[var(--ink)] transition active:scale-95">
+      <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95">
         <MessageCircle className="h-[23px] w-[23px]" strokeWidth={2} />
         {chatLabelCount}
       </button>
@@ -1193,7 +1193,7 @@ export default function FeedPactCard({
       </button>
       <div className="ml-auto flex items-center gap-1.5">
       {watch && watchNew > 0 && (
-        <span className="flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)]/10 px-3 text-[13px] font-extrabold text-[var(--navy)]">
+        <span className="flex h-9 items-center gap-1.5 rounded-full bg-[var(--navy)]/10 px-3 text-[12.5px] font-extrabold text-[var(--pacts-ink)]">
           <span className="size-2 rounded-full bg-[var(--navy)]" aria-hidden="true" />
           {watchNew} new
         </span>
@@ -1215,7 +1215,7 @@ export default function FeedPactCard({
         {showAddPill && (
           <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
             {postedToday ? (
-              <span className={`flex items-center rounded-full bg-[#E8ECF7] font-bold text-[var(--navy)] transition group-active:scale-95 ${pillSize('gap-[7px] px-4')}`}>
+              <span className={`flex items-center rounded-full bg-[#E8ECF7] font-bold text-[var(--pacts-ink)] transition group-active:scale-95 ${pillSize('gap-[7px] px-4')}`}>
                 <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 Add
               </span>
@@ -1236,7 +1236,7 @@ export default function FeedPactCard({
           </button>
         )}
         {!showAddPill && !showJoinCta && !joinAllowed && !showJoinedState && voteActionsVisible && canSkip && (
-          <button type="button" onClick={() => void completeVote('skip')} disabled={isVoting} className="flex h-11 items-center px-3 text-[13px] font-semibold text-[var(--muted)] transition hover:text-[var(--ink)] disabled:opacity-50">Skip</button>
+          <button type="button" onClick={() => void completeVote('skip')} disabled={isVoting} className="flex h-11 items-center px-3 text-[12.5px] font-semibold text-[var(--muted)] transition hover:text-[var(--ink)] disabled:opacity-50">Skip</button>
         )}
       </div>
     </div>
@@ -1282,14 +1282,14 @@ export default function FeedPactCard({
           )}
           {pactEnded ? statusChip : showAddPill ? (
             <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
-              <span className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14.5px] font-bold transition group-active:scale-95 ${postedToday ? 'bg-[#E8ECF7] text-[var(--navy)]' : 'bg-[var(--navy)] text-white'}`}>
+              <span className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-bold transition group-active:scale-95 ${postedToday ? 'bg-[#E8ECF7] text-[var(--pacts-ink)]' : 'bg-[var(--navy)] text-white'}`}>
                 <Camera className="size-[17px]" strokeWidth={2.2} aria-hidden="true" />
                 {postedToday ? 'Add' : postLabel}
               </span>
             </button>
           ) : showJoinCta ? (
             <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className="group flex h-11 items-center">
-              <span className={`flex h-9 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-bold transition group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
+              <span className={`flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
                 {showJoinedState && <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" />}
                 {showJoinedState ? 'Joined' : isJoining ? 'Joining…' : 'Join'}
               </span>
@@ -1299,7 +1299,7 @@ export default function FeedPactCard({
       </div>
       <div className="px-3 pb-2">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="min-w-0 flex-1 truncate text-[16px] font-extrabold leading-[20px] tracking-[-0.01em] text-[var(--ink)]">{cleanTitle(pact.title)}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-[14.5px] font-extrabold leading-[20px] tracking-[-0.005em] text-[var(--ink)]">{cleanTitle(pact.title)}</h2>
           {totalDays > 0 && progressRight && <span className="shrink-0 text-[12px] font-extrabold tabular-nums text-[var(--ink)]">{pactEnded ? `${Math.min(rule.total, rule.done)} of ${rule.total} ${unitWord(rule.total, rule.unit)}` : progressRight}</span>}
         </div>
         {totalDays > 0 && (
@@ -1314,7 +1314,7 @@ export default function FeedPactCard({
           </>
         )}
         {saidLine && (
-          <button type="button" onClick={(event) => { event.stopPropagation(); openComments(); }} className="-mb-1 block w-full truncate py-1 text-left text-[13.5px] leading-[18px] text-[var(--ink)]">
+          <button type="button" onClick={(event) => { event.stopPropagation(); openComments(); }} className="-mb-1 block w-full truncate py-1 text-left text-[12.5px] leading-[18px] text-[var(--ink)]">
             <span className="font-extrabold">{saidLine.who}</span> {saidLine.text}
           </button>
         )}
@@ -1340,7 +1340,7 @@ export default function FeedPactCard({
               {identity(false)}
               {kebab(false)}
             </div>
-            <div className="line-clamp-2 px-4 pb-2.5 text-[18px] font-extrabold leading-[1.2] tracking-[-0.02em]" style={{ color: 'var(--ink)' }}>{cleanTitle(pact.title)}</div>
+            <div className="line-clamp-2 px-4 pb-2.5 text-[16px] font-extrabold leading-[1.2] tracking-[-0.01em]" style={{ color: 'var(--ink)' }}>{cleanTitle(pact.title)}</div>
             <div className="relative mx-3 overflow-hidden rounded-[18px]">
               <LockedMedia pact={pact} variant="card" />
             </div>
@@ -1354,7 +1354,7 @@ export default function FeedPactCard({
           <div className={`flex items-center gap-2.5 pr-0.5 ${fitCard ? 'h-11 pl-3' : 'pb-2 pl-3.5 pt-2'}`}>
             {identity(false)}
             {fitCard && (watch || privateTag) && (
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--navy)]/10 px-2 py-0.5 text-[12px] font-extrabold text-[var(--navy)]">
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--navy)]/10 px-2 py-0.5 text-[12px] font-extrabold text-[var(--pacts-ink)]">
                 {watch ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : <Lock className="size-3" strokeWidth={2.6} aria-hidden="true" />}
                 {watch ? (watchNew > 0 ? `${watchNew} new` : 'Watching') : privateTag}
               </span>
@@ -1362,7 +1362,7 @@ export default function FeedPactCard({
             {kebab(false)}
           </div>
           {/* The photo carries the inner line, framed like a print (see .cp-inline). */}
-          <div className={`${fitCard ? 'cp-fit-media overflow-hidden' : tiles.length > 0 ? 'cp-inline' : ''} relative w-full select-none`} onClick={handleMediaTap} style={{ ...transformStyle, ['--cp-r' as string]: '16px', ['--cp-inline-gap' as string]: '8px' }}>
+          <div className={`${fitCard ? 'cp-fit-media overflow-hidden' : ''} relative w-full select-none`} onClick={handleMediaTap} style={{ ...transformStyle, ['--cp-r' as string]: '16px', ['--cp-inline-gap' as string]: '8px' }}>
             {fitCard ? (
               // Takes whatever height the card gives it; the slides fill that.
               <div className="absolute inset-0">
@@ -1414,7 +1414,7 @@ export default function FeedPactCard({
                     <span
                       key={dot.index}
                       className="rounded-full transition-all duration-200"
-                      style={{ width: dot.size, height: dot.size, background: dot.active ? 'var(--pacts)' : '#CFC9BD' }}
+                      style={{ width: dot.size, height: dot.size, background: dot.active ? 'var(--pacts)' : '#CDD1D8' }}
                     />
                   ))}
                 </div>
@@ -1424,7 +1424,7 @@ export default function FeedPactCard({
                   type="button"
                   onClick={(event) => { event.stopPropagation(); openCamera(); }}
                   aria-label="Add another moment"
-                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#E8ECF7] px-4 text-[14.5px] font-bold text-[var(--navy)] transition active:scale-95"
+                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#E8ECF7] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95"
                 >
                   <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                   Add
@@ -1458,8 +1458,8 @@ export default function FeedPactCard({
                 {kebab(false)}
               </div>
             ) : (
-              // No photo yet: the pact's name on a navy top, as tall as its words need.
-              <div className="cp-inline-top relative w-full overflow-hidden bg-[var(--navy)] [--cp-inline-gap:4px] [--cp-r:26px]" onClick={handleMediaTap} style={transformStyle}>
+              // No photo yet: the pact's name on a light blue top, as tall as its words need.
+              <div className="cp-inline-top relative w-full overflow-hidden bg-[var(--pacts-bg)] [--cp-inline-gap:4px] [--cp-r:26px]" onClick={handleMediaTap} style={transformStyle}>
                 <div className={`flex items-center gap-2.5 ${fit ? 'pl-3.5 pr-0.5 pt-2' : 'pl-[18px] pr-2 pt-3.5'}`}>
                   {identity(true)}
                   {kebab(true)}

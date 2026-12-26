@@ -3,7 +3,7 @@
 import React from 'react'
 
 const SPARK = '#FFD84D'
-const NAVY = '#1F3A93'
+const NAVY = '#456BDD'
 
 /**
  * The dare's version of a circle's orbit ring: a clock ring whose arc is the
@@ -39,7 +39,7 @@ export default function SparkRing({
   const fraction = left == null ? 1 : Math.min(1, Math.max(0, left))
   const urgent = left != null && fraction <= 0.25
   const dark = tone === 'dark'
-  const track = dark ? 'rgba(255,255,255,0.16)' : '#ECE6D8'
+  const track = dark ? 'rgba(255,255,255,0.16)' : '#ECEEF2'
   const arc = urgent ? SPARK : dark ? '#FFFFFF' : NAVY
   const boltColor = dark ? SPARK : NAVY
   const boltSize = Math.max(14, Math.round(size * 0.2))
@@ -87,7 +87,7 @@ export default function SparkRing({
                   height: boltSize,
                   animationDuration: duration,
                   background: dark ? '#17181D' : '#FFFFFF',
-                  boxShadow: `0 0 0 ${Math.max(1.5, size * 0.016)}px ${dark ? 'rgba(255,255,255,0.2)' : '#DCD3C1'}`,
+                  boxShadow: `0 0 0 ${Math.max(1.5, size * 0.016)}px ${dark ? 'rgba(255,255,255,0.2)' : '#CDD1D8'}`,
                 }}
               >
                 <svg viewBox="0 0 24 24" width={boltSize * 0.62} height={boltSize * 0.62} className={dark ? 'cp-spark-glow' : ''}>

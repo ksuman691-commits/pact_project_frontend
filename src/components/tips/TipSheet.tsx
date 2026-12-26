@@ -13,7 +13,7 @@ const AMOUNTS = [1, 5, 9]
 const DEFAULT_TIP = 5
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const NAVY = '#1F3A93'
+const NAVY = '#456BDD'
 
 type Stage = 'pick' | 'confirm' | 'waiting'
 
@@ -116,7 +116,7 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
     <Sheet open onClose={onClose} label={fixedAmount ? `Pay ${firstName} to watch` : `Tip ${firstName}`}>
       <div>
         <div className="flex items-start gap-3 px-1">
-          <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-[18px] font-extrabold" style={{ background: '#E8ECF7', color: NAVY }}>
+          <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-[16px] font-extrabold" style={{ background: '#E8ECF7', color: NAVY }}>
             {creatorAvatarUrl && !avatarFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={creatorAvatarUrl} alt="" onError={() => setAvatarFailed(true)} className="size-full object-cover" />
@@ -125,15 +125,15 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-[20px] font-extrabold leading-tight tracking-[-0.025em]" style={{ color: INK }}>{fixedAmount ? `₹${fixedAmount} to watch` : `Tip ${firstName}`}</div>
-            <div className="mt-1 text-[14px] leading-snug" style={{ color: MUTED }}>{fixedAmount ? (context ? `for ${context}` : `Straight to ${firstName}'s UPI`) : `A tip is a gift. It goes straight to ${firstName} and unlocks nothing.`}</div>
+            <div className="text-[17px] font-extrabold leading-tight tracking-[-0.0125em]" style={{ color: INK }}>{fixedAmount ? `₹${fixedAmount} to watch` : `Tip ${firstName}`}</div>
+            <div className="mt-1 text-[13px] leading-snug" style={{ color: MUTED }}>{fixedAmount ? (context ? `for ${context}` : `Straight to ${firstName}'s UPI`) : `A tip is a gift. It goes straight to ${firstName} and unlocks nothing.`}</div>
           </div>
         </div>
 
         {stage === 'pick' && blocked && (
           <>
-            <div className="mt-5 rounded-[16px] px-4 py-3 text-[14px] leading-snug" style={{ background: '#F5F7FD', color: INK }}>{blocked}</div>
-            <button type="button" onClick={onClose} className="mt-4 h-[52px] w-full rounded-full text-[16px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+            <div className="mt-5 rounded-[16px] px-4 py-3 text-[13px] leading-snug" style={{ background: '#F5F7FD', color: INK }}>{blocked}</div>
+            <button type="button" onClick={onClose} className="mt-4 h-[52px] w-full rounded-full text-[14.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
               Done
             </button>
           </>
@@ -142,7 +142,7 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
         {stage === 'pick' && !blocked && (
           <>
             {fixedAmount ? (
-              <div className="mt-4 rounded-[16px] px-4 py-3 text-[13.5px] leading-snug" style={{ background: '#F5F7FD', color: MUTED }}>
+              <div className="mt-4 rounded-[16px] px-4 py-3 text-[12.5px] leading-snug" style={{ background: '#F5F7FD', color: MUTED }}>
                 Pay <span className="font-extrabold" style={{ color: INK }}>₹{fixedAmount}</span> to {firstName}, then tap <span className="font-extrabold" style={{ color: INK }}>I sent it</span>. {firstName} lets you in once it arrives.
               </div>
             ) : (
@@ -156,8 +156,8 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
                     role="radio"
                     aria-checked={active}
                     onClick={() => setAmount(value)}
-                    className="h-[60px] rounded-[18px] text-[20px] tracking-[-0.02em] font-extrabold"
-                    style={active ? { background: NAVY, color: '#FFFFFF', border: `1px solid ${NAVY}` } : { background: '#FFFFFF', color: INK, border: '1px solid var(--hairline)' }}
+                    className="h-[60px] rounded-[18px] text-[17px] tracking-[-0.01em] font-extrabold"
+                    style={active ? { background: NAVY, color: '#FFFFFF', border: `0.5px solid ${NAVY}` } : { background: '#FFFFFF', color: INK, border: '0.5px solid var(--hairline)' }}
                   >
                     ₹{value}
                   </button>
@@ -166,12 +166,12 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
             </div>
             )}
 
-            <div className="mt-4 flex items-center gap-4 rounded-[20px] bg-white p-3" style={{ border: '1px solid var(--hairline)' }}>
+            <div className="mt-4 flex items-center gap-4 rounded-[20px] bg-white p-3" style={{ border: '0.5px solid var(--hairline)' }}>
               <div className="shrink-0 rounded-[12px] bg-white p-1.5">
                 <CircleQR url={uri} size={mobile ? 104 : 148} label={`UPI QR code to tip ${firstName}`} />
               </div>
-              <div className="min-w-0 text-[13px] leading-snug" style={{ color: MUTED }}>
-                <span className="block text-[14px] font-extrabold" style={{ color: INK }}>{mobile ? 'Or scan from another phone' : 'Scan with any UPI app'}</span>
+              <div className="min-w-0 text-[12.5px] leading-snug" style={{ color: MUTED }}>
+                <span className="block text-[13px] font-extrabold" style={{ color: INK }}>{mobile ? 'Or scan from another phone' : 'Scan with any UPI app'}</span>
                 {code ? (
                   <>
                     The payment note says <span className="font-extrabold" style={{ color: INK }}>{code}</span>, so {firstName} can match it.
@@ -186,27 +186,27 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
               <a
                 href={uri}
                 onClick={() => window.setTimeout(() => setStage('confirm'), 600)}
-                className="mt-4 flex h-[52px] w-full items-center justify-center rounded-full text-[16px] font-bold"
+                className="mt-4 flex h-[52px] w-full items-center justify-center rounded-full text-[14.5px] font-bold"
                 style={{ background: NAVY, color: '#FFFFFF' }}
               >
                 {amount ? `Pay ₹${amount} with UPI app` : 'Pay with UPI app'}
               </a>
             ) : (
-              <button type="button" onClick={() => setStage('confirm')} className="mt-4 h-[52px] w-full rounded-full text-[16px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+              <button type="button" onClick={() => setStage('confirm')} className="mt-4 h-[52px] w-full rounded-full text-[14.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
                 I&apos;ve paid
               </button>
             )}
 
-            <button type="button" onClick={() => void copyId()} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
+            <button type="button" onClick={() => void copyId()} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[13px] font-bold" style={{ background: '#ECEEF2', color: INK }}>
               {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
               {copied ? 'Copied' : tip.upi_id}
             </button>
             {mobile && (
-              <button type="button" onClick={() => setStage('confirm')} className="mt-1 h-11 w-full text-[14px] font-bold" style={{ color: NAVY }}>
+              <button type="button" onClick={() => setStage('confirm')} className="mt-1 h-11 w-full text-[13px] font-bold" style={{ color: NAVY }}>
                 Paid another way? Tell {firstName}
               </button>
             )}
-            <div className="mt-2 px-1 text-center text-[13px] leading-snug" style={{ color: MUTED }}>
+            <div className="mt-2 px-1 text-center text-[12.5px] leading-snug" style={{ color: MUTED }}>
               One-time payment, nothing renews. Goes straight to {firstName}&apos;s UPI. CirclePact never sees the money.{fixedAmount ? ' Sort out any problem with the payment directly with ' + firstName + '.' : ' One tip a day per person. Tips are never refunded.'}
             </div>
           </>
@@ -214,14 +214,14 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
 
         {stage === 'confirm' && (
           <>
-            <div className="mt-5 text-[18px] font-extrabold" style={{ color: INK }}>{fixedAmount ? 'Did your payment go through?' : 'Did your tip go through?'}</div>
-            <div className="mt-1 text-[14px] leading-snug" style={{ color: MUTED }}>
+            <div className="mt-5 text-[16px] font-extrabold" style={{ color: INK }}>{fixedAmount ? 'Did your payment go through?' : 'Did your tip go through?'}</div>
+            <div className="mt-1 text-[13px] leading-snug" style={{ color: MUTED }}>
               Check your UPI app. We&apos;ll ask {firstName} to confirm it arrived{code ? ` (${code})` : ''}.
             </div>
-            <button type="button" onClick={() => void claim()} disabled={busy} className="mt-5 h-[52px] w-full rounded-full text-[16px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
+            <button type="button" onClick={() => void claim()} disabled={busy} className="mt-5 h-[52px] w-full rounded-full text-[14.5px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
               {busy ? 'Sending…' : amount ? `Yes, I sent ₹${amount}` : 'Yes, I sent it'}
             </button>
-            <button type="button" onClick={() => setStage('pick')} className="mt-2 h-12 w-full rounded-full text-[14.5px] font-bold" style={{ background: '#E8E2D4', color: INK }}>
+            <button type="button" onClick={() => setStage('pick')} className="mt-2 h-12 w-full rounded-full text-[13px] font-bold" style={{ background: '#ECEEF2', color: INK }}>
               Not yet, go back
             </button>
           </>
@@ -233,12 +233,12 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ border: `2px dashed ${NAVY}`, color: NAVY }}>
                 <Clock className="size-[18px]" />
               </span>
-              <div className="text-[13.5px] leading-snug" style={{ color: MUTED }}>
-                <span className="block text-[15px] font-extrabold" style={{ color: INK }}>Waiting for {firstName}</span>
+              <div className="text-[12.5px] leading-snug" style={{ color: MUTED }}>
+                <span className="block text-[13.5px] font-extrabold" style={{ color: INK }}>Waiting for {firstName}</span>
                 {code ? `Ref ${code}. ` : ''}{fixedAmount ? `Once ${firstName} confirms it arrived, the moments open for you.` : `Once ${firstName} confirms it arrived, you show up as a supporter.`}
               </div>
             </div>
-            <button type="button" onClick={onClose} className="mt-4 h-[52px] w-full rounded-full text-[16px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+            <button type="button" onClick={onClose} className="mt-4 h-[52px] w-full rounded-full text-[14.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
               Done
             </button>
           </>

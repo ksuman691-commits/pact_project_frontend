@@ -11,8 +11,8 @@ import type { OpenCircle } from '@/lib/openCircles';
 
 const INK = '#17181D';
 const MUTED = '#5A5C63';
-const LINE = '#DCD3C1';
-const NAVY = '#1F3A93';
+const LINE = '#CDD1D8';
+const NAVY = '#456BDD';
 
 const STEPS = [
   { icon: Target, title: 'Say it', body: 'Pick one thing to do every day, and for how long. Run 3 km for 7 days. Read 20 pages for 30.' },
@@ -34,11 +34,11 @@ function Faq({ items }: { items: FaqItem[] }) {
     <div className="divide-y divide-[var(--hairline)] rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]">
       {items.map((item) => (
         <details key={item.q} className="group px-5 [&_summary::-webkit-details-marker]:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15.5px] font-bold text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navy)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[14px] font-bold text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navy)]">
             {item.q}
             <ChevronDown aria-hidden className="size-5 shrink-0 text-[var(--muted)] transition group-open:rotate-180" />
           </summary>
-          <p className="-mt-1 pb-4 text-[14.5px] leading-relaxed text-[var(--muted)]">{item.a}</p>
+          <p className="-mt-1 pb-4 text-[13px] leading-relaxed text-[var(--muted)]">{item.a}</p>
         </details>
       ))}
     </div>
@@ -55,27 +55,27 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
         {/* Hero */}
         <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 pb-14 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-16">
           <div className="text-center md:text-left">
-            <h1 className="text-balance text-[40px] font-extrabold leading-[1.05] tracking-tight md:text-[54px]">
+            <h1 className="text-balance text-[33px] font-extrabold leading-[1.05] tracking-tight md:text-[44px]">
               Say it. Show it.
               <span className="block" style={{ color: NAVY }}>Your circle keeps you honest.</span>
             </h1>
-            <p className="mx-auto mt-5 max-w-md text-pretty text-[17px] leading-relaxed md:mx-0" style={{ color: MUTED }}>
+            <p className="mx-auto mt-5 max-w-md text-pretty text-[15px] leading-relaxed md:mx-0" style={{ color: MUTED }}>
               Make a pact to do something every day. Post a photo as proof. Your friends see it, cheer you on, and notice when you skip.
             </p>
             {/* sm:justify-center: between 640 and 767 px the row is a row but the text is still centred (site review item 7). */}
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
               <Link
                 href="/auth/register"
-                className="flex h-14 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-8 text-[17px] font-extrabold text-white shadow-[0_8px_24px_rgba(31,58,147,0.28)] transition hover:bg-[var(--navy-hover)] sm:w-auto"
+                className="flex h-14 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-8 text-[15px] font-extrabold text-white shadow-[0_8px_24px_rgba(53,89,207,0.28)] transition hover:bg-[var(--navy-hover)] sm:w-auto"
                 style={{ background: NAVY }}
               >
                 Start a 7-day pact
               </Link>
-              <span className="text-[13px]" style={{ color: MUTED }}>
+              <span className="text-[12.5px]" style={{ color: MUTED }}>
                 Free · 18+ · <a href="#questions" className="underline decoration-[var(--hairline)] underline-offset-2 hover:text-[var(--ink)]">How money works</a>
               </span>
             </div>
-            <ul className="mx-auto mt-7 flex max-w-md flex-wrap justify-center gap-x-5 gap-y-2 text-[13.5px] font-semibold md:mx-0 md:justify-start" style={{ color: INK }}>
+            <ul className="mx-auto mt-7 flex max-w-md flex-wrap justify-center gap-x-5 gap-y-2 text-[12.5px] font-semibold md:mx-0 md:justify-start" style={{ color: INK }}>
               <li className="flex items-center gap-1.5"><UserCheck aria-hidden className="size-4" style={{ color: NAVY }} /> You choose who sees it</li>
               <li className="flex items-center gap-1.5"><EyeOff aria-hidden className="size-4" style={{ color: NAVY }} /> No AI training by default</li>
               <li className="flex items-center gap-1.5"><Camera aria-hidden className="size-4" style={{ color: NAVY }} /> Works on any phone</li>
@@ -91,18 +91,18 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
         {/* How it works */}
         <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-6 px-5 py-14" style={{ background: 'var(--card)' }}>
           <div className="mx-auto max-w-5xl">
-            <h2 id="how-heading" className="text-center text-[26px] font-extrabold tracking-tight md:text-[30px]">How it works</h2>
+            <h2 id="how-heading" className="text-center text-[22px] font-extrabold tracking-tight md:text-[25px]">How it works</h2>
             <ol className="mt-8 grid gap-4 md:grid-cols-3">
               {STEPS.map((s, i) => (
-                <li key={s.title} className="rounded-[22px] p-5" style={{ background: 'var(--paper)', border: `1px solid ${LINE}` }}>
+                <li key={s.title} className="rounded-[22px] p-5" style={{ background: 'var(--paper)', border: `0.5px solid ${LINE}` }}>
                   <div className="flex items-center gap-3">
                     <span className="flex size-11 items-center justify-center rounded-full text-white" style={{ background: NAVY }}>
                       <s.icon aria-hidden className="size-5" strokeWidth={2.4} />
                     </span>
-                    <span className="text-[13px] font-bold" style={{ color: MUTED }}>Step {i + 1}</span>
+                    <span className="text-[12.5px] font-bold" style={{ color: MUTED }}>Step {i + 1}</span>
                   </div>
-                  <h3 className="mt-4 text-[19px] font-extrabold">{s.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed" style={{ color: MUTED }}>{s.body}</p>
+                  <h3 className="mt-4 text-[16px] font-extrabold">{s.title}</h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: MUTED }}>{s.body}</p>
                 </li>
               ))}
             </ol>
@@ -111,8 +111,8 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
 
         {/* What makes it different */}
         <section aria-labelledby="features-heading" className="mx-auto max-w-5xl px-5 py-14">
-          <h2 id="features-heading" className="text-center text-[26px] font-extrabold tracking-tight md:text-[30px]">Made for real life</h2>
-          <p className="mx-auto mt-2 max-w-md text-center text-[15px] leading-relaxed" style={{ color: MUTED }}>
+          <h2 id="features-heading" className="text-center text-[22px] font-extrabold tracking-tight md:text-[25px]">Made for real life</h2>
+          <p className="mx-auto mt-2 max-w-md text-center text-[13.5px] leading-relaxed" style={{ color: MUTED }}>
             Built for people who mean to show up, and sometimes don&apos;t.
           </p>
           <div className="mt-8">
@@ -125,10 +125,10 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
           <div className="mx-auto max-w-5xl">
             <div className="max-w-xl">
               <p className="text-[12px] font-bold uppercase tracking-[0.1em]" style={{ color: '#F4A7A9' }}>Privacy</p>
-              <h2 id="privacy-heading" className="mt-2 text-white text-[28px] font-extrabold leading-tight tracking-tight md:text-[34px]">
+              <h2 id="privacy-heading" className="mt-2 text-white text-[24px] font-extrabold leading-tight tracking-tight md:text-[28px]">
                 Your proof is for your people.
               </h2>
-              <p className="mt-3 text-[16px] leading-relaxed text-white/70">
+              <p className="mt-3 text-[14.5px] leading-relaxed text-white/70">
                 Each pact goes only to the people you pick: one circle, your followers, or everyone if you choose. Nothing is public unless you make it so.
               </p>
             </div>
@@ -139,13 +139,13 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
                     <p.icon className="size-5" />
                   </span>
                   <div>
-                    <h3 className="text-[16px] font-bold text-white">{p.title}</h3>
-                    <p className="mt-1 text-[14.5px] leading-relaxed text-white/70">{p.body}</p>
+                    <h3 className="text-[14.5px] font-bold text-white">{p.title}</h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-white/70">{p.body}</p>
                   </div>
                 </li>
               ))}
             </ul>
-            <Link href="/privacy" className="mt-9 inline-flex items-center gap-1 text-[14.5px] font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+            <Link href="/privacy" className="mt-9 inline-flex items-center gap-1 text-[13px] font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
               Read the Privacy Policy
             </Link>
           </div>
@@ -153,14 +153,14 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
 
         {/* Questions */}
         <section id="questions" aria-labelledby="questions-heading" className="mx-auto max-w-5xl scroll-mt-6 px-5 py-14">
-          <h2 id="questions-heading" className="text-center text-[26px] font-extrabold tracking-tight md:text-[30px]">Questions</h2>
+          <h2 id="questions-heading" className="text-center text-[22px] font-extrabold tracking-tight md:text-[25px]">Questions</h2>
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             <div>
-              <h3 className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em]" style={{ color: MUTED }}>How money works</h3>
+              <h3 className="mb-3 text-[12.5px] font-bold uppercase tracking-[0.08em]" style={{ color: MUTED }}>How money works</h3>
               <Faq items={MONEY_FAQ} />
             </div>
             <div>
-              <h3 className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em]" style={{ color: MUTED }}>Using CirclePact</h3>
+              <h3 className="mb-3 text-[12.5px] font-bold uppercase tracking-[0.08em]" style={{ color: MUTED }}>Using CirclePact</h3>
               <Faq items={APP_FAQ} />
               <div className="mt-4">
                 <InstallHint />
@@ -171,17 +171,17 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
 
         {/* Last call */}
         <section className="px-5 pb-16 pt-4 text-center">
-          <h2 className="mx-auto max-w-md text-balance text-[28px] font-extrabold leading-tight tracking-tight">
+          <h2 className="mx-auto max-w-md text-balance text-[24px] font-extrabold leading-tight tracking-tight">
             Pick one thing. Bring a friend. Start today.
           </h2>
           <Link
             href="/auth/register"
-            className="mx-auto mt-6 flex h-14 w-full max-w-xs items-center justify-center rounded-full text-[17px] font-extrabold text-white transition hover:bg-[var(--navy-hover)]"
+            className="mx-auto mt-6 flex h-14 w-full max-w-xs items-center justify-center rounded-full text-[15px] font-extrabold text-white transition hover:bg-[var(--navy-hover)]"
             style={{ background: NAVY }}
           >
             Start a 7-day pact
           </Link>
-          <p className="mt-4 text-[14px]" style={{ color: MUTED }}>
+          <p className="mt-4 text-[13px]" style={{ color: MUTED }}>
             Already have an account?{' '}
             <Link href="/auth/login" className="font-bold" style={{ color: NAVY }}>Sign in</Link>
           </p>
