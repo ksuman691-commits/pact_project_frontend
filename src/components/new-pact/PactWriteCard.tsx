@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, Plus, Shuffle, X } from 'lucide-react'
 import CircleMark from '@/components/brand/CircleMark'
 import { pillClass, RuleRow, TearLine, WriteBox } from '@/components/flow/WriteCard'
@@ -63,6 +63,13 @@ interface Props {
 export default function PactWriteCard({ text, onText, boxRef, typing, withPeople, audience, hint, rules, occasion, topics, onClearOccasion, starter, onStarter }: Props) {
   const [ideaIndex, setIdeaIndex] = useState(0)
   const [other, setOther] = useState<string | null>(null)
+  // Typing another length brings the keyboard up too. The rules must not go away then: the box
+  // being typed in would go with them, which closes the keyboard, which brings the box back...
+  const typingDays = typing && other != null
+  const daysBox = useRef<HTMLLabelElement>(null)
+  useEffect(() => {
+    if (typingDays) daysBox.current?.scrollIntoView({ block: 'nearest' })
+  }, [typingDays])
   const written = Boolean(text.trim())
   const weekly = rules.frequency === 'Every week'
   const plan = rhythmPlan(rules.frequency, rules.days)
@@ -137,7 +144,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
       )}
 
       {/* On a short phone an occasion's own ideas take Shuffle's place, so the rules stay in sight. */}
-      <div className={`mt-2 flex items-center justify-between gap-3 ${!written && !typing && !occasion && starter ? '[@media(max-height:800px)]:hidden' : ''}`}>
+      <div className={`mt-2 flex items-center justify-between gap-3 ${typingDays ? 'hidden' : ''} ${!written && !typing && !occasion && starter ? '[@media(max-height:800px)]:hidden' : ''}`}>
         <button type="button" onClick={shuffle} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white active:scale-95">
           <Shuffle className="size-4" strokeWidth={2.4} aria-hidden="true" />
           {written ? 'Shuffle again' : 'Shuffle a pact'}
@@ -147,7 +154,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
         </span>
       </div>
 
-      {!typing && (
+      {(!typing || typingDays) && (
         <>
           <TearLine tone="paper" />
           {/* What the picks below add up to, in one plain sentence. */}
@@ -156,28 +163,32 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
             <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-[var(--muted)]">{plan.body}</p>
           </div>
           <div className="flex flex-col gap-2">
-            <RuleRow tone="paper" fit name="Post" label="How often you post" value={rules.frequency} options={EVERY} onChange={rules.onFrequency} />
+            {!typing && <RuleRow tone="paper" fit name="Post" label="How often you post" value={rules.frequency} options={EVERY} onChange={rules.onFrequency} />}
             {other != null ? (
-              <label className="flex h-11 items-center gap-2 rounded-full px-4 shadow-[inset_0_0_0_2px_var(--navy)]">
-                <span className="sr-only">Number of days</span>
-                <input
-                  autoFocus
-                  value={other}
-                  inputMode="numeric"
-                  onChange={(e) => {
-                    const v = e.target.value.replace(/\D/g, '').slice(0, 3)
-                    setOther(v)
-                    const n = Number(v)
-                    if (n >= 1 && n <= 365) rules.onDays(n)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') e.currentTarget.blur()
-                  }}
-                  onBlur={() => setOther(null)}
-                  placeholder="45"
-                  className="min-w-0 flex-1 bg-transparent text-[14.5px] font-bold outline-none focus-visible:outline-none"
-                />
-                <span className="text-[13px] font-bold text-[var(--muted)]">days, up to 365</span>
+              <label ref={daysBox} className="flex scroll-my-24 items-center gap-2">
+                <span className="w-[52px] shrink-0 text-[13.5px] font-bold">Days</span>
+                <span className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4 shadow-[inset_0_0_0_2px_var(--navy)]">
+                  <input
+                    autoFocus
+                    value={other}
+                    inputMode="numeric"
+                    enterKeyHint="done"
+                    aria-label="Number of days, up to 365"
+                    onChange={(e) => {
+                      const v = e.target.value.replace(/\D/g, '').slice(0, 3)
+                      setOther(v)
+                      const n = Number(v)
+                      if (n >= 1 && n <= 365) rules.onDays(n)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur()
+                    }}
+                    onBlur={() => setOther(null)}
+                    placeholder="45"
+                    className="min-w-0 flex-1 bg-transparent text-[16px] font-bold outline-none focus-visible:outline-none"
+                  />
+                  <span className="shrink-0 text-[13px] font-bold text-[var(--muted)]">up to 365</span>
+                </span>
               </label>
             ) : (
               <RuleRow
@@ -194,12 +205,12 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
                 }
               />
             )}
-            {rules.deadline && !occasion && rules.deadline.days !== rules.days && (
+            {!typing && rules.deadline && !occasion && rules.deadline.days !== rules.days && (
               <button type="button" onClick={() => rules.onDays(rules.deadline!.days)} className="min-h-11 self-start text-[13px] font-bold text-[var(--navy)] underline underline-offset-4">
                 Make it end on {rules.deadline.label} ({rules.deadline.days} days)
               </button>
             )}
-            {!occasion && (
+            {!typing && !occasion && (
               <RuleRow
                 tone="paper"
                 fit
