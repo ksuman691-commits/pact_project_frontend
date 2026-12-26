@@ -15,6 +15,7 @@ import { useDeleteMoment, useMarkStorySeen, useStoryViewers } from '@/hooks/useS
 import { useFollowState, useRequestFollow } from '@/hooks/useFollows'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { isPhotoStory, monogram, postedAgo, STORIES_COMING_SOON, type PactStory } from '@/lib/stories'
+import { cleanTitle } from '@/lib/titleCase'
 import { RingFace } from './StoryRing'
 
 interface StoryViewerProps {
@@ -441,12 +442,22 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       {/* Fills the middle so the reply bar sits at the bottom. */}
       <div className="flex-1" aria-hidden="true" />
 
-      {/* Which pact it's from: one quiet link above the reply bar. */}
-      {story && !isOwn && story.pact_id != null && story.pact_title && (
-        <div className={`relative z-10 px-4 pb-1 ${OVER}`} style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
-          <Link href={`/pacts/${story.pact_id}`} onClick={goTo(`/pacts/${story.pact_id}`)} className="inline-flex min-h-[36px] max-w-full items-center gap-0.5 text-[14px] font-extrabold text-white">
-            <span className="truncate">{story.pact_title}</span>
-            <ChevronRight className="size-4 shrink-0" strokeWidth={2.8} aria-hidden="true" />
+      {/* Which pact it's from, on your own moments and other people's: a small glass tag that opens
+          the pact. The link is 44px tall so it's easy to tap; only the tag inside it is drawn. */}
+      {story && story.pact_id != null && story.pact_title && (
+        <div className={`relative z-10 flex px-4 ${OVER}`}>
+          <Link
+            href={`/pacts/${story.pact_id}`}
+            onClick={goTo(`/pacts/${story.pact_id}`)}
+            aria-label={`Open the pact ${cleanTitle(story.pact_title)}`}
+            className="group/tag flex min-h-[44px] min-w-0 max-w-[86%] items-center"
+          >
+            <span className="flex h-[26px] min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/30 pl-2.5 pr-1.5 text-[12px] font-semibold text-white/95 backdrop-blur-md transition group-active/tag:scale-[0.97]">
+              <span className="size-1.5 shrink-0 rounded-full bg-[#6E97FF]" aria-hidden="true" />
+              <span className="truncate">{cleanTitle(story.pact_title)}</span>
+              {story.day_number != null && <span className="shrink-0 font-medium text-white/75">Day {story.day_number}</span>}
+              <ChevronRight className="-ml-1 size-3.5 shrink-0 text-white/70" strokeWidth={2.4} aria-hidden="true" />
+            </span>
           </Link>
         </div>
       )}

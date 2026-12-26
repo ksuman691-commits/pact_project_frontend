@@ -76,9 +76,11 @@ export interface PactStory {
   /** The moment this is the 24-hour copy of; used to report it. */
   proof_id?: number | null
   username?: string | null
-  /** Filled in by the Home row: which pact the moment belongs to and who it is open to. */
+  /** Which pact the moment belongs to and who it is open to. */
   pact_title?: string | null
   pact_visibility?: MomentAudience | null
+  /** The pact's day it was posted on; 0 is before the pact started. Older servers leave it out. */
+  day_number?: number | null
   name: string | null
   avatar_url: string | null
   /** The moment's media link, photo or video (named for the original video-only API). */
