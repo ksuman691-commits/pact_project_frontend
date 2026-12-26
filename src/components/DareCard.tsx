@@ -42,6 +42,8 @@ import {
 import { shareUrl } from '@/lib/siteUrl';
 
 interface DareCardProps {
+  /** On the Dares page: a short card with the watch at the side. */
+  slim?: boolean;
   dare: Dare;
   /** Kept for older call sites; the card works out the viewer's side itself. */
   viewerContext?: 'for-you' | 'sent' | 'discover';
@@ -76,7 +78,7 @@ function shortDate(raw?: string | null): string {
  * the title in bold white at the bottom. What makes it a dare is the short
  * clock, the status and one clear next step, not a different palette.
  */
-export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
+export default function DareCard({ dare, variant = 'feed', slim = false }: DareCardProps) {
   const router = useRouter();
   const { user } = useAuthStore();
   const role = dareRole(dare, user?.id);
@@ -208,7 +210,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
   );
 
   const caption = (
-    <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 text-white">
+    <div className={`pointer-events-none absolute bottom-3.5 left-3.5 text-white ${slim && !showMedia && !inactive ? 'right-[104px]' : 'right-3.5'}`}>
       <div className="flex flex-wrap items-center gap-1.5">
         {statusPill}
         {reward && (
@@ -218,7 +220,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
         )}
       </div>
       <h2
-        className={`mt-2 text-balance font-extrabold ${showMedia ? 'line-clamp-3 text-[26px] leading-[1.05] tracking-[-0.03em]' : variant === 'detail' ? 'line-clamp-4 text-[36px] leading-[1.02] tracking-[-0.035em]' : 'line-clamp-4 text-[32px] leading-[1.03] tracking-[-0.035em]'}`}
+        className={`mt-2 text-balance font-extrabold ${showMedia ? 'line-clamp-3 text-[26px] leading-[1.05] tracking-[-0.03em]' : variant === 'detail' ? 'line-clamp-4 text-[36px] leading-[1.02] tracking-[-0.035em]' : slim ? 'line-clamp-2 text-[23px] leading-[1.06] tracking-[-0.03em]' : 'line-clamp-4 text-[32px] leading-[1.03] tracking-[-0.035em]'}`}
         style={{ color: '#fff', textShadow: '0 1px 8px rgba(0,0,0,0.45)' }}
       >
         {dare.title}
@@ -461,32 +463,33 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
             // lightning turning around it carries the time; the title sits big
             // underneath. Dares that ended without success go grey and calm.
             <div
-              className={`relative w-full ${inactive ? 'aspect-[16/10]' : 'aspect-[4/5] max-[359px]:min-h-[480px]'}`}
+              className={`relative w-full ${slim ? 'h-[158px]' : inactive ? 'aspect-[16/10]' : 'aspect-[4/5] max-[359px]:min-h-[480px]'}`}
               style={{
                 // One solid colour (21 Dec 2026): ink while it's live, a calm grey once it's over.
                 background: inactive ? '#2A2B31' : 'var(--ink)',
               }}
             >
               {!inactive && (ringTime || state === 'completed') && (
-                <div className="pointer-events-none absolute left-1/2 top-[64px] flex -translate-x-1/2 flex-col items-center text-white">
+                // On the Dares page the watch sits at the side, so the card is a third of the height.
+                <div className={`pointer-events-none absolute flex flex-col items-center text-white ${slim ? 'bottom-3 right-3.5' : 'left-1/2 top-[64px] -translate-x-1/2'}`}>
                   <CircleWatch
-                    size={variant === 'detail' ? 150 : 136}
+                    size={slim ? 68 : variant === 'detail' ? 150 : 136}
                     elapsed={ringLeft != null ? 1 - ringLeft : 0}
                     endsAt={deadline ? parseApiDate(deadline.target)?.getTime() ?? null : null}
                     state={state === 'completed' ? 'done' : 'running'}
                     title={left ? `${left} left to ${deadline?.verb === 'respond' ? 'answer' : 'finish'}` : undefined}
                   />
                   {ringTime && left && (
-                    <span className="mt-2.5 flex flex-col items-center" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
-                      <span className="text-[30px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">{left}</span>
-                      <span className="mt-1 text-[12.5px] font-bold opacity-80">{deadline?.verb === 'respond' ? (state === 'open' ? 'left to take it' : 'left to answer') : 'left to finish'}</span>
+                    <span className={`flex flex-col items-center ${slim ? 'mt-1' : 'mt-2.5'}`} style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
+                      <span className={`${slim ? 'text-[15px]' : 'text-[30px]'} font-extrabold leading-none tracking-[-0.03em] tabular-nums`}>{left}</span>
+                      <span className={slim ? 'sr-only' : 'mt-1 text-[12.5px] font-bold opacity-80'}>{deadline?.verb === 'respond' ? (state === 'open' ? 'left to take it' : 'left to answer') : 'left to finish'}</span>
                     </span>
                   )}
                 </div>
               )}
               {!inactive && !ringTime && state !== 'completed' && (
-                <div className="pointer-events-none absolute left-1/2 top-[76px] -translate-x-1/2">
-                  <SparkRing size={184} left={ringLeft} tone="dark" duration="34s">
+                <div className={`pointer-events-none absolute ${slim ? 'bottom-3 right-3.5' : 'left-1/2 top-[76px] -translate-x-1/2'}`}>
+                  <SparkRing size={slim ? 84 : 184} left={ringLeft} tone="dark" duration="34s">
                     <Zap className="size-9" strokeWidth={2.2} fill="#FFD84D" color="#FFD84D" />
                   </SparkRing>
                 </div>
@@ -509,7 +512,7 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
           </div>
         )}
 
-        <div className="flex min-h-[60px] items-center gap-3 px-3.5 py-2.5" onClick={stop}>
+        <div className={`flex items-center gap-3 px-3.5 ${slim ? 'min-h-[52px] py-1' : 'min-h-[60px] py-2.5'}`} onClick={stop}>
           {bar}
         </div>
       </article>

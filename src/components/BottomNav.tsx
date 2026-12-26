@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { usePendingDareCount } from '@/hooks/usePendingDareCount'
@@ -67,6 +68,8 @@ const authItems = [
   { href: '/dares', label: 'Dares', color: 'var(--ink)' },
 ]
 
+const WHITE_TABS = ['/circles', '/pacts', '/dares']
+
 export default function BottomNav() {
   const pathname = usePathname()
   const glideTarget = useGlideTarget()
@@ -93,6 +96,15 @@ export default function BottomNav() {
     // floating tab bar was drawn on top of it, so nobody could type.
     /^\/pacts\/[^/]+\/chat(\/|$)/.test(pathname || '')
 
+  // Circles, Pacts and Dares are white, edge to edge, with thin black lines: the bars around them
+  // (this one, and the phone's own at the top) match while one of them is open.
+  const white = WHITE_TABS.includes(glideTarget ?? pathname ?? '')
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-white-tab', white)
+    const bar = document.querySelector('meta[name="theme-color"]')
+    bar?.setAttribute('content', white ? '#FFFFFF' : '#F4EFE4')
+  }, [white])
+
   // Shares the Dares page's "my dares" query; off on signed-out and hidden
   // routes (asking while signed out 401s and loops through sign-in).
   const pendingForYouCount = usePendingDareCount(!isHiddenRoute)
@@ -110,8 +122,10 @@ export default function BottomNav() {
     <nav
       className="fixed inset-x-0 bottom-0 z-40 flex border-t"
       style={{
-        background: 'var(--card)',
-        borderColor: 'var(--hairline)',
+        // The ring round the camera is cut out of the page's colour.
+        ...(white ? { ['--paper' as string]: '#FFFFFF' } : {}),
+        background: white ? '#FFFFFF' : 'var(--card)',
+        borderColor: white ? '#17181D' : 'var(--hairline)',
         paddingBottom: 'max(14px, env(safe-area-inset-bottom))',
         paddingTop: '8px',
         paddingLeft: '8px',

@@ -10,6 +10,7 @@ export default function EmptyTicket({
   icon,
   animateKey,
   children,
+  className,
 }: {
   tone: TicketTone
   title: string
@@ -19,9 +20,11 @@ export default function EmptyTicket({
   /** Changes when the list does, so the mark draws itself again. */
   animateKey?: string
   children?: React.ReactNode
+  className?: string
 }) {
   return (
     <Ticket
+      className={className}
       tone={tone}
       top={
         <div className="flex h-[112px] items-center justify-center">

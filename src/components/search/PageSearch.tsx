@@ -72,14 +72,16 @@ interface PageSearchProps {
   empty: (query: string) => PageSearchEmpty
   /** Something beside the box at rest (a sort button). */
   trailing?: ReactNode
+  /** Part of a page with no gaps: a full-width row with a black line under it. `trailing` is then `tabCell`s. */
+  flat?: boolean
 }
 
 export default function PageSearch(props: PageSearchProps) {
-  const { placeholder, label, trailing } = props
+  const { placeholder, label, trailing, flat } = props
   const [open, setOpen] = useState(false)
   return (
-    <div className="flex items-center gap-2">
-      <button type="button" onClick={() => setOpen(true)} aria-label={label} className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[var(--hairline)] bg-white px-4 text-left text-[16px] text-[#6B6D74]">
+    <div className={flat ? 'flex items-stretch border-b border-[var(--ink)] bg-white' : 'flex items-center gap-2'}>
+      <button type="button" onClick={() => setOpen(true)} aria-label={label} className={`flex min-w-0 flex-1 items-center gap-2.5 bg-white text-left text-[#6B6D74] ${flat ? 'h-11 px-3 text-[15px]' : 'h-12 rounded-full border border-[var(--hairline)] px-4 text-[16px]'}`}>
         <Search className="size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
         <span className="truncate">{placeholder}</span>
       </button>
@@ -89,7 +91,7 @@ export default function PageSearch(props: PageSearchProps) {
   )
 }
 
-function Open({ tone, placeholder, label, storageKey, items, suggested, empty, onClose }: PageSearchProps & { onClose: () => void }) {
+function Open({ tone, placeholder, label, storageKey, items, suggested, empty, flat, onClose }: PageSearchProps & { onClose: () => void }) {
   const router = useRouter()
   const t = TONE[tone]
   const inputRef = useRef<HTMLInputElement>(null)
@@ -137,8 +139,8 @@ function Open({ tone, placeholder, label, storageKey, items, suggested, empty, o
   return (
     <BodyPortal>
       {/* Under the bottom tabs (z-40), which stay usable. */}
-      <div className="fixed inset-0 z-[39] flex flex-col bg-[var(--paper)] text-[var(--ink)]" role="dialog" aria-label={label}>
-        <div className="rounded-b-[26px]" style={{ background: t.bar }}>
+      <div className={`${flat ? 'cp-tight ' : ''}fixed inset-0 z-[39] flex flex-col bg-[var(--paper)] text-[var(--ink)]`} role="dialog" aria-label={label}>
+        <div className={flat ? 'border-b border-[var(--ink)]' : 'rounded-b-[26px]'} style={{ background: t.bar }}>
           <div className="mx-auto flex max-w-2xl items-center gap-1 pb-3.5 pl-4 pr-1.5 pt-[max(0.875rem,env(safe-area-inset-top))]">
             <SearchField
               ref={inputRef}

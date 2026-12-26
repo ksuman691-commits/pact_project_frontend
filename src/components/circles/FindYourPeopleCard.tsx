@@ -4,9 +4,6 @@ import { ChevronRight, Sparkles } from 'lucide-react'
 import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleInitials } from '@/lib/circleInitials'
 
-/** The line round the curves. White; gold would be '#FFC72C'. */
-const EDGE = 'rgba(255,255,255,0.95)'
-
 /**
  * The way into open circles from the Circles tab: solid red like the tab, with a faint shine and
  * a peek at real circles to join ("Exam season, Getting fitter and 9 more").
@@ -30,14 +27,9 @@ export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="cp-shine cp-shine-soft relative mt-1 flex w-full items-center gap-3.5 overflow-hidden rounded-[22px] border px-4 py-4 text-left text-white transition active:scale-[0.99]"
-      // Solid red with a thin white line set just inside the curve (a 3px red lip, then 1.5px white),
-      // the way Pinterest and Zomato pair their red with white only. Gold (#FFC72C) was the other
-      // option; white keeps yellow for Dares.
+      className="cp-shine cp-shine-soft relative flex w-full items-center gap-3 overflow-hidden border-b border-[var(--ink)] px-3 py-2.5 text-left text-white transition active:scale-[0.99]"
       style={{
         background: 'var(--circles)',
-        borderColor: 'var(--circles-deep)',
-        boxShadow: `inset 0 0 0 3px var(--circles), inset 0 0 0 4.5px ${EDGE}, 0 10px 24px rgba(229,54,59,0.28)`,
       }}
     >
       <span className="relative z-[1] flex shrink-0 items-center" aria-hidden="true">

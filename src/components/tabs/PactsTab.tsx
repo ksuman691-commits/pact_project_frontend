@@ -5,12 +5,8 @@ import EmptyTicket from '@/components/ui/EmptyTicket'
 import Panel from '@/components/ui/Panel'
 import { isActive as isDareActive } from '@/lib/dareView'
 import Link from 'next/link'
-import CircleMark from '@/components/brand/CircleMark'
-import PageHero from '@/components/PageHero'
-import HeroStats, { HeroSteps, type HeroStat } from '@/components/HeroStats'
-import { MarkProgress } from '@/components/brand/CircleMark'
+import TabTop, { TabLabel, TabSteps, tabCell, type TabStat } from '@/components/TabTop'
 import { useCpScore } from '@/hooks/useCpScore'
-import { CheckBadge, CP_METALS, CpClockBadge, cpMetal, FlameBadge } from '@/components/hero/HeroBadges'
 import CpScorePopover from '@/components/profile/CpScorePopover'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
@@ -20,7 +16,7 @@ import { useMyChats } from '@/hooks/usePactChat'
 import { useRouter } from 'next/navigation'
 import { useTabSearchParams } from '@/components/tabs/tabPanel'
 import { useQueryClient } from '@tanstack/react-query'
-import { Camera, Check, Eye, Megaphone, Plus } from 'lucide-react'
+import { Check, Eye, Flame, Gauge, Plus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getMyWatching, withdrawAsk, type WatchRequest } from '@/lib/api/access'
 import { DarePactCard } from '@/components/classic/PactCard'
@@ -57,32 +53,11 @@ export default function PactsTab() {
   )
 }
 
-function SectionLabel({ label, count, tone, muted, note }: { label: string; count: number; tone?: 'navy'; muted?: boolean; note?: string }) {
+function SectionLabel({ label, count, note }: { label: string; count: number; note?: string }) {
   return (
-    <h2
-      className={`px-2 pt-3 text-[13px] font-bold ${tone === 'navy' ? 'text-[var(--navy)]' : muted ? 'text-[var(--muted)]' : 'text-[var(--ink)]'}`}
-    >
-      {label} <span className="font-bold text-[var(--muted)]">{count}</span>
-      {note && <span className="ml-1.5 font-semibold normal-case tracking-normal text-[var(--muted)]">· {note}</span>}
-    </h2>
-  )
-}
-
-/** The CP Score's last weeks as a small line. */
-function Sparkline({ points }: { points: number[] }) {
-  const pts = points.slice(-20)
-  const min = Math.min(...pts)
-  const max = Math.max(...pts)
-  const span = Math.max(1, max - min)
-  const w = 34
-  const h = 16
-  const d = pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${((i / (pts.length - 1)) * w).toFixed(1)} ${(h - ((v - min) / span) * h).toFixed(1)}`).join(' ')
-  const up = pts[pts.length - 1] >= pts[0]
-  return (
-    <svg width={w} height={h + 2} viewBox={`0 -1 ${w} ${h + 2}`} aria-hidden="true" className="overflow-visible">
-      <path d={d} fill="none" stroke={up ? '#4ADE80' : '#FF8A80'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="cp-draw-line" pathLength={1} />
-      <circle cx={w} cy={h - ((pts[pts.length - 1] - min) / span) * h} r={2.6} fill="#fff" />
-    </svg>
+    <TabLabel count={count} note={note}>
+      {label}
+    </TabLabel>
   )
 }
 
@@ -92,15 +67,6 @@ function lastActivityOf(p: any) {
     .map((t) => new Date(t || '').getTime())
     .filter((t) => !Number.isNaN(t))
   return times.length ? Math.max(...times) : 0
-}
-
-function summaryLine(going: number, waiting: number, broken: number) {
-  const parts = [
-    going > 0 ? `${going} going` : null,
-    waiting > 0 ? `${waiting} waiting on a reply` : null,
-    broken > 0 ? `${broken} broken` : null,
-  ].filter(Boolean)
-  return parts.length ? parts.join(' · ') : null
 }
 
 function PactsTabInner() {
@@ -242,21 +208,10 @@ function PactsTabInner() {
   const showDares = filter === 'All' || filter === 'Active'
 
   const participantPacts = useMemo(() => pacts.filter((pact: any) => pact.is_joined_by_me !== false), [pacts])
-  const summary = summaryLine(
-    participantPacts.filter(isActive).length,
-    dareRows.length,
-    participantPacts.filter(isBroken).length,
-  )
-
   const allActive = useMemo(() => participantPacts.filter(isActive), [participantPacts]) // eslint-disable-line react-hooks/exhaustive-deps
   const activeIds = useMemo(() => allActive.map((p) => Number(p.id)), [allActive])
   const storyQueries = usePactsStoriesToday(STORIES_ENABLED ? activeIds : [])
   const storiesUnavailable = storyQueries.length > 0 && storyQueries.every((q) => q.isError && isStoriesUnavailable(q.error))
-  const storiesKnown = storyQueries.length > 0 && storyQueries.every((q) => q.isSuccess)
-  const postedCount = storiesKnown ? storyQueries.filter((q) => q.data?.some((s) => s.user_id === user?.id)).length : null
-  const storySummary = `${allActive.length} active ${allActive.length === 1 ? 'pact' : 'pacts'}.${
-    postedCount != null ? ` ${postedCount} ${postedCount === 1 ? 'moment' : 'moments'} shared today.` : ''
-  }`
   const [capturePact, setCapturePact] = useState<any | null>(null)
 
   const joinCapturePact = async () => {
@@ -291,15 +246,6 @@ function PactsTabInner() {
   const score = useCpScore(user?.id)
   const endedMine = participantPacts.filter((p) => !isActive(p) && p.status !== 'cancelled')
   const kept = endedMine.filter(isFinishedPact).length
-  const keptRate = endedMine.length ? kept / endedMine.length : 0
-  // "First one ends in 12 days": the soonest end among your running pacts.
-  const soonestEndDays = participantPacts
-    .filter(isActive)
-    .map((p) => (p.end_date ? Math.ceil((new Date(`${String(p.end_date).slice(0, 10)}T00:00:00`).getTime() - Date.now()) / 86_400_000) : null))
-    .filter((d): d is number => d != null && d >= 0)
-    .sort((x, y) => x - y)[0]
-  const firstEndsSub =
-    soonestEndDays == null ? 'Finish one to count it' : soonestEndDays === 0 ? 'Your first one ends today' : soonestEndDays === 1 ? 'Your first one ends tomorrow' : `First one ends in ${soonestEndDays} days`
   const runningCount = counts.Active
   const nothingYet = query.isSuccess && pacts.length === 0 && watchingAll.length === 0
 
@@ -315,21 +261,15 @@ function PactsTabInner() {
             : bestStreak > 0 ? `Best ${bestStreak} days` : ' '
   const scoreData = score.data
   const scoreValue = scoreData && scoreData.status !== 'unavailable' && scoreData.score != null ? Math.round(scoreData.score) : null
-  const scoreSub = !scoreData
-    ? ' '
-    : scoreValue == null
-      ? 'Not rated yet'
-    : [scoreData.is_new ? 'New' : scoreData.band, scoreData.change_30d ? `${scoreData.change_30d > 0 ? '▲' : '▼'}${Math.abs(scoreData.change_30d)} in 30 days` : null].filter(Boolean).join(' · ') || ' '
-
-  const heroStats: HeroStat[] = [
+  // Three numbers, one word each: tap Streak for the running ones, Completed for the ended ones.
+  const topStats: TabStat[] = [
     {
       key: 'streak',
       label: 'Streak',
       value: streak,
-      unit: streak === 1 ? 'day' : 'days',
-      sub: streakSub,
-      icon: <FlameBadge />,
-      hint: 'Days in a row you showed up. Shows your active pacts',
+      icon: <Flame className="text-[var(--ink)]" strokeWidth={2.6} fill="#F97316" aria-hidden="true" />,
+      iconBg: '#FFE4C7',
+      hint: `Days in a row you showed up. ${streakSub}. Shows your active pacts`,
       selected: filter === 'Active',
       onSelect: () => setFilter(filter === 'Active' ? 'All' : 'Active'),
     },
@@ -337,12 +277,9 @@ function PactsTabInner() {
       key: 'kept',
       label: 'Completed',
       value: query.isSuccess ? kept : null,
-      unit: endedMine.length ? `of ${endedMine.length}` : undefined,
-      sub: endedMine.length ? `${Math.round(keptRate * 100)}% kept` : firstEndsSub,
-      icon: <CheckBadge />,
-      // No ring at 0%: an empty ring read as a grey blob.
-      visual: endedMine.length && kept > 0 ? <MarkProgress value={keptRate} size={22} color="#4ADE80" track="rgba(255,255,255,0.18)" /> : undefined,
-      hint: 'Ended pacts you completed. Shows your ended pacts',
+      icon: <Check className="text-white" strokeWidth={4} aria-hidden="true" />,
+      iconBg: '#16A34A',
+      hint: `Pacts you completed, of ${endedMine.length} ended. Shows your ended pacts`,
       selected: filter === 'Ended',
       onSelect: () => setFilter(filter === 'Ended' ? 'All' : 'Ended'),
     },
@@ -350,62 +287,61 @@ function PactsTabInner() {
       key: 'score',
       label: 'CP Score',
       value: scoreValue,
-      sub: scoreSub,
-      icon: <CpClockBadge value={scoreValue} />,
-      visual: scoreData?.trend && scoreData.trend.length > 1 ? <Sparkline points={scoreData.trend.map((t) => t.score)} /> : undefined,
+      icon: <Gauge className="text-white" strokeWidth={2.8} aria-hidden="true" />,
+      iconBg: 'var(--pacts)',
       hint: 'Your public reliability score, 0 to 100. Opens a quick look',
       onSelect: () => setScoreOpen(true),
-      valueColor: scoreValue != null ? CP_METALS[cpMetal(scoreValue)].onNavy : undefined,
-      selected: false,
     },
   ]
 
   const heroLine = !query.isSuccess
-    ? query.isError ? 'Couldn\'t load your pacts.' : 'Loading your pacts…'
+    ? query.isError ? 'Couldn\'t load your pacts' : 'Loading your pacts…'
     : nothingYet
-      ? 'Make one promise. Show up once a day. Your circle sees it.'
+      ? 'Say it. Show up. Keep it.'
       : runningCount === 0
-        ? <><b>Nothing running right now.</b> Start the next one.</>
-        : <><b>{runningCount} {runningCount === 1 ? 'pact' : 'pacts'} running.</b> {leftToday === 0 ? 'Every one checked in today.' : 'Show up once a day to keep them.'}</>
+        ? 'Nothing running. Start the next one.'
+        : <><b>{runningCount} running.</b> {leftToday === 0 ? 'All checked in.' : leftToday != null ? `${leftToday} still to post.` : 'Show up to keep them.'}</>
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
+    <main className="cp-tight min-h-screen pb-[100px] text-[var(--ink)]">
       <div className="mx-auto max-w-2xl">
-        <PageHero
+        <TabTop
           tone="navy"
           title="Pacts"
-          tagline="Promises you keep, out loud"
+          label="How you're doing"
           line={heroLine}
           busy={query.isFetching || statsQuery.isFetching}
-          action={nothingYet ? undefined : { label: 'New pact', href: '/pacts/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }}
-        >
-          {nothingYet ? (
-            <>
-              <HeroSteps
-                tone="navy"
-                steps={[
-                  { icon: <Megaphone className="size-4" strokeWidth={2.4} />, title: 'Say it', body: 'One goal, a number of days' },
-                  { icon: <Camera className="size-4" strokeWidth={2.4} />, title: 'Show up', body: 'A photo or clip each day' },
-                  { icon: <Check className="size-4" strokeWidth={3} />, title: 'Keep it', body: 'Finish and your score climbs' },
-                ]}
-              />
-              <HeroStats tone="navy" label="Start" stats={[]} action={{ label: 'Make your first pact', href: '/pacts/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }} />
-            </>
-          ) : (
-            <HeroStats
-              tone="navy"
-              label="How you're doing"
-              stats={heroStats}
-              ready={query.isSuccess}
-            />
-          )}
-        </PageHero>
+          ready={query.isSuccess}
+          action={{ label: 'New pact', href: '/pacts/create', icon: <Plus strokeWidth={3} aria-hidden="true" /> }}
+          stats={nothingYet ? undefined : topStats}
+        />
+        {nothingYet && (
+          <TabSteps
+            steps={[
+              { title: 'Say it', body: 'One goal, a number of days' },
+              { title: 'Show up', body: 'A photo or clip each time' },
+              { title: 'Keep it', body: 'Finish and your score climbs' },
+            ]}
+          />
+        )}
 
-        <div className="h-4" />
-
-        {searchItems.length > 4 && (
-          <div className="px-4 pb-3">
+        {(() => {
+          const cells = extraFilters.map((item) => {
+            const count = counts[item]
+            const selected = filter === item
+            return (
+              <button key={item} type="button" onClick={() => setFilter(selected ? 'All' : item)} aria-pressed={selected} className={`${tabCell(selected)} first:border-l-[var(--ink)]`}>
+                {item === 'Watching' && watchingHasNew && <span className="size-[7px] rounded-full bg-[#E5363B]" aria-label="New moments" />}
+                {item}
+                {item === 'Chats'
+                  ? count > 0 && <span className="rounded-full bg-[#E5363B] px-1.5 text-[11.5px] text-white">{count}</span>
+                  : query.isSuccess && <span className="opacity-65">{count}</span>}
+              </button>
+            )
+          })
+          return searchItems.length > 4 ? (
             <PageSearch
+              flat
               tone="navy"
               label="Search your pacts"
               placeholder="Search your pacts"
@@ -418,46 +354,19 @@ function PactsTabInner() {
                 primary: { label: q.length <= 18 ? `Start a “${q}” pact` : 'Start this pact', run: () => router.push(`/pacts/create?note=${encodeURIComponent(q)}`) },
                 everywhere: { label: "Search everyone's pacts", kind: 'pacts' },
               })}
+              trailing={cells}
             />
-          </div>
-        )}
-
-        {extraFilters.length > 0 && (
-        <nav className="flex gap-1.5 px-4 pb-3" aria-label="More of your pacts">
-          {extraFilters.map((item) => {
-            const count = counts[item]
-            const selected = filter === item
-            return (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setFilter(selected ? 'All' : item)}
-                aria-pressed={selected}
-                className={`cp-hit relative flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition ${
-                  selected
-                    ? 'bg-[var(--navy)] text-white'
-                    : item === 'Watching' && watchingHasNew
-                      ? 'border border-[var(--navy)] bg-[var(--navy)]/10 text-[var(--navy)]'
-                      : 'border border-[var(--line)] text-[var(--ink-soft)]'
-                }`}
-              >
-                {item === 'Watching' && watchingHasNew && <span className={`size-[7px] rounded-full ${selected ? 'bg-white' : 'bg-[var(--navy)]'}`} aria-label="New moments" />}
-                {item}
-                {item === 'Chats'
-                  ? count > 0 && <span className={`rounded-full px-1.5 text-[11.5px] ${selected ? 'bg-white/25' : 'bg-[#E5363B] text-white'}`}>{count}</span>
-                  : query.isSuccess && <span className={selected ? 'opacity-75' : 'text-[var(--muted)]'}>{count}</span>}
-              </button>
-            )
-          })}
-        </nav>
-        )}
+          ) : cells.length > 0 ? (
+            <nav className="flex border-b border-[var(--ink)] [&>button]:flex-1 [&>button:first-child]:border-l-0" aria-label="More of your pacts">{cells}</nav>
+          ) : null
+        })()}
 
         {filter === 'Chats' ? (
           <ChatsList />
         ) : (
         <>
         {query.isError && (
-          <div className="px-4 pt-2">
+          <div className="p-3">
             <EmptyTicket tone="over" title="Couldn't load your pacts" body="They're safe. Check your internet and try again.">
               <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
                 Try again
@@ -467,9 +376,9 @@ function PactsTabInner() {
         )}
 
         {query.isLoading ? (
-          <div className="flex flex-col gap-3.5 px-[10px] pt-2" aria-busy="true" aria-label="Loading pacts">
+          <div aria-busy="true" aria-label="Loading pacts">
             {[0, 1].map((i) => (
-              <div key={i} className="overflow-hidden rounded-[22px] border border-[var(--line)] bg-[var(--card)]">
+              <div key={i} className="border-b border-[var(--ink)] bg-white">
                 <div className="pact-shimmer aspect-[16/10]" />
                 <div className="flex items-center gap-3 p-3.5">
                   <div className="pact-shimmer h-4 flex-1 rounded-full" />
@@ -479,7 +388,7 @@ function PactsTabInner() {
             ))}
           </div>
         ) : nothingToShow && !query.isError && filter === 'Watching' ? (
-          <div className="px-4 pt-2">
+          <div className="p-3">
             <EmptyTicket tone="pact" icon={<Eye className="size-9" strokeWidth={1.9} aria-hidden="true" />} title="Pacts you watch live here" body="When you pay to watch a pact and the creator accepts you, it shows up here, and it stays at the top of your feed.">
               <Link href="/feed?paid=1" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
                 Browse the feed
@@ -487,7 +396,7 @@ function PactsTabInner() {
             </EmptyTicket>
           </div>
         ) : nothingToShow && !query.isError ? (
-          <div className="px-4 pt-2">
+          <div className="p-3">
             {pacts.length === 0 && watchingAll.length === 0 ? (
               <EmptyTicket tone="pact" animateKey={filter} title={TAGLINE} body="A pact is one thing you'll do for a set number of days, with a photo each day to show for it.">
                 <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
@@ -504,10 +413,10 @@ function PactsTabInner() {
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-3.5 px-4 pt-2">
+          <div>
             {showWatching && filter === 'Watching' && visibleRequests.length > 0 && (
               <>
-                <Panel title="Asked to watch" aside={<span className="text-[14px] font-bold tabular-nums">{visibleRequests.length}</span>}>
+                <Panel className="m-3" title="Asked to watch" aside={<span className="text-[14px] font-bold tabular-nums">{visibleRequests.length}</span>}>
                   {visibleRequests.map((r) => (
                     <div key={requestId(r)} className="flex items-center gap-3 px-4 py-3">
                       <Link href={`/pacts/${r.pact_id}`} className="flex min-w-0 flex-1 items-center gap-3">
@@ -543,9 +452,9 @@ function PactsTabInner() {
 
             {showWatching && watchingLive.length > 0 && (
               <>
-                <SectionLabel label={filter === 'Watching' ? 'Watching now' : 'Watching'} count={watchingLive.length} tone="navy" />
+                <SectionLabel label={filter === 'Watching' ? 'Watching now' : 'Watching'} count={watchingLive.length} />
                 {watchingLive.map((pact) => (
-                  <div key={pact.id} className="-mx-4">
+                  <div key={pact.id}>
                     <FeedPactCard pact={pact} canReport={false} />
                   </div>
                 ))}
@@ -558,7 +467,7 @@ function PactsTabInner() {
                 const stories = storyQueries[activeIds.indexOf(Number(pact.id))]?.data
                 const postedToday = stories ? stories.some((story: any) => story.user_id === user?.id) : undefined
                 return (
-                  <div key={pact.id} className="cp-rise-in -mx-4" style={{ ['--i' as string]: Math.min(activeShown.indexOf(pact), 6) }}>
+                  <div key={pact.id} className="cp-rise-in" style={{ ['--i' as string]: Math.min(activeShown.indexOf(pact), 6) }}>
                     <FeedPactCard
                       pact={pact}
                       postedToday={postedToday}
@@ -569,17 +478,17 @@ function PactsTabInner() {
               })}
 
             {showDares && dareRows.length > 0 && (
-              <div className="flex flex-col border-b border-[var(--line)] pb-3">
+              <div className="divide-y divide-[var(--hairline)] border-b border-[var(--ink)] px-2">
                 {dareRows.map((dare) => (
                   <DarePactCard key={dare.id} dare={dare} />
                 ))}
               </div>
             )}
 
-            {showDone && doneAll.length > 0 && <SectionLabel label="Ended" count={doneAll.length} muted note={`${doneAll.filter(isFinishedPact).length} finished`} />}
+            {showDone && doneAll.length > 0 && <SectionLabel label="Ended" count={doneAll.length} note={`${doneAll.filter(isFinishedPact).length} finished`} />}
             {showDone &&
               doneAll.map((pact) => (
-                <div key={pact.id} className="-mx-4">
+                <div key={pact.id}>
                   <FeedPactCard pact={pact} />
                 </div>
               ))}
@@ -588,7 +497,7 @@ function PactsTabInner() {
                 type="button"
                 onClick={() => setPactLimit((current) => (current === 30 ? 60 : 100))}
                 disabled={query.isFetching}
-                className="mx-auto flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-5 text-[14px] font-semibold text-[var(--navy)] disabled:opacity-60"
+                className="mx-auto my-3 flex h-11 items-center rounded-full border-[1.5px] border-[var(--navy)] px-5 text-[14px] font-semibold text-[var(--navy)] disabled:opacity-60"
               >
                 {query.isFetching ? 'Loading…' : 'Load more'}
               </button>

@@ -4,10 +4,8 @@ import CircleMark from '@/components/brand/CircleMark'
 import EmptyTicket from '@/components/ui/EmptyTicket'
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useTabSearchParams } from '@/components/tabs/tabPanel';
-import { Camera, Check, ChevronLeft, Zap, WifiOff } from 'lucide-react';
-import PageHero from '@/components/PageHero';
-import HeroStats, { HeroSteps, TinyFace, type HeroStat } from '@/components/HeroStats';
-import { BoltBadge, CheckBadge, HourglassBadge } from '@/components/hero/HeroBadges';
+import { Check, ChevronLeft, Hourglass, Zap, WifiOff } from 'lucide-react';
+import TabTop, { TabLabel, TabSteps, type TabStat } from '@/components/TabTop';
 import DareCard from '@/components/DareCard';
 import DareRow from '@/components/dares/DareRow';
 import OpenDareRow from '@/components/dares/OpenDareRow';
@@ -169,18 +167,15 @@ function DaresTabInner() {
     };
   };
 
-  // Each number says what it means for you right now, not just a count.
-  const heroStats: HeroStat[] = [
+  const topStats: TabStat[] = [
     {
       key: 'move',
       label: 'Your move',
       value: mine.isSuccess ? lists.move.length : null,
-      sub: lists.move.length > 0 ? (nextLeft ? `Next ends in ${nextLeft}` : 'Waiting on you') : 'All clear',
-      icon: <BoltBadge />,
-      visual: lists.move.length > 0 ? <span className="cp-pulse-dot mr-1 size-2.5 rounded-full bg-[#E5363B]" aria-hidden="true" /> : undefined,
+      icon: <Zap className="text-[var(--ink)]" strokeWidth={0} fill="currentColor" aria-hidden="true" />,
+      iconBg: 'var(--dare)',
+      alert: lists.move.length > 0,
       hint: 'Dares waiting on you to answer, post proof or review',
-      // A zero steps back.
-      quiet: mine.isSuccess && lists.move.length === 0,
       selected: view === 'move',
       onSelect: () => toggle('move'),
     },
@@ -188,13 +183,8 @@ function DaresTabInner() {
       key: 'play',
       label: 'In play',
       value: mine.isSuccess ? lists.play.length : null,
-      sub: faces.length ? `With ${firstName(faces[0].name)}${faces.length > 1 ? ` +${faces.length - 1}` : ''}` : lists.play.length > 0 ? 'Open to all' : 'Nothing running',
-      icon: <HourglassBadge />,
-      // One face only: the tile's own number already shrinks the tightest of
-      // the three, so a second overlapping face had no room left and its
-      // wrapper's overflow-hidden was cutting it in half rather than hiding
-      // it whole. "+1" in the line below still says someone else is there.
-      visual: faces.length ? <TinyFace name={faces[0].name} avatarUrl={faces[0].avatarUrl} ring="var(--ink)" /> : undefined,
+      icon: <Hourglass className="text-[var(--ink)]" strokeWidth={2.8} aria-hidden="true" />,
+      iconBg: '#FFFFFF',
       hint: 'Running dares waiting on someone else',
       selected: view === 'play',
       onSelect: () => toggle('play'),
@@ -203,62 +193,50 @@ function DaresTabInner() {
       key: 'done',
       label: 'Done',
       value: mine.isSuccess ? lists.doneByYou : null,
-      // Which way the money went: earned (you did it) and paid (you sent it).
-      sub:
-        lists.won > 0 && lists.paid > 0
-          ? `₹${lists.won} earned · ₹${lists.paid} paid`
-          : lists.won > 0
-            ? `₹${lists.won} earned`
-            : lists.paid > 0
-              ? `₹${lists.paid} paid`
-              : lists.doneByYou > 0
-                ? 'Proof checked'
-                : 'None yet',
-      icon: <CheckBadge />,
-      hint: 'Dares you did, and dares you sent and marked done',
+      icon: <Check className="text-white" strokeWidth={4} aria-hidden="true" />,
+      iconBg: '#16A34A',
+      hint: `Dares you did, and dares you sent and marked done${lists.won > 0 ? `. ₹${lists.won} earned` : ''}${lists.paid > 0 ? `. ₹${lists.paid} paid` : ''}`,
       selected: view === 'done',
       onSelect: () => toggle('done'),
     },
   ];
 
+  // One short line: what needs you, or which way the money went once you look at Done.
+  const money = [lists.won > 0 ? `₹${lists.won} earned` : null, lists.paid > 0 ? `₹${lists.paid} paid` : null].filter(Boolean).join(' · ');
   const heroLine = !mine.isSuccess
     ? 'Loading your dares…'
     : nothingYet
-      ? 'Dare one friend to do one thing. They post proof before the clock runs out.'
-      : lists.move.length > 0
-        ? <><b>{lists.move.length} {lists.move.length === 1 ? 'dare needs' : 'dares need'} you.</b> The clock is running.</>
-        : lists.play.length > 0
-          ? <><b>{lists.play.length} in play.</b> We&apos;ll tell you the moment they move.</>
-          : lists.doneByYou > 0
-            ? <><b>{lists.doneByYou} done.</b> Who&apos;s next?</>
-            : 'Dare one person to do one thing, soon.';
+      ? 'One friend, one thing, one clock'
+      : view === 'done' && money
+        ? <b>{money}</b>
+        : lists.move.length > 0
+          ? <><b>{lists.move.length} {lists.move.length === 1 ? 'needs' : 'need'} you.</b> {nextLeft ? `${nextLeft} left` : 'The clock is running'}</>
+          : lists.play.length > 0
+            ? <><b>{lists.play.length} in play</b>{faces.length ? ` with ${firstName(faces[0].name)}${faces.length > 1 ? ` +${faces.length - 1}` : ''}` : ''}</>
+            : lists.doneByYou > 0
+              ? <><b>{lists.doneByYou} done.</b> Who&apos;s next?</>
+              : 'Dare one person to do one thing';
 
-  const sendAction = daresPaused ? undefined : { label: 'Send a dare', onClick: () => setCreateOpen(true), icon: <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" /> };
+  const sendAction = daresPaused ? undefined : { label: 'Send a dare', onClick: () => setCreateOpen(true), icon: <Zap strokeWidth={0} fill="currentColor" aria-hidden="true" /> };
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
+    <main className="cp-tight min-h-screen pb-[100px] text-[var(--ink)]">
       <div className="mx-auto max-w-2xl">
-        <PageHero tone="dare" title="Dares" tagline="Proof or it didn't happen" line={heroLine} busy={mine.isFetching} action={sendAction}>
-          {nothingYet ? (
-            <HeroSteps
-              tone="dare"
-              steps={[
-                { icon: <Zap className="size-4" strokeWidth={0} fill="currentColor" />, title: 'Dare a friend', body: 'One thing, a clock on it' },
-                { icon: <Camera className="size-4" strokeWidth={2.4} />, title: 'They post proof', body: 'Photo or video, in time' },
-                { icon: <Check className="size-4" strokeWidth={3} />, title: 'Mark it done', body: 'Add a reward from ₹9' },
-              ]}
-            />
-          ) : (
-            <HeroStats tone="dare" label="Your dares at a glance" stats={heroStats} ready={mine.isSuccess} />
-          )}
-          {daresPaused && <PausedNote text={daresPaused} className="mt-3" />}
-        </PageHero>
-
-        <div className="h-4" />
+        <TabTop tone="dare" title="Dares" label="Your dares at a glance" line={heroLine} busy={mine.isFetching} ready={mine.isSuccess} action={sendAction} stats={nothingYet ? undefined : topStats} />
+        {nothingYet && (
+          <TabSteps
+            steps={[
+              { title: 'Dare', body: 'One friend, one thing, a clock on it' },
+              { title: 'Proof', body: 'They post a photo or video in time' },
+              { title: 'Done', body: 'Mark it done. Add a reward from ₹9' },
+            ]}
+          />
+        )}
+        {daresPaused && <PausedNote text={daresPaused} className="m-3" />}
 
         {all.length > 4 && (
-          <div className="px-4 pb-3">
             <PageSearch
+              flat
               tone="dare"
               label="Search your dares"
               placeholder="Search dares or people"
@@ -272,25 +250,24 @@ function DaresTabInner() {
                 everywhere: { label: 'Search people', kind: 'people' },
               })}
             />
-          </div>
         )}
 
         {discovering && (
-          <div className="flex items-center gap-2 px-4 pb-4">
-            <button type="button" onClick={() => setView('all')} aria-label="Back to your dares" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)]">
+          <div className="flex items-center border-b border-[var(--ink)]">
+            <button type="button" onClick={() => setView('all')} aria-label="Back to your dares" className="flex size-11 shrink-0 items-center justify-center">
               <ChevronLeft className="size-5" strokeWidth={2.4} aria-hidden="true" />
             </button>
-            <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">Discover</h2>
+            <h2 className="text-[18px] font-extrabold tracking-[-0.02em]">Discover</h2>
           </div>
         )}
 
-        <section className={`${view === 'done' ? 'space-y-2' : 'space-y-4'} px-[10px] sm:px-6`} aria-live="polite">
+        <section className="!m-0" aria-live="polite">
           {discovering && !loading && openShown.length > 0 && (
             <OpenDares dares={openShown} more={openQuery.hasNextPage ? () => void openQuery.fetchNextPage() : undefined} moreLabel={openQuery.isFetchingNextPage ? 'Loading…' : 'Show more'} />
           )}
-          {discovering && !loading && openShown.length > 0 && !nothingShown && <h2 className="px-1 pt-2 text-[17px] font-extrabold tracking-[-0.02em]">Done and shared</h2>}
+          {discovering && !loading && openShown.length > 0 && !nothingShown && <TabLabel>Done and shared</TabLabel>}
           {discovering && discoverPaused ? (
-            <PausedNote text={discoverPaused} />
+            <PausedNote text={discoverPaused} className="m-3" />
           ) : loading ? (
             [0, 1].map((i) => (
               <div key={i} className="pact-card overflow-hidden rounded-[22px]">
@@ -302,16 +279,16 @@ function DaresTabInner() {
               </div>
             ))
           ) : query.isError && nothingShown ? (
-            <EmptyTicket tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Dares didn't load" body="Check your connection and try again.">
+            <EmptyTicket className="m-3" tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Dares didn't load" body="Check your connection and try again.">
               <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--dare)]">
                 Try again
               </button>
             </EmptyTicket>
           ) : nothingShown && openShown.length > 0 ? (
             // Nothing of your own, but there's something to take: that leads, not a big empty card.
-            view === 'all' ? <p className="px-1 text-[14px] text-[var(--muted)]">Nothing running for you right now. Take one of these?</p> : null
+            view === 'all' ? <p className="border-b border-[var(--ink)] px-3 py-2.5 text-[14px] text-[var(--muted)]">Nothing running for you right now. Take one of these?</p> : null
           ) : nothingShown ? (
-            <EmptyTicket tone="dare" animateKey={view} title={EMPTY[view].title} body={EMPTY[view].body}>
+            <EmptyTicket className="m-3" tone="dare" animateKey={view} title={EMPTY[view].title} body={EMPTY[view].body}>
               {EMPTY[view].cta === 'create' && !daresPaused && (
                 <button type="button" onClick={() => setCreateOpen(true)} className="flex h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[15px] font-extrabold text-[var(--dare)]">
                   <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
@@ -334,7 +311,7 @@ function DaresTabInner() {
                 .filter((group) => group.items.length > 0)
                 .map((group) => (
                   <div key={group.title ?? 'done'}>
-                    {group.title && <h2 className="px-1 pb-2 pt-2 text-[15px] font-bold text-[var(--muted)]">{group.title}</h2>}
+                    {group.title && <TabLabel>{group.title}</TabLabel>}
                     <div className="pact-card divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
                       {group.items.map((dare) => (
                         <DareRow key={dare.id} dare={dare} />
@@ -345,15 +322,11 @@ function DaresTabInner() {
             </>
           ) : (
             groups.map((group) => (
-              <div key={group.title ?? view} className="space-y-4">
-                {group.title && (
-                  <h2 className="px-2 text-[17px] font-extrabold tracking-[-0.02em]">
-                    {group.title} <span className="font-bold text-[var(--muted)]">{group.dares.length}</span>
-                  </h2>
-                )}
+              <div key={group.title ?? view}>
+                {group.title && <TabLabel count={group.dares.length}>{group.title}</TabLabel>}
                 {group.dares.map((dare, index) => (
                   <div key={dare.id} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
-                    <DareCard dare={dare} />
+                    <DareCard dare={dare} slim />
                   </div>
                 ))}
               </div>
@@ -363,7 +336,7 @@ function DaresTabInner() {
           {view === 'all' && !loading && openShown.length > 0 && <OpenDares dares={openShown} more={() => setView('discover')} moreLabel="See all in Discover" />}
 
           {!loading && query.hasNextPage && (
-            <div className="flex justify-center pt-2">
+            <div className="flex justify-center py-3">
               <button
                 type="button"
                 onClick={() => query.fetchNextPage()}
@@ -392,7 +365,7 @@ function DaresTabInner() {
 function OpenDares({ dares, more, moreLabel }: { dares: Dare[]; more?: () => void; moreLabel: string }) {
   return (
     <div>
-      <h2 className="px-1 pb-2 text-[17px] font-extrabold tracking-[-0.02em]">Open to everyone</h2>
+      <TabLabel>Open to everyone</TabLabel>
       <div className="pact-card divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
         {dares.map((dare) => (
           <OpenDareRow key={dare.id} dare={dare} />

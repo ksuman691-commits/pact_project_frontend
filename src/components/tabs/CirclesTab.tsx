@@ -4,8 +4,7 @@ import Link from 'next/link'
 import EmptyTicket from '@/components/ui/EmptyTicket'
 import { useEffect, useMemo, useState } from 'react'
 import { Moon, SlidersHorizontal, Plus, Sparkles, Users } from 'lucide-react'
-import HeroStats from '@/components/HeroStats'
-import PageHero from '@/components/PageHero'
+import TabTop, { tabCell } from '@/components/TabTop'
 import PausedNote from '@/components/app/PausedNote'
 import { usePaused } from '@/lib/appStatus'
 import Sheet, { SheetChoices, SheetTitle } from '@/components/ui/Sheet'
@@ -107,113 +106,88 @@ export default function CirclesTab() {
   ]
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] pb-[120px] text-[var(--ink)]">
+    <main className="cp-tight min-h-screen pb-[100px] text-[var(--ink)]">
       <div className="mx-auto max-w-2xl">
-        <PageHero
+        <TabTop
           tone="circle"
           title="Circles"
-          tagline="Your people, keeping you honest"
+          label="Your circles at a glance"
           busy={circlesQuery.isFetching}
-          action={circlesPaused ? undefined : { label: 'New circle', href: '/circles/create', icon: <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" /> }}
-          line={!circlesQuery.isSuccess || !allActivityKnown ? (circlesQuery.isError ? 'Couldn\'t load your circles.' : 'Loading your circles…') : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week.</> : circles.length > 0 ? 'Quiet week in your circles. Open one to nudge your people.' : 'Start a circle with the people who keep you honest.'}
-        >
-          <HeroStats
-            tone="circle"
-            label="Your circles at a glance"
-            ready={circlesQuery.isSuccess}
-            stats={glance.map((stat, i) => ({
-              key: stat.filter,
-              label: stat.label,
-              hint: stat.hint,
-              value: circlesQuery.isSuccess ? stat.value : null,
-              sub: i === 0 ? 'You belong to' : i === 1 ? 'In circle pacts' : 'Need a nudge',
-              icon: i === 0 ? <Users className="size-4 text-[var(--circles-deep)]" strokeWidth={2.4} aria-hidden="true" /> : i === 1 ? <Sparkles className="size-4 text-white" strokeWidth={2.4} aria-hidden="true" /> : <Moon className="size-4 text-[var(--ink)]" strokeWidth={2.4} aria-hidden="true" />,
-              iconBg: i === 0 ? '#FFFFFF' : i === 1 ? '#22C55E' : '#FFD23F',
-              // The first box is "all", the usual state, so only the other two light up.
-              selected: stat.filter !== 'all' && membershipFilter === stat.filter,
-              onSelect: () => setMembershipFilter((current) => (current === stat.filter ? 'all' : stat.filter)),
-            }))}
-          />
-          {circlesPaused && <PausedNote text={circlesPaused} className="mt-3" />}
-        </PageHero>
+          ready={circlesQuery.isSuccess}
+          action={circlesPaused ? undefined : { label: 'New circle', href: '/circles/create', icon: <Plus strokeWidth={3} aria-hidden="true" /> }}
+          line={!circlesQuery.isSuccess || !allActivityKnown ? (circlesQuery.isError ? 'Couldn\'t load your circles' : 'Loading your circles…') : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week</> : circles.length > 0 ? 'Quiet week. Nudge your people.' : 'People who keep you honest'}
+          stats={glance.map((stat, i) => ({
+            key: stat.filter,
+            label: stat.label,
+            hint: stat.hint,
+            value: circlesQuery.isSuccess ? stat.value : null,
+            icon: i === 0 ? <Users className="text-white" strokeWidth={2.8} aria-hidden="true" /> : i === 1 ? <Sparkles className="text-white" strokeWidth={2.8} aria-hidden="true" /> : <Moon className="text-[var(--ink)]" strokeWidth={2.8} aria-hidden="true" />,
+            iconBg: i === 0 ? 'var(--circles)' : i === 1 ? '#22C55E' : '#FFD23F',
+            // The first box is "all", the usual state, so only the other two light up.
+            selected: stat.filter !== 'all' && membershipFilter === stat.filter,
+            onSelect: () => setMembershipFilter((current) => (current === stat.filter ? 'all' : stat.filter)),
+          }))}
+        />
+        {circlesPaused && <PausedNote text={circlesPaused} className="m-3" />}
 
-        <div className="mt-3">
-          <PendingCircleInvites key={invitesKey} />
-        </div>
-
-        <div className="px-4 pt-1">
-          <PageSearch
-            tone="circle"
-            label="Search your circles"
-            placeholder="Search your circles"
-            storageKey="cp:my-circle-search-recent"
-            items={searchItems}
-            suggested={{ title: 'Your circles', items: searchItems.slice(0, 5) }}
-            empty={(q) => ({
-              title: `You're in no circle called “${q}”`,
-              body: 'Start it, or find one that is open to join.',
-              primary: circlesPaused ? undefined : { label: 'Start a circle', run: () => router.push('/circles/create') },
-              everywhere: { label: 'Search open circles', kind: 'circles' },
-            })}
-            trailing={
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => setSortOpen(true)}
-                aria-label="Sort circles"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink-soft)]"
-              >
-                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.7} />
+        <PageSearch
+          flat
+          tone="circle"
+          label="Search your circles"
+          placeholder="Search your circles"
+          storageKey="cp:my-circle-search-recent"
+          items={searchItems}
+          suggested={{ title: 'Your circles', items: searchItems.slice(0, 5) }}
+          empty={(q) => ({
+            title: `You're in no circle called “${q}”`,
+            body: 'Start it, or find one that is open to join.',
+            primary: circlesPaused ? undefined : { label: 'Start a circle', run: () => router.push('/circles/create') },
+            everywhere: { label: 'Search open circles', kind: 'circles' },
+          })}
+          trailing={
+            <>
+              {showMine && (
+                <button type="button" onClick={() => setMembershipFilter(membershipFilter === 'mine' ? 'all' : 'mine')} aria-pressed={membershipFilter === 'mine'} aria-label={`Started by you, ${mineCount}`} className={tabCell(membershipFilter === 'mine')}>
+                  Yours <span className="opacity-65">{mineCount}</span>
+                </button>
+              )}
+              <button type="button" onClick={() => setSortOpen(true)} aria-label="Sort circles" className={`${tabCell()} w-11 !px-0`}>
+                <SlidersHorizontal className="size-[18px]" strokeWidth={2} aria-hidden="true" />
               </button>
-              <Sheet open={sortOpen} onClose={() => setSortOpen(false)} label="Sort circles">
-                <SheetTitle>Sort circles</SheetTitle>
-                <SheetChoices
-                  label="Sort circles"
-                  value={sort}
-                  options={SORT_OPTIONS}
-                  onChange={(next) => {
-                    setSort(next)
-                    setSortOpen(false)
-                  }}
-                />
-              </Sheet>
-            </div>
-            }
+            </>
+          }
+        />
+        <Sheet open={sortOpen} onClose={() => setSortOpen(false)} label="Sort circles">
+          <SheetTitle>Sort circles</SheetTitle>
+          <SheetChoices
+            label="Sort circles"
+            value={sort}
+            options={SORT_OPTIONS}
+            onChange={(next) => {
+              setSort(next)
+              setSortOpen(false)
+            }}
           />
-        </div>
+        </Sheet>
 
-        {showMine && (
-          <div className="px-4 pb-1 pt-3">
-            <button
-              type="button"
-              onClick={() => setMembershipFilter(membershipFilter === 'mine' ? 'all' : 'mine')}
-              aria-pressed={membershipFilter === 'mine'}
-              className={`cp-hit relative flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition ${
-                membershipFilter === 'mine' ? 'bg-[var(--ink)] text-[var(--card)]' : 'border border-[var(--line)] text-[var(--ink-soft)]'
-              }`}
-            >
-              Started by you
-              <span className={membershipFilter === 'mine' ? 'opacity-75' : 'text-[var(--muted)]'}>{mineCount}</span>
-            </button>
-          </div>
-        )}
+        <PendingCircleInvites key={invitesKey} />
 
-        <section className="px-4 pt-4" aria-label="Your circles">
+        <section className="!m-0" aria-label="Your circles">
           {isLoading ? (
-            <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading circles">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="pact-shimmer h-[132px] rounded-[22px]" />
+            <div className="divide-y divide-[var(--ink)] border-b border-[var(--ink)]" aria-busy="true" aria-label="Loading circles">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="pact-shimmer h-[86px]" />
               ))}
             </div>
           ) : circlesQuery.isError ? (
-            <EmptyTicket tone="over" title="Couldn't load your circles" body="They're safe. Check your internet and try again.">
+            <EmptyTicket className="m-3" tone="over" title="Couldn't load your circles" body="They're safe. Check your internet and try again.">
               <button type="button" onClick={() => circlesQuery.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
                 Try again
               </button>
             </EmptyTicket>
           ) : visible.length === 0 ? (
             circles.length === 0 ? (
-              <EmptyTicket tone="circle" animateKey={membershipFilter} title="Better with people watching" body="A circle is a small group that sees each other's check-ins. Start one with friends, or find people working on the same thing.">
+              <EmptyTicket className="m-3" tone="circle" animateKey={membershipFilter} title="Better with people watching" body="A circle is a small group that sees each other's check-ins. Start one with friends, or find people working on the same thing.">
                 <Link href="/circles/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
                   <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
                   Start a circle
@@ -223,14 +197,14 @@ export default function CirclesTab() {
                 </button>
               </EmptyTicket>
             ) : (
-              <EmptyTicket tone="circle" animateKey={membershipFilter} title="No circles here">
+              <EmptyTicket className="m-3" tone="circle" animateKey={membershipFilter} title="No circles here">
                 <button type="button" onClick={() => setMembershipFilter('all')} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-bold">
                   Show all circles
                 </button>
               </EmptyTicket>
             )
           ) : (
-            <div className="flex flex-col gap-3">
+            <div>
               {visible.map(({ circle, activity }, index) => (
                 <OrbitCircleCard key={circle.id} circle={circle} activity={activity} index={index} />
               ))}

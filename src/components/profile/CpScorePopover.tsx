@@ -5,7 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { ChevronDown, X } from 'lucide-react'
-import { CountUp } from '@/components/HeroStats'
+import { CountUp } from '@/components/CountUp'
 import { CP_METALS, cpMetal } from '@/components/hero/HeroBadges'
 import type { CpScore } from '@/lib/api/cpScore'
 

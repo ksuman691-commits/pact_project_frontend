@@ -1104,3 +1104,28 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
 @keyframes cp-in-pop { from { opacity: 0; scale: 0.4; } }
 @keyframes cp-in-rise { from { opacity: 0; translate: 0 10px; } }
 @keyframes cp-hero-tick { from { opacity: 0.4; scale: 0.6; } 60% { opacity: 1; scale: 1.15; } }
+
+/* Circles, Pacts and Dares (owner, 26 Dec 2026): white, edge to edge, no gaps. Cards touch and are
+   split by one thin black line. --line is the black one; --hairline stays light for tracks and
+   dividers inside a card. */
+.cp-tight {
+  --paper: #FFFFFF;
+  --card: #FFFFFF;
+  --card-muted: #F3F4F6;
+  --hairline: #DADCE0;
+  --line: #17181D;
+  --orbit-line: #C9CCD2;
+  --orbit-track: #E4E6EA;
+  --orbit-face: #FFFFFF;
+  background: #FFFFFF;
+}
+.cp-tight .pact-card {
+  margin: 0 !important;
+  border: 0;
+  border-bottom: 1px solid #17181D;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.cp-tight .pact-card > .cp-inline-top { border-radius: 0; --cp-r: 0px !important; }
+/* The bars around a white tab go white too. */
+html[data-white-tab], html[data-white-tab] body { background: #FFFFFF; }

@@ -10,7 +10,6 @@ import { postedAgo } from '@/lib/stories'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
-const LINE = '#DCD3C1'
 const MAX_FACES = 7
 
 /**
@@ -48,17 +47,17 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
   return (
     <Link
       href={`/circles/${circle.id}`}
-      className="flex items-center gap-3.5 rounded-[24px] py-3.5 pl-3 pr-4 transition active:scale-[0.99]"
-      style={{ background: '#FFFFFF', border: `1px solid ${LINE}`, boxShadow: '0 1px 0 rgba(23,24,29,0.03), 0 16px 30px -26px rgba(23,24,29,0.5)', color: INK }}
+      className="flex items-center gap-2.5 border-b border-[var(--ink)] bg-white py-1 pl-1.5 pr-3 transition active:bg-[#F3F4F6]"
+      style={{ color: INK }}
     >
-      <OrbitRing name={circle?.name} photoUrl={circle?.photo_url} members={faces} total={total} active={active} duration={duration} />
+      <OrbitRing name={circle?.name} photoUrl={circle?.photo_url} members={faces} total={total} active={active} duration={duration} size={86} />
 
-      <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[17px] font-extrabold tracking-[-0.02em]" style={{ color: INK }}>{circle?.name}</span>
           {isPrivate && (
             // The word, not just a lock, so it's clear what the icon means.
-            <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={{ background: '#F4EFE4', color: MUTED }}>
+            <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={{ background: '#F0F1F3', color: MUTED }}>
               <Lock className="size-[11px]" strokeWidth={2.6} aria-hidden="true" />
               Private
             </span>
@@ -66,17 +65,17 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
         </span>
         <span className="flex items-center gap-1.5 text-[13.5px] leading-snug" style={{ color: MUTED }}>
           {activity.known && total > 0 && active > 0 && (
-            active >= total ? <CircleMark size={14} animation="close" /> : <MarkProgress value={active / total} size={14} track="var(--hairline, #DCD3C1)" />
+            active >= total ? <CircleMark size={14} animation="close" /> : <MarkProgress value={active / total} size={14} track="#DADCE0" />
           )}
           {status}
         </span>
-        <span className="mt-1 flex flex-wrap gap-1.5">
+        <span className="mt-0.5 flex flex-wrap gap-1.5">
           {live != null && (
-            <span className="rounded-full px-2.5 py-1 text-[12px] font-extrabold" style={live > 0 ? { background: '#E3E8F8', color: '#1F3A93' } : { background: '#F4EFE4', color: INK }}>
+            <span className="rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={live > 0 ? { background: '#E3E8F8', color: '#1F3A93' } : { background: '#F0F1F3', color: INK }}>
               {live} live {live === 1 ? 'pact' : 'pacts'}
             </span>
           )}
-          <span className="rounded-full px-2.5 py-1 text-[12px] font-extrabold" style={{ background: '#F4EFE4', color: INK }}>
+          <span className="rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#F0F1F3', color: INK }}>
             {total} {total === 1 ? 'member' : 'members'}
           </span>
         </span>
