@@ -976,15 +976,12 @@ section + section {
 /* Double-tap: a big heart pops in the middle of the photo. */
 @keyframes cp-heart-pop { 0% { transform: scale(0.2); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 60% { transform: scale(1); } 100% { transform: scale(1.25); opacity: 0; } }
 .cp-heart-pop { animation: cp-heart-pop 0.9s ease-out both; }
-/* Your ring glows softly once you've posted today. */
-@keyframes cp-glow-green { 0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); } 50% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); } }
-.cp-glow-green { animation: cp-glow-green 2.2s ease-in-out infinite; border-radius: 999px; }
 /* A gentle shine across the main button. */
 @keyframes cp-btn-shine { 0%, 60% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(320%) skewX(-20deg); } }
 .cp-btn-shine { position: relative; overflow: hidden; }
 .cp-btn-shine::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); animation: cp-btn-shine 3.5s ease-in-out 1s infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .cp-tab-pop, .cp-fade-down, .cp-slide-down, .cp-kenburns img, .cp-rise-1, .cp-rise-2, .cp-rise-3, .cp-fill-x, .cp-heart-pop, .cp-glow-green { animation: none; }
+  .cp-tab-pop, .cp-fade-down, .cp-slide-down, .cp-kenburns img, .cp-rise-1, .cp-rise-2, .cp-rise-3, .cp-fill-x, .cp-heart-pop { animation: none; }
   .cp-btn-shine::after { display: none; }
 }
 
@@ -1104,3 +1101,45 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
 @keyframes cp-in-pop { from { opacity: 0; scale: 0.4; } }
 @keyframes cp-in-rise { from { opacity: 0; translate: 0 10px; } }
 @keyframes cp-hero-tick { from { opacity: 0.4; scale: 0.6; } 60% { opacity: 1; scale: 1.15; } }
+
+/* Circles, Pacts and Dares (owner, 26 Dec 2026): white, edge to edge, no gaps. Cards touch and are
+   split by one thin black line. --line is the black one; --hairline stays light for tracks and
+   dividers inside a card. */
+.cp-tight {
+  --paper: #FFFFFF;
+  --card: #FFFFFF;
+  --card-muted: #F3F4F6;
+  --hairline: #DADCE0;
+  --line: #17181D;
+  --orbit-line: #C9CCD2;
+  --orbit-track: #E4E6EA;
+  --orbit-face: #FFFFFF;
+  /* The tallest a card may be to show whole between the 84px top (TabTop) and the bottom bar, with
+     12px over so the camera button doesn't sit on it. svh: it doesn't jump when a browser's address
+     bar slides away. */
+  --cp-card-max: calc(100svh - 84px - 54px - max(14px, env(safe-area-inset-bottom)) - 12px);
+  background: #FFFFFF;
+}
+/* A phone on its side has no room for a whole card: let it scroll. */
+@media (max-height: 520px) {
+  .cp-tight { --cp-card-max: 100vw; }
+}
+.cp-tight .pact-card {
+  margin: 0 !important;
+  border: 0;
+  border-bottom: 1px solid #17181D;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.cp-tight .pact-card > .cp-inline-top { border-radius: 0; }
+.cp-tight .pact-card > .cp-inline-top::before { display: none; }
+/* A pact card that shows whole at a glance: every row keeps its height and the photo or video
+   takes all the room that is left, up to its usual 4:5. */
+.cp-tight .cp-fit-card { display: flex; flex-direction: column; max-height: var(--cp-card-max); }
+.cp-tight .cp-fit-card > * { flex-shrink: 0; }
+.cp-tight .cp-fit-card > .cp-fit-media { flex: 0 1 auto; aspect-ratio: 4 / 5; min-height: 60vw; }
+@media (min-width: 640px), (max-height: 520px) {
+  .cp-tight .cp-fit-card > .cp-fit-media { min-height: 200px; }
+}
+/* The bars around a white tab go white too. */
+html[data-white-tab], html[data-white-tab] body { background: #FFFFFF; }

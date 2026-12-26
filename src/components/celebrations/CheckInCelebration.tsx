@@ -9,6 +9,7 @@ import { fireConfetti, stopConfetti, type CheckInCelebrationData } from '@/lib/c
 import { EASE, haptic } from '@/lib/motion'
 import StreakFlame from './StreakFlame'
 import CircleMark from '@/components/brand/CircleMark'
+import { slotOf } from '@/lib/pactWhen'
 
 const AUTO_CLOSE_MS = 5000
 
@@ -86,7 +87,9 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
       </div>
 
       <div className="mt-[18px] text-[34px] font-extrabold tracking-[-0.03em]" aria-live="polite">
-        {day ? (
+        {day && data.weekly ? (
+          slotOf(day, data.totalDays, true)
+        ) : day ? (
           <>
             Day {dayShown}
             {data.totalDays ? ` of ${data.totalDays}` : ''}

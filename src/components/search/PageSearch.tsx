@@ -1,11 +1,12 @@
 'use client'
 
 /**
- * Search inside a tab (Pacts, Dares, Circles). At rest it's the box under the tab's top. Tapped,
+ * Search inside a tab (Pacts, Dares, Circles). At rest it's an icon in the tab row. Tapped,
  * the page gives way to a slim bar in the tab's colour with the box and Cancel, and a list under
  * it: what you'd most likely want first, then results as you type. Nothing found always offers
  * the next step. The bottom tabs stay. (22 Dec 2026, artifact SJtpTF16eBApZa9gLeUu3E board 6)
  */
+import { tabTool } from '@/components/TabTop'
 import { lockScroll } from '@/lib/scrollLock'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
@@ -70,22 +71,18 @@ interface PageSearchProps {
   /** Shown before you type: the few you most likely came for. */
   suggested: { title: string; items: PageSearchItem[] }
   empty: (query: string) => PageSearchEmpty
-  /** Something beside the box at rest (a sort button). */
-  trailing?: ReactNode
 }
 
+/** At rest an icon in the page's tab row (see TabTop); a tap opens the search over the page. */
 export default function PageSearch(props: PageSearchProps) {
-  const { placeholder, label, trailing } = props
   const [open, setOpen] = useState(false)
   return (
-    <div className="flex items-center gap-2">
-      <button type="button" onClick={() => setOpen(true)} aria-label={label} className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[var(--hairline)] bg-white px-4 text-left text-[16px] text-[#6B6D74]">
-        <Search className="size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
-        <span className="truncate">{placeholder}</span>
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-label={props.label} className={tabTool}>
+        <Search strokeWidth={2.2} aria-hidden="true" />
       </button>
-      {trailing}
       {open && <Open {...props} onClose={() => setOpen(false)} />}
-    </div>
+    </>
   )
 }
 
@@ -137,8 +134,8 @@ function Open({ tone, placeholder, label, storageKey, items, suggested, empty, o
   return (
     <BodyPortal>
       {/* Under the bottom tabs (z-40), which stay usable. */}
-      <div className="fixed inset-0 z-[39] flex flex-col bg-[var(--paper)] text-[var(--ink)]" role="dialog" aria-label={label}>
-        <div className="rounded-b-[26px]" style={{ background: t.bar }}>
+      <div className="cp-tight fixed inset-0 z-[39] flex flex-col bg-[var(--paper)] text-[var(--ink)]" role="dialog" aria-label={label}>
+        <div className="border-b border-[var(--ink)]" style={{ background: t.bar }}>
           <div className="mx-auto flex max-w-2xl items-center gap-1 pb-3.5 pl-4 pr-1.5 pt-[max(0.875rem,env(safe-area-inset-top))]">
             <SearchField
               ref={inputRef}

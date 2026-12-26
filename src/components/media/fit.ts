@@ -11,8 +11,13 @@ import { useCallback, useState } from 'react'
 
 /** Filling may hide this much of the picture in total (both edges together). */
 export const HIDE_AT_MOST = 0.1
+/** Videos on a card: a normal upright one fills it, as it always did (a tap opens it whole). Only odd shapes, like a recording of a phone's screen, are shown whole. */
+export const HIDE_AT_MOST_VIDEO = 0.36
 /** Full screen, where filling the phone matters more: a 9:16 photo still goes edge to edge. */
 export const HIDE_AT_MOST_FULL = 0.2
+
+/** 9:16, with a little room for odd sizes; a recording of a phone's screen is narrower than this. */
+const UPRIGHT = 0.54
 
 export interface Size {
   w: number
@@ -36,9 +41,10 @@ export interface Room {
 
 /**
  * `frameRef` goes on the box the picture sits in, `onShape` gets the picture's own size once known.
+ * `uprightFills`: a normal phone video fills the frame whatever its height (it looked shrunk otherwise).
  * `whole` says to show all of it; `box` is where it then goes, clear of `room` (the buttons on top).
  */
-export function useFit(hideAtMost = HIDE_AT_MOST, room: Room = {}) {
+export function useFit(hideAtMost = HIDE_AT_MOST, room: Room = {}, uprightFills = false) {
   const [frame, setFrame] = useState<Size>({ w: 0, h: 0 })
   const [media, setMedia] = useState<Size>({ w: 0, h: 0 })
   const frameRef = useCallback((el: HTMLElement | null) => {
@@ -50,7 +56,8 @@ export function useFit(hideAtMost = HIDE_AT_MOST, room: Room = {}) {
     return () => watch.disconnect()
   }, [])
   const onShape = useCallback((w: number, h: number) => setMedia((was) => (was.w === w && was.h === h ? was : { w, h })), [])
-  const whole = hiddenWhenFilled(frame, media) > hideAtMost
+  const upright = uprightFills && media.h > media.w && media.w / media.h >= UPRIGHT
+  const whole = !upright && hiddenWhenFilled(frame, media) > hideAtMost
   let box: React.CSSProperties | undefined
   if (whole) {
     const { top = 0, right = 0, bottom = 0, left = 0 } = room

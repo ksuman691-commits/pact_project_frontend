@@ -14,6 +14,7 @@ import { cleanTopic } from '@/lib/topics'
 import { lastDayOn } from '@/lib/pactEnded'
 import { queryKeys } from '@/lib/queryKeys'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
+import { countsWeeks, slotOf } from '@/lib/pactWhen'
 
 type PactLike = {
   id: number | string
@@ -144,7 +145,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
     setSheet(null)
     setConfirming(question)
   }
-  const day = pact.current_day != null && total ? `Day ${Math.min(Number(pact.current_day), total)} of ${total}` : null
+  const day = pact.current_day != null && total ? slotOf(Number(pact.current_day), total, countsWeeks(pact)) : null
   const open = pact.allow_joins !== false
   const tiles: SheetTile[] = [
     ...(role === 'creator' ? [{ icon: <Pencil strokeWidth={2} />, label: 'Edit', onClick: () => setSheet('edit') }] : []),

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import AutoPlayVideo from './AutoPlayVideo'
-import { HIDE_AT_MOST, useFit, type Room } from './fit'
+import { HIDE_AT_MOST, HIDE_AT_MOST_VIDEO, useFit, type Room } from './fit'
 
 /**
  * A photo or video shown large (see fit.ts for the rule). When it doesn't suit the frame it's shown
@@ -13,13 +13,15 @@ export default function FitMedia({
   src,
   alt = '',
   video = false,
-  hideAtMost = HIDE_AT_MOST,
+  hideAtMost = video ? HIDE_AT_MOST_VIDEO : HIDE_AT_MOST,
   room,
   framed = false,
   soundButton,
   soundButtonClassName,
   onError,
   loading,
+  onSize,
+  uprightFills = false,
   className = 'absolute inset-0',
 }: {
   src: string
@@ -35,16 +37,24 @@ export default function FitMedia({
   /** Leave out to show a short message here instead. */
   onError?: () => void
   loading?: 'eager' | 'lazy'
+  /** Tells the picture's own width and height, once known. */
+  onSize?: (width: number, height: number) => void
+  /** A normal upright phone video always fills the frame, however short the frame is. */
+  uprightFills?: boolean
   className?: string
 }) {
   const [failed, setFailed] = useState(false)
-  const { frameRef, onShape, whole, box } = useFit(hideAtMost, room)
+  const { frameRef, onShape, whole, box } = useFit(hideAtMost, room, uprightFills)
+  const shaped = (width: number, height: number) => {
+    onShape(width, height)
+    onSize?.(width, height)
+  }
   if (failed) return <span className={`${className} flex items-center justify-center text-[14px] font-semibold text-white/70`}>This photo couldn&apos;t load</span>
   const place = `absolute ${whole ? `max-w-none object-fill ${framed ? 'rounded-[14px] shadow-[0_0_0_1px_rgba(255,255,255,0.22),0_12px_32px_rgba(0,0,0,0.45)]' : ''}` : 'inset-0 size-full object-cover object-[50%_15%]'}`
   return (
     <div ref={frameRef} data-whole={whole || undefined} className={`${className} overflow-hidden`}>
       {video ? (
-        <AutoPlayVideo src={src} soundButton={soundButton} soundButtonClassName={soundButtonClassName} className={place} style={box} onShape={onShape} />
+        <AutoPlayVideo src={src} soundButton={soundButton} soundButtonClassName={soundButtonClassName} className={place} style={box} onShape={shaped} />
       ) : (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -57,7 +67,7 @@ export default function FitMedia({
             draggable={false}
             style={box}
             className={place}
-            onLoad={(event) => onShape(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
+            onLoad={(event) => shaped(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
             onError={() => (onError ? onError() : setFailed(true))}
           />
         </>

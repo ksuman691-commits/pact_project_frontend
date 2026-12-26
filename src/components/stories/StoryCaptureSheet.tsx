@@ -2,7 +2,7 @@
 
 import { lockScroll } from '@/lib/scrollLock'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, Check, Circle, ImageIcon as Images, RefreshCw, RotateCcw, Square, Video, X } from 'lucide-react'
+import { Camera, Check, Circle, Film, ImageIcon as Images, RefreshCw, RotateCcw, Square, Video, X } from 'lucide-react'
 import LogoMark from '@/components/LogoMark'
 import MomentGif from '@/components/MomentGif'
 import { GIFS, GIF_CREDIT } from '@/lib/gifs'
@@ -32,6 +32,7 @@ import { useBackToClose } from '@/hooks/useBackToClose'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { leftUntil } from '@/lib/timeLeft'
 import Sheet, { PactTicket, SheetButton, SheetGroup, SheetTiles, SheetTitle, type SheetTile } from '@/components/ui/Sheet'
+import { slotOf } from '@/lib/pactWhen'
 
 interface Clip {
   blob: Blob
@@ -154,6 +155,8 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const phoneVideoRef = useRef<HTMLInputElement>(null)
   // Coming back from the phone's camera or library isn't coming back from Settings.
   const pickingRef = useRef(false)
+  // In Video the library shows videos, in Photo it shows photos (iPhones opened on photos for both).
+  const libraryAccept = (kind: Mode | undefined) => (kind === 'video' ? 'video/*' : kind === 'photo' ? 'image/*' : 'image/*,video/*')
   const pickFrom = (input: React.RefObject<HTMLInputElement | null>) => {
     pickingRef.current = true
     input.current?.click()
@@ -570,7 +573,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             </div>
           )}
         </div>
-        <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
+        <input ref={cameraInputRef} type="file" accept={libraryAccept(lockMode)} className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
         {phoneInputs}
       </div>
     )
@@ -648,7 +651,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           </button>
         </header>
 
-        <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={(event) => { stopStream(); onFilePicked(event) }} tabIndex={-1} aria-hidden="true" />
+        <input ref={cameraInputRef} type="file" accept={libraryAccept(mode)} className="sr-only" onChange={(event) => { stopStream(); onFilePicked(event) }} tabIndex={-1} aria-hidden="true" />
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 pb-[max(2rem,env(safe-area-inset-bottom))]">
           {pipeline.ready && !recording && (
             <CameraEffectsBar
@@ -671,11 +674,11 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             type="button"
             onClick={() => pickFrom(cameraInputRef)}
             disabled={recording}
-            aria-label="Choose a photo or video from your library"
+            aria-label={mode === 'video' ? 'Choose a video from your library' : 'Choose a photo from your library'}
             className="flex size-[52px] items-center justify-center rounded-[14px] disabled:opacity-0"
             style={{ border: '2px solid #FFFFFF', background: 'rgba(255,255,255,0.12)', color: '#FFFFFF' }}
           >
-            <Images className="h-5 w-5" aria-hidden="true" />
+            {mode === 'video' ? <Film className="h-5 w-5" aria-hidden="true" /> : <Images className="h-5 w-5" aria-hidden="true" />}
           </button>
           )}
           {mode === 'photo' ? (
@@ -915,10 +918,10 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       ...(phone && lockMode !== 'photo' ? [{ icon: <Video strokeWidth={2} />, label: 'Video', onClick: () => pickFrom(phoneVideoRef), disabled: checking }] : []),
       ...(!liveOnly ? [{ icon: <Images strokeWidth={2} />, label: 'Library', onClick: () => pickFrom(cameraInputRef), disabled: checking }] : []),
     ].map((tile, i) => ({ ...tile, solid: i === 0 }))
-    const day = todayPact?.day && todayPact.total_days ? `Day ${Math.min(todayPact.day, todayPact.total_days)} of ${todayPact.total_days}` : null
+    const day = todayPact?.day && todayPact.total_days ? slotOf(todayPact.day, todayPact.total_days, Boolean(todayPact.weekly)) : null
     return (
       <Sheet open onClose={closeSheet} label={showSteps ? 'Turn on the camera' : 'Post a moment'}>
-        <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
+        <input ref={cameraInputRef} type="file" accept={libraryAccept(lockMode)} className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />
         {phoneInputs}
         {showSteps && steps.length > 0 ? (
           <>

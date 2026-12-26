@@ -24,6 +24,8 @@ interface CommentsBottomSheetProps {
   question?: MomentQuestion | null;
   askerName?: string;
   creatorId?: number | null;
+  /** An "Every week" pact: its comments say Week 2, not Day 9. */
+  weekly?: boolean;
   /** The day on screen: new comments belong to it, and its comments come first. */
   day?: number | null;
   /** The photo on screen: the sheet opens on its comments. */
@@ -48,6 +50,7 @@ export default function CommentsBottomSheet({
   question = null,
   askerName,
   creatorId = null,
+  weekly = false,
   day = null,
   photo = null,
   onPhotoCountChange,
@@ -109,6 +112,7 @@ export default function CommentsBottomSheet({
               askerName={askerName}
               creatorId={creatorId}
               day={day}
+              weekly={weekly}
               photo={photo}
               onPhotoCountChange={onPhotoCountChange}
             />

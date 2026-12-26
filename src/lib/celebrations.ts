@@ -49,6 +49,8 @@ export interface CheckInExtras {
 
 export interface CheckInCelebrationData extends CheckInExtras {
   kind: 'check-in'
+  /** An "Every week" pact: say the week, not the day. */
+  weekly?: boolean
   pactId: number
   title?: string | null
   day?: number | null

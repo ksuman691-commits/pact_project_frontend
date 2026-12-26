@@ -13,6 +13,7 @@ import { postedAgo } from '@/lib/stories'
 import { profileAction, profileButton } from '@/components/profile/ProfileHeader'
 import { useMyTipSettings, useTipInbox } from '@/hooks/useTips'
 import { useRequestCount } from '@/components/requests/RequestsEntryCard'
+import { countsWeeks, slot, slotOf } from '@/lib/pactWhen'
 
 const INK = '#17181D'
 const MUTED = '#5A5C63'
@@ -134,7 +135,7 @@ function MomentTile({ moment }: { moment: Moment }) {
   const [broken, setBroken] = useState(false)
   const video = moment.proof_type === 'video'
   const src = video ? moment.video_url : moment.proof_url
-  const label = [moment.day_number != null ? `Day ${moment.day_number}` : null, moment.pact_title].filter(Boolean).join(' · ')
+  const label = [moment.day_number != null ? slot(moment.day_number, countsWeeks(moment)) : null, moment.pact_title].filter(Boolean).join(' · ')
   return (
     <Link href={`/pacts/${moment.pact_id}`} className="relative block aspect-[3/4] overflow-hidden" style={{ background: '#3B3328' }} aria-label={`${label}, ${postedAgo(moment.uploaded_at) ?? ''}`}>
       {src && !broken ? (
@@ -180,7 +181,7 @@ export function ProfilePactRow({ pact, ownerId, live }: { pact: any; ownerId: nu
   const notTheirs = pact.creator_id != null && Number(pact.creator_id) !== Number(ownerId)
   const whose = notTheirs ? `${firstName(pact.creator_full_name) || `@${pact.creator_username}`}'s pact` : null
   const posted = pact.last_moment_at ? `posted ${postedAgo(pact.last_moment_at)}` : 'no moments yet'
-  const sub = [whose, posted, live && total ? `Day ${day} of ${total}` : !live && total ? `${total} days` : null].filter(Boolean).join(' · ')
+  const sub = [whose, posted, live && total ? slotOf(day, total, countsWeeks(pact)) : !live && total ? `${total} days` : null].filter(Boolean).join(' · ')
   const kept = pact.outcome === 'completed' || pact.status === 'completed'
   const missed = pact.outcome === 'not_completed' || pact.status === 'failed'
   return (
@@ -193,7 +194,7 @@ export function ProfilePactRow({ pact, ownerId, live }: { pact: any; ownerId: nu
           ) : pact.media_locked && pact.can_view_media === false ? (
             <Lock className="size-5" style={{ color: MUTED }} aria-hidden="true" />
           ) : (
-            <span className="text-[11px] font-bold" style={{ color: MUTED }}>{live && day ? `Day ${day}` : ''}</span>
+            <span className="text-[11px] font-bold" style={{ color: MUTED }}>{live && day ? slot(day, countsWeeks(pact)) : ''}</span>
           )}
         </span>
         <span className="min-w-0 flex-1">

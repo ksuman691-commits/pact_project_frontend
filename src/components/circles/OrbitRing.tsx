@@ -6,8 +6,8 @@ import { circleInitials } from '@/lib/circleInitials'
 const INK = '#17181D'
 const MUTED = '#5A5C63'
 const NAVY = '#1F3A93'
-const LINE = '#DCD3C1'
-const TRACK = '#ECE6D8'
+const LINE = 'var(--orbit-line, #DCD3C1)'
+const TRACK = 'var(--orbit-track, #ECE6D8)'
 
 export interface OrbitMember {
   user_id?: number | string
@@ -42,7 +42,7 @@ function Face({ member, size, duration, compact = false }: { member: OrbitMember
             : { background: '#E3D9C2', color: MUTED, boxShadow: '0 0 0 1.5px #FBF8F1' }
           : active
             ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 0 0 2.5px #FFFFFF' }
-            : { background: '#FBF8F1', color: MUTED, boxShadow: `0 0 0 1.5px ${LINE}, 0 0 0 4px #FFFFFF` }),
+            : { background: 'var(--orbit-face, #FBF8F1)', color: MUTED, boxShadow: `0 0 0 1.5px ${LINE}, 0 0 0 4px #FFFFFF` }),
       }}
       title={`${member.is_you ? 'You' : name}${active ? ' · showed up this week' : ''}`}
     >
@@ -131,7 +131,7 @@ export default function OrbitRing({
         )}
       </span>
       {center}
-      <span className="cp-orbit-spin absolute inset-0" style={{ animationDuration: duration }} aria-hidden="true">
+      <span className="cp-orbit-spin pointer-events-none absolute inset-0" style={{ animationDuration: duration }} aria-hidden="true">
         {faces.map((member, i) => (
           <span
             key={member.user_id ?? i}

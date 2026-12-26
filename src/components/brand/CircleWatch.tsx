@@ -5,6 +5,7 @@ import { MARK_RED } from '@/lib/circleMark'
 
 const INK = '#17181D'
 const YELLOW = '#FFD23F'
+const NAVY = '#1F3A93'
 const GREEN = '#2E8B57'
 const HOUR = 3_600_000
 
@@ -30,7 +31,9 @@ function slice(deg: number, r: number) {
  *
  * - Under 3 hours left a yellow ring appears; in the last hour it breathes.
  * - A thin hand ticks every second so the screen never looks frozen.
- * - Done: the watch stops and shows a green check. Missed: grey and dotted.
+ * - Done round a face: the band closes in the pacts' navy with a small tick at its edge, and the face
+ *   stays (owner, 26 Dec 2026: a green disc used to cover it). With no face: a green check.
+ * - Missed: grey and dotted.
  * - Reduce Motion stops the ticking and the breathing.
  *
  * `elapsed` is the share of the window gone (0 to 1). `endsAt` (ms) lets the
@@ -84,9 +87,10 @@ export default function CircleWatch({
         {ring && <circle cx="50" cy="50" r="51.5" fill="none" stroke={YELLOW} strokeWidth="4" className={lastHour ? 'cp-watch-breathe' : ''} />}
         <circle cx="50" cy="50" r="48" fill={state === 'missed' ? '#D9D6CF' : '#FFFFFF'} stroke={INK} strokeWidth="2" />
         {state === 'running' && slice(share * 360, sliceR)}
-        {state === 'done' && <circle cx="50" cy="50" r={sliceR} fill={GREEN} />}
+        {state === 'done' && <circle cx="50" cy="50" r={sliceR} fill={hasFace ? NAVY : GREEN} />}
         {state === 'missed' && <circle cx="50" cy="50" r={sliceR - 2} fill="none" stroke="#6E7078" strokeWidth="2" strokeDasharray="3 4" />}
-        {Array.from({ length: 12 }).map((_, i) => {
+        {/* No hour marks on the closed band: the clock has stopped. */}
+        {!(state === 'done' && hasFace) && Array.from({ length: 12 }).map((_, i) => {
           const major = i % 3 === 0
           const [x1, y1] = point(i * 30, major ? tickIn - 2 : tickIn + 1)
           const [x2, y2] = point(i * 30, 46)
@@ -126,13 +130,13 @@ export default function CircleWatch({
           }}
         >
           {children}
-          {state === 'done' && (
-            <span className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(46,139,87,0.82)' }}>
-              <svg viewBox="0 0 24 24" width={capPx * 0.55} height={capPx * 0.55} aria-hidden="true">
-                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          )}
+        </span>
+      )}
+      {hasFace && state === 'done' && (
+        <span className="absolute flex items-center justify-center rounded-full" style={{ width: size * 0.4, height: size * 0.4, right: size * -0.05, bottom: size * -0.05, background: NAVY, boxShadow: '0 0 0 1.5px #fff' }}>
+          <svg viewBox="0 0 24 24" width={size * 0.26} height={size * 0.26} aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </span>
       )}
     </span>

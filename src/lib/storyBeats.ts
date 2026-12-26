@@ -7,6 +7,8 @@
  * Only the creator's own moments and notes are used.
  */
 import { chapterLine, type Chapter, type StoryDay } from '@/lib/pactStory'
+import { pactWeek } from '@/lib/finishRule'
+import { weekTiles } from '@/lib/pactWhen'
 
 export interface StoryMoment {
   day?: number | null
@@ -26,9 +28,9 @@ export interface QuietDay {
 export type Beat =
   | { kind: 'title'; title: string; why: string | null; total: number; name: string; dates: string }
   | { kind: 'chapter'; label: string; line: string; posted: number; length: number; weekly: boolean }
-  | { kind: 'day'; day: number; date: string; total: number; url: string | null; video: boolean; note: string | null; feeling: number | null; metric: number | null; unit: string | null; milestone: string | null }
-  | { kind: 'quiet'; days: QuietDay[] }
-  | { kind: 'comeback'; missed: number; day: number }
+  | { kind: 'day'; day: number; date: string; total: number; url: string | null; video: boolean; note: string | null; feeling: number | null; metric: number | null; unit: string | null; milestone: string | null; weekly?: boolean }
+  | { kind: 'quiet'; days: QuietDay[]; weekly?: boolean }
+  | { kind: 'comeback'; missed: number; day: number; weekly?: boolean }
   | { kind: 'verdict'; ended: boolean; kept: boolean; counted: number; total: number; needed: number | null; unit: 'day' | 'week'; states: StoryDay['state'][] }
   | { kind: 'circle'; people: { name: string; avatarUrl?: string | null }[]; comments: number; name: string }
 
@@ -108,21 +110,27 @@ export function buildBeats(input: StoryInput, options: StoryOptions = DEFAULT_OP
     if (chapter.label) beats.push({ kind: 'chapter', label: chapter.label, line: chapterLine(chapter, weekly), posted: chapter.posted, length: chapter.to - chapter.from + 1, weekly })
     let quiet: QuietDay[] = []
     const flush = () => {
-      if (quiet.length && options.missed) beats.push({ kind: 'quiet', days: quiet })
+      if (quiet.length && options.missed) beats.push({ kind: 'quiet', days: quiet, weekly })
       quiet = []
     }
     for (const sd of slice) {
       // "Every week": the free days of a week that has its moment aren't worth a card.
       if (weekly && sd.state === 'rest') continue
       if (sd.state === 'rest' || sd.state === 'missed') {
+        // A missed week is one line, not seven; it keeps the first note left in it.
+        const last = quiet[quiet.length - 1]
+        if (weekly && last && pactWeek(last.day) === pactWeek(sd.day)) {
+          last.note = last.note ?? (options.notes ? input.notes.get(sd.day)?.trim() || null : null)
+          continue
+        }
         quiet.push({ day: sd.day, state: sd.state, note: options.notes ? input.notes.get(sd.day)?.trim() || null : null })
         continue
       }
       flush()
-      if (sd.comebackAfter && options.missed) beats.push({ kind: 'comeback', missed: sd.comebackAfter, day: sd.day })
+      if (sd.comebackAfter && options.missed) beats.push({ kind: 'comeback', missed: sd.comebackAfter, day: sd.day, weekly })
       if (!shown.has(sd.day)) continue
       const m = byDay.get(sd.day)
-      const milestone = sd.milestones.find((x) => x.kind !== 'comeback' && x.kind !== 'first')?.label ?? (sd.day === 1 ? 'Day 1' : null)
+      const milestone = sd.milestones.find((x) => x.kind !== 'comeback' && x.kind !== 'first')?.label ?? (sd.day === 1 && !weekly ? 'Day 1' : null)
       beats.push({
         kind: 'day',
         day: sd.day,
@@ -135,11 +143,12 @@ export function buildBeats(input: StoryInput, options: StoryOptions = DEFAULT_OP
         metric: m?.metric ?? null,
         unit: input.unit ?? null,
         milestone,
+        weekly,
       })
     }
     flush()
   }
-  beats.push({ kind: 'verdict', ended: input.ended, kept: input.kept, counted: input.counted, total: input.countTotal ?? total, needed: input.needed, unit: input.countUnit ?? 'day', states: input.story.map((d) => d.state) })
+  beats.push({ kind: 'verdict', ended: input.ended, kept: input.kept, counted: input.counted, total: input.countTotal ?? total, needed: input.needed, unit: input.countUnit ?? 'day', states: weekly ? weekTiles(input.story).map((w) => w.state) : input.story.map((d) => d.state) })
   if (input.ended) beats.push({ kind: 'circle', people: input.people.slice(0, 8), comments: input.comments, name: input.name })
   return beats
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { TabLabel } from '@/components/TabTop'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
 import { useMyChats } from '@/hooks/usePactChat'
@@ -8,7 +9,7 @@ import type { ChatSummary } from '@/services/api'
 function tag(c: ChatSummary) {
   if (c.room === 'watchers') return { label: 'Paid · watchers', className: 'bg-[#FFF3C4] text-[#8A6A00]' }
   if (c.visibility === 'circle_only') return { label: 'Circle', className: 'bg-[#E5E9F7] text-[var(--navy)]' }
-  return { label: 'Followers', className: 'bg-[#E8E2D4] text-[#3F4148]' }
+  return { label: 'Followers', className: 'bg-[#ECEDF0] text-[#3F4148]' }
 }
 
 function ago(iso: string | null) {
@@ -54,7 +55,7 @@ export default function ChatsList() {
   const open = (data || []).filter((c) => !c.closed)
   const closed = (data || []).filter((c) => c.closed)
 
-  if (isLoading) return <div className="mx-4 h-40 rounded-[18px] pact-shimmer" aria-busy="true" aria-label="Loading chats" />
+  if (isLoading) return <div className="pact-shimmer h-40 border-b border-[var(--line)]" aria-busy="true" aria-label="Loading chats" />
   if (isError) {
     return (
       <div className="px-6 py-8 text-[14px] text-[var(--muted)]">
@@ -65,26 +66,26 @@ export default function ChatsList() {
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 pb-6">
+    <div className="flex flex-col pb-6">
       {open.length > 0 ? (
-        <div className="overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--card)]">
+        <div className="border-b border-[var(--line)] bg-[var(--card)]">
           {open.map((c) => <Row key={`${c.pact_id}-${c.room}`} c={c} />)}
         </div>
       ) : (
-        <div className="rounded-[18px] border border-[var(--line)] bg-[var(--card)] px-5 py-6 text-[14px] leading-relaxed text-[var(--muted)]">
+        <div className="border-b border-[var(--line)] bg-[var(--card)] px-4 py-4 text-[14px] leading-relaxed text-[var(--muted)]">
           <p className="text-[16px] font-extrabold text-[var(--ink)]">No chats yet</p>
           <p className="mt-1">Followers and Circle pacts get a chat for the people doing them. Paid pacts get a watchers&apos; room.</p>
         </div>
       )}
       {closed.length > 0 && (
         <>
-          <p className="mt-2 px-1 text-[13px] font-bold text-[var(--muted)]">Ended · read-only</p>
-          <div className="overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--card)]">
+          <TabLabel note="read-only">Ended</TabLabel>
+          <div className="border-b border-[var(--line)] bg-[var(--card)]">
             {closed.map((c) => <Row key={`${c.pact_id}-${c.room}`} c={c} />)}
           </div>
         </>
       )}
-      <p className="px-1 text-[12px] font-semibold leading-snug text-[var(--muted)]">Everyone pacts have no chat. Replies to their moments go privately to the creator.</p>
+      <p className="px-4 pt-3 text-[12px] font-semibold leading-snug text-[var(--muted)]">Everyone pacts have no chat. Replies to their moments go privately to the creator.</p>
     </div>
   )
 }

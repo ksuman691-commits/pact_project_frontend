@@ -7,6 +7,7 @@
 import toast from 'react-hot-toast'
 import { mark, roundRect } from '@/lib/pactShareCard'
 import type { DayState } from '@/lib/pactStory'
+import { slot, slotOf } from '@/lib/pactWhen'
 
 const W = 1080
 const H = 1920
@@ -83,6 +84,8 @@ export interface DayCardInput {
   photoUrl?: string | null
   day: number
   total: number
+  /** An "Every week" pact: the picture says the week, with one dot per week in `states`. */
+  weekly?: boolean
   title: string
   note?: string | null
   name: string
@@ -106,7 +109,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
   }
   // Day pill over the photo.
   ctx.font = `800 54px ${family}`
-  const pill = input.day === 0 ? 'Day 0' : `Day ${input.day} of ${input.total}`
+  const pill = slotOf(input.day, input.total, Boolean(input.weekly))
   const pw = ctx.measureText(pill).width + 64
   roundRect(ctx, 80, 90, pw, 96, 48)
   ctx.fillStyle = 'rgba(0,0,0,0.45)'
@@ -144,7 +147,8 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
     y += 50
   }
 
-  // One dot per day, this day lit.
+  // One dot per day (or week), this one lit.
+  const lit = input.weekly && input.day > 0 ? Math.ceil(input.day / 7) : input.day
   const n = input.states.length
   const perRow = Math.min(n, 15)
   const gap = 14
@@ -156,7 +160,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
     const cy = top + Math.floor(i / perRow) * (size + gap) + size / 2
     ctx.beginPath()
     ctx.arc(cx, cy, size / 2 - 2, 0, Math.PI * 2)
-    if (i + 1 === input.day) {
+    if (i + 1 === lit) {
       ctx.fillStyle = YELLOW
       ctx.fill()
       ctx.lineWidth = 5
@@ -183,6 +187,7 @@ export interface ThenNowInput {
   firstUrl: string
   nowUrl: string
   day: number
+  weekly?: boolean
   title: string
   name: string
 }
@@ -196,8 +201,8 @@ export async function buildThenNowCard(input: ThenNowInput): Promise<Blob> {
   const h = 760
   const top = 150
   ;[
-    [first, 'Day 1', top],
-    [now, `Day ${input.day}`, top + h + 20],
+    [first, slot(1, Boolean(input.weekly)), top],
+    [now, slot(input.day, Boolean(input.weekly)), top + h + 20],
   ].forEach(([img, label, y]) => {
     ctx.save()
     roundRect(ctx, 40, y as number, W - 80, h, 36)
@@ -207,9 +212,9 @@ export async function buildThenNowCard(input: ThenNowInput): Promise<Blob> {
     ctx.font = `800 52px ${family}`
     const lw = ctx.measureText(label as string).width + 56
     roundRect(ctx, 76, (y as number) + 36, lw, 88, 44)
-    ctx.fillStyle = label === 'Day 1' ? 'rgba(0,0,0,0.55)' : YELLOW
+    ctx.fillStyle = img === first ? 'rgba(0,0,0,0.55)' : YELLOW
     ctx.fill()
-    ctx.fillStyle = label === 'Day 1' ? '#FFFFFF' : '#17181D'
+    ctx.fillStyle = img === first ? '#FFFFFF' : '#17181D'
     ctx.textBaseline = 'middle'
     ctx.fillText(label as string, 104, (y as number) + 82)
     ctx.textBaseline = 'alphabetic'

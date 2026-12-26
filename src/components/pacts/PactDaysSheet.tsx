@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Sheet, { SheetTitle } from '@/components/ui/Sheet'
 import { FEELINGS, formatMetric, type StoryDay } from '@/lib/pactStory'
+import { weekTiles } from '@/lib/pactWhen'
+import { pactWeek } from '@/lib/finishRule'
 
 type Tile = { day: number; thumbnail_url?: string | null; video_url?: string | null; type?: string | null }
 
@@ -24,6 +26,7 @@ export default function PactDaysSheet({
   unit = null,
   mine,
   name,
+  weekly = false,
 }: {
   open: boolean
   onClose: () => void
@@ -38,6 +41,8 @@ export default function PactDaysSheet({
   /** The feelings are the viewer's own; otherwise they're `name`'s. */
   mine: boolean
   name: string
+  /** An "Every week" pact: one tile per week. */
+  weekly?: boolean
 }) {
   const [showNext, setShowNext] = useState(false)
   const pickedRef = useRef<HTMLButtonElement>(null)
@@ -104,6 +109,45 @@ export default function PactDaysSheet({
           })}
         </div>
       </div>
+    )
+  }
+
+  if (weekly) {
+    const all = weekTiles(story)
+    return (
+      <Sheet open={open} onClose={onClose} label="All weeks">
+        <SheetTitle sub={`${all.filter((w) => w.state === 'moment').length} of ${all.length} posted`}>All weeks</SheetTitle>
+        {metrics.filter((m) => m != null).length >= 2 && <MetricLine metrics={metrics} total={story.length} unit={unit} />}
+        <div className="grid grid-cols-4 gap-2">
+          {all.map((w) => {
+            const tile = tiles[w.day - 1]
+            const thumb = w.state === 'moment' && tile?.type !== 'video' ? tile?.thumbnail_url : null
+            const picked = pactWeek(selected) === w.week && selected > 0
+            const look = w.state === 'moment' ? 'bg-[var(--navy)] text-white' : w.state === 'missed' ? 'bg-[#E8E2D4] text-[var(--muted)]' : w.state === 'today' ? 'border-2 border-[var(--navy)] bg-white text-[var(--navy)]' : 'border-[1.5px] border-dashed border-[#CFC5B0] text-[var(--muted)]'
+            return (
+              <button
+                key={w.week}
+                ref={picked ? pickedRef : undefined}
+                type="button"
+                onClick={() => {
+                  onPick(w.day)
+                  onClose()
+                }}
+                aria-label={`Week ${w.week + 1}, ${w.state === 'today' ? 'this week' : STATE_LABEL[w.state]}`}
+                aria-pressed={picked}
+                className={`relative flex h-[76px] items-end justify-center overflow-hidden rounded-[15px] pb-2 text-[13.5px] font-extrabold ${look}`}
+                style={picked ? { boxShadow: '0 0 0 2px var(--card), 0 0 0 4px var(--ink)' } : undefined}
+              >
+                {thumb && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={thumb} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                )}
+                <span className={`relative ${w.state === 'moment' ? '[text-shadow:0_1px_4px_rgba(0,0,0,0.75)]' : ''}`}>Week {w.week + 1}</span>
+              </button>
+            )
+          })}
+        </div>
+      </Sheet>
     )
   }
 

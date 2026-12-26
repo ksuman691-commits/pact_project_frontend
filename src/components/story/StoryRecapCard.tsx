@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { ChevronRight, Play, X } from 'lucide-react'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
 import { cleanTitle } from '@/lib/titleCase'
+import { slotOf } from '@/lib/pactWhen'
 
 type Kind = 'week' | 'half' | 'end'
 
@@ -54,7 +55,7 @@ export default function StoryRecapCard() {
   const kind = milestone?.kind ?? null
   const label = kind ? LINES[kind].label : 'Your story so far'
   const title = cleanTitle(pact.title)
-  const sub = `${title} · Day ${pact.day} of ${pact.total_days}`
+  const sub = `${title} · ${slotOf(Number(pact.day), pact.total_days, Boolean(pact.weekly))}`
 
   return (
     <div className="relative">

@@ -6,7 +6,9 @@ import FitMedia from '@/components/media/FitMedia'
 export type PagerSlide = { key: string; day: number | null; momentId: number | string | null; url?: string; video?: boolean; alt?: string }
 
 /** The back button and menu sit over the top of the photo: a photo shown whole starts under them. */
-const ROOM = { top: 60, bottom: 14, left: 14, right: 14 }
+const ROOM = { top: 56, bottom: 10, left: 10, right: 10 }
+/** Taller than this (9:16 phone photos and videos, screenshots) gets a taller frame. */
+const TALL = 0.66
 
 /**
  * The pact page's photos, one per swipe, in the order they were posted. It is the browser's own
@@ -19,6 +21,7 @@ export default function PhotoPager({
   onChange,
   renderEmpty,
   renderOver,
+  onTall,
 }: {
   slides: PagerSlide[]
   activeKey: string
@@ -27,6 +30,8 @@ export default function PhotoPager({
   renderEmpty: (slide: PagerSlide) => React.ReactNode
   /** Drawn on a photo, and moves with it: the GIF. */
   renderOver: (slide: PagerSlide) => React.ReactNode
+  /** Whether the picture on screen is a tall one, so the page can give it more room. */
+  onTall?: (tall: boolean) => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const active = Math.max(0, slides.findIndex((slide) => slide.key === activeKey))
@@ -35,6 +40,21 @@ export default function PhotoPager({
   const shownKey = useRef(activeKey)
   const latest = useRef({ slides, active, onChange })
   latest.current = { slides, active, onChange }
+
+  // The shape of each picture, by slide, as it loads.
+  const shapes = useRef(new Map<string, number>())
+  const tellShape = useCallback(
+    (key: string) => {
+      const shape = shapes.current.get(key)
+      if (shape != null) onTall?.(shape < TALL)
+    },
+    [onTall],
+  )
+  const empty = slides[active]?.momentId == null
+  useEffect(() => {
+    if (empty) onTall?.(false)
+    else tellShape(activeKey)
+  }, [activeKey, empty, onTall, tellShape])
 
   const align = useCallback((index: number, smooth: boolean) => {
     const el = ref.current
@@ -120,7 +140,17 @@ export default function PhotoPager({
               renderEmpty(slide)
             ) : (
               <>
-                <FitMedia src={slide.url as string} alt={slide.alt || ''} video={slide.video} room={ROOM} framed soundButtonClassName="bottom-3 right-3" />
+                <FitMedia src={slide.url as string} alt={slide.alt || ''} video={slide.video}
+                  // The frame is tall enough for a phone video to fill it edge to edge; the rest is a small trim off the bottom.
+                  hideAtMost={slide.video ? 0.3 : 0.15}
+                  room={ROOM}
+                  framed
+                  soundButtonClassName="bottom-3 right-3"
+                  onSize={(width, height) => {
+                    shapes.current.set(slide.key, width / Math.max(1, height))
+                    if (slide.key === latest.current.slides[latest.current.active]?.key) tellShape(slide.key)
+                  }}
+                />
                 {renderOver(slide)}
               </>
             )}
