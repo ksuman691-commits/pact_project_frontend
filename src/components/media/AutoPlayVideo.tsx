@@ -29,6 +29,8 @@ export default function AutoPlayVideo({
   className = '',
   soundButton = true,
   soundButtonClassName = 'right-3 top-14',
+  style,
+  onShape,
 }: {
   src: string
   className?: string
@@ -36,6 +38,9 @@ export default function AutoPlayVideo({
   soundButton?: boolean
   /** Where the sound button sits (Tailwind position classes). */
   soundButtonClassName?: string
+  style?: React.CSSProperties
+  /** The video's own width and height, once known. */
+  onShape?: (width: number, height: number) => void
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [muted, setMuted] = useState(true)
@@ -141,7 +146,7 @@ export default function AutoPlayVideo({
   return (
     <>
       {/* "#t=0.1" makes phones paint the first frame even when autoplay is held back. */}
-      <video ref={ref} src={near ? (src.includes('#') ? src : `${src}#t=0.1`) : undefined} muted loop playsInline preload={near ? 'metadata' : 'none'} className={className} />
+      <video ref={ref} src={near ? (src.includes('#') ? src : `${src}#t=0.1`) : undefined} muted loop playsInline preload={near ? 'metadata' : 'none'} className={className} style={style} onLoadedMetadata={(event) => onShape?.(event.currentTarget.videoWidth, event.currentTarget.videoHeight)} />
       {soundButton && (
         <button
           type="button"

@@ -10,7 +10,7 @@ import ReportDareSheet from '@/components/dares/ReportDareSheet';
 import toast from 'react-hot-toast';
 import type { Dare, DareState } from '@/types';
 import Avatar from '@/components/Avatar';
-import AutoPlayVideo from '@/components/media/AutoPlayVideo';
+import FitMedia from '@/components/media/FitMedia';
 import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
 import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
@@ -447,12 +447,11 @@ export default function DareCard({ dare, variant = 'feed' }: DareCardProps) {
           {showMedia ? (
             <div className="relative aspect-[4/5] w-full bg-[var(--ink)]">
               {isVideo ? (
-                <AutoPlayVideo src={dare.proof_url as string} className="absolute inset-0 h-full w-full object-cover" />
+                <FitMedia src={dare.proof_url as string} video room={PROOF_ROOM} />
               ) : photos.length > 1 ? (
                 <ProofPhotos urls={photos} title={dare.title} onFail={() => setMediaFailed(true)} />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={dare.proof_url as string} alt={`Proof for ${dare.title}`} onError={() => setMediaFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
+                <FitMedia src={dare.proof_url as string} alt={`Proof for ${dare.title}`} room={PROOF_ROOM} onError={() => setMediaFailed(true)} />
               )}
               <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent" />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/75 to-transparent" />
@@ -641,6 +640,9 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
   }
 }
 
+/** Who sent it is written across the top of the proof: a tall one shown whole starts under that. */
+const PROOF_ROOM = { top: 60 };
+
 /** Several proof photos: swipe through them, with "2 / 4" in the corner. */
 function ProofPhotos({ urls, title, onFail }: { urls: string[]; title: string; onFail: () => void }) {
   const [index, setIndex] = useState(0);
@@ -655,8 +657,7 @@ function ProofPhotos({ urls, title, onFail }: { urls: string[]; title: string; o
         }}
       >
         {urls.map((url, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={url} src={url} alt={`Proof ${i + 1} of ${urls.length} for ${title}`} onError={i === 0 ? onFail : undefined} className="h-full w-full shrink-0 snap-center object-cover" />
+          <FitMedia key={url} src={url} alt={`Proof ${i + 1} of ${urls.length} for ${title}`} room={PROOF_ROOM} onError={i === 0 ? onFail : undefined} className="relative h-full w-full shrink-0 snap-center" />
         ))}
       </div>
       <span className="pointer-events-none absolute right-3 top-[60px] z-[1] rounded-full bg-black/55 px-2 py-0.5 text-[11.5px] font-bold text-white tabular-nums">

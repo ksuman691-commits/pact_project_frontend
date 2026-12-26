@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Heart } from 'lucide-react'
 import type { PactComment } from '@/components/CommentSection'
+import Panel from '@/components/ui/Panel'
 import { queryKeys } from '@/lib/queryKeys'
 import { socialService } from '@/services/api'
 
@@ -47,38 +48,44 @@ export default function PhotoTalk({
   // The note has its own line; under it the two newest comments, in the order they were said.
   const latest = (data ?? []).filter((c) => c.proof_id == null).slice(0, 2).reverse()
   const said = (note ? 1 : 0) + latest.length
+  const more = 'flex min-h-11 shrink-0 items-center text-[13.5px] font-extrabold text-[var(--navy)]'
   return (
-    <section aria-label="Comments on this photo" className="!mb-0 mt-2.5 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] px-4 py-3">
-      {(note || latest.length > 0) && (
-        <div className="mb-2.5 flex flex-col gap-1.5">
-          {note && <Line name={poster}>{note}</Line>}
-          {latest.map((c) => (
-            <Line key={c.id} name={c.user_id === me ? 'You' : nameOf(c)}>
-              {c.text}
-              {Number(c.like_count ?? 0) > 0 && (
-                <span className="ml-1.5 inline-flex items-center gap-0.5 align-middle text-[12px] font-bold text-[var(--muted)]">
-                  <Heart className="size-3" fill="#E11D48" color="#E11D48" aria-label="Likes" />
-                  {c.like_count}
-                </span>
-              )}
-            </Line>
-          ))}
-        </div>
-      )}
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={() => onOpen()} className="h-11 min-w-0 flex-1 truncate rounded-full border border-[var(--hairline)] bg-white px-4 text-left text-[14.5px] text-[var(--muted)]">
-          Comment on this photo
-        </button>
-        {count > said ? (
-          <button type="button" onClick={() => onOpen()} className="h-11 shrink-0 text-[14px] font-bold text-[var(--navy)]">
-            View all {count}
+    <Panel
+      tone="talk"
+      title={count > 0 ? `Comments · ${count}` : 'Comments'}
+      aside={
+        count > said ? (
+          <button type="button" onClick={() => onOpen()} className={more}>
+            View all
           </button>
         ) : pactCount > count ? (
-          <button type="button" onClick={() => onOpen(true)} className="h-11 shrink-0 text-[14px] font-bold text-[var(--navy)]">
+          <button type="button" onClick={() => onOpen(true)} className={more}>
             All {pactCount} on pact
           </button>
-        ) : null}
+        ) : null
+      }
+    >
+      <div className="px-3 py-3">
+        {(note || latest.length > 0) && (
+          <div className="mb-3 flex flex-col gap-1.5 px-1">
+            {note && <Line name={poster}>{note}</Line>}
+            {latest.map((c) => (
+              <Line key={c.id} name={c.user_id === me ? 'You' : nameOf(c)}>
+                {c.text}
+                {Number(c.like_count ?? 0) > 0 && (
+                  <span className="ml-1.5 inline-flex items-center gap-0.5 align-middle text-[12px] font-bold text-[var(--muted)]">
+                    <Heart className="size-3" fill="#E11D48" color="#E11D48" aria-label="Likes" />
+                    {c.like_count}
+                  </span>
+                )}
+              </Line>
+            ))}
+          </div>
+        )}
+        <button type="button" onClick={() => onOpen()} className="h-11 w-full truncate rounded-full border border-[var(--hairline)] bg-[var(--card)] px-4 text-left text-[14.5px] text-[var(--muted)]">
+          Comment on this photo
+        </button>
       </div>
-    </section>
+    </Panel>
   )
 }

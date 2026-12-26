@@ -16,6 +16,7 @@ import { useFollowState, useRequestFollow } from '@/hooks/useFollows'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { isPhotoStory, monogram, postedAgo, STORIES_COMING_SOON, type PactStory } from '@/lib/stories'
 import { cleanTitle } from '@/lib/titleCase'
+import { HIDE_AT_MOST_FULL, useFit } from '@/components/media/fit'
 import { RingFace } from './StoryRing'
 
 interface StoryViewerProps {
@@ -53,9 +54,10 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   const [sentToChat, setSentToChat] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const [sendError, setSendError] = useState(false)
-  // The moment that has loaded (its timer starts then). It fills the screen like Instagram; a
-  // landscape one is shown whole instead of cropped.
-  const [loaded, setLoaded] = useState<{ id: number; wide: boolean } | null>(null)
+  // The moment that has loaded (its timer starts then). It fills the screen; one that filling would
+  // cut is shown whole over a blurred copy of itself (media/fit.ts).
+  const [loaded, setLoaded] = useState<{ id: number } | null>(null)
+  const { frameRef, onShape, whole } = useFit(HIDE_AT_MOST_FULL)
   // The video a phone would only start without sound (iPhones do, when no tap started it).
   const [silentId, setSilentId] = useState<number | null>(null)
   const { user } = useAuthStore()
@@ -97,7 +99,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
   }, [open, storyId])
 
   const ready = loaded != null && loaded.id === storyId
-  const fitWhole = ready && loaded.wide
+  const fitWhole = ready && whole
   const running = open && !held && !paused && !viewersOpen && !composing && !confirmDelete && !reporting && !deleting
   const isOwn = !!story && user?.id != null && story.user_id === user.id
   // Follow next to their name, like Instagram: shown until you follow them.
@@ -298,6 +300,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
       {/* The moment fills the whole screen, edge to edge; the top bar and the reply bar float over it. */}
       {story ? (
         <div
+          ref={frameRef}
           className="absolute inset-0 touch-none select-none overflow-hidden"
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
@@ -307,16 +310,23 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
           {broken ? (
             <p className="flex h-full items-center justify-center px-8 text-center text-[15px]">This {photo ? 'photo' : 'video'} couldn&apos;t load. Tap to go on.</p>
           ) : photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
+            <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {fitWhole && <img src={story.video_url} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={story.id}
               src={story.video_url}
               alt={`${story.name || 'Member'}'s moment`}
               draggable={false}
-              className={`h-full w-full ${fitWhole ? 'object-contain' : 'object-cover'}`}
-              onLoad={(event) => setLoaded({ id: story.id, wide: event.currentTarget.naturalWidth > event.currentTarget.naturalHeight })}
+              className={`relative h-full w-full ${fitWhole ? 'object-contain' : 'object-cover'}`}
+              onLoad={(event) => {
+                onShape(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)
+                setLoaded({ id: story.id })
+              }}
               onError={() => setBroken(true)}
             />
+            </>
           ) : (
             <video
               key={story.id}
@@ -325,7 +335,10 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
               autoPlay
               playsInline
               className={`h-full w-full ${fitWhole ? 'object-contain' : 'object-cover'}`}
-              onLoadedMetadata={(event) => setLoaded({ id: story.id, wide: event.currentTarget.videoWidth > event.currentTarget.videoHeight })}
+              onLoadedMetadata={(event) => {
+                onShape(event.currentTarget.videoWidth, event.currentTarget.videoHeight)
+                setLoaded({ id: story.id })
+              }}
               onEnded={() => {
                 markSeen(story.id)
                 go(1)

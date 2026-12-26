@@ -1,7 +1,7 @@
 'use client';
 
 import TipButton from '@/components/tips/TipButton';
-import AutoPlayVideo from '@/components/media/AutoPlayVideo';
+import FitMedia from '@/components/media/FitMedia';
 import { pactInviteMessage } from '@/lib/inviteMessages';
 import { cleanTitle } from '@/lib/titleCase';
 import { endedShort } from '@/lib/pactEnded';
@@ -1265,13 +1265,8 @@ export default function FeedPactCard({
               />
             ) : (
               <div className={`relative aspect-[4/5] w-full overflow-hidden cp-media-loading bg-[var(--ink)] ${edgeToEdge ? 'cp-feed-photo' : ''}`}>
-                {isPhotoStory(momentStory!) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={momentStory!.video_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                ) : (
-                  // Plays by itself, sound off, while it's on screen; the button turns sound on.
-                  <AutoPlayVideo src={momentStory!.video_url} className="absolute inset-0 h-full w-full object-cover" />
-                )}
+                {/* A video plays by itself, sound off, while it's on screen; the button turns sound on. */}
+                <FitMedia src={momentStory!.video_url} video={!isPhotoStory(momentStory!)} />
               </div>
             )}
             {/* Whose photo this is and which day it counts for: follows the swipe. */}
