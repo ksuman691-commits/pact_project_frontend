@@ -21,6 +21,7 @@ export default function FitMedia({
   onError,
   loading,
   onSize,
+  uprightFills = false,
   className = 'absolute inset-0',
 }: {
   src: string
@@ -38,10 +39,12 @@ export default function FitMedia({
   loading?: 'eager' | 'lazy'
   /** Tells the picture's own width and height, once known. */
   onSize?: (width: number, height: number) => void
+  /** A normal upright phone video always fills the frame, however short the frame is. */
+  uprightFills?: boolean
   className?: string
 }) {
   const [failed, setFailed] = useState(false)
-  const { frameRef, onShape, whole, box } = useFit(hideAtMost, room)
+  const { frameRef, onShape, whole, box } = useFit(hideAtMost, room, uprightFills)
   const shaped = (width: number, height: number) => {
     onShape(width, height)
     onSize?.(width, height)

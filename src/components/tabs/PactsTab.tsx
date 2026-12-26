@@ -5,18 +5,18 @@ import EmptyTicket from '@/components/ui/EmptyTicket'
 import Panel from '@/components/ui/Panel'
 import { isActive as isDareActive } from '@/lib/dareView'
 import Link from 'next/link'
-import TabTop, { TabLabel, TabSteps, tabCell, type TabStat } from '@/components/TabTop'
+import TabTop, { TabLabel, TabSteps, type TabOption } from '@/components/TabTop'
 import { useCpScore } from '@/hooks/useCpScore'
 import CpScorePopover from '@/components/profile/CpScorePopover'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Fragment, Suspense, useEffect, useMemo, useState } from 'react'
 import ChatsList from '@/components/chat/ChatsList'
 import { useMyChats } from '@/hooks/usePactChat'
 import { useRouter } from 'next/navigation'
 import { useTabSearchParams } from '@/components/tabs/tabPanel'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, Eye, Flame, Gauge, Plus } from 'lucide-react'
+import { Eye, Plus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getMyWatching, withdrawAsk, type WatchRequest } from '@/lib/api/access'
 import { DarePactCard } from '@/components/classic/PactCard'
@@ -37,12 +37,12 @@ import { cleanTitle } from '@/lib/titleCase'
 import { countsWeeks, slotOf, slotShort } from '@/lib/pactWhen';
 
 
-// All = Watching + Active + Ended. The Streak box shows Active and the Completed box shows Ended, so
-// only Watching and Chats have a button of their own, and only when there's something in them.
-// Watching is pacts the viewer paid to watch and
-// the creator accepted (plus open asks); once one ends it moves to Ended.
-const filters = ['All', 'Active', 'Watching', 'Ended', 'Chats'] as const
-const EXTRA_FILTERS = ['Watching', 'Chats'] as const
+// The tabs in the top. Active is what's running (and dares you sent that nobody has answered);
+// Completed is everything that ended, the ones you finished first. Watching is pacts you paid to watch
+// and the creator accepted (plus open asks), and is there only when it has something in it.
+type Filter = 'Active' | 'Completed' | 'Watching' | 'Chats'
+/** ?filter= in links, the older names too. */
+const FROM_LINK: Record<string, Filter> = { All: 'Active', Active: 'Active', Ended: 'Completed', Completed: 'Completed', Watching: 'Watching', Chats: 'Chats' }
 
 // useSearchParams() requires a Suspense boundary or `next build` fails.
 export default function PactsTab() {
@@ -50,14 +50,6 @@ export default function PactsTab() {
     <Suspense fallback={null}>
       <PactsTabInner />
     </Suspense>
-  )
-}
-
-function SectionLabel({ label, count, note }: { label: string; count: number; note?: string }) {
-  return (
-    <TabLabel count={count} note={note}>
-      {label}
-    </TabLabel>
   )
 }
 
@@ -74,7 +66,7 @@ function PactsTabInner() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
-  const [filter, setFilter] = useState<(typeof filters)[number]>('All')
+  const [picked, setFilter] = useState<Filter | null>(null)
   const [pactLimit, setPactLimit] = useState(30)
   const [scoreOpen, setScoreOpen] = useState(false)
   const chatsQuery = useMyChats()
@@ -83,9 +75,8 @@ function PactsTabInner() {
   // /pacts?filter=Active seeds the tab on mount (stat card deep link).
   useEffect(() => {
     const filterParam = searchParams.get('filter')
-    if (filterParam && (filters as readonly string[]).includes(filterParam)) {
-      setFilter(filterParam as (typeof filters)[number])
-    }
+    const linked = filterParam ? FROM_LINK[filterParam] : undefined
+    if (typeof linked === 'string') setFilter(linked)
   }, [searchParams])
 
   const query = useQuery({
@@ -170,18 +161,13 @@ function PactsTabInner() {
   // Paid pacts: running ones are Watching, ended ones are Ended (they keep their Watching chip).
   const watchingLive = useMemo(() => watchingAll.filter((p) => isActive(p)), [watchingAll]) // eslint-disable-line react-hooks/exhaustive-deps
   const watchingEnded = useMemo(() => watchingAll.filter((p) => !isActive(p)), [watchingAll]) // eslint-disable-line react-hooks/exhaustive-deps
-  const doneAll = useMemo(() => [...finished, ...broken, ...watchingEnded], [finished, broken, watchingEnded])
+  // Ended: the ones you finished, the ones you didn't, then the ones you only watched.
+  const completed = useMemo(() => [...finished, ...broken].filter(isFinishedPact), [finished, broken])
+  const notFinished = useMemo(() => [...finished, ...broken].filter((p) => !isFinishedPact(p)), [finished, broken])
 
-  const counts = {
-    Active: pacts.filter((p) => isActive(p) && p.is_joined_by_me !== false).length,
-    Watching: watchingAll.filter(isActive).length,
-    Ended: pacts.filter((p) => !isActive(p)).length + watchingAll.filter((p) => !isActive(p)).length,
-    Chats: chatsUnread,
-  }
   const watchingHasNew = watchingAll.some((p) => isActive(p) && Number(p.watch?.new_moments ?? 0) > 0)
 
-  const extraFilters = EXTRA_FILTERS.filter((item) => filter === item || (item === 'Watching' ? watchingAll.length > 0 || visibleRequests.length > 0 : (chatsQuery.data || []).length > 0))
-
+  const hasWatching = watchingAll.length > 0 || visibleRequests.length > 0
   // What the search box looks through: yours first, running before ended, then the ones you watch.
   const searchItem = (p: any): PageSearchItem => {
     const live = isActive(p)
@@ -201,11 +187,6 @@ function PactsTabInner() {
   const searchItems = [...active, ...finished, ...broken, ...watchingLive, ...watchingEnded].map(searchItem)
   const waitingIds = new Set(today.pacts.filter((t) => !t.posted_today).map((t) => Number(t.id)))
   const waitingItems = active.filter((p) => waitingIds.has(Number(p.id))).map(searchItem)
-
-  const showActive = filter === 'All' || filter === 'Active'
-  const showWatching = filter === 'All' || filter === 'Watching'
-  const showDone = filter === 'All' || filter === 'Ended'
-  const showDares = filter === 'All' || filter === 'Active'
 
   const participantPacts = useMemo(() => pacts.filter((pact: any) => pact.is_joined_by_me !== false), [pacts])
   const allActive = useMemo(() => participantPacts.filter(isActive), [participantPacts]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -230,77 +211,47 @@ function PactsTabInner() {
   const activeShown = active.filter((pact: any) => pact.is_joined_by_me !== false)
   // Left today comes from the same "today" answer Home uses, so it drops the moment you check in anywhere.
   const leftToday = today.isLoading || (today.pacts.length === 0 && today.upcoming.length > 0) ? null : today.pacts.filter((p) => !p.posted_today).length
+  // Someone who only watches other people's pacts opens on those.
+  const filter: Filter = picked ?? (query.isSuccess && activeShown.length === 0 && dareRows.length === 0 && watchingLive.length > 0 ? 'Watching' : 'Active')
   const nothingToShow =
-    (!showActive || activeShown.length === 0) &&
-    (!showWatching || (watchingLive.length === 0 && (filter !== 'Watching' || visibleRequests.length === 0))) &&
-    (!showDares || dareRows.length === 0) &&
-    (!showDone || doneAll.length === 0)
+    filter === 'Active' ? activeShown.length === 0 && dareRows.length === 0
+    : filter === 'Completed' ? completed.length + notFinished.length + watchingEnded.length === 0
+    : filter === 'Watching' ? watchingLive.length === 0 && visibleRequests.length === 0
+    : false
 
-  // The three numbers that say how you're doing, not just what's open:
-  // your streak (and whether today keeps it), how many pacts you actually
-  // finished, and your public CP Score. Active count lives in the line above.
   const statsQuery = useUserStats(Number(user?.id || 0))
   const userStats: any = (statsQuery.data as any)?.data
   const streak = userStats ? Number(userStats.current_streak ?? 0) : null
-  const bestStreak = Number(userStats?.longest_streak_days ?? 0)
   const score = useCpScore(user?.id)
-  const endedMine = participantPacts.filter((p) => !isActive(p) && p.status !== 'cancelled')
-  const kept = endedMine.filter(isFinishedPact).length
-  const runningCount = counts.Active
   const nothingYet = query.isSuccess && pacts.length === 0 && watchingAll.length === 0
-
-  const streakSub =
-    streak == null
-      ? ' '
-      : runningCount === 0
-        ? bestStreak > 0 ? `Best ${bestStreak} days` : 'Start a pact'
-        : leftToday != null && leftToday > 0
-          ? streak > 0 ? 'Post to keep it' : 'Post to start'
-          : leftToday === 0
-            ? 'Safe for today'
-            : bestStreak > 0 ? `Best ${bestStreak} days` : ' '
   const scoreData = score.data
   const scoreValue = scoreData && scoreData.status !== 'unavailable' && scoreData.score != null ? Math.round(scoreData.score) : null
-  // Three numbers, one word each: tap Streak for the running ones, Completed for the ended ones.
-  const topStats: TabStat[] = [
-    {
-      key: 'streak',
-      label: 'Streak',
-      value: streak,
-      icon: <Flame className="text-[var(--ink)]" strokeWidth={2.6} fill="#F97316" aria-hidden="true" />,
-      iconBg: '#FFE4C7',
-      hint: `Days in a row you showed up. ${streakSub}. Shows your active pacts`,
-      selected: filter === 'Active',
-      onSelect: () => setFilter(filter === 'Active' ? 'All' : 'Active'),
-    },
-    {
-      key: 'kept',
-      label: 'Completed',
-      value: query.isSuccess ? kept : null,
-      icon: <Check className="text-white" strokeWidth={4} aria-hidden="true" />,
-      iconBg: '#16A34A',
-      hint: `Pacts you completed, of ${endedMine.length} ended. Shows your ended pacts`,
-      selected: filter === 'Ended',
-      onSelect: () => setFilter(filter === 'Ended' ? 'All' : 'Ended'),
-    },
-    {
-      key: 'score',
-      label: 'CP Score',
-      value: scoreValue,
-      icon: <Gauge className="text-white" strokeWidth={2.8} aria-hidden="true" />,
-      iconBg: 'var(--pacts)',
-      hint: 'Your public reliability score, 0 to 100. Opens a quick look',
-      onSelect: () => setScoreOpen(true),
-    },
-  ]
 
+  const tabs: TabOption[] = ([
+    { key: 'Active', label: 'Active', count: query.isSuccess ? activeShown.length : null, hint: 'Pacts running now' },
+    { key: 'Completed', label: 'Completed', count: query.isSuccess ? completed.length : null, hint: 'Pacts you finished, and others that ended' },
+    ...(hasWatching || filter === 'Watching' ? [{ key: 'Watching', label: 'Watching', count: watchingQuery.isSuccess ? watchingLive.length : null, alert: watchingHasNew, hint: watchingHasNew ? 'New moments in pacts you watch' : 'Pacts you watch' }] : []),
+    { key: 'Chats', label: 'Chats', count: chatsUnread > 0 ? chatsUnread : null, alert: chatsUnread > 0, hint: chatsUnread > 0 ? 'Unread messages' : 'Pact chats' },
+  ] as { key: Filter; label: string; count: number | null; alert?: boolean; hint: string }[]).map((tab) => ({ ...tab, selected: filter === tab.key, onSelect: () => setFilter(tab.key) }))
+
+  // How you're doing, in one line: the streak, the score (a tap opens a quick look at it) and what's left.
+  const news = [
+    streak ? <b key="streak">{streak} day streak</b> : null,
+    scoreValue != null ? (
+      <button key="score" type="button" data-stat="score" onClick={() => setScoreOpen(true)} aria-label={`CP Score ${scoreValue}. Opens a quick look`} className="relative underline decoration-white/50 underline-offset-2 before:absolute before:-inset-x-2 before:-bottom-2 before:-top-1 before:content-['']">
+        Score {scoreValue}
+      </button>
+    ) : null,
+    // On a narrow phone the button leaves no room for this; the camera below shows the same number.
+    activeShown.length > 0 && leftToday != null ? <span key="left" className="max-[389px]:hidden">{leftToday === 0 ? 'All posted' : `${leftToday} to post`}</span> : null,
+  ].filter(Boolean)
   const heroLine = !query.isSuccess
     ? query.isError ? 'Couldn\'t load your pacts' : 'Loading your pacts…'
     : nothingYet
       ? 'Say it. Show up. Keep it.'
-      : runningCount === 0
-        ? 'Nothing running. Start the next one.'
-        : <><b>{runningCount} running.</b> {leftToday === 0 ? 'All checked in.' : leftToday != null ? `${leftToday} still to post.` : 'Show up to keep them.'}</>
+      : news.length === 0
+        ? activeShown.length === 0 ? 'Nothing running right now' : 'Show up to keep them'
+        : news.map((part, i) => <Fragment key={i}>{i > 0 && <span className={i === 2 || (i === 1 && scoreValue == null) ? 'max-[389px]:hidden' : ''}> · </span>}{part}</Fragment>)
 
   return (
     <main className="cp-tight min-h-screen pb-[100px] text-[var(--ink)]">
@@ -308,40 +259,13 @@ function PactsTabInner() {
         <TabTop
           tone="navy"
           title="Pacts"
-          label="How you're doing"
+          label="Which pacts to show"
           line={heroLine}
           busy={query.isFetching || statsQuery.isFetching}
-          ready={query.isSuccess}
           action={{ label: 'New pact', href: '/pacts/create', icon: <Plus strokeWidth={3} aria-hidden="true" /> }}
-          stats={nothingYet ? undefined : topStats}
-        />
-        {nothingYet && (
-          <TabSteps
-            steps={[
-              { title: 'Say it', body: 'One goal, a number of days' },
-              { title: 'Show up', body: 'A photo or clip each time' },
-              { title: 'Keep it', body: 'Finish and your score climbs' },
-            ]}
-          />
-        )}
-
-        {(() => {
-          const cells = extraFilters.map((item) => {
-            const count = counts[item]
-            const selected = filter === item
-            return (
-              <button key={item} type="button" onClick={() => setFilter(selected ? 'All' : item)} aria-pressed={selected} className={`${tabCell(selected)} first:border-l-[var(--ink)]`}>
-                {item === 'Watching' && watchingHasNew && <span className="size-[7px] rounded-full bg-[#E5363B]" aria-label="New moments" />}
-                {item}
-                {item === 'Chats'
-                  ? count > 0 && <span className="rounded-full bg-[#E5363B] px-1.5 text-[11.5px] text-white">{count}</span>
-                  : query.isSuccess && <span className="opacity-65">{count}</span>}
-              </button>
-            )
-          })
-          return searchItems.length > 4 ? (
+          tabs={nothingYet ? undefined : tabs}
+          tools={
             <PageSearch
-              flat
               tone="navy"
               label="Search your pacts"
               placeholder="Search your pacts"
@@ -354,12 +278,18 @@ function PactsTabInner() {
                 primary: { label: q.length <= 18 ? `Start a “${q}” pact` : 'Start this pact', run: () => router.push(`/pacts/create?note=${encodeURIComponent(q)}`) },
                 everywhere: { label: "Search everyone's pacts", kind: 'pacts' },
               })}
-              trailing={cells}
             />
-          ) : cells.length > 0 ? (
-            <nav className="flex border-b border-[var(--ink)] [&>button]:flex-1 [&>button:first-child]:border-l-0" aria-label="More of your pacts">{cells}</nav>
-          ) : null
-        })()}
+          }
+        />
+        {nothingYet && (
+          <TabSteps
+            steps={[
+              { title: 'Say it', body: 'One goal, a number of days' },
+              { title: 'Show up', body: 'A photo or clip each time' },
+              { title: 'Keep it', body: 'Finish and your score climbs' },
+            ]}
+          />
+        )}
 
         {filter === 'Chats' ? (
           <ChatsList />
@@ -405,16 +335,19 @@ function PactsTabInner() {
                 </Link>
               </EmptyTicket>
             ) : (
-              <EmptyTicket tone="pact" animateKey={filter} title={filter === 'Ended' ? 'No ended pacts yet' : filter === 'Active' ? 'No active pacts right now' : 'Nothing here right now'}>
-                <button type="button" onClick={() => setFilter('All')} className="h-12 rounded-full border-[1.5px] border-[var(--ink)] px-6 text-[15px] font-bold">
-                  Show all pacts
-                </button>
+              <EmptyTicket tone="pact" animateKey={filter} title={filter === 'Completed' ? 'No ended pacts yet' : 'No active pacts right now'} body={filter === 'Completed' ? 'When a pact reaches its last day, it lands here.' : 'Pick one thing and a number of days.'}>
+                {filter === 'Active' && (
+                  <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[15px] font-extrabold text-white">
+                    <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+                    Start a pact
+                  </Link>
+                )}
               </EmptyTicket>
             )}
           </div>
         ) : (
           <div>
-            {showWatching && filter === 'Watching' && visibleRequests.length > 0 && (
+            {filter === 'Watching' && visibleRequests.length > 0 && (
               <>
                 <Panel className="m-3" title="Asked to watch" aside={<span className="text-[14px] font-bold tabular-nums">{visibleRequests.length}</span>}>
                   {visibleRequests.map((r) => (
@@ -450,19 +383,9 @@ function PactsTabInner() {
               </>
             )}
 
-            {showWatching && watchingLive.length > 0 && (
-              <>
-                <SectionLabel label={filter === 'Watching' ? 'Watching now' : 'Watching'} count={watchingLive.length} />
-                {watchingLive.map((pact) => (
-                  <div key={pact.id}>
-                    <FeedPactCard pact={pact} canReport={false} />
-                  </div>
-                ))}
-              </>
-            )}
+            {filter === 'Watching' && watchingLive.map((pact) => <FeedPactCard key={pact.id} pact={pact} canReport={false} fit />)}
 
-            {showActive && activeShown.length > 0 && <SectionLabel label="Active" count={activeShown.length} />}
-            {showActive &&
+            {filter === 'Active' &&
               activeShown.map((pact) => {
                 const stories = storyQueries[activeIds.indexOf(Number(pact.id))]?.data
                 const postedToday = stories ? stories.some((story: any) => story.user_id === user?.id) : undefined
@@ -470,6 +393,7 @@ function PactsTabInner() {
                   <div key={pact.id} className="cp-rise-in" style={{ ['--i' as string]: Math.min(activeShown.indexOf(pact), 6) }}>
                     <FeedPactCard
                       pact={pact}
+                      fit
                       postedToday={postedToday}
                       onAddMoment={() => (STORIES_ENABLED && !storiesUnavailable ? setCapturePact(pact) : router.push(`/pacts/${pact.id}`))}
                     />
@@ -477,22 +401,29 @@ function PactsTabInner() {
                 )
               })}
 
-            {showDares && dareRows.length > 0 && (
+            {filter === 'Active' && dareRows.length > 0 && (
+              <>
+              <TabLabel count={dareRows.length}>Dares you sent</TabLabel>
               <div className="divide-y divide-[var(--hairline)] border-b border-[var(--ink)] px-2">
                 {dareRows.map((dare) => (
                   <DarePactCard key={dare.id} dare={dare} />
                 ))}
               </div>
+              </>
             )}
 
-            {showDone && doneAll.length > 0 && <SectionLabel label="Ended" count={doneAll.length} note={`${doneAll.filter(isFinishedPact).length} finished`} />}
-            {showDone &&
-              doneAll.map((pact) => (
-                <div key={pact.id}>
-                  <FeedPactCard pact={pact} />
-                </div>
+            {filter === 'Completed' &&
+              [
+                { label: null, pacts: completed },
+                { label: "Didn't finish", pacts: notFinished },
+                { label: 'You watched', pacts: watchingEnded },
+              ].filter((group) => group.pacts.length > 0).map((group) => (
+                <Fragment key={group.label ?? 'completed'}>
+                  {group.label && <TabLabel count={group.pacts.length}>{group.label}</TabLabel>}
+                  {group.pacts.map((pact) => <FeedPactCard key={pact.id} pact={pact} fit />)}
+                </Fragment>
               ))}
-            {pacts.length >= pactLimit && pactLimit < 100 && (
+            {filter !== 'Watching' && pacts.length >= pactLimit && pactLimit < 100 && (
               <button
                 type="button"
                 onClick={() => setPactLimit((current) => (current === 30 ? 60 : 100))}

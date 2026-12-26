@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import EmptyTicket from '@/components/ui/EmptyTicket'
 import { useEffect, useMemo, useState } from 'react'
-import { Moon, SlidersHorizontal, Plus, Sparkles, Users } from 'lucide-react'
-import TabTop, { tabCell } from '@/components/TabTop'
+import { SlidersHorizontal, Plus } from 'lucide-react'
+import TabTop, { tabTool, type TabOption } from '@/components/TabTop'
 import PausedNote from '@/components/app/PausedNote'
 import { usePaused } from '@/lib/appStatus'
 import Sheet, { SheetChoices, SheetTitle } from '@/components/ui/Sheet'
@@ -63,8 +63,7 @@ export default function CirclesTab() {
     [circles, viewerId],
   )
 
-  // The boxes above switch between all, active and quiet; the one button only adds "yours", when
-  // that isn't simply all of them.
+  // "Yours" is a tab only when that isn't simply all of them.
   const mineCount = withActivity.filter((item) => matchesFilter(item, 'mine', viewerId)).length
   const showMine = membershipFilter === 'mine' || (mineCount > 0 && mineCount < circles.length)
 
@@ -97,13 +96,15 @@ export default function CirclesTab() {
   const allActivityKnown = circlesQuery.isSuccess && withActivity.every(({ activity }) => activity.known)
   const activeCircles = withActivity.filter(({ activity }) => activity.known && activity.activeCount > 0).length
 
-  // Circles = active + quiet, so the three numbers always add up. They come from the same list as the cards below.
+  // All = showed up + quiet, so the numbers always add up. They come from the same list as the cards below.
   const quietCircles = withActivity.filter(({ activity }) => activity.known && activity.activeCount === 0).length
-  const glance: { label: string; hint?: string; value: number | null; filter: Filter }[] = [
-    { label: circles.length === 1 ? 'Circle' : 'Circles', value: circles.length, filter: 'all' },
-    { label: 'Showed up', hint: 'Someone posted in a circle pact this week', value: allActivityKnown ? activeCircles : null, filter: 'active' },
-    { label: 'Quiet', hint: 'Nobody posted this week', value: allActivityKnown ? quietCircles : null, filter: 'quiet' },
-  ]
+  const known = (n: number) => (allActivityKnown ? n : null)
+  const tabs: TabOption[] = [
+    { key: 'all' as Filter, label: 'All', hint: 'Every circle you belong to', count: circlesQuery.isSuccess ? circles.length : null },
+    { key: 'active' as Filter, label: 'Showed up', hint: 'Someone posted in a circle pact this week', count: known(activeCircles) },
+    { key: 'quiet' as Filter, label: 'Quiet', hint: 'Nobody posted this week', count: known(quietCircles) },
+    ...(showMine ? [{ key: 'mine' as Filter, label: 'Yours', hint: 'Started by you', count: mineCount }] : []),
+  ].map((tab) => ({ ...tab, selected: membershipFilter === tab.key, onSelect: () => setMembershipFilter(tab.key) }))
 
   return (
     <main className="cp-tight min-h-screen pb-[100px] text-[var(--ink)]">
@@ -111,52 +112,34 @@ export default function CirclesTab() {
         <TabTop
           tone="circle"
           title="Circles"
-          label="Your circles at a glance"
+          label="Which circles to show"
           busy={circlesQuery.isFetching}
-          ready={circlesQuery.isSuccess}
           action={circlesPaused ? undefined : { label: 'New circle', href: '/circles/create', icon: <Plus strokeWidth={3} aria-hidden="true" /> }}
           line={!circlesQuery.isSuccess || !allActivityKnown ? (circlesQuery.isError ? 'Couldn\'t load your circles' : 'Loading your circles…') : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week</> : circles.length > 0 ? 'Quiet week. Nudge your people.' : 'People who keep you honest'}
-          stats={glance.map((stat, i) => ({
-            key: stat.filter,
-            label: stat.label,
-            hint: stat.hint,
-            value: circlesQuery.isSuccess ? stat.value : null,
-            icon: i === 0 ? <Users className="text-white" strokeWidth={2.8} aria-hidden="true" /> : i === 1 ? <Sparkles className="text-white" strokeWidth={2.8} aria-hidden="true" /> : <Moon className="text-[var(--ink)]" strokeWidth={2.8} aria-hidden="true" />,
-            iconBg: i === 0 ? 'var(--circles)' : i === 1 ? '#22C55E' : '#FFD23F',
-            // The first box is "all", the usual state, so only the other two light up.
-            selected: stat.filter !== 'all' && membershipFilter === stat.filter,
-            onSelect: () => setMembershipFilter((current) => (current === stat.filter ? 'all' : stat.filter)),
-          }))}
-        />
-        {circlesPaused && <PausedNote text={circlesPaused} className="m-3" />}
-
-        <PageSearch
-          flat
-          tone="circle"
-          label="Search your circles"
-          placeholder="Search your circles"
-          storageKey="cp:my-circle-search-recent"
-          items={searchItems}
-          suggested={{ title: 'Your circles', items: searchItems.slice(0, 5) }}
-          empty={(q) => ({
-            title: `You're in no circle called “${q}”`,
-            body: 'Start it, or find one that is open to join.',
-            primary: circlesPaused ? undefined : { label: 'Start a circle', run: () => router.push('/circles/create') },
-            everywhere: { label: 'Search open circles', kind: 'circles' },
-          })}
-          trailing={
+          tabs={tabs}
+          tools={
             <>
-              {showMine && (
-                <button type="button" onClick={() => setMembershipFilter(membershipFilter === 'mine' ? 'all' : 'mine')} aria-pressed={membershipFilter === 'mine'} aria-label={`Started by you, ${mineCount}`} className={tabCell(membershipFilter === 'mine')}>
-                  Yours <span className="opacity-65">{mineCount}</span>
-                </button>
-              )}
-              <button type="button" onClick={() => setSortOpen(true)} aria-label="Sort circles" className={`${tabCell()} w-11 !px-0`}>
-                <SlidersHorizontal className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+              <PageSearch
+                tone="circle"
+                label="Search your circles"
+                placeholder="Search your circles"
+                storageKey="cp:my-circle-search-recent"
+                items={searchItems}
+                suggested={{ title: 'Your circles', items: searchItems.slice(0, 5) }}
+                empty={(q) => ({
+                  title: `You're in no circle called “${q}”`,
+                  body: 'Start it, or find one that is open to join.',
+                  primary: circlesPaused ? undefined : { label: 'Start a circle', run: () => router.push('/circles/create') },
+                  everywhere: { label: 'Search open circles', kind: 'circles' },
+                })}
+              />
+              <button type="button" onClick={() => setSortOpen(true)} aria-label="Sort circles" className={tabTool}>
+                <SlidersHorizontal strokeWidth={2} aria-hidden="true" />
               </button>
             </>
           }
         />
+        {circlesPaused && <PausedNote text={circlesPaused} className="m-3" />}
         <Sheet open={sortOpen} onClose={() => setSortOpen(false)} label="Sort circles">
           <SheetTitle>Sort circles</SheetTitle>
           <SheetChoices

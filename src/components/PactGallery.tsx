@@ -98,6 +98,8 @@ interface PactGalleryProps {
   hideProofBadge?: boolean;
   /** Fills the parent's height instead of sizing itself via aspectClassName — used by the feed hero. */
   fillHeight?: boolean;
+  /** A normal upright phone video fills the slide however short it is (see fit.ts). */
+  uprightFills?: boolean;
   /**
    * Extra non-tile slide appended after the real photos/cheers — used by
    * FeedPactCard's "+ Add today" CTA when there's already at least one
@@ -170,6 +172,7 @@ export default function PactGallery({
   dotsPosition = 'below',
   hideProofBadge = false,
   fillHeight = false,
+  uprightFills = false,
   trailingSlot,
 }: PactGalleryProps) {
   const [carouselOpen, setCarouselOpen] = useState(false);
@@ -339,7 +342,7 @@ export default function PactGallery({
                 <div className="relative h-full w-full cp-media-loading bg-[var(--ink)]">
                   {/* Plays muted while on screen. The tile is itself a button (opens the viewer
                       with sound), so the sound toggle lives there, not here. */}
-                  <FitMedia src={tile.url} video soundButton={false} />
+                  <FitMedia src={tile.url} video soundButton={false} uprightFills={uprightFills} />
                 </div>
               )}
 

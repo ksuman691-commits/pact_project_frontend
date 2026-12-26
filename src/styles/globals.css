@@ -1117,7 +1117,15 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
   --orbit-line: #C9CCD2;
   --orbit-track: #E4E6EA;
   --orbit-face: #FFFFFF;
+  /* The tallest a card may be to show whole between the 84px top (TabTop) and the bottom bar, with
+     12px over so the camera button doesn't sit on it. svh: it doesn't jump when a browser's address
+     bar slides away. */
+  --cp-card-max: calc(100svh - 84px - 54px - max(14px, env(safe-area-inset-bottom)) - 12px);
   background: #FFFFFF;
+}
+/* A phone on its side has no room for a whole card: let it scroll. */
+@media (max-height: 520px) {
+  .cp-tight { --cp-card-max: 100vw; }
 }
 .cp-tight .pact-card {
   margin: 0 !important;
@@ -1126,6 +1134,15 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-.cp-tight .pact-card > .cp-inline-top { border-radius: 0; --cp-r: 0px !important; }
+.cp-tight .pact-card > .cp-inline-top { border-radius: 0; }
+.cp-tight .pact-card > .cp-inline-top::before { display: none; }
+/* A pact card that shows whole at a glance: every row keeps its height and the photo or video
+   takes all the room that is left, up to its usual 4:5. */
+.cp-tight .cp-fit-card { display: flex; flex-direction: column; max-height: var(--cp-card-max); }
+.cp-tight .cp-fit-card > * { flex-shrink: 0; }
+.cp-tight .cp-fit-card > .cp-fit-media { flex: 0 1 auto; aspect-ratio: 4 / 5; min-height: 60vw; }
+@media (min-width: 640px), (max-height: 520px) {
+  .cp-tight .cp-fit-card > .cp-fit-media { min-height: 200px; }
+}
 /* The bars around a white tab go white too. */
 html[data-white-tab], html[data-white-tab] body { background: #FFFFFF; }

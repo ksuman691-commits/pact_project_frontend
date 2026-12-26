@@ -83,6 +83,12 @@ interface FeedPactCardProps {
   galleryProofs?: any[];
   /** The home feed: the card and its photo run edge to edge, like Instagram. */
   edgeToEdge?: boolean;
+  /**
+   * The Pacts tab: the whole card shows at a glance, between the top and the bottom bar. Every row
+   * is thin and the photo or video takes the room that is left (.cp-fit-card in globals.css).
+   * Only works inside .cp-tight.
+   */
+  fit?: boolean;
 }
 
 const REPORT_OPTIONS = [
@@ -278,6 +284,7 @@ export default function FeedPactCard({
   hideHeroAndTitle = false,
   galleryProofs,
   edgeToEdge = false,
+  fit = false,
   }: FeedPactCardProps) {
   const router = useRouter();
   const { user } = useAuthStore();
@@ -839,6 +846,7 @@ export default function FeedPactCard({
   const immersive = !lockedForMe && !hideHeroAndTitle && (tiles.length > 0 || momentStory !== null);
   // Edge to edge only for a photo card on the home feed; every other card keeps its rounded frame.
   const fullBleed = edgeToEdge && immersive && !chromeless;
+  const fitCard = fit && immersive && !chromeless;
   const momentAuthor = momentStory ? (user?.id != null && momentStory.user_id === user.id ? 'You' : momentStory.name || 'Member') : null;
   const likeLabelCount = likeCount > 0 ? formatCompactCount(likeCount) : null;
   const chatLabelCount = shownCommentCount > 0 ? formatCompactCount(shownCommentCount) : null;
@@ -888,35 +896,36 @@ export default function FeedPactCard({
     </div>
   );
 
+  const faceSize = fit ? 34 : 38;
   const identity = (onPhoto: boolean) => (
     <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2.5" onClick={(event) => event.stopPropagation()}>
       {todayWatch && !onPhoto ? (
         <span className={todayWatch.done ? 'cp-glow-green inline-flex' : 'inline-flex'}>
         <CircleWatch
-          size={48}
+          size={fit ? 36 : 48}
           elapsed={todayWatch.elapsed}
           endsAt={todayWatch.endsAt}
           state={todayWatch.done ? 'done' : 'running'}
           title={todayWatch.done ? `Checked in ${todayWatch.when}` : `${todayWatch.leftLabel} left to check in ${todayWatch.when}`}
         >
-          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={30} />
+          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={fit ? 22 : 30} />
         </CircleWatch>
         </span>
       ) : (
-      <span className="inline-flex h-[38px] w-[38px] shrink-0 overflow-hidden rounded-full">
+      <span className="inline-flex shrink-0 overflow-hidden rounded-full" style={{ width: faceSize, height: faceSize }}>
         {momentStory ? (
-          <Avatar name={momentAuthor === 'You' ? user?.full_name || user?.username || 'You' : momentAuthor} avatarUrl={momentStory.avatar_url || (momentAuthor === 'You' ? user?.avatar_url : null) || null} size={38} />
+          <Avatar name={momentAuthor === 'You' ? user?.full_name || user?.username || 'You' : momentAuthor} avatarUrl={momentStory.avatar_url || (momentAuthor === 'You' ? user?.avatar_url : null) || null} size={faceSize} />
         ) : creatorProfileHref ? (
-          <UserAvatarLink name={creatorAvatarName} avatarUrl={creatorAvatarUrl} username={creatorUsername} size={38} stopPropagation />
+          <UserAvatarLink name={creatorAvatarName} avatarUrl={creatorAvatarUrl} username={creatorUsername} size={faceSize} stopPropagation />
         ) : (
-          <Avatar name={creatorAvatarName} avatarUrl={creatorAvatarUrl} size={38} />
+          <Avatar name={creatorAvatarName} avatarUrl={creatorAvatarUrl} size={faceSize} />
         )}
       </span>
       )}
       <div className={`min-w-0 ${onPhoto ? 'text-white' : 'text-[var(--ink)]'}`}>
-        <div className="truncate text-[15.5px] font-bold leading-[1.25] tracking-[-0.01em]">{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
+        <div className={`truncate font-bold tracking-[-0.01em] ${fit ? 'text-[14.5px] leading-[17px]' : 'text-[15.5px] leading-[1.25]'}`}>{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
         {headerSub && (
-          <div className={`truncate text-[13px] leading-[1.3] ${onPhoto ? 'text-[#D4DBFA]' : 'text-[var(--muted)]'}`}>
+          <div className={`truncate ${fit ? 'text-[12.5px] leading-[15px]' : 'text-[13px] leading-[1.3]'} ${onPhoto ? 'text-[#D4DBFA]' : 'text-[var(--muted)]'}`}>
             {headerSub}
             {/* Home's Today strip already says the time left; elsewhere the card does. */}
             {onPhoto && !edgeToEdge && todayWatch && !todayWatch.done && <span className="font-semibold text-[var(--dare)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
@@ -942,7 +951,7 @@ export default function FeedPactCard({
     !watch && privateTag ? { text: privateTag, lock: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
   ].filter(Boolean) as { text: string; tick?: boolean; lock?: boolean; style: React.CSSProperties }[];
   const noPhotoCaption = (
-    <div className="pointer-events-none px-[18px] pb-4 pt-3.5 text-white">
+    <div className={`pointer-events-none text-white ${fit ? 'px-3.5 pb-3.5 pt-2.5' : 'px-[18px] pb-4 pt-3.5'}`}>
       {pills.length > 0 && (
         <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
           {pills.map((pill) => (
@@ -954,7 +963,7 @@ export default function FeedPactCard({
           ))}
         </div>
       )}
-      <h2 className="line-clamp-3 text-balance break-words text-[29px] font-extrabold leading-[1.08] tracking-[-0.035em] text-white">{cleanTitle(pact.title)}</h2>
+      <h2 className={`line-clamp-3 text-balance break-words ${fit ? 'text-[26px]' : 'text-[29px]'} font-extrabold leading-[1.08] tracking-[-0.035em] text-white`}>{cleanTitle(pact.title)}</h2>
       {totalDays > 0 && (
         <div className="mt-4">
           <div className="flex justify-between gap-3 text-[13.5px] font-semibold tabular-nums">
@@ -1017,6 +1026,30 @@ export default function FeedPactCard({
         : todayWatch?.done
           ? `Done ${todayWatch.when}`
           : null;
+  const progressBar = segmented && !pactEnded ? (
+      <div className="flex flex-1 gap-[2px]" aria-hidden="true">
+        {Array.from({ length: weekly ? rule.total : totalDays }, (_, i) => {
+          if (weekly) {
+            // One mark per week: green once it has a post, blue for the open one.
+            const thisWeek = Math.max(0, Math.ceil(dayNo / 7) - 1);
+            const kept = (Array.isArray(pact.moment_days) ? pact.moment_days : []).some((d: any) => Math.ceil(Number(d) / 7) - 1 === i) || (i === thisWeek && dayNo > 0 && postedToday);
+            return <span key={i} className="h-1 flex-1 rounded-[2px]" style={{ background: kept ? '#16A34A' : i === thisWeek && dayNo > 0 ? 'var(--pacts)' : 'var(--hairline)' }} />;
+          }
+          const dayIndex = i + 1;
+          const background =
+            dayIndex < dayNo || (dayIndex === dayNo && postedToday)
+              ? '#16A34A'
+              : dayIndex === dayNo
+                ? 'var(--pacts)'
+                : 'var(--hairline)';
+          return <span key={i} className="h-1 flex-1 rounded-[2px]" style={{ background }} />;
+        })}
+      </div>
+    ) : (
+      <div className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--ink)]/10" aria-hidden="true">
+        <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#16A34A' }} />
+      </div>
+    );
   const belowPhotoCaption = (
     <div className="px-3.5 pt-0.5">
       {/* The pact's name, bold, so it's clear what this pact is about. */}
@@ -1039,30 +1072,7 @@ export default function FeedPactCard({
       {totalDays > 0 && (
         <>
           <div className="mt-2.5 flex items-center gap-2.5">
-            {segmented && !pactEnded ? (
-              <div className="flex flex-1 gap-[2px]" aria-hidden="true">
-                {Array.from({ length: weekly ? rule.total : totalDays }, (_, i) => {
-                  if (weekly) {
-                    // One mark per week: green once it has a post, blue for the open one.
-                    const thisWeek = Math.max(0, Math.ceil(dayNo / 7) - 1);
-                    const kept = (Array.isArray(pact.moment_days) ? pact.moment_days : []).some((d: any) => Math.ceil(Number(d) / 7) - 1 === i) || (i === thisWeek && dayNo > 0 && postedToday);
-                    return <span key={i} className="h-1 flex-1 rounded-[2px]" style={{ background: kept ? '#16A34A' : i === thisWeek && dayNo > 0 ? 'var(--pacts)' : 'var(--hairline)' }} />;
-                  }
-                  const dayIndex = i + 1;
-                  const background =
-                    dayIndex < dayNo || (dayIndex === dayNo && postedToday)
-                      ? '#16A34A'
-                      : dayIndex === dayNo
-                        ? 'var(--pacts)'
-                        : 'var(--hairline)';
-                  return <span key={i} className="h-1 flex-1 rounded-[2px]" style={{ background }} />;
-                })}
-              </div>
-            ) : (
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--ink)]/10" aria-hidden="true">
-                <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#16A34A' }} />
-              </div>
-            )}
+            {progressBar}
             {progressRight && <span className="shrink-0 text-[12px] font-extrabold tabular-nums text-[var(--ink)]">{progressRight}</span>}
           </div>
           {(progressLeft || finish) && (
@@ -1147,9 +1157,11 @@ export default function FeedPactCard({
     </div>
   );
 
+  // In the thin rows of a whole-at-a-glance card the button is slimmer than its tap area.
+  const pillSize = (usual: string) => (fit ? 'h-9 gap-1.5 px-3.5 text-[14.5px]' : `h-11 text-[15px] ${usual}`);
   const actionBar = () => (
     <div
-      className="flex items-center py-1 pl-1.5 pr-2"
+      className={`flex items-center pl-1.5 pr-2 ${fit ? '' : 'py-1'}`}
       onClick={(event) => event.stopPropagation()}
     >
       <button
@@ -1203,12 +1215,12 @@ export default function FeedPactCard({
         {showAddPill && (
           <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
             {postedToday ? (
-              <span className="flex h-11 items-center gap-[7px] rounded-full bg-[#E8ECF7] px-4 text-[15px] font-bold text-[var(--navy)] transition group-active:scale-95">
+              <span className={`flex items-center rounded-full bg-[#E8ECF7] font-bold text-[var(--navy)] transition group-active:scale-95 ${pillSize('gap-[7px] px-4')}`}>
                 <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 Add
               </span>
             ) : (
-              <span className="flex h-11 items-center gap-[7px] rounded-full bg-[var(--navy)] whitespace-nowrap px-[18px] text-[15px] font-bold text-white transition group-active:scale-95">
+              <span className={`flex items-center whitespace-nowrap rounded-full bg-[var(--navy)] font-bold text-white transition group-active:scale-95 ${pillSize('gap-[7px] px-[18px]')}`}>
                 <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 {postLabel}
               </span>
@@ -1217,7 +1229,7 @@ export default function FeedPactCard({
         )}
         {!showAddPill && showJoinCta && (
           <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className="group flex h-11 items-center">
-            <span className={`flex h-11 items-center gap-1.5 rounded-full px-5 text-[15px] font-bold transition group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white group-hover:bg-[var(--navy-hover)]'} ${isJoining ? 'opacity-70' : ''}`}>
+            <span className={`flex items-center rounded-full font-bold transition ${pillSize('gap-1.5 px-5')} group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white group-hover:bg-[var(--navy-hover)]'} ${isJoining ? 'opacity-70' : ''}`}>
               {showJoinedState && <Check className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden="true" />}
               {showJoinedState ? 'Joined' : isJoining ? 'Joining…' : 'Join'}
             </span>
@@ -1230,6 +1242,86 @@ export default function FeedPactCard({
     </div>
   );
 
+  // The card that shows whole at a glance: what's under the photo, in thin rows. The post (or join)
+  // button shares the row with the hearts; the name, the day and the bar take the next; then at most
+  // one line of what people said, which opens the comments.
+  const pinnedQuestion = pact.moment_question && (photoCommentCount == null || pact.moment_question.proof_id === activeProof?.id) ? pact.moment_question : null;
+  const topForPhoto = photoCommentCount != null
+    ? pact.top_comment?.moment_id === activeProof?.id ? pact.top_comment : activeProof?.latestComment ?? null
+    : pact.top_comment ?? null;
+  const saidLine: { who: string; text: string } | null = pinnedQuestion
+    ? { who: isCreator ? 'You asked' : `${String(creatorAvatarName || creatorLabel || 'They').split(/\s+/)[0]} asks`, text: String(pinnedQuestion.question ?? '') }
+    : photoCommentCount != null && activeProof?.description
+      ? { who: slideWho || 'Someone', text: activeProof.description }
+      : topForPhoto
+        ? { who: Number(user?.id) === topForPhoto.user_id ? 'You' : String(topForPhoto.full_name || topForPhoto.username || 'Someone').trim().split(/\s+/)[0], text: String(topForPhoto.text ?? '') }
+        : null;
+  const fitRows = (
+    <>
+      <div className="flex h-11 items-center pr-2.5">
+        <div className="shrink-0 [&>div]:pt-0">{actionBarSocial}</div>
+        {/* With a tip button on a narrow phone there is no room for all the dots, and half of them says nothing. */}
+        <div className={`pointer-events-none flex min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden ${isCreator ? '' : 'max-[389px]:invisible'}`} aria-hidden="true">
+          {tiles.length > 1 && photoDots.map((dot) => (
+            <span key={dot.index} className="shrink-0 rounded-full transition-all duration-200" style={{ width: dot.size, height: dot.size, background: dot.active ? 'var(--pacts)' : '#C9CCD2' }} />
+          ))}
+        </div>
+        <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
+          {!isCreator && (
+            <TipButton
+              variant="row"
+              creatorId={pact.creator_id ?? pact.user_id ?? pact.creator?.id}
+              creatorName={pact.creator_full_name || creatorLabel}
+              creatorAvatarUrl={creatorAvatarUrl}
+              context={pact.title}
+              count={Number(pact.tip_count ?? 0)}
+              pactId={Number(pact.id)}
+              tipsEnabled={typeof pact.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined}
+              locked={Boolean(pact.media_locked)}
+            />
+          )}
+          {pactEnded ? statusChip : showAddPill ? (
+            <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
+              <span className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14.5px] font-bold transition group-active:scale-95 ${postedToday ? 'bg-[#E8ECF7] text-[var(--navy)]' : 'bg-[var(--navy)] text-white'}`}>
+                <Camera className="size-[17px]" strokeWidth={2.2} aria-hidden="true" />
+                {postedToday ? 'Add' : postLabel}
+              </span>
+            </button>
+          ) : showJoinCta ? (
+            <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className="group flex h-11 items-center">
+              <span className={`flex h-9 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-bold transition group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
+                {showJoinedState && <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" />}
+                {showJoinedState ? 'Joined' : isJoining ? 'Joining…' : 'Join'}
+              </span>
+            </button>
+          ) : null}
+        </div>
+      </div>
+      <div className="px-3 pb-2">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="min-w-0 flex-1 truncate text-[16px] font-extrabold leading-[20px] tracking-[-0.01em] text-[var(--ink)]">{cleanTitle(pact.title)}</h2>
+          {totalDays > 0 && progressRight && <span className="shrink-0 text-[12px] font-extrabold tabular-nums text-[var(--ink)]">{pactEnded ? `${Math.min(rule.total, rule.done)} of ${rule.total} ${unitWord(rule.total, rule.unit)}` : progressRight}</span>}
+        </div>
+        {totalDays > 0 && (
+          <>
+            <div className="mt-1 flex">{progressBar}</div>
+            {(progressLeft || finish) && (
+              <div className="mt-1 flex justify-between gap-2 text-[12px] font-medium leading-[15px] text-[var(--muted)]">
+                <span className="truncate">{progressLeft}</span>
+                {finish && <span className="shrink-0">{starts ? `Post ${rule.needed} of ${rule.total} ${unitWord(rule.total, rule.unit)}` : finish.short}</span>}
+              </div>
+            )}
+          </>
+        )}
+        {saidLine && (
+          <button type="button" onClick={(event) => { event.stopPropagation(); openComments(); }} className="-mb-1 block w-full truncate py-1 text-left text-[13.5px] leading-[18px] text-[var(--ink)]">
+            <span className="font-extrabold">{saidLine.who}</span> {saidLine.text}
+          </button>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <>
       {/* No press-shrink on the card: it moved the photo under the finger mid-swipe. */}
@@ -1240,7 +1332,7 @@ export default function FeedPactCard({
         onClick={handleCardNavigate}
         className={`${chromeless ? '' : 'pact-card'} group relative cursor-pointer transition-colors hover:border-[var(--pact-violet)]/60 ${
           fullBleed ? 'mx-0 rounded-none sm:rounded-[26px]' : `mx-4 sm:mx-0 ${chromeless ? '' : 'rounded-[26px] shadow-[0_10px_30px_-18px_rgba(23,24,29,0.45)]'}`
-        } overflow-hidden`}
+        } ${fitCard ? 'cp-fit-card' : ''} overflow-hidden`}
       >
         {lockedForMe ? (
           <>
@@ -1259,13 +1351,30 @@ export default function FeedPactCard({
              name in bold, its progress, one comment. Swipes are the browser's own
              scroll-snap inside PactGallery; a tap opens the pact on the photo on screen. */
           <>
-          <div className="flex items-center gap-2.5 pb-2 pl-3.5 pr-0.5 pt-2">
+          <div className={`flex items-center gap-2.5 pr-0.5 ${fitCard ? 'h-11 pl-3' : 'pb-2 pl-3.5 pt-2'}`}>
             {identity(false)}
+            {fitCard && (watch || privateTag) && (
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--navy)]/10 px-2 py-0.5 text-[12px] font-extrabold text-[var(--navy)]">
+                {watch ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : <Lock className="size-3" strokeWidth={2.6} aria-hidden="true" />}
+                {watch ? (watchNew > 0 ? `${watchNew} new` : 'Watching') : privateTag}
+              </span>
+            )}
             {kebab(false)}
           </div>
           {/* The photo carries the inner line, framed like a print (see .cp-inline). */}
-          <div className={`${tiles.length > 0 ? 'cp-inline' : ''} relative w-full select-none`} onClick={handleMediaTap} style={{ ...transformStyle, ['--cp-r' as string]: '16px', ['--cp-inline-gap' as string]: '8px' }}>
-            {tiles.length > 0 ? (
+          <div className={`${fitCard ? 'cp-fit-media overflow-hidden' : tiles.length > 0 ? 'cp-inline' : ''} relative w-full select-none`} onClick={handleMediaTap} style={{ ...transformStyle, ['--cp-r' as string]: '16px', ['--cp-inline-gap' as string]: '8px' }}>
+            {fitCard ? (
+              // Takes whatever height the card gives it; the slides fill that.
+              <div className="absolute inset-0">
+                {tiles.length > 0 ? (
+                  <PactGallery proofs={shownProofs} interactive={false} fillHeight uprightFills dotsPosition="none" hideProofBadge onActiveIndexChange={setActiveProofIndex} />
+                ) : (
+                  <div className="cp-media-loading relative size-full bg-[var(--ink)]">
+                    <FitMedia src={momentStory!.video_url} video={!isPhotoStory(momentStory!)} uprightFills={!isPhotoStory(momentStory!)} />
+                  </div>
+                )}
+              </div>
+            ) : tiles.length > 0 ? (
               <PactGallery
                 proofs={shownProofs}
                 interactive={false}
@@ -1296,6 +1405,7 @@ export default function FeedPactCard({
               </span>
             )}
           </div>
+            {fitCard ? fitRows : (<>
             <div className="relative flex h-12 items-center pr-2.5">
               <div className="min-w-0 flex-1">{actionBarSocial}</div>
               {tiles.length > 1 && (
@@ -1338,6 +1448,7 @@ export default function FeedPactCard({
               />
             )}
             {bottomActions}
+            </>)}
           </>
         ) : (
           <>
@@ -1349,7 +1460,7 @@ export default function FeedPactCard({
             ) : (
               // No photo yet: the pact's name on a navy top, as tall as its words need.
               <div className="cp-inline-top relative w-full overflow-hidden bg-[var(--navy)] [--cp-inline-gap:4px] [--cp-r:26px]" onClick={handleMediaTap} style={transformStyle}>
-                <div className="flex items-center gap-2.5 pl-[18px] pr-2 pt-3.5">
+                <div className={`flex items-center gap-2.5 ${fit ? 'pl-3.5 pr-0.5 pt-2' : 'pl-[18px] pr-2 pt-3.5'}`}>
                   {identity(true)}
                   {kebab(true)}
                 </div>

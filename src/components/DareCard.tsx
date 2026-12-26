@@ -447,9 +447,10 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         {/* The dark top (or the proof photo) carries the inner line, open where it meets the actions. */}
         <div className="cp-inline-top relative w-full overflow-hidden rounded-t-[22px]" style={{ ['--cp-r' as string]: '22px' }}>
           {showMedia ? (
-            <div className="relative aspect-[4/5] w-full bg-[var(--ink)]">
+            // On the Dares page the whole card shows at a glance: its buttons keep their row, the proof takes the rest.
+            <div className="relative aspect-[4/5] w-full bg-[var(--ink)]" style={slim ? { maxHeight: 'calc(var(--cp-card-max) - 60px)', minHeight: '60vw' } : undefined}>
               {isVideo ? (
-                <FitMedia src={dare.proof_url as string} video room={PROOF_ROOM} />
+                <FitMedia src={dare.proof_url as string} video room={PROOF_ROOM} uprightFills={slim} />
               ) : photos.length > 1 ? (
                 <ProofPhotos urls={photos} title={dare.title} onFail={() => setMediaFailed(true)} />
               ) : (
