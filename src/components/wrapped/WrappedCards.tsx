@@ -10,12 +10,12 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export type CardTone = { bg: string; fg: string; bar: string; barDone: string }
 
 export const TONES: CardTone[] = [
-  { bg: '#17181D', fg: '#FFFFFF', bar: '#4A4B52', barDone: '#FFFFFF' },
-  { bg: '#456BDD', fg: '#FFFFFF', bar: 'rgba(255,255,255,0.3)', barDone: '#FFFFFF' },
-  { bg: '#FFFFFF', fg: '#17181D', bar: '#E3E6EB', barDone: '#17181D' },
+  { bg: '#20232B', fg: '#FFFFFF', bar: '#4A4B52', barDone: '#FFFFFF' },
+  { bg: '#243B70', fg: '#FFFFFF', bar: 'rgba(255,255,255,0.3)', barDone: '#FFFFFF' },
+  { bg: '#FFFFFF', fg: '#20232B', bar: '#E3E6EB', barDone: '#20232B' },
   { bg: '#E5363B', fg: '#FFFFFF', bar: 'rgba(255,255,255,0.35)', barDone: '#FFFFFF' },
-  { bg: '#FFE08A', fg: '#17181D', bar: 'rgba(23,24,29,0.25)', barDone: '#17181D' },
-  { bg: '#17181D', fg: '#FFFFFF', bar: '#4A4B52', barDone: '#FFFFFF' },
+  { bg: '#FFE08A', fg: '#20232B', bar: 'rgba(23,24,29,0.25)', barDone: '#20232B' },
+  { bg: '#20232B', fg: '#FFFFFF', bar: '#4A4B52', barDone: '#FFFFFF' },
 ]
 
 const sub = (color: string) => ({ color })
@@ -106,13 +106,13 @@ export function PactsCard({ data }: { data: Wrapped }) {
   const audience = (a: string) => (a === 'public' ? 'Everyone' : a === 'private' ? 'Followers' : 'A circle')
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mt-6 text-[13.5px] font-bold" style={sub('#5A5C63')}>This year you were in</div>
+      <div className="mt-6 text-[13.5px] font-bold" style={sub('#5F6572')}>This year you were in</div>
       <h2 style={{ color: 'inherit' }} className="mt-0.5 text-[34px] font-extrabold leading-[1.02] tracking-[-0.02em]">
         {pacts.total} {pacts.total === 1 ? 'pact' : 'pacts'}.
         <br />
         You kept {pacts.kept}.
       </h2>
-      <p className="mt-2.5 text-[13.5px] leading-[1.4]" style={sub('#5A5C63')}>
+      <p className="mt-2.5 text-[13.5px] leading-[1.4]" style={sub('#5F6572')}>
         {pacts.started} you started{pacts.joined ? `, ${pacts.joined} you did with someone else` : ''}. Kept means 75% of the days, rest days included.
       </p>
       <div className="mt-5 flex flex-col gap-2.5 overflow-hidden">
@@ -120,11 +120,11 @@ export function PactsCard({ data }: { data: Wrapped }) {
           <div key={p.id} className="rounded-[18px] border border-[#CDD1D8] bg-[#FFFFFF] px-3.5 py-3">
             <div className="flex items-baseline justify-between gap-2">
               <b className="truncate text-[14px]">{p.title}</b>
-              <span className="shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={p.verdict === 'kept' ? { background: '#17181D', color: '#fff' } : { background: '#ECEEF2', color: '#5A5C63' }}>
+              <span className="shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={p.verdict === 'kept' ? { background: '#20232B', color: '#fff' } : { background: '#ECEEF2', color: '#5F6572' }}>
                 {verdictLabel(p)}
               </span>
             </div>
-            <div className="mt-0.5 text-[12.5px]" style={sub('#5A5C63')}>
+            <div className="mt-0.5 text-[12.5px]" style={sub('#5F6572')}>
               {p.days} days · {shortDate(p.start)} – {shortDate(p.end)} · {p.joined ? 'joined' : audience(p.audience)}
             </div>
             <div className="mt-2 flex flex-wrap gap-[3px]" aria-hidden="true">
@@ -166,7 +166,7 @@ export function StreakCard({ data }: { data: Wrapped }) {
           </div>
         </>
       )}
-      <div className="mt-10 rounded-[24px] bg-[#17181D] p-[18px] text-white">
+      <div className="mt-10 rounded-[24px] bg-[#20232B] p-[18px] text-white">
         <div className="text-[12px] font-bold uppercase tracking-[0.14em]" style={sub('#FFE08A')}>
           {comeback ? 'Best comeback' : 'Every day counted'}
         </div>
@@ -200,7 +200,7 @@ export function PeopleCard({ data }: { data: Wrapped }) {
           <h2 style={{ color: 'inherit' }} className="mt-0.5 text-[31px] font-extrabold leading-[1.04] tracking-[-0.02em]">Who showed up with you</h2>
           <div className="mt-5 flex flex-col gap-2.5">
             {people.map((p) => (
-              <div key={p.id} className="flex items-center gap-3 rounded-[18px] bg-[#17181D] px-3.5 py-3 text-white">
+              <div key={p.id} className="flex items-center gap-3 rounded-[18px] bg-[#20232B] px-3.5 py-3 text-white">
                 <span className="shrink-0 rounded-full" style={{ boxShadow: '0 0 0 2.5px #FFE08A' }}>
                   <Avatar name={p.name} avatarUrl={p.avatar_url} size={44} />
                 </span>
@@ -223,7 +223,7 @@ export function PeopleCard({ data }: { data: Wrapped }) {
           </div>
           <div className="mt-3 flex h-[54px] items-end gap-[3px]" aria-hidden="true">
             {hours.by_hour.map((n, h) => (
-              <i key={h} className="block flex-1 rounded-t-[3px]" style={{ height: `${Math.max(3, (n / max) * 54)}px`, background: n === max ? '#E5363B' : '#17181D' }} />
+              <i key={h} className="block flex-1 rounded-t-[3px]" style={{ height: `${Math.max(3, (n / max) * 54)}px`, background: n === max ? '#E5363B' : '#20232B' }} />
             ))}
           </div>
           <div className="mt-1 flex justify-between text-[11px]" style={sub('#4A3F12')}>

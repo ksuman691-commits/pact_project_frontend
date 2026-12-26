@@ -33,7 +33,7 @@ export default function TermsStep() {
   const overMax = draft.rewardAmount != null && draft.rewardAmount > REWARD_MAX;
 
   const amountBtn = (on: boolean) =>
-    `h-10 min-w-0 flex-1 whitespace-nowrap rounded-full px-0.5 text-[13px] font-bold max-[359px]:text-[12.5px] transition active:scale-[0.97] ${on ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--ink)]'}`;
+    `h-10 min-w-0 flex-1 whitespace-nowrap rounded-full px-0.5 text-[13px] font-bold max-[359px]:text-[12.5px] transition active:scale-[0.97] ${on ? 'bg-[var(--navy)] text-[var(--dare)]' : 'text-[var(--ink)]'}`;
 
   const setCustomAmount = (raw: string) => {
     const digits = raw.replace(/\D/g, '').slice(0, 3);
@@ -77,7 +77,7 @@ export default function TermsStep() {
                   </button>
                 </div>
                 {otherOpen && (
-                  <label className="mt-2 flex h-12 items-center gap-2 rounded-full bg-[var(--card)] px-4 text-[13.5px]" style={{ boxShadow: 'inset 0 0 0 0.75px var(--ink)' }}>
+                  <label className="mt-2 flex h-12 items-center gap-2 rounded-full bg-[var(--card)] px-4 text-[13.5px]" style={{ boxShadow: 'inset 0 0 0 0.75px var(--edge-btn)' }}>
                     <span className="font-semibold text-[var(--muted)]">₹</span>
                     <input
                       autoFocus

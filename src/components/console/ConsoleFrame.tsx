@@ -13,7 +13,7 @@ export const useConsoleMember = () => useContext(MemberContext);
 
 export const ROLE_LABEL: Record<TeamRole, string> = { owner: 'Owner', staff: 'Staff', moderator: 'Moderator', creator: 'Creator' };
 export const ROLE_STYLE: Record<TeamRole, React.CSSProperties> = {
-  owner: { background: 'var(--ink)', color: '#fff' },
+  owner: { background: 'var(--navy)', color: '#fff' },
   staff: { background: '#E3E8F7', color: 'var(--pacts-ink)' },
   moderator: { background: '#FDE4E1', color: '#9A1E14' },
   creator: { background: '#FFF1C2', color: '#6B4A00' },
@@ -131,7 +131,7 @@ export default function ConsoleFrame({ children, ownerOnly = false }: { children
   return (
     <MemberContext.Provider value={member}>
       <div className="flex min-h-screen flex-wrap bg-[var(--paper)] text-[var(--ink)]">
-        <nav aria-label="Console" className="flex w-full flex-col gap-1 bg-[var(--ink)] px-3.5 py-4 text-white md:sticky md:top-0 md:h-screen md:w-[240px] md:shrink-0 md:py-5">
+        <nav aria-label="Console" className="flex w-full flex-col gap-1 bg-[var(--navy)] px-3.5 py-4 text-white md:sticky md:top-0 md:h-screen md:w-[240px] md:shrink-0 md:py-5">
           <div className="flex items-center justify-between px-2 pb-3 md:pb-4">
             <Link href="/console" aria-label="Console home">
               <ConsoleBrand size={19} tone="cream" />
@@ -198,7 +198,7 @@ export default function ConsoleFrame({ children, ownerOnly = false }: { children
               <button type="button" onClick={() => finish(false)} className="h-11 rounded-full border border-[var(--hairline)] px-5 text-[13.5px] font-bold">
                 Cancel
               </button>
-              <button type="button" disabled={code.length !== 6 || busy} onClick={() => void submit(code)} className="h-11 rounded-full bg-[var(--ink)] px-5 text-[13.5px] font-bold text-white disabled:opacity-40">
+              <button type="button" disabled={code.length !== 6 || busy} onClick={() => void submit(code)} className="h-11 rounded-full bg-[var(--navy)] px-5 text-[13.5px] font-bold text-white disabled:opacity-40">
                 {busy ? 'Checking…' : 'Confirm'}
               </button>
             </div>

@@ -20,7 +20,7 @@ function windowLine(o: Occasion): string {
   return `Showing now · ${when}`;
 }
 
-const input = 'mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--ink)]';
+const input = 'mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--edge)]';
 
 function Editor({ start, onClose, onSaved }: { start: Occasion | null; onClose: () => void; onSaved: () => void }) {
   const [body, setBody] = useState<OccasionBody>(() => (start ? { ...start } : EMPTY));
@@ -90,7 +90,7 @@ function Editor({ start, onClose, onSaved }: { start: Occasion | null; onClose: 
           <button type="button" onClick={onClose} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
             Cancel
           </button>
-          <button type="button" disabled={!ready || busy} onClick={() => void save()} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
+          <button type="button" disabled={!ready || busy} onClick={() => void save()} className="h-11 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
             {busy ? 'Saving…' : 'Save'}
           </button>
         </div>
@@ -139,7 +139,7 @@ function Occasions() {
         title="Occasions"
         sub="Pact starters for festivals and new beginnings. Shown at the top of New pact while open; people choose their own pact."
         right={
-          <button type="button" onClick={() => setEditing('new')} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white">
+          <button type="button" onClick={() => setEditing('new')} className="h-11 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white">
             New starter
           </button>
         }
@@ -156,7 +156,7 @@ function Occasions() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <b className="text-[14.5px]">{o.title}</b>
-                    {o.status === 'live' ? <Pill bg="#2E7D5B">Live</Pill> : <Pill bg="#ECEEF2" fg="#5A5C63">Draft</Pill>}
+                    {o.status === 'live' ? <Pill bg="#2E7D5B">Live</Pill> : <Pill bg="#ECEEF2" fg="#5F6572">Draft</Pill>}
                     <span className="text-[12.5px] text-[var(--muted)]">{windowLine(o)}</span>
                   </div>
                   <p className="mt-1 text-[13.5px] font-semibold">{o.prompt}</p>
@@ -178,7 +178,7 @@ function Occasions() {
                       type="button"
                       onClick={() => void act(o, o.status === 'live' ? 'draft' : 'live')}
                       className="h-9 rounded-full px-3.5 text-[12.5px] font-bold text-white"
-                      style={{ background: o.status === 'live' ? '#5A5C63' : 'var(--navy)' }}
+                      style={{ background: o.status === 'live' ? '#5F6572' : 'var(--navy)' }}
                     >
                       {o.status === 'live' ? 'Turn off' : 'Turn on'}
                     </button>

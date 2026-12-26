@@ -65,7 +65,7 @@ export default function DareRow({ dare }: { dare: Dare }) {
           !done
             ? { background: 'var(--card-muted)', color: 'var(--muted)' }
             : money && role === 'doer'
-              ? { background: '#DCFCE7', color: '#166534' }
+              ? { background: '#E9EEF8', color: '#243B70' }
               : { background: 'var(--card-muted)', color: 'var(--ink)' }
         }
       >

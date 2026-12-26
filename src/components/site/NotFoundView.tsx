@@ -18,7 +18,7 @@ export default function NotFoundView() {
   useEffect(() => setSignedIn(mayBeSignedIn()), []);
 
   const primary = 'inline-flex h-12 items-center justify-center rounded-full bg-[var(--navy)] px-7 text-[13.5px] font-bold text-white transition hover:bg-[var(--navy-hover)]';
-  const secondary = 'inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[13.5px] font-bold text-[var(--ink)] transition hover:border-[var(--ink)]';
+  const secondary = 'inline-flex h-12 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--card)] px-7 text-[13.5px] font-bold text-[var(--ink)] transition hover:border-[var(--edge-btn)]';
 
   return (
     <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-[var(--paper)] px-6 py-16 text-center">

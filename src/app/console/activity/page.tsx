@@ -61,7 +61,7 @@ function Activity() {
             aria-pressed={category === f.id}
             onClick={() => setCategory(f.id)}
             className="h-9 rounded-full px-3 text-[12.5px] font-bold"
-            style={category === f.id ? { background: 'var(--ink)', color: '#fff' } : { border: '0.5px solid var(--hairline)' }}
+            style={category === f.id ? { background: 'var(--navy)', color: '#fff' } : { border: '0.5px solid var(--hairline)' }}
           >
             {f.label}
           </button>

@@ -11,9 +11,9 @@ import { closeThenNavigate } from '@/hooks/useBackToClose'
 import { useResolveWatcher, useSetPactPrivate, useUpdateWatchSettings, useWatchers } from '@/hooks/usePactAccess'
 import type { AccessRow } from '@/lib/api/access'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 
 function Face({ row }: { row: AccessRow }) {
@@ -34,7 +34,7 @@ function TipLine({ row }: { row: AccessRow }) {
   if (!row.tip) return null
   const confirmed = row.tip.status === 'confirmed'
   return (
-    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-bold" style={{ background: confirmed ? '#E3F1E8' : '#E8ECF7', color: confirmed ? '#2E7D4F' : NAVY }}>
+    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-bold" style={{ background: confirmed ? '#E3F1E8' : '#E9EEF8', color: confirmed ? '#2E7D4F' : NAVY }}>
       ₹{row.tip.amount ?? ''} tip · {row.tip.code} · {confirmed ? 'received' : 'check your UPI'}
     </span>
   )

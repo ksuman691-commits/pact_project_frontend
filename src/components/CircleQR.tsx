@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import QRCode from 'qrcode';
 
-const INK = '#17181D';
+const INK = '#20232B';
 
 /**
  * Generic scannable QR renderer (ink modules, crisp edges), currently used by

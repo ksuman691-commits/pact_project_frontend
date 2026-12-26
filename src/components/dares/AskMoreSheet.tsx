@@ -60,7 +60,7 @@ export default function AskMoreSheet({
     <Sheet open={isOpen} onClose={onClose} label="Ask for more" locked={ask.isPending}>
       <SheetTitle sub={current ? `${creatorName} is offering ₹${current}.` : `${creatorName} didn't put money on this one.`}>Ask for more</SheetTitle>
       <div>
-        <label className="flex h-16 items-center gap-1 rounded-[18px] border border-[var(--hairline)] bg-white px-4 focus-within:border-[var(--ink)] focus-within:shadow-[inset_0_0_0_0.75px_var(--ink)]">
+        <label className="flex h-16 items-center gap-1 rounded-[18px] border border-[var(--hairline)] bg-white px-4 focus-within:border-[var(--edge)] focus-within:shadow-[inset_0_0_0_0.75px_var(--ink)]">
           <span className="text-[24px] font-extrabold" aria-hidden="true">₹</span>
           <input
             aria-label="Amount in rupees"
@@ -80,7 +80,7 @@ export default function AskMoreSheet({
                 onClick={() => setAmount(String(option))}
                 aria-pressed={value === option}
                 className="h-11 rounded-full border px-4 text-[13.5px] font-bold tabular-nums"
-                style={value === option ? { background: 'var(--ink)', borderColor: 'var(--ink)', color: 'var(--dare)' } : { background: '#FFFFFF', borderColor: 'var(--hairline)' }}
+                style={value === option ? { background: 'var(--navy)', borderColor: 'var(--edge)', color: 'var(--dare)' } : { background: '#FFFFFF', borderColor: 'var(--hairline)' }}
               >
                 ₹{option}
               </button>

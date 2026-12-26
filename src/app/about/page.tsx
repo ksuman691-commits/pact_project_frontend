@@ -85,7 +85,7 @@ export default function AboutPage() {
         </p>
         {COMPANY.legalName && <p className="mt-6 text-[12.5px] text-[var(--muted)]">CirclePact is run by {COMPANY.legalName}.</p>}
 
-        <div className="cp-inline mt-14 rounded-[22px] bg-[var(--ink)] px-6 py-8 text-center text-white [--cp-r:22px]">
+        <div className="cp-inline mt-14 rounded-[22px] bg-[var(--navy)] px-6 py-8 text-center text-white [--cp-r:22px]">
           <p className="text-[19px] font-extrabold tracking-tight">{PROMISE}</p>
           <Link href="/auth/register" className="mx-auto mt-5 inline-flex h-12 items-center rounded-full bg-white px-7 text-[13.5px] font-extrabold text-[var(--ink)]">
             Start a 7-day pact

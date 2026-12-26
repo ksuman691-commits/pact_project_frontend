@@ -11,10 +11,10 @@ import { slot, slotOf, slotShort } from '@/lib/pactWhen'
 
 export const W = 1080
 export const H = 1920
-const NAVY = '#456BDD'
+const NAVY = '#243B70'
 const YELLOW = '#FFD23F'
 const RED = '#E5363B'
-const INK = '#17181D'
+const INK = '#20232B'
 const GREEN = '#15803D'
 
 type Media = HTMLImageElement | HTMLVideoElement

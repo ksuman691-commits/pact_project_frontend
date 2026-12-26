@@ -114,7 +114,7 @@ export function ActivePactCard({ pact }: { pact: any }) {
                         i === 0
                           ? { background: 'var(--navy)', borderColor: 'var(--card)', color: 'var(--card)' }
                           : i === 1
-                            ? { background: 'var(--ink)', borderColor: 'var(--card)', color: 'var(--card)' }
+                            ? { background: 'var(--navy)', borderColor: 'var(--card)', color: 'var(--card)' }
                             : { background: 'var(--card)', borderColor: 'var(--seat-border)', color: 'var(--muted)' }
                       }
                     >
@@ -188,7 +188,7 @@ export function DarePactCard({ dare }: { dare: any }) {
   return (
     <Link href={`/dares/${dare.id}`} className="block px-1 py-2">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[12.5px] font-semibold text-[var(--card)]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-[12.5px] font-semibold text-[var(--card)]">
           {initials(recipientName || dare.title)}
         </div>
         <div className="min-w-0">

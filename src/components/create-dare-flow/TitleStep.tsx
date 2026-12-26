@@ -14,7 +14,7 @@ export default function TitleStep() {
         type="button"
         onClick={goNext}
         disabled={!draft.title.trim()}
-        className="mx-auto block h-[54px] w-full max-w-md rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:bg-[#E3E6EB] disabled:text-[var(--muted)]"
+        className="mx-auto block h-[54px] w-full max-w-md rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:bg-[#E3E6EB] disabled:text-[var(--muted)]"
       >
         Next: send
       </button>

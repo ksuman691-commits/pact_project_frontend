@@ -47,7 +47,7 @@ export function useJourneys(username?: string | null) {
   })
 }
 
-const CELL: Record<string, string> = { p: '#E5363B', r: '#FFE08A', m: '#E3E6EB', '-': '#ECEEF2' }
+const CELL: Record<string, string> = { p: '#243B70', r: '#A9B8DB', m: '#E3E6EB', '-': '#ECEEF2' }
 
 function shortDate(iso: string) {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00`)
@@ -99,7 +99,7 @@ function Dots({ dots }: { dots: string }) {
         <i
           key={i}
           className="block rounded-full"
-          style={{ width: size, height: size, background: c === 'p' ? '#E5363B' : c === 'r' ? '#FFE08A' : 'transparent', boxShadow: c === 'm' ? 'inset 0 0 0 0.75px #9CA2AD' : undefined }}
+          style={{ width: size, height: size, background: c === 'p' ? '#243B70' : c === 'r' ? '#A9B8DB' : 'transparent', boxShadow: c === 'm' ? 'inset 0 0 0 0.75px #9CA2AD' : undefined }}
         />
       ))}
     </span>
@@ -153,7 +153,7 @@ export default function JourneysTab({ username, signedIn = true }: { username: s
                     <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold text-[var(--muted)]">
                       <span
                         className="rounded-full px-2 py-[2px] text-[11.5px] font-extrabold"
-                        style={pact.verdict === 'kept' ? { background: '#DCFCE7', color: '#15803D' } : { background: '#FDECEA', color: '#B42318' }}
+                        style={pact.verdict === 'kept' ? { background: '#E9EEF8', color: '#243B70' } : { background: '#FDECEA', color: '#B42318' }}
                       >
                         {pact.verdict === 'kept' ? 'Completed' : 'Not completed'}
                       </span>

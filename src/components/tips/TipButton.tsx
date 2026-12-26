@@ -40,9 +40,9 @@ export default function TipButton({ creatorId, creatorName, creatorAvatarUrl, co
           }}
           aria-label={`Tip ${firstName}`}
           className={`flex h-9 items-center gap-1.5 rounded-full pl-1 pr-3.5 text-[12.5px] font-extrabold transition active:scale-95 ${className}`}
-          style={{ background: '#E8ECF7', color: 'var(--pacts-ink)' }}
+          style={{ background: '#E9EEF8', color: 'var(--pacts-ink)' }}
         >
-          <span className="flex size-7 items-center justify-center rounded-full" style={{ background: '#456BDD', color: '#FFFFFF' }}>
+          <span className="flex size-7 items-center justify-center rounded-full" style={{ background: '#243B70', color: '#FFFFFF' }}>
             <IndianRupee className="size-[14px]" strokeWidth={2.6} aria-hidden="true" />
           </span>
           Tip{count > 0 ? ` · ${count}` : ''}
@@ -56,9 +56,9 @@ export default function TipButton({ creatorId, creatorName, creatorAvatarUrl, co
           }}
           aria-label={`Tip ${firstName}`}
           className={`flex h-11 items-center gap-1.5 px-1.5 text-[13px] font-bold transition active:scale-95 ${className}`}
-          style={{ color: '#456BDD' }}
+          style={{ color: '#243B70' }}
         >
-          <span className="flex size-[30px] items-center justify-center rounded-full" style={{ border: '0.5px solid #456BDD' }}>
+          <span className="flex size-[30px] items-center justify-center rounded-full" style={{ border: '0.5px solid #243B70' }}>
             <IndianRupee className="size-[15px]" strokeWidth={2.4} aria-hidden="true" />
           </span>
           {count > 0 && count}
@@ -69,7 +69,7 @@ export default function TipButton({ creatorId, creatorName, creatorAvatarUrl, co
           onClick={() => setOpen(true)}
           aria-label={`Tip ${firstName}`}
           className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[13.5px] font-extrabold transition active:scale-[0.98] ${className}`}
-          style={{ background: 'transparent', color: '#456BDD', border: '0.5px solid #456BDD' }}
+          style={{ background: 'transparent', color: '#243B70', border: '0.5px solid #243B70' }}
         >
           <IndianRupee className="size-4" strokeWidth={2.6} aria-hidden="true" />
           Tip
@@ -80,7 +80,7 @@ export default function TipButton({ creatorId, creatorName, creatorAvatarUrl, co
           onClick={() => setOpen(true)}
           aria-label={`Tip ${firstName}`}
           className={`flex size-12 items-center justify-center rounded-full shadow-lg ${className}`}
-          style={{ background: '#456BDD', color: '#FFFFFF' }}
+          style={{ background: '#243B70', color: '#FFFFFF' }}
         >
           <IndianRupee className="size-5" strokeWidth={2.4} />
         </button>
@@ -89,7 +89,7 @@ export default function TipButton({ creatorId, creatorName, creatorAvatarUrl, co
           type="button"
           onClick={() => setOpen(true)}
           className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-extrabold ${className}`}
-          style={{ background: '#456BDD', color: '#FFFFFF', boxShadow: '0 6px 16px rgba(53,89,207,0.25)' }}
+          style={{ background: '#243B70', color: '#FFFFFF', boxShadow: '0 6px 16px rgba(36,59,112,0.25)' }}
         >
           <IndianRupee className="size-4" strokeWidth={2.6} aria-hidden="true" />
           Tip {firstName}

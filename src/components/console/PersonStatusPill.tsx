@@ -17,13 +17,13 @@ export default function PersonStatusPill({ status }: { status: PersonStatus }) {
   }
   if (status.state === 'deleting')
     return (
-      <Pill bg="#ECEEF2" fg="#5A5C63">
+      <Pill bg="#ECEEF2" fg="#5F6572">
         Deleting
       </Pill>
     );
   if (status.state === 'deleted')
     return (
-      <Pill bg="#ECEEF2" fg="#5A5C63">
+      <Pill bg="#ECEEF2" fg="#5F6572">
         Deleted
       </Pill>
     );

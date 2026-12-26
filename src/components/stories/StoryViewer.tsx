@@ -408,7 +408,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
             <button
               type="button"
               onClick={() => setPaused((was) => !was)}
-              className="sr-only focus-visible:not-sr-only focus-visible:mr-1 focus-visible:flex focus-visible:h-9 focus-visible:items-center focus-visible:rounded-full focus-visible:bg-white focus-visible:px-3 focus-visible:text-[12.5px] focus-visible:font-bold focus-visible:text-[#17181D]"
+              className="sr-only focus-visible:not-sr-only focus-visible:mr-1 focus-visible:flex focus-visible:h-9 focus-visible:items-center focus-visible:rounded-full focus-visible:bg-white focus-visible:px-3 focus-visible:text-[12.5px] focus-visible:font-bold focus-visible:text-[#20232B]"
             >
               {paused ? 'Play' : 'Pause'}
             </button>
@@ -478,7 +478,7 @@ export default function StoryViewer({ open, onClose, stories, startIndex = 0, ci
 
       {story && !isOwn && story.kind === 'wrapped' && (
         <div className={`relative z-10 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 ${OVER}`}>
-          <Link href="/wrapped" onClick={goTo('/wrapped')} className="flex h-12 items-center justify-center rounded-full bg-[#FFE08A] text-[13.5px] font-extrabold text-[#17181D]">
+          <Link href="/wrapped" onClick={goTo('/wrapped')} className="flex h-12 items-center justify-center rounded-full bg-[#FFE08A] text-[13.5px] font-extrabold text-[#20232B]">
             See your own {story.year ?? 'year'}
           </Link>
         </div>

@@ -779,7 +779,7 @@ export default function FeedPactCard({
         particleCount: 90,
         spread: 70,
         origin: { y: 0.68 },
-        colors: ['#456BDD', '#17181D', '#9CA2AD', '#CDD1D8'],
+        colors: ['#243B70', '#20232B', '#9CA2AD', '#CDD1D8'],
       });
     } catch (error: any) {
       // The join endpoint's rejection ("You cannot join this pact", 403) is
@@ -908,7 +908,7 @@ export default function FeedPactCard({
           state={todayWatch.done ? 'done' : 'running'}
           title={todayWatch.done ? `Checked in ${todayWatch.when}` : `${todayWatch.leftLabel} left to check in ${todayWatch.when}`}
         >
-          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={fit ? 22 : 30} />
+          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={fit ? 28 : 37} />
         </CircleWatch>
         </span>
       ) : (
@@ -945,13 +945,13 @@ export default function FeedPactCard({
     : totalDays && !starts ? Math.min(1, Math.max(0.02, dayNo / totalDays)) : 0;
   // A pact with no photo yet: its name, the day and one progress bar across the card.
   const pills = [
-    pactEnded ? { text: finishedPact ? 'Completed' : endedShort(pact.end_date), tick: finishedPact, style: { background: finishedPact ? '#16A34A' : '#B42318', color: '#fff' } } : null,
-    todayWatch?.done ? { text: `Done ${todayWatch.when}`, tick: true, style: { background: '#16A34A', color: '#fff' } } : null,
+    pactEnded ? { text: finishedPact ? 'Completed' : endedShort(pact.end_date), tick: finishedPact, style: { background: finishedPact ? '#243B70' : '#B42318', color: '#fff' } } : null,
+    todayWatch?.done ? { text: `Done ${todayWatch.when}`, tick: true, style: { background: '#243B70', color: '#fff' } } : null,
     watch ? { text: 'Watching', tick: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
     !watch && privateTag ? { text: privateTag, lock: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
   ].filter(Boolean) as { text: string; tick?: boolean; lock?: boolean; style: React.CSSProperties }[];
   const noPhotoCaption = (
-    <div className={`pointer-events-none text-[var(--ink)] ${fit ? 'px-3.5 pb-3.5 pt-2.5' : 'px-[18px] pb-4 pt-3.5'}`}>
+    <div className={`pointer-events-none text-[var(--ink)] ${fit ? 'px-3.5 pb-2 pt-2' : 'px-[18px] pb-2.5 pt-3'}`}>
       {pills.length > 0 && (
         <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
           {pills.map((pill) => (
@@ -963,15 +963,15 @@ export default function FeedPactCard({
           ))}
         </div>
       )}
-      <h2 className={`line-clamp-3 text-balance break-words ${fit ? 'text-[22px]' : 'text-[24px]'} font-extrabold leading-[1.08] tracking-[-0.0175em]`}>{cleanTitle(pact.title)}</h2>
+      <h2 className={`line-clamp-3 text-balance break-words ${fit ? 'text-[18px]' : 'text-[20px]'} font-semibold leading-[1.2] tracking-[-0.01em]`}>{cleanTitle(pact.title)}</h2>
       {totalDays > 0 && (
-        <div className="mt-4">
+        <div className="mt-2.5">
           <div className="flex justify-between gap-3 text-[12.5px] font-semibold tabular-nums">
             <span className="shrink-0">{badgeText}</span>
             {finish && <span className="truncate text-[var(--muted)]">{finish.long}</span>}
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
-            <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#16A34A' }} />
+          <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-[#E3E6EC]">
+            <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#243B70' }} />
           </div>
         </div>
       )}
@@ -980,7 +980,7 @@ export default function FeedPactCard({
 
   // Under the photo (photo-first card): status chip, title, day line and a thin progress bar.
   const statusChip = pactEnded ? (
-    <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold ${finishedPact ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEE4E2] text-[#912018]'}`}>
+    <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold ${finishedPact ? 'bg-[#E9EEF8] text-[#243B70]' : 'bg-[#FEE4E2] text-[#912018]'}`}>
       {finishedPact ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : null}
       {finishedPact ? 'Completed' : endedShort(pact.end_date)}
     </span>
@@ -988,9 +988,9 @@ export default function FeedPactCard({
     <span
       className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold tabular-nums ${
         todayWatch.done
-          ? 'bg-[#DCFCE7] text-[#166534]'
+          ? 'bg-[#E9EEF8] text-[#243B70]'
           : todayWatch.endsAt - Date.now() < 3 * 3_600_000
-            ? 'bg-[#FFE08A] text-[#17181D]'
+            ? 'bg-[#E9EEF8] text-[#20232B]'
             : 'bg-[var(--card-muted)] text-[var(--ink)]'
       }`}
     >
@@ -1017,7 +1017,7 @@ export default function FeedPactCard({
     : showMomentum && !starts
       ? (
           <span className="inline-flex items-center gap-1">
-            <Flame className="size-3.5" strokeWidth={2.6} fill="#FDBA74" color="#F97316" aria-hidden="true" />
+            <Flame className="size-3.5" strokeWidth={2.6} fill="#E5363B" color="#E5363B" aria-hidden="true" />
             On a roll
           </span>
         )
@@ -1030,30 +1030,30 @@ export default function FeedPactCard({
       <div className="flex flex-1 gap-[2px]" aria-hidden="true">
         {Array.from({ length: weekly ? rule.total : totalDays }, (_, i) => {
           if (weekly) {
-            // One mark per week: green once it has a post, blue for the open one.
+            // One mark per week: navy once it has a post, a lighter blue for the open one.
             const thisWeek = Math.max(0, Math.ceil(dayNo / 7) - 1);
             const kept = (Array.isArray(pact.moment_days) ? pact.moment_days : []).some((d: any) => Math.ceil(Number(d) / 7) - 1 === i) || (i === thisWeek && dayNo > 0 && postedToday);
-            return <span key={i} className="h-1 flex-1 rounded-[2px]" style={{ background: kept ? '#16A34A' : i === thisWeek && dayNo > 0 ? 'var(--pacts)' : 'var(--hairline)' }} />;
+            return <span key={i} className="h-[3px] flex-1 rounded-[2px]" style={{ background: kept ? '#243B70' : i === thisWeek && dayNo > 0 ? '#9FB0D6' : 'var(--hairline)' }} />;
           }
           const dayIndex = i + 1;
           const background =
             dayIndex < dayNo || (dayIndex === dayNo && postedToday)
-              ? '#16A34A'
+              ? '#243B70'
               : dayIndex === dayNo
-                ? 'var(--pacts)'
+                ? '#9FB0D6'
                 : 'var(--hairline)';
-          return <span key={i} className="h-1 flex-1 rounded-[2px]" style={{ background }} />;
+          return <span key={i} className="h-[3px] flex-1 rounded-[2px]" style={{ background }} />;
         })}
       </div>
     ) : (
       <div className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--ink)]/10" aria-hidden="true">
-        <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#16A34A' }} />
+        <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#243B70' }} />
       </div>
     );
   const belowPhotoCaption = (
     <div className="px-3.5 pt-0.5">
       {/* The pact's name, bold, so it's clear what this pact is about. */}
-      <h2 className="line-clamp-2 text-[14.5px] font-extrabold leading-[1.3] tracking-[-0.005em] text-[var(--ink)]">{cleanTitle(pact.title)}</h2>
+      <h2 className="line-clamp-2 text-[14px] font-semibold leading-[1.3] text-[var(--ink)]">{cleanTitle(pact.title)}</h2>
       {(watch || privateTag) && (
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {watch ? (
@@ -1215,7 +1215,7 @@ export default function FeedPactCard({
         {showAddPill && (
           <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
             {postedToday ? (
-              <span className={`flex items-center rounded-full bg-[#E8ECF7] font-bold text-[var(--pacts-ink)] transition group-active:scale-95 ${pillSize('gap-[7px] px-4')}`}>
+              <span className={`flex items-center rounded-full bg-[#E9EEF8] font-bold text-[var(--pacts-ink)] transition group-active:scale-95 ${pillSize('gap-[7px] px-4')}`}>
                 <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 Add
               </span>
@@ -1282,7 +1282,7 @@ export default function FeedPactCard({
           )}
           {pactEnded ? statusChip : showAddPill ? (
             <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
-              <span className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-bold transition group-active:scale-95 ${postedToday ? 'bg-[#E8ECF7] text-[var(--pacts-ink)]' : 'bg-[var(--navy)] text-white'}`}>
+              <span className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-bold transition group-active:scale-95 ${postedToday ? 'bg-[#E9EEF8] text-[var(--pacts-ink)]' : 'bg-[var(--navy)] text-white'}`}>
                 <Camera className="size-[17px]" strokeWidth={2.2} aria-hidden="true" />
                 {postedToday ? 'Add' : postLabel}
               </span>
@@ -1424,7 +1424,7 @@ export default function FeedPactCard({
                   type="button"
                   onClick={(event) => { event.stopPropagation(); openCamera(); }}
                   aria-label="Add another moment"
-                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#E8ECF7] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95"
+                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95"
                 >
                   <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                   Add
@@ -1458,8 +1458,8 @@ export default function FeedPactCard({
                 {kebab(false)}
               </div>
             ) : (
-              // No photo yet: the pact's name on a light blue top, as tall as its words need.
-              <div className="cp-inline-top relative w-full overflow-hidden bg-[var(--pacts-bg)] [--cp-inline-gap:4px] [--cp-r:26px]" onClick={handleMediaTap} style={transformStyle}>
+              // No photo yet: the pact's name, as tall as its words need.
+              <div className="relative w-full overflow-hidden bg-white" onClick={handleMediaTap} style={transformStyle}>
                 <div className={`flex items-center gap-2.5 ${fit ? 'pl-3.5 pr-0.5 pt-2' : 'pl-[18px] pr-2 pt-3.5'}`}>
                   {identity(true)}
                   {kebab(true)}

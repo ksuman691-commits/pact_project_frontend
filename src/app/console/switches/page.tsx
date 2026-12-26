@@ -114,7 +114,7 @@ function SwitchesPage() {
                 onChange={(e) => setBanner(e.target.value.slice(0, 160))}
                 placeholder="Nothing showing"
                 aria-label="Banner text"
-                className="h-[42px] min-w-[220px] flex-1 rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px] outline-none focus:border-[var(--ink)]"
+                className="h-[42px] min-w-[220px] flex-1 rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px] outline-none focus:border-[var(--edge)]"
               />
               <button
                 type="button"
@@ -169,7 +169,7 @@ function SwitchesPage() {
                 onChange={(e) => setReason(e.target.value.slice(0, 300))}
                 autoFocus
                 placeholder={pending.enabled ? 'e.g. Fixed' : 'e.g. Checking a scam pattern'}
-                className="mt-1.5 h-[44px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px] outline-none focus:border-[var(--ink)]"
+                className="mt-1.5 h-[44px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13px] outline-none focus:border-[var(--edge)]"
               />
             </label>
             <div className="mt-5 flex justify-end gap-2">

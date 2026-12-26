@@ -84,7 +84,7 @@ export default function CommentsBottomSheet({
             className={`fixed inset-x-0 ${aboveViewer ? 'z-[111]' : 'z-[61]'} mx-auto flex max-w-md flex-col overflow-hidden rounded-t-[28px] ${keyboard.height ? '' : 'max-h-[78dvh] min-h-[44dvh]'}`}
             style={{
               background: 'var(--card)',
-              color: '#17181D',
+              color: '#20232B',
               bottom: keyboard.inset,
               ...(keyboard.height ? { height: Math.max(220, keyboard.height - 16) } : null),
               transition: 'bottom 120ms ease-out, height 120ms ease-out',
@@ -96,7 +96,7 @@ export default function CommentsBottomSheet({
             <div className="relative flex shrink-0 items-center justify-center px-12 pb-2 pt-1.5">
               <div className="min-w-0 text-center">
                 <div className="text-[15px] font-extrabold tracking-[-0.005em]">Comments</div>
-                {(photo || pactTitle) && <div className="truncate text-[12.5px] font-medium" style={{ color: '#5A5C63' }}>{photo ? photo.label : cleanTitle(pactTitle ?? '')}</div>}
+                {(photo || pactTitle) && <div className="truncate text-[12.5px] font-medium" style={{ color: '#5F6572' }}>{photo ? photo.label : cleanTitle(pactTitle ?? '')}</div>}
               </div>
               <button type="button" onClick={onClose} aria-label="Close comments" className="absolute right-1.5 top-0 flex size-11 items-center justify-center">
                 <X className="size-5" strokeWidth={2.2} />

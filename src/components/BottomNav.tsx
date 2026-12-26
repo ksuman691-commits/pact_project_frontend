@@ -18,32 +18,32 @@ import { useGlideTarget } from '@/lib/tabGlide'
  * Crisp outline icons, one shape each, drawn on a 24 px grid and shown at exactly
  * 24 px (at 26 px every edge fell between screen pixels and looked soft). The
  * open tab draws the same shape in its own colour with a light fill (Home navy,
- * Circles red, Pacts blue, Dares yellow with an ink edge), so there are no
+ * all navy with a pale fill), so there are no
  * overlapping fills to leave jagged seams.
  */
 const ICON = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true, shapeRendering: 'geometricPrecision' }
-const OFF = '#3D3F46'
+const OFF = '#5F6572'
 
 function HomeIcon({ on }: { on: boolean }) {
   return (
-    <svg {...ICON} stroke={on ? '#456BDD' : OFF}>
-      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill={on ? 'rgba(53,89,207,0.16)' : 'none'} />
+    <svg {...ICON} stroke={on ? '#243B70' : OFF}>
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill={on ? 'var(--pacts-bg)' : 'none'} />
     </svg>
   )
 }
 function CirclesIcon({ on }: { on: boolean }) {
   const fill = on ? 'var(--circles-deep)' : 'none'
   return (
-    <svg {...ICON} stroke={on ? '#17181D' : OFF}>
+    <svg {...ICON} stroke={on ? '#243B70' : OFF}>
       <circle cx="9" cy="12" r="6" fill={fill} />
       <circle cx="15" cy="12" r="6" fill={fill} />
     </svg>
   )
 }
 function PactsIcon({ on }: { on: boolean }) {
-  const fill = on ? 'rgba(47,107,255,0.16)' : 'none'
+  const fill = on ? 'var(--pacts-bg)' : 'none'
   return (
-    <svg {...ICON} stroke={on ? '#2F6BFF' : OFF}>
+    <svg {...ICON} stroke={on ? '#243B70' : OFF}>
       <circle cx="9" cy="8" r="3.5" fill={fill} />
       <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6z" fill={fill} />
       <circle cx="17" cy="9" r="2.5" />
@@ -53,7 +53,7 @@ function PactsIcon({ on }: { on: boolean }) {
 }
 function DaresIcon({ on, flicker }: { on: boolean; flicker: boolean }) {
   return (
-    <svg {...ICON} stroke={on ? '#17181D' : OFF} className={flicker ? 'cp-zap' : undefined}>
+    <svg {...ICON} stroke={on ? '#243B70' : OFF} className={flicker ? 'cp-zap' : undefined}>
       <path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z" fill={on ? 'var(--dare-deep)' : 'none'} />
     </svg>
   )
@@ -61,10 +61,9 @@ function DaresIcon({ on, flicker }: { on: boolean; flicker: boolean }) {
 
 const authItems = [
   { href: '/feed', label: 'Home', color: 'var(--navy)' },
-  { href: '/circles', label: 'Circles', color: 'var(--ink)' },
+  { href: '/circles', label: 'Circles', color: 'var(--navy)' },
   { href: '/pacts', label: 'Pacts', color: 'var(--pacts-ink)' },
-  // Yellow and orange words are hard to read on white, so those two labels stay ink.
-  { href: '/dares', label: 'Dares', color: 'var(--ink)' },
+  { href: '/dares', label: 'Dares', color: 'var(--navy)' },
 ]
 
 export default function BottomNav() {
@@ -111,7 +110,7 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 flex border-t"
       style={{
         background: '#FFFFFF',
-        borderColor: 'var(--ink)',
+        borderColor: 'var(--edge)',
         paddingBottom: 'max(14px, env(safe-area-inset-bottom))',
         paddingTop: '8px',
         paddingLeft: '8px',
@@ -139,7 +138,7 @@ export default function BottomNav() {
               {isDares && pendingForYouCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute -right-3 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--ink)] px-1 text-[10px] font-bold leading-none text-[var(--dare)]"
+                  className="absolute -right-3 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--navy)] px-1 text-[10px] font-bold leading-none text-white"
                 >
                   {pendingForYouCount > 9 ? '9+' : pendingForYouCount}
                 </span>
@@ -155,8 +154,8 @@ export default function BottomNav() {
             <span
               className="text-[12px] leading-none"
               style={{
-                color: active ? item.color : '#3F4148',
-                fontWeight: active ? 800 : 600,
+                color: active ? item.color : 'var(--muted)',
+                fontWeight: active ? 650 : 500,
               }}
             >
               {item.label}

@@ -24,8 +24,8 @@ import PeopleSheet from '@/components/profile/PeopleSheet';
 import { circleInitials } from '@/lib/circleInitials';
 import { shareUrl } from '@/lib/siteUrl';
 
-const INK = '#17181D';
-const MUTED = '#5A5C63';
+const INK = '#20232B';
+const MUTED = '#5F6572';
 
 type Tab = 'moments' | 'pacts' | 'journeys' | 'circles' | 'dares';
 

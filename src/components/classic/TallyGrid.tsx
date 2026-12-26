@@ -78,7 +78,7 @@ export default function TallyGrid({ days, className = '' }: TallyGridProps) {
       <div className="mt-2 flex items-center gap-3.5 pl-[38px] text-[12px]" style={{ color: 'var(--muted)' }}>
         <span className="flex items-center gap-1.5">
           <svg width="10" height="18" viewBox="0 0 24 44" aria-hidden="true">
-            <path d="M12,4 Q13,22 12,40" fill="none" stroke="#456BDD" strokeWidth={4.5} strokeLinecap="round" />
+            <path d="M12,4 Q13,22 12,40" fill="none" stroke="#243B70" strokeWidth={4.5} strokeLinecap="round" />
           </svg>
           Done ({kept})
         </span>

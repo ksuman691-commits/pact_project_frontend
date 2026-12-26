@@ -27,11 +27,11 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
   const [saving, setSaving] = useState(false)
   const [asked, setAsked] = useState<string | null>(null)
 
-  const ink = dark ? '#FFFFFF' : '#17181D'
+  const ink = dark ? '#FFFFFF' : '#20232B'
   const muted = dark ? 'rgba(255,255,255,0.75)' : '#5B5E6B'
   const field = dark
     ? { background: 'rgba(255,255,255,0.14)', border: '0.5px solid rgba(255,255,255,0.28)', color: '#FFFFFF' }
-    : { background: '#FFFFFF', border: '0.5px solid rgba(23,24,29,0.14)', color: '#17181D' }
+    : { background: '#FFFFFF', border: '0.5px solid rgba(23,24,29,0.14)', color: '#20232B' }
 
   const ready = question.trim().length > 0 && (!withAnswers || (answers[0].trim() && answers[1].trim()))
 
@@ -66,7 +66,7 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
         type="button"
         onClick={() => setOpen(true)}
         className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-[13.5px] font-extrabold"
-        style={dark ? { background: 'rgba(255,255,255,0.16)', color: '#FFFFFF' } : { border: '0.5px solid #456BDD', color: '#456BDD' }}
+        style={dark ? { background: 'rgba(255,255,255,0.16)', color: '#FFFFFF' } : { border: '0.5px solid #243B70', color: '#243B70' }}
       >
         <HelpCircle className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
         Ask your circle
@@ -112,7 +112,7 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
       )}
       <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-3 text-[12.5px] font-bold" style={{ color: ink }}>
         Let people tap an answer
-        <input type="checkbox" checked={withAnswers} onChange={(event) => setWithAnswers(event.target.checked)} className="size-5 accent-[#456BDD]" />
+        <input type="checkbox" checked={withAnswers} onChange={(event) => setWithAnswers(event.target.checked)} className="size-5 accent-[#243B70]" />
       </label>
       {withAnswers && (
         <div className="grid grid-cols-2 gap-2">
@@ -140,7 +140,7 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
           onClick={() => void save()}
           disabled={!ready || saving}
           className="flex h-12 flex-[1.4] items-center justify-center rounded-full text-[13.5px] font-extrabold disabled:opacity-50"
-          style={dark ? { background: '#FFFFFF', color: '#456BDD' } : { background: '#456BDD', color: '#FFFFFF' }}
+          style={dark ? { background: '#FFFFFF', color: '#243B70' } : { background: '#243B70', color: '#FFFFFF' }}
         >
           {saving ? <Loader className="size-4 animate-spin" /> : 'Ask'}
         </button>

@@ -14,9 +14,9 @@ import { useFollowers } from '@/hooks/useFollows'
 import { countsWeeks, slot } from '@/lib/pactWhen'
 import { pactWeek } from '@/lib/finishRule'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 const CARD = '#FFFFFF'
 
@@ -396,7 +396,7 @@ export function PactAudienceSheet({
               <div className={`grid gap-2 ${starts ? 'grid-cols-2' : 'grid-cols-3'}`}>
                 {!starts && (
                 <div className={tile} style={tileStyle}>
-                  <span className="flex size-7 items-center justify-center rounded-full" style={{ background: ended ? 'rgba(255,255,255,0.2)' : allPosted ? '#22C55E' : nonePosted ? 'rgba(255,255,255,0.2)' : '#F5B300' }} aria-hidden="true">
+                  <span className="flex size-7 items-center justify-center rounded-full" style={{ background: ended ? 'rgba(255,255,255,0.2)' : allPosted ? '#243B70' : nonePosted ? 'rgba(255,255,255,0.2)' : '#243B70' }} aria-hidden="true">
                     {allPosted ? <Check className="size-4 text-white" strokeWidth={3} /> : <Camera className="size-[15px] text-white" strokeWidth={2.4} />}
                   </span>
                   <span>
@@ -443,7 +443,7 @@ export function PactAudienceSheet({
               return (
                 <div key={person.id} className={`flex items-center gap-3 ${lead ? 'px-3.5 py-3' : 'px-5 py-2'}`}>
                   <span className="relative inline-flex shrink-0" style={{ width: 46, height: 46 }}>
-                    <span className="absolute inset-0 rounded-full" style={{ border: ended || starts || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #16A34A' : '2px dashed #C9A227' }} aria-hidden="true" />
+                    <span className="absolute inset-0 rounded-full" style={{ border: ended || starts || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #243B70' : '2px dashed #A9B8DB' }} aria-hidden="true" />
                     <span className="absolute" style={{ inset: 5 }}>
                       <PersonFace person={person} size={36} />
                     </span>
@@ -465,12 +465,12 @@ export function PactAudienceSheet({
                     {ended || starts || !canViewMoments ? (
                       <div className="text-[12.5px]" style={{ color: MUTED }}>{lead ? 'Set up this pact' : 'In the pact'}</div>
                     ) : didPost ? (
-                      <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E6F4EA', color: '#15803D' }}>
+                      <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E9EEF8', color: '#243B70' }}>
                         <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
                         Posted{weekly ? ' this week' : at ? ` · ${at}` : ' today'}
                       </span>
                     ) : (
-                      <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#FFF1C2', color: '#6B4E00' }}>
+                      <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E9EEF8', color: '#243B70' }}>
                         <Clock className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
                         Not yet
                       </span>
@@ -520,9 +520,9 @@ export function PactAudienceSheet({
           {canSee.map((row) => {
             const body = (
               <>
-                <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full" style={{ background: '#E6F4EA', color: '#15803D' }}>
+                <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full" style={{ background: '#E9EEF8', color: '#243B70' }}>
                   {row.icon}
-                  <span className="absolute -bottom-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-[#FFFFFF]" style={{ background: '#16A34A' }} aria-hidden="true">
+                  <span className="absolute -bottom-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full border-2 border-[#FFFFFF]" style={{ background: '#243B70' }} aria-hidden="true">
                     <Check className="size-2.5 text-white" strokeWidth={4} />
                   </span>
                 </span>
@@ -571,7 +571,7 @@ export function PactAudienceSheet({
           {isCreatorView ? (
             <div className="mx-5 mt-4 overflow-hidden rounded-[22px]" style={{ background: CARD, border: `0.5px solid ${LINE}` }}>
               <div className="flex items-start gap-3 p-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: locked ? '#E8ECF7' : '#F1F3F6', color: NAVY }}>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: locked ? '#E9EEF8' : '#F1F3F6', color: NAVY }}>
                   <Lock className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">

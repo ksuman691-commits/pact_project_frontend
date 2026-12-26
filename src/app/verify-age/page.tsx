@@ -150,7 +150,7 @@ export default function VerifyAgePage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="min-h-[52px] w-full rounded-full bg-navy text-base font-semibold text-card transition hover:bg-[#3558C4] disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[52px] w-full rounded-full bg-navy text-base font-semibold text-card transition hover:bg-[#1B2D57] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Verifying…' : 'Continue'}
         </button>

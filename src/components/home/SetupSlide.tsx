@@ -138,7 +138,7 @@ export default function SetupSlide({
         {blue ? (
           <CircleWatch size={36} elapsed={0} state="running" />
         ) : (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--ink)]" aria-hidden="true">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--edge-btn)]" aria-hidden="true">
             {step === 'photo' ? <Plus className="size-5" strokeWidth={2.4} /> : <Users className="size-5" strokeWidth={2.2} />}
           </span>
         )}

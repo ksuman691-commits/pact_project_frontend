@@ -80,7 +80,7 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
       />
       <motion.div
         className="relative w-full max-w-md rounded-t-[28px] px-[22px] pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3.5 text-center"
-        style={{ background: 'var(--paper, #FFFFFF)', color: 'var(--ink, #17181D)' }}
+        style={{ background: 'var(--paper, #FFFFFF)', color: 'var(--ink, #20232B)' }}
         initial={{ y: reduce ? 0 : '105%' }}
         animate={{ y: 0 }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 24 }}
@@ -93,7 +93,7 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
               {!reduce && (
                 <motion.span
                   className="absolute -inset-1.5 rounded-full"
-                  style={{ border: '2px solid var(--navy, #456BDD)' }}
+                  style={{ border: '2px solid var(--navy, #243B70)' }}
                   initial={{ opacity: 0.7, scale: 0.7 }}
                   animate={{ opacity: 0, scale: 1.6 }}
                   transition={{ duration: 1.2, delay: 0.5, repeat: 1, ease: 'easeOut' }}
@@ -119,7 +119,7 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
         </div>
 
         <h2 className="mt-2 text-[25px] font-extrabold tracking-[-0.015em]">{isStreak ? `${shown}-day streak` : title}</h2>
-        <p className="mt-0.5 text-[12.5px] text-[var(--muted,#5A5C63)]">{line}</p>
+        <p className="mt-0.5 text-[12.5px] text-[var(--muted,#5F6572)]">{line}</p>
 
         {dots > 0 && (
           <div className="my-3.5 flex justify-center gap-2" aria-hidden="true">
@@ -128,9 +128,9 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
                 key={i}
                 className="flex size-7 items-center justify-center rounded-full text-[11px] font-bold"
                 style={{
-                  border: `2px solid ${i < filled ? 'var(--navy, #456BDD)' : 'var(--seat-border, #C3C8D0)'}`,
-                  background: i < filled ? 'var(--navy, #456BDD)' : 'transparent',
-                  color: i < filled ? '#FFFFFF' : 'var(--muted, #5A5C63)',
+                  border: `2px solid ${i < filled ? 'var(--navy, #243B70)' : 'var(--seat-border, #C3C8D0)'}`,
+                  background: i < filled ? 'var(--navy, #243B70)' : 'transparent',
+                  color: i < filled ? '#FFFFFF' : 'var(--muted, #5F6572)',
                 }}
                 animate={i === filled - 1 && !reduce ? { scale: [1, 1.3, 1] } : undefined}
                 transition={{ duration: 0.45 }}
@@ -145,7 +145,7 @@ export default function MilestoneSheet({ data, onClose }: { data: MilestoneCeleb
           type="button"
           onClick={onClose}
           className="mt-4 h-12 w-full rounded-full text-[13.5px] font-semibold text-white transition active:scale-[0.96]"
-          style={{ background: 'var(--navy, #456BDD)' }}
+          style={{ background: 'var(--navy, #243B70)' }}
         >
           Nice
         </button>

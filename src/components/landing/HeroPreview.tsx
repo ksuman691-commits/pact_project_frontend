@@ -1,10 +1,10 @@
 import { Check, Flame, MessageCircle, Moon } from 'lucide-react';
 import { MarkProgress } from '@/components/brand/CircleMark';
 
-const INK = '#17181D';
-const MUTED = '#5A5C63';
+const INK = '#20232B';
+const MUTED = '#5F6572';
 const LINE = '#CDD1D8';
-const NAVY = '#456BDD';
+const NAVY = '#243B70';
 const GREEN = '#2E7D5B';
 
 /**
@@ -16,7 +16,7 @@ export default function HeroPreview() {
   const days: ('done' | 'rest' | 'today' | 'later')[] = ['done', 'done', 'rest', 'done', 'today', 'later', 'later'];
   return (
     <figure className="relative mx-auto w-full max-w-[330px]" aria-label="Example: Ananya's pact, Run 3 km every morning, Day 5 of 7, posted 8 minutes ago in the Morning runners circle.">
-      <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] opacity-70 blur-2xl" style={{ background: 'radial-gradient(60% 50% at 50% 40%, rgba(53,89,207,0.16), transparent 70%)' }} />
+      <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] opacity-70 blur-2xl" style={{ background: 'radial-gradient(60% 50% at 50% 40%, rgba(36,59,112,0.16), transparent 70%)' }} />
       <div aria-hidden className="overflow-hidden rounded-[26px] shadow-[0_18px_50px_rgba(23,24,29,0.18)]" style={{ background: 'var(--card)', border: `0.5px solid ${LINE}` }}>
         <div className="flex items-center gap-2.5 px-4 pt-4">
           <span className="flex size-9 items-center justify-center rounded-full text-[13px] font-bold text-white" style={{ background: NAVY }}>A</span>

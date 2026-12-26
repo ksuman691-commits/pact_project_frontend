@@ -28,7 +28,7 @@ export default function EmptyTicket({
       tone={tone}
       top={
         <div className="flex h-[112px] items-center justify-center">
-          <span className="flex size-[76px] items-center justify-center rounded-full border border-[var(--ink)] bg-white text-[var(--ink)]">
+          <span className="flex size-[76px] items-center justify-center rounded-full border border-[var(--edge-btn)] bg-white text-[var(--ink)]">
             {icon ?? <CircleMark key={animateKey} size={46} animation="draw" />}
           </span>
         </div>

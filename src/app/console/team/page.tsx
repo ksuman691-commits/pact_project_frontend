@@ -37,7 +37,7 @@ function when(iso: string | null): string {
 /** A link to hand over once: shown so the owner can send it on chat when email isn't set up. */
 function LinkNote({ link, emailed, name, onClose }: { link: string; emailed: boolean; name: string; onClose: () => void }) {
   return (
-    <div className="mt-4 rounded-[18px] border border-[var(--ink)] bg-[var(--card)] p-4" role="status">
+    <div className="mt-4 rounded-[18px] border border-[var(--edge)] bg-[var(--card)] p-4" role="status">
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] leading-[1.45]">
           {emailed ? <>We emailed {name} their setup link. You can also send it yourself:</> : <>Email isn&apos;t set up, so send {name} this link yourself. It works once, for 24 hours:</>}
@@ -58,7 +58,7 @@ function LinkNote({ link, emailed, name, onClose }: { link: string; emailed: boo
               toast.error("Couldn't copy. Select the link instead.");
             }
           }}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-3.5 text-[12.5px] font-bold text-white"
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3.5 text-[12.5px] font-bold text-white"
         >
           <Copy className="size-3.5" aria-hidden="true" />
           Copy
@@ -127,7 +127,7 @@ function Team() {
           <h1 className="text-[25px] font-bold leading-none tracking-[-0.02em]">Team</h1>
           <p className="mt-2 text-[13px] text-[var(--muted)]">Who can sign in to the console, and what each person can do.</p>
         </div>
-        <button type="button" onClick={() => setInviting(true)} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--ink)] px-[18px] text-[13.5px] font-bold text-white">
+        <button type="button" onClick={() => setInviting(true)} className="flex h-11 items-center gap-1.5 rounded-full bg-[var(--navy)] px-[18px] text-[13.5px] font-bold text-white">
           <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
           Invite someone
         </button>
@@ -212,11 +212,11 @@ function Team() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-[12.5px] font-bold">
                 Name
-                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 block h-[46px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13.5px] font-normal outline-none focus:border-[var(--ink)]" />
+                <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 block h-[46px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13.5px] font-normal outline-none focus:border-[var(--edge)]" />
               </label>
               <label className="text-[12.5px] font-bold">
                 Work email
-                <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5 block h-[46px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13.5px] font-normal outline-none focus:border-[var(--ink)]" />
+                <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5 block h-[46px] w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 text-[13.5px] font-normal outline-none focus:border-[var(--edge)]" />
               </label>
             </div>
             <div className="mt-4 text-[12.5px] font-bold" id="role-label">Role</div>
@@ -231,7 +231,7 @@ function Team() {
                     aria-checked={picked}
                     onClick={() => setRole(r.id)}
                     className="flex min-h-[52px] items-center gap-3 rounded-[14px] border px-3.5 py-2 text-left"
-                    style={picked ? { background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' } : { background: '#fff', borderColor: 'var(--hairline)' }}
+                    style={picked ? { background: 'var(--navy)', color: '#fff', borderColor: 'var(--edge)' } : { background: '#fff', borderColor: 'var(--hairline)' }}
                   >
                     <span className="flex-1">
                       <span className="block text-[13.5px] font-bold">{ROLE_LABEL[r.id]}</span>
@@ -247,7 +247,7 @@ function Team() {
               <button type="button" onClick={() => { setInviting(false); setError(null); }} className="h-[46px] rounded-full border border-[var(--hairline)] px-[18px] text-[13.5px] font-bold">
                 Cancel
               </button>
-              <button type="submit" disabled={busy} className="h-[46px] rounded-full bg-[var(--ink)] px-5 text-[13.5px] font-bold text-white disabled:opacity-50">
+              <button type="submit" disabled={busy} className="h-[46px] rounded-full bg-[var(--navy)] px-5 text-[13.5px] font-bold text-white disabled:opacity-50">
                 {busy ? 'Sending…' : 'Send invite'}
               </button>
             </div>
@@ -279,7 +279,7 @@ function Team() {
                       disabled={busy || managing.role === r.id}
                       onClick={() => void act(() => consoleApi.changeRole(managing.id, r.id), `${managing.name} is now ${ROLE_LABEL[r.id]}`)}
                       className="h-10 rounded-full px-4 text-[13px] font-bold disabled:cursor-default"
-                      style={managing.role === r.id ? { background: 'var(--ink)', color: '#fff' } : { border: '0.5px solid var(--hairline)' }}
+                      style={managing.role === r.id ? { background: 'var(--navy)', color: '#fff' } : { border: '0.5px solid var(--hairline)' }}
                     >
                       {ROLE_LABEL[r.id]}
                     </button>

@@ -38,7 +38,7 @@ export default function TakenDownPact({ title, takenDown }: { title: string; tak
         </Ticket>
         <a
           href={`mailto:${SUPPORT_EMAIL}?subject=${subject}`}
-          className="mt-4 flex min-h-[56px] flex-col items-center justify-center rounded-full border border-[var(--ink)] text-[14px] font-extrabold leading-tight text-[var(--ink)]"
+          className="mt-4 flex min-h-[56px] flex-col items-center justify-center rounded-full border border-[var(--edge-btn)] text-[14px] font-extrabold leading-tight text-[var(--ink)]"
         >
           Think this is wrong? Write to us
           <span className="text-[12.5px] font-medium text-[var(--muted)]">{SUPPORT_EMAIL}</span>

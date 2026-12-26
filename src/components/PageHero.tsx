@@ -48,7 +48,7 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
         <span className="cp-hero-float block">
           <HeroMark
             size={140}
-            color={dare ? '#FFA766' : circle ? '#FFDE85' : '#D9E5FF'}
+            color={dare ? '#DDE5F5' : circle ? '#DDE5F5' : '#DDE5F5'}
             stroke="rgba(23,24,29,0.3)"
             ringColor="rgba(23,24,29,0.1)"
             busy={busy}
@@ -68,8 +68,8 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
                 width: s.size + 2,
                 height: s.size + 2,
                 borderRadius: i % 2 ? 999 : 2,
-                background: i % 3 === 0 ? (circle ? '#FFFFFF' : '#E5363B') : dare ? '#FFFFFF' : '#FFE08A',
-                boxShadow: '0 0 0 0.75px #17181D',
+                background: i % 3 === 0 ? (circle ? '#FFFFFF' : '#E5363B') : dare ? '#FFFFFF' : '#E9EEF8',
+                boxShadow: '0 0 0 0.75px var(--edge-btn)',
                 animationDelay: `${s.delay}ms`,
                 ['--dx' as string]: `${s.dx}px`,
                 ['--dy' as string]: `${s.dy}px`,
@@ -94,7 +94,7 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
           className="cp-hero-spark pointer-events-none absolute -z-10"
           style={{ top: s.top, left: s.left, animationDelay: s.delay }}
         >
-          <path d="M6 0Q7 5 12 6Q7 7 6 12Q5 7 0 6Q5 5 6 0Z" fill={dare ? '#FFFFFF' : '#FFE08A'} stroke="#17181D" strokeWidth={1} strokeLinejoin="round" />
+          <path d="M6 0Q7 5 12 6Q7 7 6 12Q5 7 0 6Q5 5 6 0Z" fill={dare ? '#FFFFFF' : '#E9EEF8'} stroke="#20232B" strokeWidth={1} strokeLinejoin="round" />
         </svg>
       ))}
 
@@ -110,11 +110,11 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
           (() => {
             // The page's biggest button (owner, 26 Dec 2026): 52px tall, its icon in a disc of the
             // tab's colour, and a solid edge under it that goes flat when pressed.
-            const className = 'cp-hero-cta group relative flex h-[52px] shrink-0 items-center gap-2 overflow-hidden rounded-full pl-2 pr-4 text-[14.5px] font-extrabold tracking-[-0.01em] shadow-[0_0_0_0.75px_#17181D,0_6px_0_var(--edge)] transition active:translate-y-[4px] active:shadow-[0_0_0_0.75px_#17181D,0_2px_0_var(--edge)] max-[359px]:gap-1.5 max-[359px]:pr-3 max-[359px]:text-[13.5px]'
+            const className = 'cp-hero-cta group relative flex h-[52px] shrink-0 items-center gap-2 overflow-hidden rounded-full pl-2 pr-4 text-[14.5px] font-extrabold tracking-[-0.01em] shadow-[0_0_0_0.75px_#20232B,0_6px_0_var(--edge)] transition active:translate-y-[4px] active:shadow-[0_0_0_0.75px_#20232B,0_2px_0_var(--edge)] max-[359px]:gap-1.5 max-[359px]:pr-3 max-[359px]:text-[13.5px]'
             const style = {
               background: dare || circle ? 'var(--ink)' : 'var(--navy)',
               color: dare ? 'var(--dare)' : circle ? 'var(--circles)' : '#FFFFFF',
-              ['--edge' as string]: '#17181D',
+              ['--edge' as string]: '#20232B',
             }
             const icon = (
               <span

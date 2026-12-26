@@ -15,8 +15,8 @@ export default function TipsEntryCard({ className = '' }: { className?: string }
   const total = inbox.data?.confirmed_total ?? 0
   if (on && (waiting > 0 || total > 0)) {
     return (
-      <Link href="/profile/tips/inbox" className={`flex items-center gap-3 rounded-[18px] px-4 py-3 ${className}`} style={{ background: waiting > 0 ? '#F5F7FD' : '#FFFFFF', border: waiting > 0 ? '0.5px solid #456BDD' : '0.5px solid #E6E6E9' }}>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#456BDD', color: '#FFFFFF' }}>
+      <Link href="/profile/tips/inbox" className={`flex items-center gap-3 rounded-[18px] px-4 py-3 ${className}`} style={{ background: waiting > 0 ? '#F5F7FD' : '#FFFFFF', border: waiting > 0 ? '0.5px solid #243B70' : '0.5px solid #E6E6E9' }}>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#243B70', color: '#FFFFFF' }}>
           <IndianRupee className="size-5" strokeWidth={2.4} />
         </span>
         <span className="min-w-0 flex-1">
@@ -31,9 +31,9 @@ export default function TipsEntryCard({ className = '' }: { className?: string }
     <Link
       href="/profile/tips"
       className={`flex items-center gap-3 rounded-[18px] px-4 py-3 ${className}`}
-      style={{ background: on ? '#FFFFFF' : '#F5F7FD', border: on ? '0.5px solid #E6E6E9' : '0.5px dashed #456BDD' }}
+      style={{ background: on ? '#FFFFFF' : '#F5F7FD', border: on ? '0.5px solid #E6E6E9' : '0.5px dashed #243B70' }}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#456BDD', color: '#FFFFFF' }}>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ background: '#243B70', color: '#FFFFFF' }}>
         <IndianRupee className="size-5" strokeWidth={2.4} />
       </span>
       <span className="min-w-0 flex-1">

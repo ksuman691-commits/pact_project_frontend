@@ -12,7 +12,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion'
  * the tile remounts (HeroStats remounts them as the numbers land).
  */
 
-const INK = '#17181D'
+const INK = '#20232B'
 const EDGE = 1.5
 
 function Disc({ fill, children, label }: { fill: string; children: React.ReactNode; label?: string }) {

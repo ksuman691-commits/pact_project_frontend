@@ -28,7 +28,7 @@ export interface PactCardInput {
 
 const W = 1080
 const H = 1920
-const INK = '#17181D'
+const INK = '#20232B'
 const YELLOW = '#FFD23F'
 const SOFT = '#D4DBFA'
 
@@ -101,7 +101,7 @@ export function buildPactCard(input: PactCardInput): Promise<Blob> {
 
   const bg = ctx.createLinearGradient(0, 0, 0, H)
   bg.addColorStop(0, '#2546A6')
-  bg.addColorStop(0.6, '#456BDD')
+  bg.addColorStop(0.6, '#243B70')
   bg.addColorStop(1, '#162C74')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)

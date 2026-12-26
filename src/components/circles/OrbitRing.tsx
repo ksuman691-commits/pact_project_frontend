@@ -3,9 +3,9 @@
 import { useState } from 'react'
 import { circleInitials } from '@/lib/circleInitials'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = 'var(--orbit-line, #CDD1D8)'
 const TRACK = 'var(--orbit-track, #ECEEF2)'
 
@@ -59,7 +59,7 @@ function Face({ member, size, duration, compact = false }: { member: OrbitMember
 }
 
 /**
- * A circle's ring: its photo or initials in an ink disc, a track whose navy
+ * A circle's ring: its photo or initials in an pale disc, a track whose navy
  * arc is the share of members who showed up this week, and up to 7 faces
  * turning slowly around it. Anyone beyond that is a "+N" seat on the ring.
  */
@@ -114,14 +114,14 @@ export default function OrbitRing({
   return (
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={TRACK} strokeWidth={discSize ? 2 : 3 * Math.min(1.4, scale)} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={TRACK} strokeWidth={discSize ? 2 : 2 * Math.min(1.4, scale)} />
         {active > 0 && (
-          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={NAVY} strokeWidth={discSize ? 2 : 3 * Math.min(1.4, scale)} strokeLinecap="round" strokeDasharray={`${arc} ${circumference}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={NAVY} strokeWidth={discSize ? 2 : 2 * Math.min(1.4, scale)} strokeLinecap="round" strokeDasharray={`${arc} ${circumference}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
         )}
       </svg>
       <span
-        className={`absolute flex items-center justify-center overflow-hidden rounded-full font-extrabold tracking-[-0.01em]${assemble ? ' cp-assemble-disc' : ''}`}
-        style={{ left: (size - disc) / 2, top: (size - disc) / 2, width: disc, height: disc, fontSize: discSize ? Math.round(discSize * 0.4) : Math.round(17 * scale), background: INK, color: '#FFFFFF', boxShadow: `0 0 0 ${halo}px ${compact ? '#FFFFFF' : '#FFFFFF'}` }}
+        className={`absolute flex items-center justify-center overflow-hidden rounded-full font-semibold tracking-[-0.01em]${assemble ? ' cp-assemble-disc' : ''}`}
+        style={{ left: (size - disc) / 2, top: (size - disc) / 2, width: disc, height: disc, fontSize: discSize ? Math.round(discSize * 0.4) : Math.round(17 * scale), background: 'var(--pacts-bg)', color: 'var(--navy)', boxShadow: `0 0 0 ${halo}px ${compact ? '#FFFFFF' : '#FFFFFF'}` }}
       >
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -145,7 +145,7 @@ export default function OrbitRing({
           <span className="absolute size-0" style={at(faces.length)}>
             <span
               className="cp-orbit-upright absolute flex items-center justify-center rounded-full px-1 font-extrabold"
-              style={{ left: -(face + 4) / 2, top: -face / 2, height: face, minWidth: face + 4, fontSize: Math.round(face * 0.36), animationDuration: duration, background: INK, color: '#FFFFFF', boxShadow: '0 0 0 2.5px #FFFFFF' }}
+              style={{ left: -(face + 4) / 2, top: -face / 2, height: face, minWidth: face + 4, fontSize: Math.round(face * 0.36), animationDuration: duration, background: '#FFFFFF', color: 'var(--navy)', boxShadow: '0 0 0 2.5px #FFFFFF' }}
             >
               +{extra > 999 ? `${Math.floor(extra / 1000)}k` : extra}
             </span>

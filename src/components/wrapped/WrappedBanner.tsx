@@ -28,7 +28,7 @@ export default function WrappedBanner() {
 
   return (
     <div className="relative mb-3">
-      <Link href="/wrapped" className="cp-inline block overflow-hidden rounded-[24px] bg-[#17181D] p-[18px] text-white [--cp-r:24px]" aria-label={`Your ${data.year} on CirclePact is ready. Watch it`}>
+      <Link href="/wrapped" className="cp-inline block overflow-hidden rounded-[24px] bg-[#20232B] p-[18px] text-white [--cp-r:24px]" aria-label={`Your ${data.year} on CirclePact is ready. Watch it`}>
         <div className="absolute right-14 top-5 grid w-[120px] grid-cols-[repeat(14,minmax(0,1fr))] gap-1 opacity-90" aria-hidden="true">
           {Array.from((data.calendar || '').slice(-42)).map((c, i) => (
             <i key={i} className="block h-[7px] rounded-[4px]" style={{ background: c === 'p' ? '#FFE08A' : c === 'r' ? '#E5363B' : '#3A3B42' }} />
@@ -39,7 +39,7 @@ export default function WrappedBanner() {
         <div className="mt-1.5 text-[13px] text-[#C9C8CF]">
           {data.days_shown_up} {data.days_shown_up === 1 ? 'day' : 'days'} you showed up.
         </div>
-        <span className="mt-3.5 inline-flex h-10 items-center rounded-full bg-[#FFE08A] px-[18px] text-[13.5px] font-extrabold text-[#17181D]">Watch it</span>
+        <span className="mt-3.5 inline-flex h-10 items-center rounded-full bg-[#FFE08A] px-[18px] text-[13.5px] font-extrabold text-[#20232B]">Watch it</span>
       </Link>
       <button
         type="button"

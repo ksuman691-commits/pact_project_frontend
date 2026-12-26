@@ -17,7 +17,7 @@ export default function SkipLink() {
         main.focus();
         main.scrollIntoView({ block: 'start' });
       }}
-      className="sr-only fixed left-3 top-3 z-[1000] rounded-full bg-[var(--ink)] px-4 py-2.5 text-[13px] font-bold text-[var(--card)] focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-[var(--navy)]"
+      className="sr-only fixed left-3 top-3 z-[1000] rounded-full bg-[var(--navy)] px-4 py-2.5 text-[13px] font-bold text-[var(--card)] focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-[var(--navy)]"
     >
       Skip to content
     </a>

@@ -194,7 +194,7 @@ function Screen({ kind, circle, onClose, onChange }: ScreenProps) {
           <div className="mx-auto flex max-w-2xl gap-2.5 px-4 pb-1 pt-3">
             <button type="button" onClick={() => setPlacing(null)} disabled={busy !== null} className={`${pill} border border-white/50`}>Cancel</button>
             <button type="button" onClick={() => void save()} disabled={busy !== null} className={`${pill} bg-white text-[var(--ink)]`}>
-              {busy === 'save' ? <><LogoSpinner size={18} color="#17181D" />Saving…</> : 'Save'}
+              {busy === 'save' ? <><LogoSpinner size={18} color="#20232B" />Saving…</> : 'Save'}
             </button>
           </div>
         ) : asking ? (

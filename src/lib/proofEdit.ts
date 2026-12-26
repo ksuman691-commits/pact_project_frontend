@@ -21,7 +21,7 @@ export interface ProofEdits {
 }
 
 export const NO_EDITS: ProofEdits = { filterId: 'none', texts: [] }
-export const TEXT_COLORS = ['#FFFFFF', '#FFD84D', '#FF6B8B', '#6EE7B7', '#17181D']
+export const TEXT_COLORS = ['#FFFFFF', '#FFD84D', '#FF6B8B', '#6EE7B7', '#20232B']
 export const TEXT_SIZES = { min: 0.05, max: 0.16, step: 0.02, start: 0.09 }
 
 export function hasEdits(edits: ProofEdits) {
@@ -50,7 +50,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, width: number, height: number,
     const px = layer.size * width
     ctx.font = `800 ${px}px ${family}`
     ctx.lineWidth = px * 0.14
-    ctx.strokeStyle = layer.color === '#17181D' ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.55)'
+    ctx.strokeStyle = layer.color === '#20232B' ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.55)'
     ctx.fillStyle = layer.color
     ctx.strokeText(layer.text, layer.x * width, layer.y * height)
     ctx.fillText(layer.text, layer.x * width, layer.y * height)

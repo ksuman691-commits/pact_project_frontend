@@ -105,7 +105,7 @@ export async function buildDareCard(input: DareCardInput): Promise<Blob> {
     for (const angle of [-0.9, 2.2]) {
       const bx = cx + r * Math.cos(angle)
       const by = cy + r * Math.sin(angle)
-      ctx.fillStyle = '#17181D'
+      ctx.fillStyle = '#20232B'
       ctx.beginPath()
       ctx.arc(bx, by, 62, 0, Math.PI * 2)
       ctx.fill()

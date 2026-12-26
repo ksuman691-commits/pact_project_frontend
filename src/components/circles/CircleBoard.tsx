@@ -12,13 +12,34 @@ const TABS: { id: BoardPeriod; label: string }[] = [
   { id: 'month', label: 'Month' },
   { id: 'all', label: 'All time' },
 ]
-const SHORT_LIST = 5
+export const SHORT_LIST = 5
 
-function Flame({ size = 14 }: { size?: number }) {
+export function Flame({ size = 14 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 .5 2 1.5 2.5 2 2 0-3-1-5 1-8z" fill="var(--like, #E11D48)" />
     </svg>
+  )
+}
+
+/** Week, Month, All time: words with a line under the open one, in the Circles yellow. */
+export function PeriodTabs({ period, onPick }: { period: BoardPeriod; onPick: (period: BoardPeriod) => void }) {
+  const reduce = useReduceMotion()
+  return (
+    <div className="flex gap-3.5" role="group" aria-label="Show">
+      {TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          aria-pressed={period === tab.id}
+          onClick={() => onPick(tab.id)}
+          className={`relative h-11 whitespace-nowrap text-[12.5px] ${period === tab.id ? 'font-semibold text-[var(--navy)]' : 'font-medium text-[var(--muted)]'}`}
+        >
+          {tab.label}
+          {period === tab.id && <motion.span layoutId="circle-board-line" className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full" style={{ background: 'var(--circles-line)' }} transition={reduce ? { duration: 0 } : SPRING} />}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -39,9 +60,9 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={reduce ? { duration: 0 } : { layout: SPRING, duration: 0.25 }}
-      className={`flex min-h-[62px] items-center gap-3 px-4 py-2 ${entry.is_you ? 'bg-[#E8ECF8]' : ''}`}
+      className={`flex min-h-[62px] items-center gap-3 px-4 py-2 ${entry.is_you ? 'bg-[#E9EEF8]' : ''}`}
     >
-      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold tabular-nums ${entry.rank === 1 && entry.days_posted > 0 ? 'border border-[var(--ink)] bg-[var(--dare)]' : entry.rank <= 3 ? '' : 'text-[var(--muted)]'}`}>
+      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold tabular-nums ${entry.rank === 1 && entry.days_posted > 0 ? 'border border-[var(--edge-btn)] bg-[var(--dare)]' : entry.rank <= 3 ? '' : 'text-[var(--muted)]'}`}>
         {entry.rank}
       </span>
       <Avatar name={entry.full_name || entry.username} avatarUrl={entry.avatar_url} size={36} />
@@ -50,7 +71,7 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
         {bars > 0 ? (
           <div className="mt-1.5 flex gap-[3px]" role="img" aria-label={detail}>
             {Array.from({ length: bars }).map((_, i) => (
-              <span key={i} className="h-[6px] w-[16px] rounded-[3px]" style={{ background: i < entry.days_posted ? 'var(--navy, #456BDD)' : 'var(--hairline, #CDD1D8)' }} />
+              <span key={i} className="h-[6px] w-[16px] rounded-[3px]" style={{ background: i < entry.days_posted ? 'var(--navy, #243B70)' : 'var(--hairline, #CDD1D8)' }} />
             ))}
           </div>
         ) : (
@@ -71,7 +92,7 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
 }
 
 /**
- * A circle's leaderboard: ranked by days showed up. Shows the top five plus you
+ * A big circle's leaderboard (a small circle has it inside CircleWeekCard): ranked by days showed up. Shows the top five plus you
  * and your neighbours, then "See all". Rows slide to their new places when ranks change.
  */
 export default function CircleBoard({ circleId }: { circleId: number }) {
@@ -95,27 +116,13 @@ export default function CircleBoard({ circleId }: { circleId: number }) {
   if (board && board.total < 2) return null
 
   return (
-    <div role="region" className="mx-4 mt-5 overflow-hidden rounded-[22px] border border-[var(--ink)] bg-[var(--card)]" aria-label="Leaderboard">
-      <div className="border-b border-[var(--ink)] bg-[var(--circles)] px-4 pb-3 pt-3">
+    <div role="region" className="mx-4 mt-5 overflow-hidden rounded-[22px] border border-[var(--edge)] bg-[var(--card)]" aria-label="Leaderboard">
+      <div className="border-b border-[var(--edge)] px-4 pt-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[17px] font-extrabold leading-tight tracking-[-0.015em]">Leaderboard</h2>
           {(board as any)?.is_big && <span className="shrink-0 text-[12.5px] font-semibold text-[var(--muted)]">Top 10 and you</span>}
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-[rgba(255,255,255,0.35)] p-1" role="tablist">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={period === tab.id}
-              onClick={() => setPeriod(tab.id)}
-              className={`relative h-9 rounded-full text-[13px] font-bold ${period === tab.id ? 'text-[var(--ink)]' : 'text-[var(--ink)] opacity-75'}`}
-            >
-              {period === tab.id && <motion.span layoutId="circle-board-pill" className="absolute inset-0 rounded-full bg-white" transition={reduce ? { duration: 0 } : SPRING} />}
-              <span className="relative">{tab.label}</span>
-            </button>
-          ))}
-        </div>
+        <PeriodTabs period={period} onPick={setPeriod} />
       </div>
 
       {!board ? (

@@ -49,7 +49,7 @@ export default function ConsoleSetup() {
     try {
       const started = await consoleApi.setupPassword(token, password);
       setSecret(started.secret);
-      setQr(await QRCode.toDataURL(started.otpauth_uri, { margin: 1, width: 400, color: { dark: '#17181D', light: '#FFFFFF' } }));
+      setQr(await QRCode.toDataURL(started.otpauth_uri, { margin: 1, width: 400, color: { dark: '#20232B', light: '#FFFFFF' } }));
       setStep('authenticator');
       setPassword('');
       setAgain('');
@@ -87,7 +87,7 @@ export default function ConsoleSetup() {
     setSaved(true);
   };
 
-  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--ink)]';
+  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--edge)]';
   const steps: { id: Step; label: string }[] = [
     { id: 'password', label: '1 · Set a password' },
     { id: 'authenticator', label: '2 · Connect your authenticator' },
@@ -134,7 +134,7 @@ export default function ConsoleSetup() {
                     <input type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} className={field} />
                   </label>
                   {error && <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
-                  <button type="submit" disabled={busy || password.length < 12} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
+                  <button type="submit" disabled={busy || password.length < 12} className="mt-5 h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
                     {busy ? 'Saving…' : 'Continue'}
                   </button>
                 </form>
@@ -156,7 +156,7 @@ export default function ConsoleSetup() {
                       <CodeInput value={code} onChange={setCode} onComplete={(v) => void confirm(v)} disabled={busy} label="Code from your app" />
                     </div>
                     {error && <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
-                    <button type="button" disabled={busy || code.length !== 6} onClick={() => void confirm()} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
+                    <button type="button" disabled={busy || code.length !== 6} onClick={() => void confirm()} className="mt-5 h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
                       {busy ? 'Checking…' : 'Confirm'}
                     </button>
                   </div>
@@ -188,7 +188,7 @@ export default function ConsoleSetup() {
                     ))}
                   </ul>
                   <div className="mt-5 flex flex-wrap gap-2.5">
-                    <button type="button" onClick={download} className="h-12 rounded-full border border-[var(--ink)] px-5 text-[13.5px] font-bold">
+                    <button type="button" onClick={download} className="h-12 rounded-full border border-[var(--edge-btn)] px-5 text-[13.5px] font-bold">
                       Download as a file
                     </button>
                     <button
@@ -201,7 +201,7 @@ export default function ConsoleSetup() {
                           /* the download still works */
                         }
                       }}
-                      className="h-12 rounded-full border border-[var(--ink)] px-5 text-[13.5px] font-bold"
+                      className="h-12 rounded-full border border-[var(--edge-btn)] px-5 text-[13.5px] font-bold"
                     >
                       Copy
                     </button>
@@ -210,7 +210,7 @@ export default function ConsoleSetup() {
                     <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="size-5 accent-[var(--ink)]" />
                     I&apos;ve saved them somewhere safe
                   </label>
-                  <button type="button" disabled={!saved} onClick={() => router.replace('/console')} className="mt-5 h-12 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
+                  <button type="button" disabled={!saved} onClick={() => router.replace('/console')} className="mt-5 h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-bold text-white disabled:opacity-40">
                     Go to the console
                   </button>
                 </div>

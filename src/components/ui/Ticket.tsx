@@ -6,7 +6,7 @@ const TOP: Record<TicketTone, string> = {
   dare: 'bg-[var(--dare)] text-[var(--ink)]',
   circle: 'bg-[var(--circles)] text-[var(--ink)]',
   pact: 'bg-[var(--pacts-bg)] text-[var(--ink)]',
-  ink: 'bg-[var(--ink)] text-white',
+  ink: 'bg-[var(--navy)] text-white',
   // Something that ended badly or was taken away: calm grey, never red.
   over: 'bg-[#E3E6EB] text-[var(--ink)]',
 }
@@ -32,9 +32,9 @@ export default function Ticket({
   label?: string
   className?: string
 }) {
-  const notch = 'absolute -top-[9px] size-[18px] rounded-full border border-[var(--ink)] bg-[var(--paper)]'
+  const notch = 'absolute -top-[9px] size-[18px] rounded-full border border-[var(--edge-btn)] bg-[var(--paper)]'
   return (
-    <div role={label ? 'region' : undefined} aria-label={label} className={`overflow-hidden rounded-[22px] border border-[var(--ink)] bg-[var(--card)] text-[var(--ink)] ${className}`}>
+    <div role={label ? 'region' : undefined} aria-label={label} className={`overflow-hidden rounded-[22px] border border-[var(--edge)] bg-[var(--card)] text-[var(--ink)] ${className}`}>
       <div className={TOP[tone]}>{top}</div>
       {children != null && (
         <>

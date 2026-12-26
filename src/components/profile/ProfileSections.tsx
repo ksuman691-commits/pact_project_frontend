@@ -15,12 +15,12 @@ import { useMyTipSettings, useTipInbox } from '@/hooks/useTips'
 import { useRequestCount } from '@/components/requests/RequestsEntryCard'
 import { countsWeeks, slot, slotOf } from '@/lib/pactWhen'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
+const INK = '#20232B'
+const MUTED = '#5F6572'
 const LINE = '#CDD1D8'
 const CARD = '#FFFFFF'
 const TRACK = '#ECEEF2'
-const NAVY = '#456BDD'
+const NAVY = '#243B70'
 
 export interface SectionTab {
   id: string
@@ -148,7 +148,7 @@ function MomentTile({ moment }: { moment: Moment }) {
       ) : null}
       <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14" style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.6))' }} aria-hidden="true" />
       {isToday(moment.uploaded_at) && (
-        <span className="absolute left-1.5 top-1.5 rounded-full px-1.5 py-[2px] text-[11px] font-extrabold" style={{ background: '#FFE08A', color: INK }}>
+        <span className="absolute left-1.5 top-1.5 rounded-full px-1.5 py-[2px] text-[11px] font-extrabold" style={{ background: '#E9EEF8', color: INK }}>
           Today
         </span>
       )}
@@ -306,7 +306,7 @@ export function PrivatePills() {
         </Link>
       )}
       {wrappedOpen && (
-        <Link href="/wrapped" className={pill} style={{ borderColor: INK, background: INK, color: '#FFE08A' }}>
+        <Link href="/wrapped" className={pill} style={{ borderColor: INK, background: INK, color: '#E9EEF8' }}>
           Your {wrappedYear}
         </Link>
       )}

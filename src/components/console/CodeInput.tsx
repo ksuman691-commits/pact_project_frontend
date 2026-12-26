@@ -65,7 +65,7 @@ export default function CodeInput({
                 refs.current[i - 1]?.focus();
               }
             }}
-            className="h-14 w-full rounded-[12px] border bg-white text-center text-[20px] font-bold text-[var(--ink)] outline-none transition focus:border-[var(--navy)] focus:shadow-[0_0_0_3px_rgba(53,89,207,0.18)] disabled:opacity-60"
+            className="h-14 w-full rounded-[12px] border bg-white text-center text-[20px] font-bold text-[var(--ink)] outline-none transition focus:border-[var(--navy)] focus:shadow-[0_0_0_3px_rgba(36,59,112,0.18)] disabled:opacity-60"
             style={{ borderColor: digit ? 'var(--ink)' : 'var(--hairline)', borderWidth: digit ? 1.5 : 1 }}
           />
         ))}

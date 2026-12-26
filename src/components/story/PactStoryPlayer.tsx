@@ -171,7 +171,7 @@ export default function PactStoryPlayer({
                   type="button"
                   onClick={() => setVideoOpen(true)}
                   className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[16px] bg-[var(--dare)] text-[14.5px] font-extrabold text-[var(--ink)]"
-                  style={{ boxShadow: '0 0 0 0.75px #17181D' }}
+                  style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
                 >
                   <Video className="size-5" aria-hidden="true" />
                   Save as video

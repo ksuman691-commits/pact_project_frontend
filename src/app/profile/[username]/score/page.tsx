@@ -9,9 +9,9 @@ import { useUserByUsername } from '@/hooks/useUserQueries'
 import { useAuthStore } from '@/store/auth'
 import type { CpScore } from '@/lib/api/cpScore'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 const SOFT = '#ECEEF2'
 

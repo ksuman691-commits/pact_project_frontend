@@ -31,7 +31,7 @@ function Books() {
       <PageHeader title="Money" sub="What moved between people, and CirclePact's own books." />
       <div className="mt-4 flex flex-wrap gap-1.5">
         {RANGES.map((d) => (
-          <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`h-[34px] rounded-full px-3.5 text-[12.5px] font-bold ${days === d ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}>
+          <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)} className={`h-[34px] rounded-full px-3.5 text-[12.5px] font-bold ${days === d ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}>
             {d === 365 ? 'Last year' : `Last ${d} days`}
           </button>
         ))}

@@ -7,7 +7,7 @@ import { useMyChats } from '@/hooks/usePactChat'
 import type { ChatSummary } from '@/services/api'
 
 function tag(c: ChatSummary) {
-  if (c.room === 'watchers') return { label: 'Paid · watchers', className: 'bg-[#FFF3C4] text-[#8A6A00]' }
+  if (c.room === 'watchers') return { label: 'Paid · watchers', className: 'bg-[#E9EEF8] text-[#243B70]' }
   if (c.visibility === 'circle_only') return { label: 'Circle', className: 'bg-[#E5E9F7] text-[var(--navy)]' }
   return { label: 'Followers', className: 'bg-[#ECEDF0] text-[#3F4148]' }
 }

@@ -154,7 +154,7 @@ export default function ChatReports() {
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${status === s ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {labels[s]}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}

@@ -2,8 +2,8 @@
 
 import { Lock } from 'lucide-react';
 
-const INK = '#17181D';
-const MUTED = '#5A5C63';
+const INK = '#20232B';
+const MUTED = '#5F6572';
 
 const KIND: Record<string, string> = {
   fitness: 'Fitness',

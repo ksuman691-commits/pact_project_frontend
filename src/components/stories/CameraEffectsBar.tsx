@@ -5,7 +5,7 @@ import type { CameraFilter } from '@/lib/cameraFilters'
 import { FACE_EFFECTS, type FaceEffectId } from '@/lib/camera/faceEffects'
 import type { EffectStatus } from '@/lib/camera/useCameraPipeline'
 
-const INK = '#17181D'
+const INK = '#20232B'
 
 /** Little sticker icons for the effect buttons, in the app's badge style. */
 function EffectIcon({ id }: { id: FaceEffectId }) {

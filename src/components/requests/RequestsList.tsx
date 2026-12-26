@@ -226,7 +226,7 @@ export function RequestsList() {
               sub={`Look for ${tip.code} in your UPI app`}
               href="/profile/tips/inbox"
               action={
-                <button type="button" disabled={busy === `t${tip.id}`} onClick={() => void actTip(tip)} aria-label={`Got ${first(tip.tipper)}'s tip`} className="h-11 shrink-0 rounded-full bg-[#E8ECF7] px-4 text-[13px] font-bold text-[var(--pacts-ink)] disabled:opacity-50">
+                <button type="button" disabled={busy === `t${tip.id}`} onClick={() => void actTip(tip)} aria-label={`Got ${first(tip.tipper)}'s tip`} className="h-11 shrink-0 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] disabled:opacity-50">
                   Got it
                 </button>
               }

@@ -38,8 +38,8 @@ import { useSmartBack } from '@/hooks/useSmartBack';
 import { useSupporters, useUserTipInfo } from '@/hooks/useTips';
 import { circleInitials } from '@/lib/circleInitials';
 
-const INK = '#17181D';
-const MUTED = '#5A5C63';
+const INK = '#20232B';
+const MUTED = '#5F6572';
 
 type Tab = 'moments' | 'pacts' | 'circles';
 

@@ -114,7 +114,7 @@ export function poseFrom(landmarks: { x: number; y: number }[], w: number, h: nu
   return pose as FacePose
 }
 
-const INK = '#17181D'
+const INK = '#20232B'
 const RED = '#E5363B'
 const YELLOW = '#FFD23F'
 // Built on first use: Path2D doesn't exist during server rendering.

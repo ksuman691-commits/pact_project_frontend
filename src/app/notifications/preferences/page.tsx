@@ -203,7 +203,7 @@ export default function NotificationPreferencesPage() {
                       role="radio"
                       aria-checked={on}
                       onClick={() => !on && void save({ reminder_hour: option.hour })}
-                      className={`h-11 rounded-full text-[13px] ${on ? 'border border-[var(--navy)] bg-[#E8ECF7] font-extrabold text-[var(--pacts-ink)]' : 'border border-[var(--hairline)] bg-white font-bold text-[var(--ink)]'}`}
+                      className={`h-11 rounded-full text-[13px] ${on ? 'border border-[var(--navy)] bg-[#E9EEF8] font-extrabold text-[var(--pacts-ink)]' : 'border border-[var(--hairline)] bg-white font-bold text-[var(--ink)]'}`}
                     >
                       {option.label}
                     </button>

@@ -18,11 +18,11 @@ import { shareCircle, type ShareKind } from '@/lib/circleInvite'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
 import { haptic } from '@/lib/motion'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
+const INK = '#20232B'
+const MUTED = '#5F6572'
 // Circles are red (the Circles tab's colour), like Find your people! (21 Dec 2026).
 /** Circles: ink buttons and marks on butter. */
-const NAVY = '#17181D'
+const NAVY = '#20232B'
 const LINE = '#CDD1D8'
 const CARD = '#FFFFFF'
 const PAPER = '#FFFFFF'
@@ -33,7 +33,7 @@ type Step = 'name' | 'who' | 'live'
 const STARTERS = ['Morning Runners', 'Gym Buddies', 'Book Club', 'No Sugar Squad', 'Study Hall', 'Early Risers']
 
 function pill(on: boolean): React.CSSProperties {
-  return on ? { background: INK, color: '#FFFFFF', border: `0.5px solid ${INK}` } : { background: CARD, color: INK, border: `0.5px solid ${LINE}` }
+  return on ? { background: 'var(--navy)', color: '#FFFFFF', border: '0.5px solid var(--navy)' } : { background: CARD, color: INK, border: `0.5px solid ${LINE}` }
 }
 
 function listOf(data: any): any[] {
@@ -195,7 +195,7 @@ export default function NewCircleFlow({
 
   // The live card: the circle as it will look, filling in as you answer.
   const card = (
-    <div className="flex items-center gap-3.5 rounded-[22px] bg-white px-3.5 py-3 text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px #17181D, 0 3px 0 rgba(10,20,70,0.45)' }} aria-live="polite" aria-label="Preview of your circle">
+    <div className="flex items-center gap-3.5 rounded-[22px] bg-white px-3.5 py-3 text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }} aria-live="polite" aria-label="Preview of your circle">
       <div className="relative shrink-0">
         <OrbitRing name={displayName || 'New circle'} photoUrl={photo?.url} members={ringMembers} total={ringMembers.length} active={0} size={92} />
         {step === 'name' && (
@@ -204,7 +204,7 @@ export default function NewCircleFlow({
             onClick={() => fileRef.current?.click()}
             aria-label={photo ? 'Change the circle photo' : 'Add a circle photo'}
             className="absolute -bottom-0.5 -right-0.5 z-10 flex size-[30px] items-center justify-center rounded-full bg-white"
-            style={{ color: INK, boxShadow: `0 0 0 0.75px ${INK}` }}
+            style={{ color: INK, boxShadow: `0 0 0 0.75px var(--edge-btn)` }}
           >
             <Camera className="size-[15px]" strokeWidth={2.2} />
           </button>
@@ -257,7 +257,7 @@ export default function NewCircleFlow({
                 placeholder="Morning Runners"
                 enterKeyHint="next"
                 onKeyDown={(e) => { if (e.key === 'Enter' && ready) setStep('who') }}
-                className="mt-4 h-14 w-full rounded-[18px] bg-[var(--card)] px-4 text-[20px] font-semibold shadow-[inset_0_0_0_0.75px_#CDD1D8] outline-none placeholder:font-medium placeholder:text-[#9CA2AD] focus:shadow-[inset_0_0_0_1.5px_#17181D] focus-visible:outline-none"
+                className="mt-4 h-14 w-full rounded-[18px] bg-[var(--card)] px-4 text-[20px] font-semibold shadow-[inset_0_0_0_0.75px_#CDD1D8] outline-none placeholder:font-medium placeholder:text-[#9CA2AD] focus:shadow-[inset_0_0_0_1.5px_#20232B] focus-visible:outline-none"
                 style={{ color: INK }}
               />
             </label>
@@ -271,7 +271,7 @@ export default function NewCircleFlow({
                 value={about}
                 onChange={(e) => setAbout(e.target.value.slice(0, 140))}
                 placeholder="5 km before 7 am, every day"
-                className="h-12 w-full rounded-[14px] bg-[var(--card)] px-3.5 text-[15px] font-medium shadow-[inset_0_0_0_0.75px_#CDD1D8] outline-none placeholder:text-[#9CA2AD] focus:shadow-[inset_0_0_0_1.5px_#17181D] focus-visible:outline-none"
+                className="h-12 w-full rounded-[14px] bg-[var(--card)] px-3.5 text-[15px] font-medium shadow-[inset_0_0_0_0.75px_#CDD1D8] outline-none placeholder:text-[#9CA2AD] focus:shadow-[inset_0_0_0_1.5px_#20232B] focus-visible:outline-none"
                 style={{ color: INK }}
               />
             </label>
@@ -296,7 +296,7 @@ export default function NewCircleFlow({
                 disabled={!ready}
                 onClick={() => setStep('who')}
                 className={primary}
-                style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 rgba(23,24,29,0.25)' } : { background: '#E3E6EB', color: '#7A7B80' }}
+                style={ready ? { background: NAVY, color: '#FFFFFF' } : { background: '#E3E6EB', color: '#7A7B80' }}
               >
                 Next: who&apos;s in
               </button>
@@ -362,7 +362,7 @@ export default function NewCircleFlow({
                           {person.username && <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>@{person.username}</span>}
                         </span>
                         {on ? (
-                          <span className="cp-pop-in flex size-6 shrink-0 items-center justify-center rounded-full" style={{ background: NAVY, color: '#FFFFFF', boxShadow: `0 0 0 0.75px ${INK}` }}>
+                          <span className="cp-pop-in flex size-6 shrink-0 items-center justify-center rounded-full" style={{ background: NAVY, color: '#FFFFFF', boxShadow: `0 0 0 0.75px var(--edge-btn)` }}>
                             <Check className="size-[13px]" strokeWidth={3} />
                           </span>
                         ) : (
@@ -392,15 +392,15 @@ export default function NewCircleFlow({
                 disabled={followerCount === 0}
                 onClick={() => setTellFollowers((value) => !value)}
                 className="relative h-8 w-[52px] shrink-0 rounded-full transition-colors disabled:opacity-50"
-                style={{ background: notify ? NAVY : '#CDD1D8', boxShadow: `inset 0 0 0 0.75px ${INK}` }}
+                style={{ background: notify ? NAVY : '#CDD1D8', boxShadow: `inset 0 0 0 0.75px var(--edge-btn)` }}
               >
-                <span className="absolute top-1 size-6 rounded-full bg-white transition-[left]" style={{ left: notify ? 24 : 4, boxShadow: `0 0 0 0.75px ${INK}` }} />
+                <span className="absolute top-1 size-6 rounded-full bg-white transition-[left]" style={{ left: notify ? 24 : 4, boxShadow: `0 0 0 0.75px var(--edge-btn)` }} />
               </button>
             </div>
           </div>
           <FlowFooter>
             <div className="mx-auto max-w-md">
-              <button type="button" onClick={() => void create()} disabled={creating} className={primary} style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 rgba(23,24,29,0.25)', opacity: creating ? 0.7 : 1 }}>
+              <button type="button" onClick={() => void create()} disabled={creating} className={primary} style={{ background: NAVY, color: '#FFFFFF', opacity: creating ? 0.7 : 1 }}>
                 {creating ? 'Starting your circle…' : invited.length > 0 ? `Start the circle and invite ${invited.length}` : 'Start the circle'}
               </button>
             </div>
@@ -412,15 +412,15 @@ export default function NewCircleFlow({
       {step === 'live' && created && (
         <div className="relative isolate flex min-h-full flex-1 flex-col overflow-hidden text-[var(--ink)]" style={{ background: 'var(--circles)' }}>
           <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={{ right: -90, top: -90 }}>
-            <HeroMark size={240} color="#FFDE85" stroke="rgba(23,24,29,0.3)" ringColor="rgba(23,24,29,0.1)" />
+            <HeroMark size={240} color="#DDE5F5" stroke="rgba(23,24,29,0.3)" ringColor="rgba(23,24,29,0.1)" />
           </span>
           <div className="flex justify-end px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-            <button type="button" onClick={() => router.push(`/circles/${created.id}`)} aria-label="Close" className="flex size-10 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.6)', boxShadow: 'inset 0 0 0 0.75px #17181D' }}>
+            <button type="button" onClick={() => router.push(`/circles/${created.id}`)} aria-label="Close" className="flex size-10 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.6)', boxShadow: 'inset 0 0 0 0.75px var(--edge-btn)' }}>
               <X className="size-5" />
             </button>
           </div>
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-5">
-            <div className="rounded-full bg-white p-2" style={{ boxShadow: `0 0 0 0.75px ${INK}, 0 3px 0 rgba(23,24,29,0.1)` }}>
+            <div className="rounded-full bg-white p-2" style={{ boxShadow: `0 0 0 0.75px var(--edge-btn)` }}>
               <OrbitRing
                 name={created.name}
                 photoUrl={created.photoUrl || photo?.url}
@@ -469,7 +469,7 @@ export default function NewCircleFlow({
             </div>
           </div>
           <div className="mx-auto flex w-full max-w-md flex-col gap-1 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
-            <button type="button" onClick={firstPact} className={primary} style={{ background: INK, color: 'var(--circles)' }}>
+            <button type="button" onClick={firstPact} className={primary} style={{ background: 'var(--navy)', color: '#FFFFFF' }}>
               <Plus className="size-[18px]" strokeWidth={2.4} />
               Start the first pact
             </button>

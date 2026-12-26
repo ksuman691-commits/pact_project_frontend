@@ -126,14 +126,14 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
 
   return (
     <div className="flex h-[100dvh] flex-col bg-[var(--paper)] text-[var(--ink)]">
-      <header className={`flex items-center gap-2 border-b px-1 py-2 ${room === 'watchers' ? 'border-transparent bg-[var(--ink)] text-white' : 'border-[var(--line)] bg-[var(--card)]'}`}>
+      <header className={`flex items-center gap-2 border-b px-1 py-2 ${room === 'watchers' ? 'border-transparent bg-[var(--navy)] text-white' : 'border-[var(--line)] bg-[var(--card)]'}`}>
         <Link href={`/pacts/${pactId}`} aria-label="Back to the pact" className="flex size-11 items-center justify-center">
           <ChevronLeft className="size-6" aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[14.5px] font-extrabold tracking-[-0.005em]">
             {title}
-            {room === 'watchers' && <span className="rounded-full bg-[var(--dare,#FFE08A)] px-1.5 py-px text-[10.5px] font-extrabold text-[var(--ink)]">PAID</span>}
+            {room === 'watchers' && <span className="rounded-full bg-[var(--dare,#E9EEF8)] px-1.5 py-px text-[10.5px] font-extrabold text-[var(--ink)]">PAID</span>}
           </p>
           <p className={`truncate text-[12.5px] font-semibold ${room === 'watchers' ? 'text-white/75' : 'text-[var(--muted)]'}`}>
             {data.pact.title} · {data.people} {data.people === 1 ? 'person' : 'people'}
@@ -159,8 +159,8 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
         </p>
 
         {data.pinned && (
-          <div className="mb-3 rounded-2xl bg-white px-3 py-2.5 shadow-[inset_0_0_0_0.75px_#FFE08A]">
-            <p className="text-[11.5px] font-extrabold tracking-wide text-[#8A6A00]">Pinned</p>
+          <div className="mb-3 rounded-2xl bg-white px-3 py-2.5 shadow-[inset_0_0_0_0.75px_#E9EEF8]">
+            <p className="text-[11.5px] font-extrabold tracking-wide text-[#243B70]">Pinned</p>
             <p className="mt-1 text-[13px] font-semibold leading-snug">{data.pinned.body}</p>
           </div>
         )}
@@ -203,7 +203,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                     {showName && (
                       <p className="mb-0.5 ml-2.5 flex items-center gap-1 text-[11.5px] font-extrabold text-[var(--navy)]">
                         {m.user.name.split(' ')[0]}
-                        {m.is_creator && room === 'watchers' && <span className="rounded bg-[#FFF3C4] px-1 text-[10.5px] text-[#8A6A00]">Creator</span>}
+                        {m.is_creator && room === 'watchers' && <span className="rounded bg-[#E9EEF8] px-1 text-[10.5px] text-[#243B70]">Creator</span>}
                       </p>
                     )}
                     <button

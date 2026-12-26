@@ -63,7 +63,7 @@ export default function SlideToSend({ label, busyLabel = 'Sending…', busy = fa
       onClick={(e) => {
         if (e.detail === 0 && !off) onSend();
       }}
-      className="relative flex h-16 w-full touch-none select-none items-center rounded-full bg-[var(--ink)] disabled:opacity-50"
+      className="relative flex h-16 w-full touch-none select-none items-center rounded-full bg-[var(--navy)] disabled:opacity-50"
       style={{ padding: PAD }}
     >
       <span

@@ -184,7 +184,7 @@ export function PactsTab({
               }`}
               style={
                 isActive
-                  ? { background: 'var(--ink)', color: '#fff' }
+                  ? { background: 'var(--navy)', color: '#fff' }
                   : { color: 'var(--pact-text-dim)' }
               }
             >

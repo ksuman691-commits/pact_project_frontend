@@ -84,7 +84,7 @@ export default function DareRewardPaySheet({
           </dl>
           <div className="flex flex-col gap-2">
             {mobile && (
-              <a href={uri} className="flex h-[52px] items-center justify-center rounded-full bg-[var(--ink)] px-6 text-[14.5px] font-bold text-[var(--dare)]">
+              <a href={uri} className="flex h-[52px] items-center justify-center rounded-full bg-[var(--navy)] px-6 text-[14.5px] font-bold text-[var(--dare)]">
                 Open UPI app
               </a>
             )}

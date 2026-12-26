@@ -34,13 +34,13 @@ export function ogImage(kicker: string, headline: string) {
       <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', background: '#FFFFFF', padding: '0 80px', fontFamily: 'sans-serif' }}>
         <div style={{ position: 'relative', width: 360, height: 360, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: 9999, border: '6px solid #CDD1D8', display: 'flex' }} />
-          <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: 9999, borderTop: '6px solid #456BDD', borderRight: '6px solid #456BDD', transform: 'rotate(20deg)', display: 'flex' }} />
+          <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: 9999, borderTop: '6px solid #243B70', borderRight: '6px solid #243B70', transform: 'rotate(20deg)', display: 'flex' }} />
           {dots.map((_, i) => {
             const a = (i / dots.length) * Math.PI * 2
             return (
               <div
                 key={i}
-                style={{ position: 'absolute', left: 180 + 150 * Math.cos(a) - 22, top: 180 + 150 * Math.sin(a) - 22, width: 44, height: 44, borderRadius: 9999, background: i < 5 ? '#456BDD' : '#FFFFFF', border: '4px solid #FFFFFF', display: 'flex' }}
+                style={{ position: 'absolute', left: 180 + 150 * Math.cos(a) - 22, top: 180 + 150 * Math.sin(a) - 22, width: 44, height: 44, borderRadius: 9999, background: i < 5 ? '#243B70' : '#FFFFFF', border: '4px solid #FFFFFF', display: 'flex' }}
               />
             )
           })}
@@ -49,10 +49,10 @@ export function ogImage(kicker: string, headline: string) {
             <path d={piePath(50, 50, 50 * MARK_ON_DISC, MARK_SWEEP)} fill={MARK_RED} />
           </svg>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 60, color: '#17181D' }}>
-          <div style={{ fontSize: 30, color: '#456BDD', letterSpacing: 4, textTransform: 'uppercase', display: 'flex' }}>{kicker}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 60, color: '#20232B' }}>
+          <div style={{ fontSize: 30, color: '#243B70', letterSpacing: 4, textTransform: 'uppercase', display: 'flex' }}>{kicker}</div>
           <div style={{ fontSize: 66, lineHeight: 1.1, marginTop: 18, maxWidth: 640, display: 'flex' }}>{headline}</div>
-          <div style={{ fontSize: 30, color: '#5A5C63', marginTop: 28, display: 'flex' }}>CirclePact</div>
+          <div style={{ fontSize: 30, color: '#5F6572', marginTop: 28, display: 'flex' }}>CirclePact</div>
         </div>
       </div>
     ),

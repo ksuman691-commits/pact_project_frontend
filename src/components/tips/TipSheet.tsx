@@ -11,9 +11,9 @@ import { claimTip, startTip, type PublicTipInfo, type TipRecord } from '@/lib/ap
 // A tip is a small thank-you. The server rejects anything above ₹9.
 const AMOUNTS = [1, 5, 9]
 const DEFAULT_TIP = 5
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 
 type Stage = 'pick' | 'confirm' | 'waiting'
 
@@ -116,7 +116,7 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
     <Sheet open onClose={onClose} label={fixedAmount ? `Pay ${firstName} to watch` : `Tip ${firstName}`}>
       <div>
         <div className="flex items-start gap-3 px-1">
-          <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-[16px] font-extrabold" style={{ background: '#E8ECF7', color: NAVY }}>
+          <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-[16px] font-extrabold" style={{ background: '#E9EEF8', color: NAVY }}>
             {creatorAvatarUrl && !avatarFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={creatorAvatarUrl} alt="" onError={() => setAvatarFailed(true)} className="size-full object-cover" />

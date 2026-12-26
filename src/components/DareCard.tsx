@@ -1,9 +1,8 @@
 'use client';
 
-import { MarkProgress } from '@/components/brand/CircleMark';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, Check, Clock, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, Trash2, X, Zap } from 'lucide-react';
+import { Camera, Check, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, Trash2, X, Zap } from 'lucide-react';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportDareSheet from '@/components/dares/ReportDareSheet';
@@ -15,7 +14,6 @@ import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
 import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
 import AskMoreSheet from '@/components/dares/AskMoreSheet';
-import SparkRing from '@/components/dares/SparkRing';
 import CircleWatch from '@/components/brand/CircleWatch';
 import { useAuthStore } from '@/store/auth';
 import { useAcceptDare, useAnswerAsk, useCancelDare, useClaimDare, useDareRewardStep, useDeclineDare, useDeleteDareProof, useLeaveDare, useReviewDare } from '@/hooks/useDareMutations';
@@ -199,58 +197,56 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   // Once someone says yes the card says who's in, not just that something is in progress.
   const saidYes = state === 'in_progress' && !openDare && involved;
   const statusWord = openDare && state !== 'open' ? 'Closed' : saidYes ? (role === 'creator' ? `${otherName}’s in` : 'You’re in') : STATE_LABEL[state];
-  const statusPill = (
-    <span
-      className={`flex items-center gap-1 rounded-[9px] px-2.5 py-[3px] text-[11.5px] font-extrabold ${inactive ? 'text-white' : 'bg-[var(--dare)] text-[var(--ink)]'}`}
-      style={inactive ? { backgroundColor: 'rgba(255,255,255,0.24)' } : undefined}
-    >
-      {state === 'completed' || saidYes ? <Check className="size-3" strokeWidth={3} aria-hidden="true" /> : <Zap className="size-3" strokeWidth={2.6} aria-hidden="true" />}
-      {statusWord}
-    </span>
-  );
+  const detail = variant === 'detail';
+  // The clock stands beside the title while time runs and there is no proof to show.
+  const showWatch = !inactive && !showMedia && (Boolean(ringTime) || state === 'completed');
 
+  // Under the identity (or the proof): what the dare is, what it's worth, where it stands.
   const caption = (
-    <div className={`pointer-events-none absolute bottom-3.5 left-3.5 text-white ${slim && !showMedia && !inactive ? 'right-[104px]' : 'right-3.5'}`}>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {statusPill}
-        {reward && (
-          <span className="rounded-[9px] bg-[var(--ink)] px-2.5 py-[3px] text-[11.5px] font-extrabold text-[var(--dare)]">
-            {state === 'completed' ? rewardLine(dare, role) ?? `₹${reward}` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
+    <div className={`flex items-center gap-3 px-3.5 ${showMedia ? 'pt-2.5' : 'pt-1'}`}>
+      <div className="min-w-0 flex-1">
+        <h2 className={`text-balance break-words font-semibold text-[var(--ink)] ${detail ? 'text-[22px] leading-[1.2] tracking-[-0.01em]' : 'line-clamp-2 text-[16.5px] leading-[1.25] tracking-[-0.005em]'}`}>{dare.title}</h2>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] leading-[17px] text-[var(--muted)]">
+          <span className={`flex items-center gap-1 ${inactive ? '' : 'font-semibold text-[var(--navy)]'}`}>
+            {(state === 'completed' || saidYes) && <Check className="size-3" strokeWidth={3} aria-hidden="true" />}
+            {statusWord}
           </span>
-        )}
-      </div>
-      <h2
-        className={`mt-2 text-balance font-extrabold ${showMedia ? 'line-clamp-3 text-[22px] leading-[1.05] tracking-[-0.015em]' : variant === 'detail' ? 'line-clamp-4 text-[30px] leading-[1.02] tracking-[-0.0175em]' : slim ? 'line-clamp-2 text-[19px] leading-[1.06] tracking-[-0.015em]' : 'line-clamp-4 text-[26px] leading-[1.03] tracking-[-0.0175em]'}`}
-        style={{ color: '#fff', textShadow: '0 1px 8px rgba(0,0,0,0.45)' }}
-      >
-        {dare.title}
-      </h2>
-      {/* With no photo the watch above already shows the time, so it isn't repeated here. */}
-      {left && (showMedia || inactive) && (
-        <p className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold" style={{ color: 'rgba(255,255,255,0.85)' }}>
-          {ringLeft != null ? (
-            <MarkProgress value={ringLeft} size={14} color="#fff" track="rgba(255,255,255,0.3)" title={`${Math.round(ringLeft * 100)}% of the time left`} />
-          ) : (
-            <Clock className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
+          {left && (
+            <span>
+              · {left} to {deadline!.verb}
+            </span>
           )}
-          {left} to {deadline!.verb}
+          {reward ? (
+            <span>
+              · {state === 'completed' ? rewardLine(dare, role) ?? `₹${reward}` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
+            </span>
+          ) : null}
         </p>
+      </div>
+      {showWatch && (
+        <CircleWatch
+          size={detail ? 84 : 56}
+          elapsed={ringLeft != null ? 1 - ringLeft : 0}
+          endsAt={deadline ? parseApiDate(deadline.target)?.getTime() ?? null : null}
+          state={state === 'completed' ? 'done' : 'running'}
+          title={left ? `${left} left to ${deadline?.verb === 'respond' ? 'answer' : 'finish'}` : undefined}
+        />
       )}
     </div>
   );
 
   const identity = (
-    <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2.5 pl-3.5 pr-0.5 pt-2">
-      <span className="inline-flex h-[34px] w-[34px] shrink-0 overflow-hidden rounded-full ring-2 ring-white/70">
+    <div className="flex min-h-[50px] items-center gap-2.5 pl-3.5 pr-0.5">
+      <span className="inline-flex h-[34px] w-[34px] shrink-0 overflow-hidden rounded-full">
         <Avatar name={face.name} avatarUrl={face.avatarUrl} size={34} />
       </span>
-      <div className="min-w-0 flex-1 text-white" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>
-        <div className="truncate text-[13px] font-bold">{face.name}</div>
-        <div className="truncate text-[12px]" style={{ opacity: 0.92 }}>{headerSub}</div>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13px] font-semibold leading-[17px]">{face.name}</div>
+        <div className="truncate text-[12px] leading-[16px] text-[var(--muted)]">{headerSub}</div>
       </div>
       {menuItems.length > 0 && (
-        <div className="pointer-events-auto relative" onClick={stop}>
-          <button type="button" onClick={() => setMenuOpen(true)} aria-label="Dare options" aria-haspopup="dialog" className="flex size-11 items-center justify-center text-white">
+        <div className="relative" onClick={stop}>
+          <button type="button" onClick={() => setMenuOpen(true)} aria-label="Dare options" aria-haspopup="dialog" className="flex size-11 items-center justify-center text-[var(--muted)]">
             <MoreHorizontal className="size-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
           <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label="Dare options">
@@ -279,10 +275,8 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
     </div>
   );
 
-  // Dare actions are yellow on ink; navy stays for pacts.
-  // The main action carries the inner line, like every coloured shape (see .cp-inline).
-  const primary = 'cp-inline [--cp-r:22px] [--cp-inline-gap:2.5px] [--cp-inline-w:1.25px] flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[13px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50';
-  const secondary = 'flex h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] px-4 text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95 disabled:opacity-50';
+  const primary = 'flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[13px] font-semibold text-white transition active:scale-95 disabled:opacity-50';
+  const secondary = 'flex h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--edge-btn)] px-4 text-[13px] font-semibold text-[var(--ink)] transition active:scale-95 disabled:opacity-50';
   const note = 'min-w-0 flex-1 text-[12.5px] leading-[1.35] text-[var(--muted)]';
 
   let bar: React.ReactNode = null;
@@ -442,65 +436,22 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         role={canNavigate ? 'link' : undefined}
         tabIndex={canNavigate ? 0 : undefined}
         aria-label={canNavigate ? `${dare.title}, ${statusWord}` : undefined}
-        className={`pact-card relative mx-1.5 overflow-visible rounded-[22px] sm:mx-0 ${canNavigate ? 'cursor-pointer' : ''}`}
+        className={`pact-card relative mx-1.5 overflow-visible rounded-[22px] bg-white sm:mx-0 ${canNavigate ? 'cursor-pointer' : ''}`}
       >
-        {/* The dark top (or the proof photo) carries the inner line, open where it meets the actions. */}
-        <div className="cp-inline-top relative w-full overflow-hidden rounded-t-[22px]" style={{ ['--cp-r' as string]: '22px' }}>
-          {showMedia ? (
-            // On the Dares page the whole card shows at a glance: its buttons keep their row, the proof takes the rest.
-            <div className="relative aspect-[4/5] w-full bg-[var(--ink)]" style={slim ? { maxHeight: 'calc(var(--cp-card-max) - 60px)', minHeight: '60vw' } : undefined}>
-              {isVideo ? (
-                <FitMedia src={dare.proof_url as string} video room={PROOF_ROOM} uprightFills={slim} />
-              ) : photos.length > 1 ? (
-                <ProofPhotos urls={photos} title={dare.title} onFail={() => setMediaFailed(true)} />
-              ) : (
-                <FitMedia src={dare.proof_url as string} alt={`Proof for ${dare.title}`} room={PROOF_ROOM} onError={() => setMediaFailed(true)} />
-              )}
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/75 to-transparent" />
-            </div>
-          ) : (
-            // No photo yet: a dark tile the size of a Pact card. A clock ring with
-            // lightning turning around it carries the time; the title sits big
-            // underneath. Dares that ended without success go grey and calm.
-            <div
-              className={`relative w-full ${slim ? 'h-[158px]' : inactive ? 'aspect-[16/10]' : 'aspect-[4/5] max-[359px]:min-h-[480px]'}`}
-              style={{
-                // One solid colour (21 Dec 2026): ink while it's live, a calm grey once it's over.
-                background: inactive ? '#2A2B31' : 'var(--ink)',
-              }}
-            >
-              {!inactive && (ringTime || state === 'completed') && (
-                // On the Dares page the watch sits at the side, so the card is a third of the height.
-                <div className={`pointer-events-none absolute flex flex-col items-center text-white ${slim ? 'bottom-3 right-3.5' : 'left-1/2 top-[64px] -translate-x-1/2'}`}>
-                  <CircleWatch
-                    size={slim ? 68 : variant === 'detail' ? 150 : 136}
-                    elapsed={ringLeft != null ? 1 - ringLeft : 0}
-                    endsAt={deadline ? parseApiDate(deadline.target)?.getTime() ?? null : null}
-                    state={state === 'completed' ? 'done' : 'running'}
-                    title={left ? `${left} left to ${deadline?.verb === 'respond' ? 'answer' : 'finish'}` : undefined}
-                  />
-                  {ringTime && left && (
-                    <span className={`flex flex-col items-center ${slim ? 'mt-1' : 'mt-2.5'}`} style={{ textShadow: '0 1px 6px rgba(0,0,0,0.4)' }}>
-                      <span className={`${slim ? 'text-[13.5px]' : 'text-[25px]'} font-extrabold leading-none tracking-[-0.015em] tabular-nums`}>{left}</span>
-                      <span className={slim ? 'sr-only' : 'mt-1 text-[12.5px] font-bold opacity-80'}>{deadline?.verb === 'respond' ? (state === 'open' ? 'left to take it' : 'left to answer') : 'left to finish'}</span>
-                    </span>
-                  )}
-                </div>
-              )}
-              {!inactive && !ringTime && state !== 'completed' && (
-                <div className={`pointer-events-none absolute ${slim ? 'bottom-3 right-3.5' : 'left-1/2 top-[76px] -translate-x-1/2'}`}>
-                  <SparkRing size={slim ? 84 : 184} left={ringLeft} tone="dark" duration="34s">
-                    <Zap className="size-9" strokeWidth={2.2} fill="#FFD84D" color="#FFD84D" />
-                  </SparkRing>
-                </div>
-              )}
-              {inactive && <Zap className="pointer-events-none absolute -right-3 top-10 size-36 text-white/[0.06]" strokeWidth={1.4} aria-hidden="true" />}
-            </div>
-          )}
-          {identity}
-          {caption}
-        </div>
+        {identity}
+        {showMedia && (
+          // On the Dares page the whole card shows at a glance: the rows keep their height, the proof takes the rest.
+          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--ink)]" style={slim ? { maxHeight: 'calc(var(--cp-card-max) - 168px)', minHeight: '56vw' } : undefined}>
+            {isVideo ? (
+              <FitMedia src={dare.proof_url as string} video room={PROOF_ROOM} uprightFills={slim} />
+            ) : photos.length > 1 ? (
+              <ProofPhotos urls={photos} title={dare.title} onFail={() => setMediaFailed(true)} />
+            ) : (
+              <FitMedia src={dare.proof_url as string} alt={`Proof for ${dare.title}`} room={PROOF_ROOM} onError={() => setMediaFailed(true)} />
+            )}
+          </div>
+        )}
+        {caption}
 
         {variant === 'detail' && (dare.description || dare.proof_caption) && (
           <div className="space-y-2 px-4 pt-3 text-[13px] leading-[1.45] text-[var(--ink)]">

@@ -9,10 +9,10 @@ import InstallHint from '@/components/landing/InstallHint';
 import { APP_FAQ, MONEY_FAQ, type FaqItem } from '@/components/landing/faq';
 import type { OpenCircle } from '@/lib/openCircles';
 
-const INK = '#17181D';
-const MUTED = '#5A5C63';
+const INK = '#20232B';
+const MUTED = '#5F6572';
 const LINE = '#CDD1D8';
-const NAVY = '#456BDD';
+const NAVY = '#243B70';
 
 const STEPS = [
   { icon: Target, title: 'Say it', body: 'Pick one thing to do every day, and for how long. Run 3 km for 7 days. Read 20 pages for 30.' },
@@ -66,7 +66,7 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
               <Link
                 href="/auth/register"
-                className="flex h-14 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-8 text-[15px] font-extrabold text-white shadow-[0_8px_24px_rgba(53,89,207,0.28)] transition hover:bg-[var(--navy-hover)] sm:w-auto"
+                className="flex h-14 w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-8 text-[15px] font-extrabold text-white shadow-[0_8px_24px_rgba(36,59,112,0.28)] transition hover:bg-[var(--navy-hover)] sm:w-auto"
                 style={{ background: NAVY }}
               >
                 Start a 7-day pact

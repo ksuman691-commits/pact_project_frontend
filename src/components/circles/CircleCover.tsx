@@ -18,7 +18,7 @@ export default function CircleCover({ url, className = '', children }: { url?: s
         <img src={shown} alt="" onError={() => setBroken(shown)} className="absolute inset-0 -z-10 size-full object-cover" />
       ) : (
         <svg viewBox="0 0 100 100" className="pointer-events-none absolute -z-10" style={{ right: '-9%', top: '-34%', height: '150%' }} aria-hidden="true">
-          <path d={MARK_PATH} fill="#FFDE85" stroke="rgba(23,24,29,0.3)" strokeWidth="0.5" />
+          <path d={MARK_PATH} fill="#DDE5F5" stroke="rgba(23,24,29,0.3)" strokeWidth="0.5" />
         </svg>
       )}
       {children}

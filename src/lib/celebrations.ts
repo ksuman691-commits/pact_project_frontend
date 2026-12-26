@@ -2,10 +2,10 @@ import confetti from 'canvas-confetti'
 import { prefersReducedMotion } from '@/lib/motion'
 
 /** Brand colours, so the confetti looks like CirclePact and not a party shop. */
-const COLORS = ['#456BDD', '#17181D', '#9CA2AD', '#CDD1D8', '#2E7D5B']
+const COLORS = ['#243B70', '#20232B', '#9CA2AD', '#CDD1D8', '#2E7D5B']
 const LIGHT_COLORS = ['#FFFFFF', '#CDD1D8', '#9CA2AD', '#FFFFFF']
 /** For the yellow dare screens. */
-const DARE_COLORS = ['#17181D', '#FFFFFF', '#E5363B']
+const DARE_COLORS = ['#20232B', '#FFFFFF', '#E5363B']
 
 export type ConfettiSize = 'small' | 'medium' | 'big'
 

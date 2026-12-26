@@ -84,7 +84,7 @@ export default function PactLiveBeat({
       aria-label="Your pact is live"
       data-celebration-open
       className="fixed inset-0 z-[95] flex flex-col items-center overflow-y-auto px-6 py-10 text-center text-white [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto"
-      style={{ background: 'var(--navy, #456BDD)' }}
+      style={{ background: 'var(--navy, #243B70)' }}
     >
       <CircleMark size={44} variant="disc" discColor="rgba(255,255,255,0.12)" animation="draw" className="mb-3" />
       <motion.div {...rise(0.05)} className="text-[12px] font-bold opacity-75">
@@ -135,7 +135,7 @@ export default function PactLiveBeat({
         onClick={onInvite}
         {...rise(2.1)}
         className="flex h-[52px] w-full shrink-0 max-w-[320px] items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-bold active:scale-[0.97]"
-        style={{ color: 'var(--navy, #456BDD)' }}
+        style={{ color: 'var(--navy, #243B70)' }}
       >
         <Send className="size-[18px]" aria-hidden="true" />
         {inviteLabel}

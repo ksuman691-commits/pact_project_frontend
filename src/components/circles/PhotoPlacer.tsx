@@ -126,7 +126,7 @@ export default function PhotoPlacer({ file, shape, disabled, cutRef, onUnreadabl
         role="group"
         aria-label="Your picture. Drag, or use the arrow keys, to move it"
         tabIndex={0}
-        className={`relative mx-auto touch-none select-none overflow-hidden border border-[var(--ink)] bg-[#E3E6EB] ${shape.round ? 'max-w-[240px] rounded-full' : 'rounded-[20px]'} ${disabled ? 'opacity-60' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`relative mx-auto touch-none select-none overflow-hidden border border-[var(--edge-btn)] bg-[#E3E6EB] ${shape.round ? 'max-w-[240px] rounded-full' : 'rounded-[20px]'} ${disabled ? 'opacity-60' : 'cursor-grab active:cursor-grabbing'}`}
         style={{ aspectRatio: shape.ratio }}
         onPointerDown={(e) => {
           if (last.current) return

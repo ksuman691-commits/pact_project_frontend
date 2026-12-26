@@ -241,7 +241,7 @@ export default function NotificationsPage() {
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
                 className="h-10 rounded-full px-4 text-[13px] font-bold"
-                style={tab === id ? { background: '#17181D', color: '#FFFFFF', border: '0.5px solid #17181D' } : { background: 'var(--card)', color: '#17181D', border: '0.5px solid var(--hairline)' }}
+                style={tab === id ? { background: 'var(--navy)', color: '#FFFFFF', border: '0.5px solid var(--edge-btn)' } : { background: 'var(--card)', color: '#20232B', border: '0.5px solid var(--hairline)' }}
               >
                 {label}
               </button>
@@ -335,7 +335,7 @@ export default function NotificationsPage() {
                             ) : null}
                             {wantsReview ? (
                               <div className="ml-14 mt-2">
-                                <button onClick={() => void openRow(row)} className="h-9 rounded-full bg-[var(--ink)] px-4 text-[12.5px] font-bold text-white">
+                                <button onClick={() => void openRow(row)} className="h-9 rounded-full bg-[var(--navy)] px-4 text-[12.5px] font-bold text-white">
                                   Review Payment
                                 </button>
                               </div>

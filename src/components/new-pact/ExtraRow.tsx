@@ -2,7 +2,7 @@
 
 import { Plus } from 'lucide-react'
 
-const INK = '#17181D'
+const INK = '#20232B'
 
 /** One optional thing on the last step of a new pact: a line that opens, or a switch, in one card with the others. */
 export default function ExtraRow({ icon, title, sub, on, onToggle, open, onOpen, dark = false, children }: { icon: React.ReactNode; title: string; sub: React.ReactNode; /** With onToggle: a switch. */ on?: boolean; onToggle?: () => void; /** With onOpen: a line that opens. */ open?: boolean; onOpen?: () => void; dark?: boolean; children?: React.ReactNode }) {

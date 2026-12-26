@@ -73,7 +73,7 @@ export default function RootLayout({
             containerClassName="cp-toasts"
             toastOptions={{
               style: {
-                background: 'var(--ink)',
+                background: 'var(--navy)',
                 color: '#FFFFFF',
                 borderRadius: '24px',
                 padding: '8px 16px',
@@ -83,8 +83,8 @@ export default function RootLayout({
                 fontWeight: 600,
                 boxShadow: '0 8px 24px rgba(15,16,20,0.28)',
               },
-              success: { iconTheme: { primary: '#4ADE80', secondary: '#17181D' } },
-              error: { iconTheme: { primary: '#FF8A80', secondary: '#17181D' } },
+              success: { iconTheme: { primary: '#4ADE80', secondary: '#20232B' } },
+              error: { iconTheme: { primary: '#FF8A80', secondary: '#20232B' } },
             }}
           />
         </QueryProvider>

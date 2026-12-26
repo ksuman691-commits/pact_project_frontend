@@ -235,7 +235,7 @@ function DaresTabInner() {
         {daresPaused && <PausedNote text={daresPaused} className="m-3" />}
 
         {discovering && (
-          <div className="flex items-center border-b border-[var(--ink)]">
+          <div className="flex items-center border-b border-[var(--edge)]">
             <button type="button" onClick={() => setView(landOn ?? 'all')} aria-label="Back to your dares" className="flex size-11 shrink-0 items-center justify-center">
               <ChevronLeft className="size-5" strokeWidth={2.4} aria-hidden="true" />
             </button>
@@ -262,23 +262,23 @@ function DaresTabInner() {
             ))
           ) : query.isError && nothingShown ? (
             <EmptyTicket className="m-3" tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Dares didn't load" body="Check your connection and try again.">
-              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
+              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
                 Try again
               </button>
             </EmptyTicket>
           ) : nothingShown && openShown.length > 0 ? (
             // Nothing of your own, but there's something to take: that leads, not a big empty card.
-            mineNow ? <p className="border-b border-[var(--ink)] px-3 py-2.5 text-[13px] text-[var(--muted)]">{view === 'play' ? 'Nothing in play right now.' : 'Nothing waiting on you right now.'} Take one of these?</p> : null
+            mineNow ? <p className="border-b border-[var(--edge)] px-3 py-2.5 text-[13px] text-[var(--muted)]">{view === 'play' ? 'Nothing in play right now.' : 'Nothing waiting on you right now.'} Take one of these?</p> : null
           ) : nothingShown ? (
             <EmptyTicket className="m-3" tone="dare" animateKey={view} title={EMPTY[view].title} body={EMPTY[view].body}>
               {EMPTY[view].cta === 'create' && !daresPaused && (
-                <button type="button" onClick={() => setCreateOpen(true)} className="flex h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
+                <button type="button" onClick={() => setCreateOpen(true)} className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
                   <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
                   Send a dare
                 </button>
               )}
               {EMPTY[view].cta === 'discover' && !discoverPaused && (
-                <button type="button" onClick={() => setView('discover')} className="flex h-12 items-center rounded-full border border-[var(--ink)] px-6 text-[13.5px] font-extrabold text-[var(--ink)]">
+                <button type="button" onClick={() => setView('discover')} className="flex h-12 items-center rounded-full border border-[var(--edge-btn)] px-6 text-[13.5px] font-extrabold text-[var(--ink)]">
                   Browse Discover
                 </button>
               )}

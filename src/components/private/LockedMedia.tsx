@@ -49,7 +49,7 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
     <div
       onClick={stop}
       className={`relative flex w-full flex-col items-center justify-center overflow-hidden px-6 text-center ${variant === 'card' ? 'aspect-[4/3]' : 'h-full min-h-[280px]'} ${className}`}
-      style={{ background: 'radial-gradient(120% 90% at 25% 15%, #2E4DB3 0%, #456BDD 55%, #3558C4 100%)', color: '#FFFFFF' }}
+      style={{ background: 'radial-gradient(120% 90% at 25% 15%, #2E4DB3 0%, #243B70 55%, #1B2D57 100%)', color: '#FFFFFF' }}
     >
       <span className="flex size-14 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.12)', border: '0.5px solid rgba(255,255,255,0.35)' }}>
         <Lock className="size-6" strokeWidth={2.2} aria-hidden="true" />
@@ -85,7 +85,7 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
             type="button"
             onClick={() => (tipInfo ? setTipOpen(true) : toast.error(`${firstName} hasn't set up payments yet`))}
             className="flex h-12 w-full items-center justify-center gap-1.5 rounded-full text-[14px] font-extrabold"
-            style={{ background: '#FFFFFF', color: '#456BDD' }}
+            style={{ background: '#FFFFFF', color: '#243B70' }}
           >
             <IndianRupee className="size-4" strokeWidth={2.6} aria-hidden="true" />
             Watch for ₹{price}
@@ -98,7 +98,7 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
             onClick={() => void askNow()}
             disabled={ask.isPending}
             className="h-11 flex-1 rounded-full text-[13px] font-extrabold disabled:opacity-60"
-            style={{ background: '#FFFFFF', color: '#456BDD' }}
+            style={{ background: '#FFFFFF', color: '#243B70' }}
           >
             {said_no ? 'Ask again' : 'Ask to watch'}
           </button>

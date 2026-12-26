@@ -5,8 +5,8 @@ import { ChevronRight } from 'lucide-react'
 import ScoreRing from '@/components/profile/ScoreRing'
 import { useCpScore } from '@/hooks/useCpScore'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
+const INK = '#20232B'
+const MUTED = '#5F6572'
 const LINE = '#CDD1D8'
 const CARD = '#FFFFFF'
 
@@ -26,7 +26,7 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
       <div className={ROW} style={ROW_STYLE}>
         <ScoreRing score={null} size={42} stroke={12} label="" />
         <span className="min-w-0 flex-1 text-[13px] font-bold">Couldn&apos;t load {isOwn ? 'your' : 'this'} CP Score</span>
-        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 shrink-0 rounded-full px-4 text-[12.5px] font-bold text-white disabled:opacity-60" style={{ background: '#456BDD' }}>
+        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 shrink-0 rounded-full px-4 text-[12.5px] font-bold text-white disabled:opacity-60" style={{ background: '#243B70' }}>
           {isFetching ? 'Loading…' : 'Try again'}
         </button>
       </div>

@@ -68,7 +68,7 @@ export default function FeaturedDareCard({ dare }: FeaturedDareCardProps) {
             <span className="truncate">{dare.is_official ? 'CirclePact dare of the day' : 'Featured dare'}</span>
           </span>
           {clock && !expired && (
-            <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-1 text-[12px] font-bold tabular-nums text-[var(--dare)]" aria-label={`${clock} left to join`}>
+            <span className="shrink-0 rounded-full bg-[var(--navy)] px-2.5 py-1 text-[12px] font-bold tabular-nums text-[var(--dare)]" aria-label={`${clock} left to join`}>
               {clock}
             </span>
           )}
@@ -86,19 +86,19 @@ export default function FeaturedDareCard({ dare }: FeaturedDareCardProps) {
               type="button"
               onClick={() => claim.mutate(dare.id)}
               disabled={claim.isPending}
-              className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--ink)] text-[13.5px] font-bold text-white transition active:scale-[0.98] disabled:opacity-60"
+              className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--navy)] text-[13.5px] font-bold text-white transition active:scale-[0.98] disabled:opacity-60"
             >
               {claim.isPending ? 'Accepting…' : 'Accept dare'}
             </button>
           ) : (
-            <button type="button" onClick={open} className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--ink)] text-[13.5px] font-bold text-white transition active:scale-[0.98]">
+            <button type="button" onClick={open} className="flex h-12 flex-1 items-center justify-center rounded-full bg-[var(--navy)] text-[13.5px] font-bold text-white transition active:scale-[0.98]">
               {dare.state === 'completed' ? 'Done. See your proof' : dare.my_recipient_status ? 'Post proof' : 'See dare'}
             </button>
           )}
           <button
             type="button"
             onClick={() => setSendOpen(true)}
-            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--ink)] text-[13.5px] font-bold text-[var(--ink)] transition active:scale-[0.98]"
+            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--edge-btn)] text-[13.5px] font-bold text-[var(--ink)] transition active:scale-[0.98]"
           >
             <Send className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
             Dare a friend

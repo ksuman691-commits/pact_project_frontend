@@ -188,7 +188,7 @@ export default function FeedTab() {
           <div className="max-w-md mx-auto px-4 pb-4">
             <FeaturedDareCard dare={featuredDare} />
             <nav aria-label="Dares" className="scrollbar-hide -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
-              <Link href="/dares" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-3 text-[12.5px] font-bold text-white">
+              <Link href="/dares" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--navy)] px-3 text-[12.5px] font-bold text-white">
                 Your dares
                 {pendingDares > 0 && <span className="rounded-full bg-[var(--dare)] px-1.5 text-[11px] leading-[18px] text-[var(--ink)]">{pendingDares > 9 ? '9+' : pendingDares}</span>}
               </Link>
