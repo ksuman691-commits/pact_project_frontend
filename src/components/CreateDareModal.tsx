@@ -12,7 +12,7 @@ interface CreateDareModalProps {
 }
 
 /**
- * Full-screen overlay for the dare flow: What → Who → Send, in the same
+ * Full-screen overlay for the dare flow: Who → What → Send, in the same
  * yellow top as the Dares page, then the "Dare sent." screen. The phone's back
  * button closes it (it used to leave the page, and from Home that closed the app).
  */

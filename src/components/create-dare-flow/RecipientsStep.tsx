@@ -66,8 +66,7 @@ export default function RecipientsStep() {
   return (
     <>
     <div className="pact-step-enter flex flex-1 flex-col px-5 pt-6">
-      <h2 className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]">Who&apos;s brave enough?</h2>
-      <div className="mt-4 grid grid-cols-3 gap-1 rounded-full p-1" style={{ background: 'var(--pact-surface-2)' }} role="group" aria-label="Who to dare">
+      <div className="grid grid-cols-3 gap-1 rounded-full p-1" style={{ background: 'var(--pact-surface-2)' }} role="group" aria-label="Who to dare">
         {(['people', 'circle', 'open'] as const).map((item) => (
           <button
             key={item}
@@ -257,7 +256,7 @@ export default function RecipientsStep() {
           disabled={draft.recipients.length === 0 && !draft.circle && !draft.open}
           className="h-[54px] w-full rounded-full bg-[var(--ink)] text-[16px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:opacity-40"
         >
-          {draft.open ? 'Next: dare everyone' : draft.circle ? `Next: dare ${draft.circle.name}` : mode === 'circle' && draft.recipients.length === 0 ? 'Pick a circle' : draft.recipients.length === 0 ? 'Pick someone' : draft.recipients.length === 1 ? `Next: dare ${(draft.recipients[0].full_name || draft.recipients[0].username).split(' ')[0]}` : `Next: dare ${draft.recipients.length} people`}
+          {mode === 'circle' && !draft.circle ? 'Pick a circle' : mode === 'people' && draft.recipients.length === 0 ? 'Pick someone' : 'Next: write the dare'}
         </button>
     </FlowFooter>
     </>

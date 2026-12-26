@@ -55,6 +55,8 @@ export default function FlowHero({
   onBack,
   onExit,
   people,
+  fill = false,
+  smallMark = Boolean(people),
   children,
 }: {
   tone: FlowTone
@@ -65,6 +67,10 @@ export default function FlowHero({
   onExit: () => void
   /** Who it's with (WithPeople), above the card. The big mark shrinks so its lines stay off the names. */
   people?: React.ReactNode
+  /** The colour runs down to the footer and the card takes the whole space: the card is the step. */
+  fill?: boolean
+  /** The smaller mark, when words sit straight on the colour (it's always small above people). */
+  smallMark?: boolean
   /** The live card. */
   children: React.ReactNode
 }) {
@@ -75,13 +81,13 @@ export default function FlowHero({
     : { background: 'rgba(255,255,255,0.12)', color: '#FFFFFF', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.45)' }
   return (
     <section
-      className={`relative isolate shrink-0 overflow-hidden rounded-b-[30px] px-4 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] ${dare ? 'text-[var(--ink)]' : 'text-white'}`}
+      className={`relative isolate shrink-0 ${fill ? '!mb-0 flex grow flex-col' : ''} overflow-hidden rounded-b-[30px] px-4 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] ${dare ? 'text-[var(--ink)]' : 'text-white'}`}
       style={{ background: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--navy)' }}
     >
-      <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={people ? { right: -58, top: -66 } : { right: -70, top: -78 }}>
+      <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={smallMark ? { right: -58, top: -66 } : { right: -70, top: -78 }}>
         <span className="cp-hero-float block">
           <HeroMark
-            size={people ? 132 : 200}
+            size={smallMark ? 132 : 200}
             color={dare ? '#FFC414' : tone === 'circle' ? '#EF5256' : '#2A4CB0'}
             stroke={dare ? INK : 'rgba(255,255,255,0.55)'}
             ringColor={dare ? 'rgba(23,24,29,0.16)' : 'rgba(255,255,255,0.16)'}
@@ -106,7 +112,7 @@ export default function FlowHero({
       </div>
 
       {people && <div className="mt-3.5">{people}</div>}
-      <div className={people ? 'mt-3.5' : 'mt-4'}>{children}</div>
+      <div className={`${people ? 'mt-3.5' : 'mt-4'} ${fill ? 'flex grow flex-col' : ''}`}>{children}</div>
     </section>
   )
 }

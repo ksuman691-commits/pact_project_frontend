@@ -5,16 +5,15 @@ import { useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import { REWARD_MAX } from '@/lib/createDareFlow/toApiPayload';
 import { usePaused } from '@/lib/appStatus';
 import PausedNote from '@/components/app/PausedNote';
-import { FlowFooter, FlowLabel, Segmented } from '@/components/flow/FlowHero';
+import { FlowFooter } from '@/components/flow/FlowHero';
 import SlideToSend from './SlideToSend';
 
 // Small, lucky-number amounts: enough to make it fun, never enough to make it a bet.
 const PRESETS = [9, 21, 51, 101];
 
 /**
- * Step 3, Send. Everything that used to be four screens (the clock, proof,
- * reward and a review list) on one, with good defaults already picked. The
- * ticket above shows each choice as you make it, so there's no review list.
+ * Step 3, Send: the reward and the slide. The clock and the proof are picked on
+ * the card itself, a step earlier; the ticket above shows them, with a way back.
  */
 export default function TermsStep() {
   const { draft, updateDraft, isSubmitting, submit } = useCreateDareFlow();
@@ -33,8 +32,6 @@ export default function TermsStep() {
   const first = names[0] || 'them';
   const overMax = draft.rewardAmount != null && draft.rewardAmount > REWARD_MAX;
 
-  // Same pill-in-a-track look as the Segmented rows above, so all four
-  // choices read as one family and the amounts sit centred in a single row.
   const amountBtn = (on: boolean) =>
     `h-10 min-w-0 flex-1 whitespace-nowrap rounded-full px-0.5 text-[14px] font-bold max-[359px]:text-[12.5px] transition active:scale-[0.97] ${on ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--ink)]'}`;
 
@@ -48,54 +45,17 @@ export default function TermsStep() {
 
   return (
     <>
-      <div className="pact-step-enter flex flex-1 flex-col px-5 pt-6">
-        <h2 className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]">Set the terms</h2>
-        <p className="mt-1.5 text-[14.5px] text-[var(--muted)]">Good defaults are picked. Change what you like, then send.</p>
+      <div className="pact-step-enter flex flex-1 flex-col px-5">
+        <h2 className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]">{everyone ? 'Ready to send?' : 'Put something on it?'}</h2>
+        <p className="mt-1.5 text-[14.5px] leading-[1.4] text-[var(--muted)]">{everyone ? `Anyone on CirclePact can take it for the next ${draft.respondByHours} hour${draft.respondByHours === 1 ? '' : 's'}.` : moneyPaused ? 'Optional.' : draft.rewardAmount ? `You pay ${count > 1 ? 'each person who does it' : first} over UPI, only after you see the proof and mark it done. They never pay anything.` : 'Optional. Never offer money for anything risky, harmful or against the law.'}</p>
 
-        <div className="mt-5 flex flex-col gap-[18px]">
-          <div>
-            <FlowLabel hint={everyone ? 'How long people can take it' : names.length === 1 && !circle ? `${first} has this long to answer` : 'How long they have to answer'}>{everyone ? 'Open for' : 'Time to say yes'}</FlowLabel>
-            <Segmented
-              tone="dare"
-              label={everyone ? 'Open for' : 'Time to say yes'}
-              value={draft.respondByHours}
-              options={[1, 6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))}
-              onChange={(h) => updateDraft({ respondByHours: h })}
-            />
-          </div>
-
-          <div>
-            <FlowLabel hint={everyone ? 'Starts when they take it' : 'Starts when they accept'}>Time to do it</FlowLabel>
-            <Segmented
-              tone="dare"
-              label="Time to do it"
-              value={draft.completeByHours}
-              options={[24, 48].map((h) => ({ value: h, label: `${h} hours` }))}
-              onChange={(h) => updateDraft({ completeByHours: h })}
-            />
-          </div>
-
-          <div>
-            <FlowLabel hint="You see it and mark it done">Proof</FlowLabel>
-            <Segmented
-              tone="dare"
-              label="Proof"
-              value={draft.verificationMethod}
-              options={[
-                { value: 'photo' as const, label: 'Photo' },
-                { value: 'video' as const, label: 'Video' },
-              ]}
-              onChange={(m) => updateDraft({ verificationMethod: m })}
-            />
-          </div>
-
+        <div className="mt-3">
           {everyone ? (
-            <p className="text-center text-[12.5px] leading-[1.45] text-[var(--muted)]">
+            <p className="text-[14px] leading-[1.45] text-[var(--muted)]">
               Open dares have no reward. Keep it safe: strangers will do this, so nothing risky, harmful or against the law.
             </p>
           ) : (
           <div>
-            <FlowLabel hint="Optional">Put something on it?</FlowLabel>
             {moneyPaused ? (
               <PausedNote text={moneyPaused} />
             ) : (
@@ -131,11 +91,6 @@ export default function TermsStep() {
                   </label>
                 )}
                 {overMax && <p className="mt-2 text-center text-[13px] font-semibold" style={{ color: '#B3261E' }}>The most you can offer is ₹{REWARD_MAX}.</p>}
-                <p className="mt-2 text-center text-[12.5px] leading-[1.45] text-[var(--muted)]">
-                  {draft.rewardAmount
-                    ? `You pay ${count > 1 ? 'each person who does it' : first} over UPI, only after you see the proof and mark it done. They never pay anything.`
-                    : 'Keep it safe: never offer money for anything risky, harmful or against the law.'}
-                </p>
               </>
             )}
           </div>
