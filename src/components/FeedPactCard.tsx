@@ -586,7 +586,7 @@ export default function FeedPactCard({
     (weekly && todayPacts.some((row) => row.id === pact.id && row.posted_today)) ||
     tiles.some((tile) => tile.uploadedAt && new Date(tile.uploadedAt).toDateString() === todayKey && (!tile.uploader || tile.uploader === user?.username));
   // Your own live pact: your face sits in the CirclePact watch, filling with red as
-  // today runs out (midnight in the pact's time zone), and turning to a check once you've posted.
+  // today runs out (midnight in the pact's time zone), and closing in navy once you've posted.
   const todayRow = todayPacts.find((row) => row.id === pact.id);
   const todayEndsAt = todayRow?.day_ends_at ? Date.parse(todayRow.day_ends_at) : NaN;
   const todayWatch =
@@ -900,7 +900,7 @@ export default function FeedPactCard({
   const identity = (onPhoto: boolean) => (
     <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2.5" onClick={(event) => event.stopPropagation()}>
       {todayWatch && !onPhoto ? (
-        <span className={todayWatch.done ? 'cp-glow-green inline-flex' : 'inline-flex'}>
+        <span className="inline-flex">
         <CircleWatch
           size={fit ? 36 : 48}
           elapsed={todayWatch.elapsed}
