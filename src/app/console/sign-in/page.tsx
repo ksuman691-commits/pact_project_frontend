@@ -57,7 +57,7 @@ export default function ConsoleSignIn() {
     }
   };
 
-  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--ink)]';
+  const field = 'mt-1.5 h-12 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3.5 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--edge)]';
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
@@ -79,7 +79,7 @@ export default function ConsoleSignIn() {
               <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
             </label>
             {error && <p className="mt-3 text-[12.5px] font-semibold text-[#B3261E]" role="alert">{error}</p>}
-            <button type="submit" disabled={busy} className="mt-5 h-[50px] w-full rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-white disabled:opacity-50">
+            <button type="submit" disabled={busy} className="mt-5 h-[50px] w-full rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white disabled:opacity-50">
               {busy ? 'Checking…' : 'Continue'}
             </button>
             <p className="mt-3.5 text-center text-[12.5px] text-[var(--muted)]">Forgot your password? Ask the owner to send a new invite.</p>
@@ -105,7 +105,7 @@ export default function ConsoleSignIn() {
               type="button"
               disabled={busy || (useBackup ? backup.trim().length < 8 : code.length !== 6)}
               onClick={() => void submitCode()}
-              className="mt-5 h-[50px] w-full rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-white disabled:opacity-40"
+              className="mt-5 h-[50px] w-full rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white disabled:opacity-40"
             >
               {busy ? 'Signing in…' : 'Sign in'}
             </button>

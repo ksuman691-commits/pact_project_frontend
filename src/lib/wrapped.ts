@@ -66,8 +66,8 @@ export function shortDate(iso: string): string {
 
 const W = 1080
 const H = 1920
-const NAVY = '#456BDD'
-const INK = '#17181D'
+const NAVY = '#243B70'
+const INK = '#20232B'
 const YELLOW = '#FFD23F'
 const SOFT = '#C9D3F5'
 const RESTC = '#8FA2DF'

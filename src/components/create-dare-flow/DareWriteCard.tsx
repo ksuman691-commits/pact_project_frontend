@@ -37,8 +37,8 @@ export default function DareWriteCard({ typing, withPeople }: { /** The keyboard
 
   return (
     <div
-      className="cp-inline mx-auto flex w-full max-w-md grow flex-col rounded-[28px] bg-[var(--ink)] px-[18px] py-[18px] text-white [--cp-r:28px]"
-      style={{ boxShadow: '0 3px 0 rgba(23,24,29,0.35)' }}
+      className="cp-inline mx-auto flex w-full max-w-md grow flex-col rounded-[28px] bg-[var(--navy)] px-[18px] py-[18px] text-white [--cp-r:28px]"
+      style={{ boxShadow: 'none' }}
     >
       <p className="flex items-center gap-1.5 text-[13.5px] font-bold text-[var(--dare)]">
         <Zap className="cp-zap size-4 shrink-0" fill="currentColor" strokeWidth={0} aria-hidden="true" />

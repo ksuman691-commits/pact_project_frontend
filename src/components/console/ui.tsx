@@ -36,7 +36,7 @@ export function Tile({ label, value, sub, href, warn }: { label: string; value: 
   );
   const cls = `block rounded-[16px] border bg-[var(--card)] px-4 py-3.5 ${warn ? 'border-[#EBC3BF]' : 'border-[var(--hairline)]'}`;
   return href ? (
-    <Link href={href} className={`${cls} transition hover:border-[var(--ink)]`}>
+    <Link href={href} className={`${cls} transition hover:border-[var(--edge)]`}>
       {body}
     </Link>
   ) : (

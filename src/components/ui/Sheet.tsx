@@ -184,7 +184,7 @@ const BUTTON = {
   primary: { background: 'var(--navy)', color: '#FFFFFF' },
   danger: { background: '#B42318', color: '#FFFFFF' },
   quiet: { background: '#ECEEF2', color: 'var(--ink)' },
-  dare: { background: 'var(--ink)', color: 'var(--dare)' },
+  dare: { background: 'var(--navy)', color: 'var(--dare)' },
 } as const
 
 /** The full-width button of a sheet. One height, four looks. */

@@ -7,8 +7,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { socialService, type MomentQuestion } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
 
-const INK = '#17181D';
-const NAVY = '#456BDD';
+const INK = '#20232B';
+const NAVY = '#243B70';
 
 /**
  * The question a poster asked under a moment ("Lake loop or the hill tomorrow?").
@@ -83,7 +83,7 @@ export default function MomentQuestionCard({
           onAnswer();
         }}
         className={`block w-full rounded-[16px] text-left transition active:scale-[0.99] ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`}
-        style={{ background: '#E8ECF8' }}
+        style={{ background: '#E9EEF8' }}
       >
         <span className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: NAVY }}>
           <HelpCircle className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
@@ -99,7 +99,7 @@ export default function MomentQuestionCard({
   }
 
   return (
-    <div className={`rounded-[16px] ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`} style={{ background: '#E8ECF8' }} onClick={(event) => event.stopPropagation()}>
+    <div className={`rounded-[16px] ${compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}`} style={{ background: '#E9EEF8' }} onClick={(event) => event.stopPropagation()}>
       <div className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: NAVY }}>
         <HelpCircle className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
         {askerName} asks
@@ -133,9 +133,9 @@ export default function MomentQuestionCard({
                 aria-pressed={mine}
                 aria-label={`${option.label}, ${option.count} ${option.count === 1 ? 'answer' : 'answers'}${mine ? ', your answer' : ''}`}
                 className="relative flex h-10 items-center overflow-hidden rounded-full px-3.5 text-left text-[13px] font-extrabold"
-                style={{ background: 'rgba(53,89,207,0.10)', color: INK, border: mine ? `0.5px solid ${NAVY}` : '0.5px solid transparent' }}
+                style={{ background: 'rgba(36,59,112,0.10)', color: INK, border: mine ? `0.5px solid ${NAVY}` : '0.5px solid transparent' }}
               >
-                <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${Math.round(share * 100)}%`, background: mine ? 'rgba(53,89,207,0.28)' : 'rgba(53,89,207,0.14)' }} aria-hidden="true" />
+                <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${Math.round(share * 100)}%`, background: mine ? 'rgba(36,59,112,0.28)' : 'rgba(36,59,112,0.14)' }} aria-hidden="true" />
                 <span className="relative min-w-0 flex-1 truncate">{option.label}</span>
                 <span className="relative tabular-nums" style={{ color: NAVY }}>{option.count}</span>
               </button>

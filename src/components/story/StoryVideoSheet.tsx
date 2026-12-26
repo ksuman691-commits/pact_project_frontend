@@ -142,7 +142,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/55" onClick={busy ? undefined : onClose}>
       <div
         className="w-full max-w-[480px] rounded-t-[26px] bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4"
-        style={{ boxShadow: '0 -2px 0 #17181D' }}
+        style={{ boxShadow: '0 -2px 0 #20232B' }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Save as video"
@@ -165,7 +165,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
                   aria-checked={seconds === s}
                   disabled={busy}
                   onClick={() => setSeconds(s)}
-                  className={`h-10 rounded-[11px] text-[13.5px] font-extrabold ${seconds === s ? 'bg-white text-[var(--ink)] shadow-[0_0_0_0.75px_#17181D]' : 'text-[var(--muted)]'}`}
+                  className={`h-10 rounded-[11px] text-[13.5px] font-extrabold ${seconds === s ? 'bg-white text-[var(--ink)] shadow-[0_0_0_0.75px_#20232B]' : 'text-[var(--muted)]'}`}
                 >
                   {s} seconds
                 </button>
@@ -206,7 +206,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
           <>
             <div className="mt-4 flex justify-center">
               {made.kind === 'video' ? (
-                <video src={made.url} autoPlay muted loop playsInline className="h-[300px] rounded-[16px] bg-black" style={{ aspectRatio: '9 / 16', boxShadow: '0 0 0 0.75px #17181D' }} />
+                <video src={made.url} autoPlay muted loop playsInline className="h-[300px] rounded-[16px] bg-black" style={{ aspectRatio: '9 / 16', boxShadow: '0 0 0 0.75px var(--edge-btn)' }} />
               ) : (
                 <div className="flex items-center gap-2 text-[13px] font-bold text-[var(--muted)]">
                   <ImageIcon className="size-5" aria-hidden="true" />

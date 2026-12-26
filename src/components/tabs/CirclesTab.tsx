@@ -157,7 +157,7 @@ export default function CirclesTab() {
 
         <section className="!m-0" aria-label="Your circles">
           {isLoading ? (
-            <div className="divide-y divide-[var(--ink)] border-b border-[var(--ink)]" aria-busy="true" aria-label="Loading circles">
+            <div className="divide-y divide-[var(--edge)] border-b border-[var(--edge)]" aria-busy="true" aria-label="Loading circles">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="pact-shimmer h-[86px]" />
               ))}
@@ -181,7 +181,7 @@ export default function CirclesTab() {
               </EmptyTicket>
             ) : (
               <EmptyTicket className="m-3" tone="circle" animateKey={membershipFilter} title="No circles here">
-                <button type="button" onClick={() => setMembershipFilter('all')} className="h-12 rounded-full border border-[var(--ink)] px-6 text-[13.5px] font-bold">
+                <button type="button" onClick={() => setMembershipFilter('all')} className="h-12 rounded-full border border-[var(--edge-btn)] px-6 text-[13.5px] font-bold">
                   Show all circles
                 </button>
               </EmptyTicket>
@@ -189,7 +189,7 @@ export default function CirclesTab() {
           ) : (
             <div>
               {visible.map(({ circle, activity }, index) => (
-                <OrbitCircleCard key={circle.id} circle={circle} activity={activity} index={index} />
+                <OrbitCircleCard key={circle.id} circle={circle} activity={activity} />
               ))}
               {/* Open circles to join: the launch circles first, then circles with people you know. */}
               <FindYourPeopleCard onOpen={() => setConnectModalOpen(true)} />

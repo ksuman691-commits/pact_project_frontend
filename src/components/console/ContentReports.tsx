@@ -81,7 +81,7 @@ function TakeDownDialog({ item, onClose, onDone }: { item: ContentItem; onClose:
               type="button"
               aria-pressed={reason === r.key}
               onClick={() => setReason(r.key)}
-              className={`h-9 rounded-full px-3.5 text-[12.5px] font-bold ${reason === r.key ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+              className={`h-9 rounded-full px-3.5 text-[12.5px] font-bold ${reason === r.key ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
             >
               {r.label}
             </button>
@@ -94,7 +94,7 @@ function TakeDownDialog({ item, onClose, onDone }: { item: ContentItem; onClose:
             onChange={(e) => setNote(e.target.value.slice(0, 300))}
             rows={2}
             placeholder="What they did, in one line"
-            className="mt-2 w-full resize-none rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--ink)]"
+            className="mt-2 w-full resize-none rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--edge)]"
           />
         </label>
         <p className="mt-3 rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[12.5px] leading-[1.5] text-[var(--muted)]">
@@ -245,7 +245,7 @@ export default function ContentReports({ onCount }: { onCount?: (n: number) => v
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${status === s ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {labels[s]}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}

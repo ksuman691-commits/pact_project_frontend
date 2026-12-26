@@ -84,14 +84,14 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
               return (
                 <li key={pact.id}>
                   <button type="button" onClick={() => onPick(pact)} aria-label={`${pact.posted_today ? 'Add another moment to' : 'Post to'} ${pact.title}`} className="flex min-h-[66px] w-full items-center gap-3 px-2.5 py-2 text-left active:bg-[var(--card-muted)]">
-                    <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E8ECF7] text-[14.5px] font-extrabold tabular-nums text-[var(--pacts-ink)]">
+                    <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E9EEF8] text-[14.5px] font-extrabold tabular-nums text-[var(--pacts-ink)]">
                       {pact.day ? slotShort(pact.day, Boolean(pact.weekly)) : startsWhen(pact) ? 'D0' : null}
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={photo} alt="" className="absolute inset-0 size-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />
                       )}
                       {pact.posted_today && (
-                        <span className="absolute inset-0 flex items-center justify-center bg-[#15803D]/80 text-white">
+                        <span className="absolute inset-0 flex items-center justify-center bg-[#243B70]/80 text-white">
                           <Check className="size-6" strokeWidth={3} aria-hidden="true" />
                         </span>
                       )}

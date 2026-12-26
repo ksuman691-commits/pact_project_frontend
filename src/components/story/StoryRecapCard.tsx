@@ -64,7 +64,7 @@ export default function StoryRecapCard() {
         className="flex min-h-14 items-center gap-3 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)] py-2 pl-2 pr-11 text-[var(--ink)]"
         aria-label={`${label}: watch the story of ${title}`}
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--ink)]">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--navy)]">
           <span className="flex size-[26px] items-center justify-center rounded-full bg-[var(--dare)]">
             <Play className="ml-px size-3 fill-[var(--ink)] text-[var(--ink)]" aria-hidden="true" />
           </span>

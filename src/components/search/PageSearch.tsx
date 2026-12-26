@@ -18,9 +18,9 @@ import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
 import type { SearchKind } from '@/services/api'
 
 const TONE = {
-  navy: { bar: 'var(--pacts-bg)', text: 'var(--ink)', button: 'var(--navy)', buttonText: '#FFFFFF' },
-  circle: { bar: 'var(--circles)', text: 'var(--ink)', button: 'var(--ink)', buttonText: 'var(--circles)' },
-  dare: { bar: 'var(--dare)', text: 'var(--ink)', button: 'var(--ink)', buttonText: 'var(--dare)' },
+  navy: { bar: '#FFFFFF', text: 'var(--ink)', button: 'var(--navy)', buttonText: '#FFFFFF' },
+  circle: { bar: '#FFFFFF', text: 'var(--ink)', button: 'var(--navy)', buttonText: '#FFFFFF' },
+  dare: { bar: '#FFFFFF', text: 'var(--ink)', button: 'var(--navy)', buttonText: '#FFFFFF' },
 } as const
 
 export interface PageSearchItem {
@@ -135,7 +135,7 @@ function Open({ tone, placeholder, label, storageKey, items, suggested, empty, o
     <BodyPortal>
       {/* Under the bottom tabs (z-40), which stay usable. */}
       <div className="cp-tight fixed inset-0 z-[39] flex flex-col bg-[var(--paper)] text-[var(--ink)]" role="dialog" aria-label={label}>
-        <div className="border-b border-[var(--ink)]" style={{ background: t.bar }}>
+        <div className="border-b border-[var(--edge)]" style={{ background: t.bar }}>
           <div className="mx-auto flex max-w-2xl items-center gap-1 pb-3.5 pl-4 pr-1.5 pt-[max(0.875rem,env(safe-area-inset-top))]">
             <SearchField
               ref={inputRef}

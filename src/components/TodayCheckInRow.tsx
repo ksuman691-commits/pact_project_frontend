@@ -74,7 +74,7 @@ const dayLabelOf = (pact: TodayPact) => (pact.day && pact.total_days ? slotOf(pa
 
 function Flame() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="#F97316" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="#E5363B" aria-hidden="true">
       <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z" />
     </svg>
   )
@@ -179,7 +179,7 @@ function FoldedDone({ count, onAdd }: { count: number; onAdd: () => void }) {
       aria-label={`${count === 1 ? 'Checked in' : `All ${count} checked in`} today. Add another moment`}
       className="flex h-11 w-full items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--card)] pl-1.5 pr-3 text-left transition active:scale-[0.98]"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#243B70]">
         <Check className="size-4 text-white" strokeWidth={3} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-[var(--ink)]">All in today</span>
@@ -192,7 +192,7 @@ function FoldedDone({ count, onAdd }: { count: number; onAdd: () => void }) {
 function DoneSlide({ count, streak, onAdd }: { count: number; streak: number; onAdd: () => void }) {
   return (
     <div className="flex h-[60px] items-center gap-3 rounded-[24px] border border-[var(--hairline)] bg-[var(--card)] pl-3 pr-2.5">
-      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
+      <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-[#243B70]">
         <Check className="size-5 text-white" strokeWidth={3} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ function DoneSlide({ count, streak, onAdd }: { count: number; streak: number; on
           )}
         </p>
       </div>
-      <button type="button" onClick={onAdd} className="flex h-11 shrink-0 items-center rounded-full bg-[#E8ECF7] px-[18px] text-[13px] font-bold text-[var(--ink)] transition active:scale-[0.96]">
+      <button type="button" onClick={onAdd} className="flex h-11 shrink-0 items-center rounded-full bg-[#E9EEF8] px-[18px] text-[13px] font-bold text-[var(--ink)] transition active:scale-[0.96]">
         Add
       </button>
     </div>
@@ -246,11 +246,11 @@ function CircleSlide({ circle }: { circle: DiscoverCircle }) {
         </span>
       </Link>
       {state === 'in' ? (
-        <button type="button" onClick={() => router.push(`/circles/${circle.id}`)} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--ink)] px-[18px] text-[13px] font-bold text-[var(--circles)]">
+        <button type="button" onClick={() => router.push(`/circles/${circle.id}`)} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--navy)] px-[18px] text-[13px] font-bold text-[var(--circles)]">
           Open
         </button>
       ) : (
-        <button type="button" onClick={() => void join()} disabled={state === 'joining'} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--ink)] px-[18px] text-[13px] font-bold text-[var(--circles)] transition active:scale-[0.96] disabled:opacity-70">
+        <button type="button" onClick={() => void join()} disabled={state === 'joining'} className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--navy)] px-[18px] text-[13px] font-bold text-[var(--circles)] transition active:scale-[0.96] disabled:opacity-70">
           {state === 'joining' ? 'Joining…' : 'Join'}
         </button>
       )}

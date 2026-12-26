@@ -88,7 +88,7 @@ export const CAMERA_FILTERS: CameraFilter[] = [
     name: 'Mono',
     css: 'grayscale(1) contrast(1.15) brightness(1.05)',
     gl: look({ exposure: 1.04, contrast: 1.15, mono: true }),
-    swatch: 'linear-gradient(135deg, #F4F4F4, #5A5C63)',
+    swatch: 'linear-gradient(135deg, #F4F4F4, #5F6572)',
   },
   {
     id: 'noir',

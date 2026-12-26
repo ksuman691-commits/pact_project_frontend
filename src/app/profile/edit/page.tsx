@@ -18,7 +18,7 @@ import { SettingsButton, SettingsGroup, SettingsInfo, SettingsLink } from '@/com
 
 const NAME_MAX = 100;
 const BIO_MAX = 160;
-const SOFT = '#5A5C63';
+const SOFT = '#5F6572';
 
 /**
  * Edit profile. The light blue top is the profile as other people see it and follows what you type;
@@ -110,7 +110,7 @@ export default function EditProfilePage() {
             onClick={goBack}
             aria-label="Go back"
             className="flex size-10 shrink-0 items-center justify-center rounded-full transition active:scale-95"
-            style={{ background: 'rgba(255,255,255,0.6)', boxShadow: 'inset 0 0 0 0.75px #17181D' }}
+            style={{ background: 'rgba(255,255,255,0.6)', boxShadow: 'inset 0 0 0 0.75px var(--edge-btn)' }}
           >
             <ChevronLeft className="size-5" strokeWidth={2.4} />
           </button>
@@ -130,7 +130,7 @@ export default function EditProfilePage() {
       {/* Your profile as people see it. It sits under the header, which turns solid as you scroll. */}
       <div className="relative isolate -mt-14 overflow-hidden rounded-b-[30px] bg-[var(--pacts-bg)] px-4 pb-6 pt-[72px] text-[var(--ink)]">
         <span aria-hidden="true" className="pointer-events-none absolute -z-10" style={{ right: -78, top: -84 }}>
-          <HeroMark size={200} color="#CFDDFF" stroke="rgba(23,24,29,0.3)" ringColor="rgba(23,24,29,0.1)" />
+          <HeroMark size={200} color="#DDE5F5" stroke="rgba(23,24,29,0.3)" ringColor="rgba(23,24,29,0.1)" />
         </span>
         <div className="mx-auto flex max-w-md items-center gap-4">
           <div className="relative shrink-0">
@@ -139,7 +139,7 @@ export default function EditProfilePage() {
               onClick={() => (user.avatar_url ? setViewingPhoto(true) : pickPhoto())}
               aria-label={user.avatar_url ? 'View your photo' : 'Add a photo'}
               className="block rounded-full bg-white p-[3px] transition active:scale-95"
-              style={{ boxShadow: '0 0 0 0.75px #17181D' }}
+              style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
             >
               <span className="relative flex size-[98px] items-center justify-center overflow-hidden rounded-full text-[28px] font-extrabold text-white" style={{ background: '#8C6F63', opacity: uploading ? 0.5 : 1 }}>
                 <ProfilePhoto name={shownName} url={user.avatar_url} />
@@ -152,7 +152,7 @@ export default function EditProfilePage() {
               aria-label="Change photo"
               className="absolute -bottom-1.5 -right-1.5 flex size-11 items-center justify-center rounded-full"
             >
-              <span className="flex size-9 items-center justify-center rounded-full" style={{ background: 'var(--dare)', color: '#17181D', boxShadow: '0 0 0 0.75px #17181D' }}>
+              <span className="flex size-9 items-center justify-center rounded-full" style={{ background: 'var(--dare)', color: '#20232B', boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
                 <Camera className="size-[17px]" strokeWidth={2.4} />
               </span>
             </button>

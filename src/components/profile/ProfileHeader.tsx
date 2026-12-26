@@ -5,9 +5,9 @@ import { useState, type ReactNode } from 'react'
 import PhotoViewer from '@/components/profile/PhotoViewer'
 import ProfilePhoto from '@/components/profile/ProfilePhoto'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 const CARD = '#FFFFFF'
 

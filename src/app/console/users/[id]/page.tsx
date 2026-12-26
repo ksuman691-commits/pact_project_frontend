@@ -65,7 +65,7 @@ function SuspendDialog({ person, onClose, onDone }: { person: PersonPage; onClos
               type="button"
               onClick={() => setDays(l.days)}
               aria-pressed={days === l.days}
-              className={`h-[38px] rounded-full px-3.5 text-[13px] font-bold ${days === l.days ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+              className={`h-[38px] rounded-full px-3.5 text-[13px] font-bold ${days === l.days ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
             >
               {l.label}
             </button>
@@ -204,7 +204,7 @@ function Person() {
                           ) : r.outcome === 'removed' ? (
                             <Pill bg="#FBEAE8" fg={RED}>Removed{r.resolved_by ? ` by ${r.resolved_by}` : ''}</Pill>
                           ) : (
-                            <Pill bg="#ECEEF2" fg="#5A5C63">Dismissed{r.resolved_by ? ` by ${r.resolved_by}` : ''}</Pill>
+                            <Pill bg="#ECEEF2" fg="#5F6572">Dismissed{r.resolved_by ? ` by ${r.resolved_by}` : ''}</Pill>
                           )}
                         </td>
                       </tr>
@@ -231,7 +231,7 @@ function Person() {
                 <p className="mb-3.5 mt-1.5 text-[12.5px] leading-[1.5] text-[var(--muted)]">
                   Suspended {person.status.until ? `until ${shortDate(person.status.until)}` : 'until lifted'}. They were told: “{person.status.reason}”
                 </p>
-                <button type="button" disabled={busy} onClick={() => void lift()} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
+                <button type="button" disabled={busy} onClick={() => void lift()} className="h-11 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
                   {busy ? 'Lifting…' : 'Lift suspension'}
                 </button>
               </>

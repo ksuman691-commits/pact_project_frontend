@@ -36,7 +36,7 @@ export default function OpenDareRow({ dare }: { dare: Dare }) {
           disabled={claim.isPending}
           onClick={() => claim.mutate(dare.id)}
           aria-label={`Take the dare: ${dare.title}`}
-          className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[13px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50"
+          className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[13px] font-extrabold text-[var(--dare)] transition active:scale-95 disabled:opacity-50"
         >
           <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
           {claim.isPending ? 'Taking…' : 'Take it'}

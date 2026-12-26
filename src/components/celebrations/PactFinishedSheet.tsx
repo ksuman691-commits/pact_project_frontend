@@ -40,7 +40,7 @@ function Stat({ value, label, delay }: { value: number; label: string; delay: nu
       transition={{ duration: 0.35, delay: reduce ? 0 : delay, ease: EASE }}
     >
       <span className="text-[22px] font-extrabold leading-none tracking-[-0.015em]">{value}</span>
-      <span className="mt-1 text-[12px] font-semibold" style={{ color: '#5A5C63' }}>
+      <span className="mt-1 text-[12px] font-semibold" style={{ color: '#5F6572' }}>
         {label}
       </span>
     </motion.div>
@@ -112,11 +112,11 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
         <div className="flex flex-1 flex-col justify-center">
         <div className="flex justify-center" aria-hidden="true">
           {data.kept ? (
-            <span className="rounded-full p-2.5" style={{ background: '#FFFFFF', boxShadow: '0 0 0 0.75px #17181D' }}>
+            <span className="rounded-full p-2.5" style={{ background: '#FFFFFF', boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
               <CircleMark size={112} animation="close" tick />
             </span>
           ) : (
-            <span className="flex size-[132px] items-center justify-center rounded-full" style={{ background: '#FFFFFF', boxShadow: '0 0 0 0.75px #17181D' }}>
+            <span className="flex size-[132px] items-center justify-center rounded-full" style={{ background: '#FFFFFF', boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
               <MarkProgress value={share} size={110} track="rgba(23,24,29,0.12)" />
             </span>
           )}
@@ -124,7 +124,7 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
 
         <motion.p
           className="mt-6 text-center text-[12.5px] font-bold"
-          style={{ color: data.kept ? 'var(--navy)' : '#5A5C63' }}
+          style={{ color: data.kept ? 'var(--navy)' : '#5F6572' }}
           initial={{ opacity: reduce ? 1 : 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: reduce ? 0 : 0.5 }}
@@ -141,8 +141,8 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
           {heading}
         </motion.h2>
         <p className="mt-2 line-clamp-2 text-center text-[15px] font-bold">{data.title}</p>
-        <p className="mt-0.5 text-center text-[12.5px] font-semibold" style={{ color: '#5A5C63' }}>{days(data.rule.total, unit)}{data.circleName ? ` · ${data.circleName}` : ''}</p>
-        <p className="mx-auto mt-2 max-w-[310px] text-center text-[13px] leading-[1.4]" style={{ color: '#5A5C63' }}>
+        <p className="mt-0.5 text-center text-[12.5px] font-semibold" style={{ color: '#5F6572' }}>{days(data.rule.total, unit)}{data.circleName ? ` · ${data.circleName}` : ''}</p>
+        <p className="mx-auto mt-2 max-w-[310px] text-center text-[13px] leading-[1.4]" style={{ color: '#5F6572' }}>
           {line}
         </p>
 
@@ -163,7 +163,7 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
             type="button"
             onClick={onNext}
             className="flex h-14 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-extrabold text-white transition active:scale-[0.98]"
-            style={{ boxShadow: '0 0 0 0.75px #17181D' }}
+            style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
           >
             {!data.kept && <RotateCcw className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />}
             {data.kept ? 'Start the next one' : 'Go again'}
@@ -173,7 +173,7 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
             onClick={() => void onShare()}
             disabled={sharing}
             className="flex h-12 items-center justify-center gap-2 rounded-full text-[13.5px] font-bold disabled:opacity-60"
-            style={{ boxShadow: 'inset 0 0 0 0.75px #17181D' }}
+            style={{ boxShadow: 'inset 0 0 0 0.75px var(--edge-btn)' }}
           >
             <Share2 className="size-4" strokeWidth={2.4} aria-hidden="true" />
             {sharing ? 'Making your card…' : 'Share'}

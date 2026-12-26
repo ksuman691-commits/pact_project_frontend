@@ -11,7 +11,7 @@ import { slot, slotOf } from '@/lib/pactWhen'
 
 const W = 1080
 const H = 1920
-const NAVY = '#456BDD'
+const NAVY = '#243B70'
 const YELLOW = '#FFD23F'
 const RED = '#E5363B'
 
@@ -102,7 +102,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
   if (photo) {
     cover(ctx, photo, 0, 0, W, photoH)
     const fade = ctx.createLinearGradient(0, photoH - 300, 0, photoH)
-    fade.addColorStop(0, 'rgba(53,89,207,0)')
+    fade.addColorStop(0, 'rgba(36,59,112,0)')
     fade.addColorStop(1, NAVY)
     ctx.fillStyle = fade
     ctx.fillRect(0, photoH - 300, W, 300)
@@ -142,7 +142,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
     roundRect(ctx, 80, y - 44, ew, 64, 32)
     ctx.fillStyle = YELLOW
     ctx.fill()
-    ctx.fillStyle = '#17181D'
+    ctx.fillStyle = '#20232B'
     ctx.fillText(input.extra, 104, y)
     y += 50
   }
@@ -194,7 +194,7 @@ export interface ThenNowInput {
 
 export async function buildThenNowCard(input: ThenNowInput): Promise<Blob> {
   const { canvas, ctx, family } = setup()
-  ctx.fillStyle = '#17181D'
+  ctx.fillStyle = '#20232B'
   ctx.fillRect(0, 0, W, H)
   const [first, now] = await Promise.all([loadImage(input.firstUrl), loadImage(input.nowUrl)])
   if (!first || !now) throw new Error('photos')
@@ -214,7 +214,7 @@ export async function buildThenNowCard(input: ThenNowInput): Promise<Blob> {
     roundRect(ctx, 76, (y as number) + 36, lw, 88, 44)
     ctx.fillStyle = img === first ? 'rgba(0,0,0,0.55)' : YELLOW
     ctx.fill()
-    ctx.fillStyle = img === first ? '#FFFFFF' : '#17181D'
+    ctx.fillStyle = img === first ? '#FFFFFF' : '#20232B'
     ctx.textBaseline = 'middle'
     ctx.fillText(label as string, 104, (y as number) + 82)
     ctx.textBaseline = 'alphabetic'

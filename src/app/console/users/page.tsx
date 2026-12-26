@@ -40,7 +40,7 @@ function Users() {
   return (
     <>
       <PageHeader title="Users" sub="Find someone by name, @username or email." />
-      <label className="mt-4 flex h-12 items-center gap-2.5 rounded-[14px] border border-[var(--ink)] bg-white px-3.5">
+      <label className="mt-4 flex h-12 items-center gap-2.5 rounded-[14px] border border-[var(--edge)] bg-white px-3.5">
         <Search className="size-4 text-[var(--muted)]" aria-hidden="true" />
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, @username or email" aria-label="Find someone" className="h-full flex-1 bg-transparent text-[13.5px] outline-none focus-visible:outline-none" />
         {rows && <span className="text-[12.5px] text-[var(--muted)]">{rows.length === 25 ? '25+ found' : `${rows.length} found`}</span>}

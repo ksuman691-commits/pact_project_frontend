@@ -15,9 +15,9 @@ import MomentGif from '@/components/MomentGif';
 import WatcherReportSheet from '@/components/WatcherReportSheet';
 import { slot } from '@/lib/pactWhen';
 
-const INK = '#17181D';
-const MUTED = '#5A5C63';
-const NAVY = '#456BDD';
+const INK = '#20232B';
+const MUTED = '#5F6572';
+const NAVY = '#243B70';
 const LIKE_RED = '#E11D48';
 const LINE = '#CDD1D8';
 
@@ -150,7 +150,7 @@ function CommentRow({
     <div
       id={`comment-${comment.id}`}
       className="flex items-start gap-2.5 rounded-[14px] px-2 py-1.5 transition-colors duration-700"
-      style={{ background: highlighted ? '#E8ECF7' : 'transparent' }}
+      style={{ background: highlighted ? '#E9EEF8' : 'transparent' }}
     >
       <div className="shrink-0 pt-0.5">
         <UserAvatarLink name={nameOf(comment)} avatarUrl={comment.avatar_url} username={comment.username} size={small ? 24 : 32} />
@@ -159,7 +159,7 @@ function CommentRow({
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="text-[12.5px] font-extrabold" style={{ color: INK }}>{name}</span>
           {comment.is_creator && (
-            <span className="rounded-[6px] px-1.5 py-px text-[10.5px] font-extrabold tracking-[0.04em]" style={{ background: '#E8ECF7', color: NAVY }}>CREATOR</span>
+            <span className="rounded-[6px] px-1.5 py-px text-[10.5px] font-extrabold tracking-[0.04em]" style={{ background: '#E9EEF8', color: NAVY }}>CREATOR</span>
           )}
           <span className="text-[12.5px]" style={{ color: MUTED }}>
             {comment.proof_id != null && (

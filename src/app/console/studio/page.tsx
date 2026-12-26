@@ -44,10 +44,10 @@ function Pill({ children, bg, fg = '#fff' }: { children: React.ReactNode; bg: st
 
 const STATE_PILL: Record<ScheduleDay['state'], [string, string, string]> = {
   live: ['Live now', '#2E8B57', '#fff'],
-  scheduled: ['Scheduled', '#456BDD', '#fff'],
+  scheduled: ['Scheduled', '#243B70', '#fff'],
   empty: ['Empty', '#F3D9D6', RED],
-  ended: ['Ended', '#E3E6EB', '#5A5C63'],
-  ended_early: ['Ended early', '#E3E6EB', '#5A5C63'],
+  ended: ['Ended', '#E3E6EB', '#5F6572'],
+  ended_early: ['Ended early', '#E3E6EB', '#5F6572'],
   none: ['No dare', '#ECEEF2', '#8A8C93'],
 };
 
@@ -58,7 +58,7 @@ function Button({
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'ink' | 'yellow' | 'ghost' | 'red' | 'link'; small?: boolean }) {
   const style: Record<string, string> = {
-    ink: 'bg-[var(--ink)] text-white',
+    ink: 'bg-[var(--navy)] text-white',
     yellow: 'bg-[var(--dare)] text-[var(--ink)]',
     ghost: 'border border-[var(--hairline)] bg-white text-[var(--ink)]',
     red: 'bg-[#B3261E] text-white',
@@ -95,7 +95,7 @@ function TabBar({ tab, setTab, counts, creator }: { tab: Tab; setTab: (t: Tab) =
           aria-selected={tab === id}
           type="button"
           onClick={() => setTab(id)}
-          className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${tab === id ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+          className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold ${tab === id ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
         >
           {label}
         </button>
@@ -274,7 +274,7 @@ function PickDialog({ day, approved, onClose, onDone }: { day: ScheduleDay; appr
                       {d.created_by_name ? ` · ${d.created_by_name}` : ''}
                     </span>
                   </span>
-                  {d.source === 'ai_generated' && <Pill bg="#E8EDFA" fg="#456BDD">AI suggestion</Pill>}
+                  {d.source === 'ai_generated' && <Pill bg="#E8EDFA" fg="#243B70">AI suggestion</Pill>}
                 </label>
               ))}
             </div>
@@ -284,7 +284,7 @@ function PickDialog({ day, approved, onClose, onDone }: { day: ScheduleDay; appr
         <div className="mt-3 flex items-center gap-2 text-[12.5px] text-[var(--muted)]">
           Proof:
           {(['photo', 'video'] as Proof[]).map((p) => (
-            <button key={p} type="button" onClick={() => setProof(p)} className={`h-8 rounded-full px-3 font-bold capitalize ${proof === p ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white text-[var(--ink)]'}`}>
+            <button key={p} type="button" onClick={() => setProof(p)} className={`h-8 rounded-full px-3 font-bold capitalize ${proof === p ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white text-[var(--ink)]'}`}>
               {p}
             </button>
           ))}
@@ -476,16 +476,16 @@ function DraftTable({ drafts, creator, approvedTab, onChanged, onEdit }: { draft
                 <td className="px-3.5 py-3">
                   {creator || approvedTab ? (
                     d.status === 'draft' ? (
-                      <Pill bg="#E8EDFA" fg="#456BDD">Waiting for review</Pill>
+                      <Pill bg="#E8EDFA" fg="#243B70">Waiting for review</Pill>
                     ) : d.status === 'rejected' ? (
                       <Pill bg="#FBEAE8" fg={RED}>Rejected</Pill>
                     ) : d.used_on ? (
-                      <Pill bg="#ECEEF2" fg="#5A5C63">On {shortDay(d.used_on)}</Pill>
+                      <Pill bg="#ECEEF2" fg="#5F6572">On {shortDay(d.used_on)}</Pill>
                     ) : (
                       <Pill bg="#2E8B57">Ready to schedule</Pill>
                     )
                   ) : d.source === 'ai_generated' ? (
-                    <Pill bg="#E8EDFA" fg="#456BDD">AI suggestion</Pill>
+                    <Pill bg="#E8EDFA" fg="#243B70">AI suggestion</Pill>
                   ) : (
                     <Pill bg="#ECEEF2" fg="var(--ink)">Hand-written</Pill>
                   )}

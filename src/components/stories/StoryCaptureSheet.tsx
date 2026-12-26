@@ -703,7 +703,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               onClick={recording ? finishRecording : startRecording}
               aria-label={recording ? 'Stop recording' : 'Start recording'}
               className="relative flex h-[76px] w-[76px] items-center justify-center rounded-full"
-              style={{ background: recording ? '#D64545' : '#fff', color: recording ? '#fff' : '#17181D' }}
+              style={{ background: recording ? '#D64545' : '#fff', color: recording ? '#fff' : '#20232B' }}
             >
               {recording ? <Square className="h-6 w-6" fill="currentColor" /> : <Circle className="h-7 w-7" fill="currentColor" />}
             </button>
@@ -721,7 +721,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                   aria-checked={mode === option}
                   onClick={() => setMode(option)}
                   className="h-9 rounded-full px-4 text-[12.5px] font-extrabold"
-                  style={mode === option ? { background: '#FFFFFF', color: '#17181D' } : { color: '#FFFFFF' }}
+                  style={mode === option ? { background: '#FFFFFF', color: '#20232B' } : { color: '#FFFFFF' }}
                 >
                   {option === 'photo' ? 'Photo' : 'Video'}
                 </button>

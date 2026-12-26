@@ -26,8 +26,8 @@ export default function DarePreviewTile({ draft, named = true, onEdit }: { draft
   const chip = 'flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold';
   return (
     <div
-      className="cp-inline relative overflow-hidden rounded-[22px] bg-[var(--ink)] px-4 py-3.5 text-white [--cp-r:22px]"
-      style={{ boxShadow: '0 3px 0 rgba(23,24,29,0.35)' }}
+      className="cp-inline relative overflow-hidden rounded-[22px] bg-[var(--navy)] px-4 py-3.5 text-white [--cp-r:22px]"
+      style={{ boxShadow: 'none' }}
       aria-live="polite"
       aria-label="Preview of your dare"
     >

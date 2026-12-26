@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 const PRESETS = [21, 51, 101]
 

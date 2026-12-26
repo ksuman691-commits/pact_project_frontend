@@ -31,7 +31,7 @@ function audienceLine(a: Announcement): string {
 
 function PushPreview({ title, message }: { title: string; message: string }) {
   return (
-    <div className="w-[260px] rounded-[30px] bg-[#17181D] p-3.5">
+    <div className="w-[260px] rounded-[30px] bg-[#20232B] p-3.5">
       <div className="text-center text-[11px] text-[#C9C8CF]">9:41</div>
       <div className="mt-3.5 flex gap-2.5 rounded-[16px] bg-white/90 px-3 py-2.5">
         <svg width="28" height="28" viewBox="0 0 512 512" aria-hidden className="shrink-0">
@@ -116,7 +116,7 @@ function Announcements() {
     }
   };
 
-  const input = 'mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--ink)]';
+  const input = 'mt-1.5 w-full rounded-[12px] border border-[var(--hairline)] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[var(--edge)]';
 
   return (
     <>
@@ -145,7 +145,7 @@ function Announcements() {
           <fieldset className="mt-3.5">
             <legend className="text-[12.5px] font-bold">Who gets it</legend>
             {AUDIENCES.map((a) => (
-              <label key={a.key} className={`mt-1.5 flex cursor-pointer items-center gap-2.5 rounded-[12px] bg-white px-3 py-2.5 ${audience === a.key ? 'border border-[var(--ink)]' : 'border border-[var(--hairline)]'}`}>
+              <label key={a.key} className={`mt-1.5 flex cursor-pointer items-center gap-2.5 rounded-[12px] bg-white px-3 py-2.5 ${audience === a.key ? 'border border-[var(--edge)]' : 'border border-[var(--hairline)]'}`}>
                 <input type="radio" name="audience" checked={audience === a.key} onChange={() => setAudience(a.key)} className="accent-[var(--ink)]" />
                 <b className="flex-1 text-[13px]">{a.label}</b>
                 {audience === a.key && size && <span className="text-[12.5px] text-[var(--muted)]">{fmt(size.people)} people</span>}
@@ -170,7 +170,7 @@ function Announcements() {
                   ? 'Pick a city to see how many people get it.'
                   : '…'}
             </span>
-            <button type="button" disabled={!ready} onClick={() => setConfirming(true)} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
+            <button type="button" disabled={!ready} onClick={() => setConfirming(true)} className="h-11 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
               Send to {fmt(size?.in_app ?? 0)} people…
             </button>
           </div>
@@ -231,7 +231,7 @@ function Announcements() {
               <button type="button" onClick={() => setConfirming(false)} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
                 Cancel
               </button>
-              <button type="button" disabled={busy} onClick={() => void send()} className="h-11 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
+              <button type="button" disabled={busy} onClick={() => void send()} className="h-11 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white disabled:opacity-40">
                 {busy ? 'Sending…' : 'Send'}
               </button>
             </div>

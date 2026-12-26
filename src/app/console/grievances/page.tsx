@@ -118,7 +118,7 @@ function LogForm({ onDone }: { onDone: () => void }) {
         What they asked or complained about
         <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} className="mt-1 w-full rounded-[10px] border border-[var(--hairline)] bg-white px-3 py-2 text-[13px] text-[var(--ink)]" />
       </label>
-      <button type="button" disabled={busy || summary.trim().length < 3} onClick={() => void save()} className="mt-3 h-10 rounded-full bg-[var(--ink)] px-5 text-[13px] font-bold text-white disabled:opacity-40">
+      <button type="button" disabled={busy || summary.trim().length < 3} onClick={() => void save()} className="mt-3 h-10 rounded-full bg-[var(--navy)] px-5 text-[13px] font-bold text-white disabled:opacity-40">
         {busy ? 'Logging…' : 'Log it'}
       </button>
     </div>
@@ -169,7 +169,7 @@ function Detail({ g, onDone }: { g: Grievance; onDone: () => void }) {
       </dl>
 
       {!g.acknowledged_at && (
-        <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.acknowledgeGrievance(g.id), 'Marked acknowledged')} className="mt-3 h-10 w-full rounded-full border border-[var(--ink)] bg-white text-[13px] font-bold disabled:opacity-40">
+        <button type="button" disabled={busy} onClick={() => void run(() => consoleApi.acknowledgeGrievance(g.id), 'Marked acknowledged')} className="mt-3 h-10 w-full rounded-full border border-[var(--edge-btn)] bg-white text-[13px] font-bold disabled:opacity-40">
           I&apos;ve replied to say we got it
         </button>
       )}
@@ -192,7 +192,7 @@ function Detail({ g, onDone }: { g: Grievance; onDone: () => void }) {
             type="button"
             disabled={busy || outcome.trim().length < 3}
             onClick={() => void run(() => consoleApi.resolveGrievance(g.id, outcome.trim()), 'Resolved')}
-            className="mt-2 h-10 w-full rounded-full bg-[var(--ink)] text-[13px] font-bold text-white disabled:opacity-40"
+            className="mt-2 h-10 w-full rounded-full bg-[var(--navy)] text-[13px] font-bold text-white disabled:opacity-40"
           >
             Mark resolved
           </button>
@@ -268,7 +268,7 @@ function Grievances() {
           <button type="button" onClick={() => void download()} className="h-10 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold">
             Download the log
           </button>
-          <button type="button" onClick={() => setLogging((v) => !v)} className="h-10 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-white">
+          <button type="button" onClick={() => setLogging((v) => !v)} className="h-10 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-white">
             {logging ? 'Close' : 'Log one'}
           </button>
         </div>
@@ -292,7 +292,7 @@ function Grievances() {
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold capitalize ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold capitalize ${status === s ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {s}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}

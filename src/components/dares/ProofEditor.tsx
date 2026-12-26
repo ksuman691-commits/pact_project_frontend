@@ -122,7 +122,7 @@ export default function ProofEditor({
               top: `${layer.y * 100}%`,
               fontSize: `${layer.size * 100}cqw`,
               color: layer.color,
-              WebkitTextStroke: `${layer.size * 14}cqw ${layer.color === '#17181D' ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.55)'}`,
+              WebkitTextStroke: `${layer.size * 14}cqw ${layer.color === '#20232B' ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.55)'}`,
               paintOrder: 'stroke fill',
             }}
           >
@@ -145,7 +145,7 @@ export default function ProofEditor({
                 disabled={disabled}
                 onClick={() => onChange({ ...edits, filterId: f.id })}
                 className={`h-9 shrink-0 rounded-full px-3.5 text-[12.5px] font-bold disabled:opacity-50 ${
-                  edits.filterId === f.id ? 'bg-[var(--ink)] text-[var(--card)]' : 'border border-[var(--line)] text-[var(--ink-soft)]'
+                  edits.filterId === f.id ? 'bg-[var(--navy)] text-[var(--card)]' : 'border border-[var(--line)] text-[var(--ink-soft)]'
                 }`}
               >
                 {f.name}

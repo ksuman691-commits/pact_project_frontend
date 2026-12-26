@@ -13,13 +13,13 @@ import { circleService, type DiscoverCircle } from '@/services/api'
 
 /** Circles: butter, with ink on it. */
 const BUTTER = 'var(--circles)'
-const INK_BUTTON = '#17181D'
-const WARM = '#6B4E00'
-const TINT = '#FFF4D3'
-const INK = '#17181D'
-const MUTED = '#5A5C63'
+const INK_BUTTON = 'var(--navy)'
+const WARM = '#243B70'
+const TINT = '#F6F7FA'
+const INK = '#20232B'
+const MUTED = '#5F6572'
 const LINE = '#ECEEF2'
-/** A thin white line round the sheet's curved top, crisp against the dimmed page. Gold would be '#FFC72C'. */
+/** A thin white line round the sheet's curved top, crisp against the dimmed page. Gold would be '#C9D3EA'. */
 const EDGE = '#FFFFFF'
 
 const firstName = (name: string) => String(name || '').trim().split(/\s+/)[0] || 'Someone'
@@ -123,7 +123,7 @@ function CircleRow({ circle, joined, joining, showBadge, term = '', onJoin, onOp
           </span>
         </button>
         {joined ? (
-          <button type="button" onClick={onOpen} className="relative z-[1] inline-flex h-10 shrink-0 items-center gap-1 rounded-full border bg-white px-3.5 text-[12.5px] font-extrabold" style={{ borderColor: '#16A34A', color: '#15803D' }}>
+          <button type="button" onClick={onOpen} className="relative z-[1] inline-flex h-10 shrink-0 items-center gap-1 rounded-full border bg-white px-3.5 text-[12.5px] font-extrabold" style={{ borderColor: '#243B70', color: '#243B70' }}>
             <Check className="size-4" strokeWidth={3} aria-hidden="true" />
             Open
           </button>

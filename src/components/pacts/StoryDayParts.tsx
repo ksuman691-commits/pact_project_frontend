@@ -57,7 +57,7 @@ export function DayLine({
       {milestone && (
         <span
           className={`flex items-center gap-1 rounded-[8px] px-2 py-[3px] ${comeback ? '' : plain}`}
-          style={comeback ? { background: '#FFE08A', color: '#17181D', textShadow: 'none' } : undefined}
+          style={comeback ? { background: '#E9EEF8', color: '#20232B', textShadow: 'none' } : undefined}
         >
           {comeback ? <RotateCcw className="size-3" strokeWidth={3} aria-hidden="true" /> : <Sparkles className="size-3" strokeWidth={2.6} aria-hidden="true" />}
           {milestone.label}
@@ -123,10 +123,10 @@ export function EmptyDay({
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
   return (
     // pt-12: clear of the back button and menu.
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#456BDD_55%,#3558C4_100%)] px-8 pb-4 pt-12 text-center text-white">
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#243B70_55%,#1B2D57_100%)] px-8 pb-4 pt-12 text-center text-white">
       <span
         className="mb-5 flex size-20 items-center justify-center rounded-full"
-        style={state === 'rest' ? { background: '#FFE08A', color: '#17181D' } : state === 'missed' ? { border: '2.5px solid rgba(255,255,255,0.75)' } : { border: '2.5px dashed rgba(255,255,255,0.6)' }}
+        style={state === 'rest' ? { background: '#E9EEF8', color: '#20232B' } : state === 'missed' ? { border: '2.5px solid rgba(255,255,255,0.75)' } : { border: '2.5px dashed rgba(255,255,255,0.6)' }}
         aria-hidden="true"
       >
         <Icon className="size-8" strokeWidth={2} />
@@ -147,7 +147,7 @@ export function EmptyDay({
         </div>
       )}
       {onNote && (
-        <button type="button" onClick={onNote} className="relative z-20 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-extrabold text-[#456BDD]">
+        <button type="button" onClick={onNote} className="relative z-20 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-extrabold text-[#243B70]">
           <Pencil className="size-4" strokeWidth={2.4} aria-hidden="true" />
           {myNote ? 'Edit your note' : `Add a note for this ${weekly ? 'week' : 'day'}`}
         </button>
@@ -190,7 +190,7 @@ export function ShowedUpRow({
               className="flex size-9 items-center justify-center"
               style={{ textShadow: 'none' }}
             >
-              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#FFE08A]' : light ? 'ring-[1.5px] ring-[var(--card)]' : 'ring-[1.5px] ring-white/80'}`}>
+              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#E9EEF8]' : light ? 'ring-[1.5px] ring-[var(--card)]' : 'ring-[1.5px] ring-white/80'}`}>
                 <Avatar name={p.name} avatarUrl={p.avatarUrl ?? null} size={26} />
               </span>
             </button>
@@ -257,7 +257,7 @@ export function JumpChips({
               same(chip.day as number, current)
                 ? { color: 'var(--ink)', textDecoration: 'underline', textUnderlineOffset: 4, textDecorationThickness: 2 }
                 : chip.strong
-                  ? { color: '#8A6A00' }
+                  ? { color: '#243B70' }
                   : { color: 'var(--navy)' }
             }
           >

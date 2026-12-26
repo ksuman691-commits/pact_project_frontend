@@ -7,9 +7,9 @@ import { useResolveTip, useTipInbox } from '@/hooks/useTips'
 import { useAuthStore } from '@/store/auth'
 import type { TipRecord } from '@/lib/api/tips'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 
 function ago(value: string | null) {
@@ -100,7 +100,7 @@ export default function TipInboxPage() {
                         {ago(tip.claimed_at)}
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: '#E8ECF7', color: NAVY }}>{tip.code}</span>
+                    <span className="shrink-0 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: '#E9EEF8', color: NAVY }}>{tip.code}</span>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'reject')} className="h-11 rounded-full text-[13px] font-bold disabled:opacity-60" style={{ background: '#FFFFFF', color: INK, border: `0.5px solid ${LINE}` }}>

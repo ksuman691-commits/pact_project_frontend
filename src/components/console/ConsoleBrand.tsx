@@ -7,7 +7,7 @@ export default function ConsoleBrand({ size = 24, tone = 'ink' }: { size?: numbe
       <LogoMark size={size} tone={tone} />
       <span
         className="rounded-full px-2 py-[3px] text-[11.5px] font-bold leading-none"
-        style={tone === 'cream' ? { background: '#FFFFFF', color: 'var(--ink)' } : { background: 'var(--ink)', color: '#fff' }}
+        style={tone === 'cream' ? { background: '#FFFFFF', color: 'var(--ink)' } : { background: 'var(--navy)', color: '#fff' }}
       >
         Console
       </span>

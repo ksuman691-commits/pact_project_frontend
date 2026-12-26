@@ -73,7 +73,7 @@ export default function RecipientsStep() {
             type="button"
             aria-pressed={mode === item}
             onClick={() => pickMode(item)}
-            className={`h-10 rounded-full text-[13px] font-bold transition ${mode === item ? 'bg-[var(--ink)] text-[var(--dare)]' : 'text-[var(--pact-text)]'}`}
+            className={`h-10 rounded-full text-[13px] font-bold transition ${mode === item ? 'bg-[var(--navy)] text-[var(--dare)]' : 'text-[var(--pact-text)]'}`}
           >
             {MODE_LABEL[item]}
           </button>
@@ -128,7 +128,7 @@ export default function RecipientsStep() {
                       type="button"
                       onClick={() => void shareCircle('native', { id: circle.id, name: circle.name, isPrivate: circle.visibility === 'private' || Boolean(circle.is_private), purpose: circle.description })}
                       aria-label={`Invite people to ${circle.name}`}
-                      className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 text-[13px] font-bold text-[var(--dare)] transition active:scale-95"
+                      className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[13px] font-bold text-[var(--dare)] transition active:scale-95"
                     >
                       <UserPlus className="size-4" strokeWidth={2.4} aria-hidden="true" />
                       Invite
@@ -145,7 +145,7 @@ export default function RecipientsStep() {
                   aria-pressed={picked}
                   onClick={() => pickCircle(circle)}
                   className="flex min-h-[60px] items-center gap-3 rounded-[18px] border px-3.5 text-left transition active:scale-[0.99] disabled:opacity-50"
-                  style={picked ? { background: 'var(--ink)', borderColor: 'var(--ink)', color: 'white', boxShadow: '0 0 0 2px var(--dare)' } : { background: 'var(--pact-surface)', borderColor: 'var(--pact-hairline)' }}
+                  style={picked ? { background: 'var(--navy)', borderColor: 'var(--edge)', color: 'white', boxShadow: '0 0 0 2px var(--dare)' } : { background: 'var(--pact-surface)', borderColor: 'var(--pact-hairline)' }}
                 >
                   <Avatar name={circle.name} avatarUrl={circle.photo_url || circle.avatar_url} size={36} />
                   <span className="min-w-0 flex-1">
@@ -174,7 +174,7 @@ export default function RecipientsStep() {
       {draft.recipients.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {draft.recipients.map((recipient) => (
-            <div key={recipient.id} className="flex items-center gap-2 rounded-full bg-[var(--ink)] py-1 pl-1 pr-1.5 text-white">
+            <div key={recipient.id} className="flex items-center gap-2 rounded-full bg-[var(--navy)] py-1 pl-1 pr-1.5 text-white">
               <span className="flex rounded-full" style={{ boxShadow: '0 0 0 2px var(--dare)' }}>
                 <Avatar name={recipient.full_name || recipient.username} avatarUrl={recipient.avatar_url} size={28} />
               </span>
@@ -199,7 +199,7 @@ export default function RecipientsStep() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={draft.recipients.length ? 'Add another person' : 'Search by name or username'}
-          className="w-full rounded-[28px] border border-[var(--pact-hairline)] bg-[var(--pact-surface)] px-4 py-2.5 text-[var(--pact-text)] placeholder:text-[var(--pact-text-faint)] focus:outline-none focus:border-[var(--ink)]"
+          className="w-full rounded-[28px] border border-[var(--pact-hairline)] bg-[var(--pact-surface)] px-4 py-2.5 text-[var(--pact-text)] placeholder:text-[var(--pact-text-faint)] focus:outline-none focus:border-[var(--edge)]"
         />
         )}
 
@@ -254,7 +254,7 @@ export default function RecipientsStep() {
           type="button"
           onClick={goNext}
           disabled={draft.recipients.length === 0 && !draft.circle && !draft.open}
-          className="h-[54px] w-full rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:bg-[#E3E6EB] disabled:text-[var(--muted)]"
+          className="h-[54px] w-full rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-[var(--dare)] transition active:scale-[0.98] disabled:bg-[#E3E6EB] disabled:text-[var(--muted)]"
         >
           {mode === 'circle' && !draft.circle ? 'Pick a circle' : mode === 'people' && draft.recipients.length === 0 ? 'Pick someone' : 'Next: write the dare'}
         </button>

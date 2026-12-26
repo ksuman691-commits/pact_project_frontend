@@ -36,7 +36,7 @@ export default function OthersDoingThis({ pactId, onPick }: { pactId: number; on
             >
               <span className="line-clamp-2 text-[13px] font-extrabold leading-snug text-white">{pact.title}</span>
               <span className="mt-1 block truncate text-[12px] font-semibold text-white/70">{name}</span>
-              <span className="mt-1 line-clamp-2 block text-[12px] font-bold leading-snug" style={{ color: '#FFE08A' }}>
+              <span className="mt-1 line-clamp-2 block text-[12px] font-bold leading-snug" style={{ color: '#E9EEF8' }}>
                 {item.reason}
               </span>
             </button>

@@ -79,7 +79,7 @@ function Avatar({ moment }: { moment: ViewerMoment }) {
   const [broken, setBroken] = useState(false)
   const letter = (moment.authorName || moment.username || 'M').charAt(0).toUpperCase()
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#456BDD', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
+    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#243B70', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
       {moment.avatarUrl && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={moment.avatarUrl} alt="" className="size-full object-cover" onError={() => setBroken(true)} />

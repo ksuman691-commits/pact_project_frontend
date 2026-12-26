@@ -81,7 +81,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
     >
       <div className="flex items-center justify-between">
         <LogoMark size={20} />
-        <button type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full bg-[var(--ink)] text-white">
+        <button type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full bg-[var(--navy)] text-white">
           <X className="size-4" strokeWidth={2.6} aria-hidden="true" />
         </button>
       </div>
@@ -92,7 +92,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
             [0, 1].map((i) => (
               <motion.span
                 key={i}
-                className="absolute inset-0 rounded-full border border-[var(--ink)]"
+                className="absolute inset-0 rounded-full border border-[var(--edge-btn)]"
                 initial={{ scale: 1, opacity: 0.55 }}
                 animate={{ scale: 1.7 + i * 0.4, opacity: 0 }}
                 transition={{ duration: 0.9, delay: i * 0.14, ease: 'easeOut' }}
@@ -104,7 +104,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
             </CircleWatch>
           </motion.div>
           <motion.span
-            className="absolute -bottom-1 -right-1 flex size-[62px] items-center justify-center rounded-full border-4 border-[var(--dare)] bg-[var(--ink)]"
+            className="absolute -bottom-1 -right-1 flex size-[62px] items-center justify-center rounded-full border-4 border-[var(--dare)] bg-[var(--navy)]"
             initial={reduce ? { rotate: -10 } : { scale: 2.8, rotate: -40, opacity: 0 }}
             animate={{ scale: 1, rotate: -10, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 320, damping: 15, delay: reduce ? 0 : 0.55 }}
@@ -120,7 +120,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
           {sender ? 'They said yes to your dare. The clock is running.' : dare.is_official ? 'The clock is running. Go get it.' : `${other} knows you said yes. The clock is running.`}
         </motion.p>
 
-        <motion.section {...rise(1)} className="cp-inline mt-6 w-full max-w-[420px] rounded-[22px] bg-[var(--ink)] px-4 py-3.5 text-left text-white [--cp-r:22px]" aria-label="The dare">
+        <motion.section {...rise(1)} className="cp-inline mt-6 w-full max-w-[420px] rounded-[22px] bg-[var(--navy)] px-4 py-3.5 text-left text-white [--cp-r:22px]" aria-label="The dare">
           <p className="flex items-center justify-between gap-3 text-[12.5px] font-bold text-[var(--dare)]">
             <span className="flex items-center gap-1.5">
               <Check className="size-4" strokeWidth={3} aria-hidden="true" />
@@ -141,7 +141,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
         <button
           type="button"
           onClick={sender ? () => void cheer() : onGo}
-          className="flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-white transition active:scale-[0.97]"
+          className="flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.97]"
         >
           {sender ? <Send className="size-4" strokeWidth={2.4} aria-hidden="true" /> : <Zap className="size-4 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
           {sender ? `Cheer ${other} on` : "Let's do it"}

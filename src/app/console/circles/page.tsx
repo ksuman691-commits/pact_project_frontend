@@ -57,13 +57,13 @@ function Circles() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by name or id"
-          className="h-11 w-full max-w-[320px] rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] outline-none focus:border-[var(--ink)]"
+          className="h-11 w-full max-w-[320px] rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] outline-none focus:border-[var(--edge-btn)]"
         />
         <button
           type="button"
           aria-pressed={onlyOfficial}
           onClick={() => setOnlyOfficial((v) => !v)}
-          className={`h-11 rounded-full px-4 text-[13px] font-bold ${onlyOfficial ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+          className={`h-11 rounded-full px-4 text-[13px] font-bold ${onlyOfficial ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
         >
           Run by CirclePact
         </button>
@@ -96,8 +96,8 @@ function Circles() {
                   <td className="px-3.5 py-3 font-bold tabular-nums">{c.member_count.toLocaleString('en-IN')}</td>
                   <td className="px-3.5 py-3">
                     <span className="flex flex-wrap gap-1">
-                      {c.is_official && <Pill bg="#17181D">CirclePact</Pill>}
-                      {c.is_big ? <Pill bg="var(--navy)">Big</Pill> : <Pill bg="#ECEEF2" fg="#5A5C63">Friends</Pill>}
+                      {c.is_official && <Pill bg="#20232B">CirclePact</Pill>}
+                      {c.is_big ? <Pill bg="var(--navy)">Big</Pill> : <Pill bg="#ECEEF2" fg="#5F6572">Friends</Pill>}
                     </span>
                   </td>
                   <td className="px-3.5 py-3 text-right">

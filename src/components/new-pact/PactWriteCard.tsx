@@ -81,13 +81,13 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md grow flex-col rounded-[28px] bg-white px-[18px] py-[18px] text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px #17181D, 0 4px 0 rgba(53,89,207,0.18)' }}>
+    <div className="mx-auto flex w-full max-w-md grow flex-col rounded-[28px] bg-white px-[18px] py-[18px] text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
       <div className="flex items-center gap-2">
         <p className="flex shrink-0 items-center gap-1.5 text-[13.5px] font-bold text-[var(--navy)]">
           <CircleMark size={16} />
           I will
         </p>
-        {audience && <span className="ml-auto min-w-0 truncate rounded-full bg-[#E8EDFA] px-2.5 py-1 text-[12.5px] font-bold text-[var(--pacts-ink)]">{audience}</span>}
+        {audience && <span className="ml-auto min-w-0 truncate rounded-full bg-[#E9EEF8] px-2.5 py-1 text-[12.5px] font-bold text-[var(--pacts-ink)]">{audience}</span>}
       </div>
 
       <WriteBox tone="paper" value={text} onChange={onText} max={PACT_TEXT_MAX} placeholder="Tap here and write your pact" label="Your pact" typing={typing} boxRef={boxRef} />
@@ -97,7 +97,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
       {hint && !written && !typing && <p className="mt-1 text-[13px] leading-snug text-[var(--muted)]">{hint}</p>}
 
       {occasion && (
-        <div className="mt-2 flex items-center gap-2 rounded-full bg-[#E8EDFA] pl-3.5 text-[12.5px] font-bold text-[var(--pacts-ink)]">
+        <div className="mt-2 flex items-center gap-2 rounded-full bg-[#E9EEF8] pl-3.5 text-[12.5px] font-bold text-[var(--pacts-ink)]">
           <span className="min-w-0 flex-1 truncate">
             #{occasion.topic} · {occasion.when}
           </span>

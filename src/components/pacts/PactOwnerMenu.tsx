@@ -243,7 +243,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
             <SheetGroup>
               <label className="flex min-h-[60px] items-center justify-between gap-3 px-4 text-[14px] font-bold">
                 Remind me at
-                <input type="time" value={time} onChange={(e) => setTime(e.target.value || '07:00')} className="h-11 rounded-[12px] bg-[#E8ECF7] px-3 text-[14.5px] font-bold text-[var(--pacts-ink)]" />
+                <input type="time" value={time} onChange={(e) => setTime(e.target.value || '07:00')} className="h-11 rounded-[12px] bg-[#E9EEF8] px-3 text-[14.5px] font-bold text-[var(--pacts-ink)]" />
               </label>
             </SheetGroup>
             <div className="flex flex-col gap-2">

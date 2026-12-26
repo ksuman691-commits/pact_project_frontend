@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/auth';
 import type { PhotoComment } from '@/components/PactGallery';
 import MomentQuestionCard from '@/components/MomentQuestionCard';
 
-const INK = '#17181D';
+const INK = '#20232B';
 const MUTED = '#5B5E6B';
 
 type Person = { user_id: number; username: string; full_name?: string | null; avatar_url?: string | null };
@@ -91,7 +91,7 @@ export default function CardConversation({
       {reply && (
         <div className="px-1 pt-0.5 text-[12.5px] leading-[1.35]" style={{ color: '#3E4150' }}>
           <span className="font-extrabold" style={{ color: INK }}>{isCreator ? 'You' : first(reply)}</span>{' '}
-          <span className="mr-1 inline-block rounded-[6px] bg-[#DCFCE7] px-1.5 text-[10.5px] font-extrabold text-[#166534] align-middle">Creator</span>
+          <span className="mr-1 inline-block rounded-[6px] bg-[#E9EEF8] px-1.5 text-[10.5px] font-extrabold text-[#243B70] align-middle">Creator</span>
           <span className="break-words">{reply.text}</span>
         </div>
       )}

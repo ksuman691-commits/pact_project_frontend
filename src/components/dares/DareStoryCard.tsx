@@ -41,7 +41,7 @@ export default function DareStoryCard({ dare, role }: { dare: Dare; role: DareRo
           <Side face={creatorFace(dare)} label={role === 'creator' ? 'You' : null} note="Dared" mark={dare.is_official} />
           <div className="relative flex h-[60px] min-w-0 flex-1 items-center justify-center" aria-hidden={reward ? undefined : true}>
             <span className="absolute inset-x-1 top-1/2 border-t-2 border-dashed border-[rgba(23,24,29,0.45)]" />
-            <span className="relative flex h-9 items-center gap-1 rounded-full bg-[var(--ink)] px-3 text-[13.5px] font-extrabold tabular-nums text-[var(--dare)]">
+            <span className="relative flex h-9 items-center gap-1 rounded-full bg-[var(--navy)] px-3 text-[13.5px] font-extrabold tabular-nums text-[var(--dare)]">
               <Zap className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
               {reward ? `₹${reward}` : null}
             </span>
@@ -78,7 +78,7 @@ function Side({ face, label, note, mark = false, everyone = false }: { face?: Da
   const name = everyone ? 'Everyone' : label ?? (mark ? 'CirclePact' : firstName(face?.name ?? 'Someone'))
   return (
     <div className="flex w-[92px] shrink-0 flex-col items-center text-center">
-      <span className="flex size-[60px] items-center justify-center overflow-hidden rounded-full border border-[var(--ink)] bg-[var(--card)]">
+      <span className="flex size-[60px] items-center justify-center overflow-hidden rounded-full border border-[var(--edge-btn)] bg-[var(--card)]">
         {everyone ? <Globe className="size-7" strokeWidth={1.8} aria-hidden="true" /> : mark ? <CircleMark size={36} /> : <Avatar name={face?.name ?? 'Someone'} avatarUrl={face?.avatarUrl} size={56} />}
       </span>
       <span className="mt-2 w-full truncate text-[14.5px] font-extrabold leading-tight tracking-[-0.01em]">{name}</span>
@@ -109,9 +109,9 @@ function StepRow({ step, next, video }: { step: DareStep; next?: DareStep; video
     )
   const node =
     status === 'done'
-      ? 'bg-[var(--ink)] text-[var(--dare)]'
+      ? 'bg-[var(--navy)] text-[var(--dare)]'
       : status === 'now'
-        ? 'bg-[var(--dare)] text-[var(--ink)] border border-[var(--ink)]'
+        ? 'bg-[var(--dare)] text-[var(--ink)] border border-[var(--edge)]'
         : status === 'stopped'
           ? 'bg-[var(--muted)] text-white'
           : 'border border-dashed border-[var(--muted)] text-[var(--muted)]'
@@ -120,7 +120,7 @@ function StepRow({ step, next, video }: { step: DareStep; next?: DareStep; video
     <li className="relative flex gap-3 pb-5 last:pb-0" aria-current={status === 'now' ? 'step' : undefined}>
       {next && (
         <span
-          className={`absolute bottom-0 left-[15px] top-8 border-l-2 ${status === 'done' && next.status !== 'next' ? 'border-[var(--ink)]' : 'border-dashed border-[var(--seat-border)]'}`}
+          className={`absolute bottom-0 left-[15px] top-8 border-l-2 ${status === 'done' && next.status !== 'next' ? 'border-[var(--edge)]' : 'border-dashed border-[var(--seat-border)]'}`}
           aria-hidden="true"
         />
       )}
@@ -133,7 +133,7 @@ function StepRow({ step, next, video }: { step: DareStep; next?: DareStep; video
           <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[12.5px] leading-[1.35] text-[var(--muted)]">
             {step.detail && <p className="min-w-0">{step.detail}</p>}
             {status === 'now' && step.left && (
-              <span className="shrink-0 rounded-full bg-[var(--ink)] px-2.5 py-[3px] text-[12.5px] font-extrabold tabular-nums text-[var(--dare)]">{step.left} left</span>
+              <span className="shrink-0 rounded-full bg-[var(--navy)] px-2.5 py-[3px] text-[12.5px] font-extrabold tabular-nums text-[var(--dare)]">{step.left} left</span>
             )}
           </div>
         )}

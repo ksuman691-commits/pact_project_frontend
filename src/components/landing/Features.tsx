@@ -2,10 +2,10 @@ import { Check, Moon, RotateCcw } from 'lucide-react';
 import Reveal from '@/components/landing/Reveal';
 import { MarkProgress } from '@/components/brand/CircleMark';
 
-const INK = '#17181D';
-const MUTED = '#5A5C63';
+const INK = '#20232B';
+const MUTED = '#5F6572';
 const LINE = '#CDD1D8';
-const NAVY = '#456BDD';
+const NAVY = '#243B70';
 const GREEN = '#2E7D5B';
 const RED = '#E5363B';
 

@@ -10,7 +10,7 @@ import HeroMark from '@/components/brand/HeroMark'
  * paper; the main button stays pinned at the bottom.
  */
 
-const INK = '#17181D'
+const INK = '#20232B'
 
 /** Orange for dares, blue for pacts, honey for circles: each flow wears its tab's shade, with ink on it. */
 export type FlowTone = 'dare' | 'navy' | 'circle'
@@ -32,9 +32,9 @@ export function StepTrack({ tone, steps, current }: { tone: FlowTone; steps: str
               className="flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-bold transition-colors max-[359px]:px-2"
               style={
                 now
-                  ? { background: tone === 'navy' ? 'var(--navy)' : INK, color: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : '#FFFFFF' }
+                  ? { background: 'var(--navy)', color: '#FFFFFF' }
                   : done
-                    ? { color: onColour, boxShadow: `inset 0 0 0 0.75px ${INK}` }
+                    ? { color: onColour, boxShadow: `inset 0 0 0 0.75px var(--edge-btn)` }
                     : { color: offColour, boxShadow: 'inset 0 0 0 0.75px rgba(23,24,29,0.25)' }
               }
             >
@@ -76,7 +76,7 @@ export default function FlowHero({
 }) {
   const dare = tone === 'dare'
   const roundBtn = 'flex size-10 shrink-0 items-center justify-center rounded-full transition active:scale-95'
-  const btnStyle: React.CSSProperties = { background: 'rgba(255,255,255,0.6)', color: INK, boxShadow: `inset 0 0 0 0.75px ${INK}` }
+  const btnStyle: React.CSSProperties = { background: 'rgba(255,255,255,0.6)', color: INK, boxShadow: `inset 0 0 0 0.75px var(--edge-btn)` }
   return (
     <section
       className={`relative isolate shrink-0 ${fill ? '!mb-0 flex grow flex-col' : ''} overflow-hidden rounded-b-[30px] px-4 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] text-[var(--ink)]`}
@@ -86,7 +86,7 @@ export default function FlowHero({
         <span className="cp-hero-float block">
           <HeroMark
             size={smallMark ? 132 : 200}
-            color={dare ? '#FFA766' : tone === 'circle' ? '#FFDE85' : '#D9E5FF'}
+            color={dare ? '#DDE5F5' : tone === 'circle' ? '#DDE5F5' : '#DDE5F5'}
             stroke="rgba(23,24,29,0.3)"
             ringColor="rgba(23,24,29,0.1)"
           />
@@ -152,7 +152,7 @@ export function Segmented<T extends string | number>({
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className="h-10 flex-1 rounded-full px-2 text-[13px] font-bold transition active:scale-[0.97]"
-            style={on ? { background: tone === 'navy' ? 'var(--navy)' : INK, color: dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : '#FFFFFF' } : { color: 'var(--ink)' }}
+            style={on ? { background: 'var(--navy)', color: '#FFFFFF' } : { color: 'var(--ink)' }}
           >
             {o.label}
           </button>

@@ -63,11 +63,11 @@ export default function QuickPostButton({ onCreatePact }: { onCreatePact?: () =>
           onClick={open}
           aria-label={waiting.length > 0 ? `Post a moment, ${waiting.length} ${waiting.length === 1 ? 'pact' : 'pacts'} waiting` : 'Post a moment'}
           className="relative -mt-[14px] flex size-[52px] items-center justify-center rounded-full transition active:scale-95"
-          style={{ background: '#456BDD', color: '#FFFFFF', boxShadow: '0 0 0 4px var(--paper), 0 10px 22px -8px rgba(53,89,207,0.7)' }}
+          style={{ background: '#243B70', color: '#FFFFFF', boxShadow: '0 0 0 4px var(--paper), 0 10px 22px -8px rgba(36,59,112,0.7)' }}
         >
           <Camera className="size-6" strokeWidth={2.2} aria-hidden="true" />
           {waiting.length > 0 && (
-            <span key={waiting.length} aria-hidden="true" className="cp-pop-in absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-[5px] text-[11px] font-extrabold" style={{ background: '#FFFFFF', color: '#456BDD', boxShadow: '0 0 0 0.75px #456BDD' }}>
+            <span key={waiting.length} aria-hidden="true" className="cp-pop-in absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-[5px] text-[11px] font-extrabold" style={{ background: '#FFFFFF', color: '#243B70', boxShadow: '0 0 0 0.75px #243B70' }}>
               {waiting.length}
             </span>
           )}

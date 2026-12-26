@@ -1,28 +1,46 @@
 'use client'
 
-import CircleMark, { MarkProgress } from '@/components/brand/CircleMark'
+import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { Lock } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import type { CircleActivity } from '@/lib/circleActivity'
-import OrbitRing from '@/components/circles/OrbitRing'
 import { parseApiDate } from '@/lib/dareCountdown'
 import { postedAgo } from '@/lib/stories'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
 const MAX_FACES = 7
 
+function letters(name?: string | null) {
+  return (name || 'C').trim().split(/\s+/).map((word) => word.charAt(0).toUpperCase()).slice(0, 2).join('')
+}
+
+/** The circle's photo or letters, with a thin navy line round it for the share who showed up. */
+function CircleArc({ name, photoUrl, share }: { name?: string | null; photoUrl?: string | null; share: number }) {
+  const [failed, setFailed] = useState(false)
+  const round = 2 * Math.PI * 30
+  return (
+    <span className="relative size-[64px] shrink-0">
+      <svg viewBox="0 0 64 64" className="absolute inset-0" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="none" stroke="#DDE0E6" strokeWidth="1.5" />
+        {share > 0 && <circle cx="32" cy="32" r="30" fill="none" stroke="var(--navy)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${Math.min(1, share) * round} ${round * 2}`} transform="rotate(-90 32 32)" />}
+      </svg>
+      <span className="absolute inset-[7px] flex items-center justify-center overflow-hidden rounded-full bg-[var(--pacts-bg)] text-[15px] font-semibold text-[var(--navy)]">
+        {photoUrl && !failed ? <Image src={photoUrl} alt="" fill sizes="50px" className="object-cover" onError={() => setFailed(true)} /> : letters(name)}
+      </span>
+    </span>
+  )
+}
+
 /**
- * A circle on the Circles page: the ring (see OrbitRing) on the left, and on
+ * A circle on the Circles page: its ring on the left, and on
  * the right its name, how many showed up this week, live pacts and members.
  * Works the same for 3 members or 300.
  */
-export default function OrbitCircleCard({ circle, activity, index = 0 }: { circle: any; activity: CircleActivity; index?: number }) {
+export default function OrbitCircleCard({ circle, activity }: { circle: any; activity: CircleActivity }) {
   const preview: any[] = Array.isArray(circle?.members_preview) ? circle.members_preview : []
   const faces = preview.slice(0, MAX_FACES)
   const total = Math.max(activity.totalMembers || 0, faces.length, 1)
   const active = activity.known ? activity.activeCount : faces.filter((m) => m?.sent_proof_this_week === true).length
-  const duration = `${60 + (index % 4) * 12}s`
   const isPrivate = (circle?.visibility ?? 'public') === 'private'
   const live = typeof circle?.live_pact_count === 'number' ? circle.live_pact_count : null
   // When anyone last posted (from GET /api/circles), so quiet circles don't all say the same thing.
@@ -47,39 +65,18 @@ export default function OrbitCircleCard({ circle, activity, index = 0 }: { circl
   return (
     <Link
       href={`/circles/${circle.id}`}
-      className="flex items-center gap-2.5 border-b border-[var(--ink)] bg-white py-1 pl-1.5 pr-3 transition active:bg-[#F3F4F6]"
-      style={{ color: INK }}
+      className="flex min-h-[86px] items-center gap-3.5 border-b border-[var(--edge)] bg-white px-3.5 py-2.5 text-[var(--ink)] transition active:bg-[var(--card-muted)]"
     >
-      <OrbitRing name={circle?.name} photoUrl={circle?.photo_url} members={faces} total={total} active={active} duration={duration} size={86} />
+      <CircleArc name={circle?.name} photoUrl={circle?.photo_url} share={activity.known ? active / total : 0} />
 
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate text-[15px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>{circle?.name}</span>
-          {isPrivate && (
-            // The word, not just a lock, so it's clear what the icon means.
-            <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-extrabold" style={{ background: '#F0F1F3', color: MUTED }}>
-              <Lock className="size-[11px]" strokeWidth={2.6} aria-hidden="true" />
-              Private
-            </span>
-          )}
-        </span>
-        <span className="flex items-center gap-1.5 text-[12.5px] leading-snug" style={{ color: MUTED }}>
-          {activity.known && total > 0 && active > 0 && (
-            active >= total ? <CircleMark size={14} animation="close" /> : <MarkProgress value={active / total} size={14} track="#DADCE0" />
-          )}
-          {status}
-        </span>
-        <span className="mt-0.5 flex flex-wrap gap-1.5">
-          {live != null && (
-            <span className="rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={live > 0 ? { background: '#E3E8F8', color: 'var(--pacts-ink)' } : { background: '#F0F1F3', color: INK }}>
-              {live} live {live === 1 ? 'pact' : 'pacts'}
-            </span>
-          )}
-          <span className="rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#F0F1F3', color: INK }}>
-            {total} {total === 1 ? 'member' : 'members'}
-          </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+        <span className="truncate text-[15px] font-semibold leading-[20px]">{circle?.name}</span>
+        <span className={`text-[12.5px] leading-[17px] ${activity.known && active > 0 ? 'text-[var(--navy)]' : 'text-[var(--muted)]'}`}>{status}</span>
+        <span className="truncate text-[12px] leading-[16px] text-[var(--muted)]">
+          {[live != null && live > 0 ? `${live} live ${live === 1 ? 'pact' : 'pacts'}` : null, `${total} ${total === 1 ? 'member' : 'members'}`, isPrivate ? 'Private' : null].filter(Boolean).join(' · ')}
         </span>
       </span>
+      <ChevronRight className="size-4 shrink-0 text-[#8A909C]" aria-hidden="true" />
     </Link>
   )
 }

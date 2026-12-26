@@ -79,7 +79,7 @@ export default function PactDaysSheet({
               d.state === 'moment'
                 ? 'bg-[var(--navy)] text-white'
                 : d.state === 'rest'
-                  ? 'bg-[#FFE9A3] text-[12.5px]'
+                  ? 'bg-[#E9EEF8] text-[12.5px]'
                   : d.state === 'missed'
                     ? 'bg-[#ECEEF2] text-[var(--muted)]'
                     : d.state === 'today'

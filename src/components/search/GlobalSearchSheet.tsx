@@ -270,7 +270,7 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
                       role="tab"
                       aria-selected={kind === k}
                       onClick={() => setKind(k)}
-                      className={`flex h-10 shrink-0 items-center rounded-full border px-4 text-[13px] font-bold ${kind === k ? 'border-[var(--ink)] bg-[var(--ink)] text-white' : 'border-[var(--hairline)] bg-white'}`}
+                      className={`flex h-10 shrink-0 items-center rounded-full border px-4 text-[13px] font-bold ${kind === k ? 'border-[var(--edge-btn)] bg-[var(--navy)] text-white' : 'border-[var(--hairline)] bg-white'}`}
                     >
                       {label}
                     </button>

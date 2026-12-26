@@ -23,13 +23,13 @@ export default async function Image({ params }: { params: Promise<{ username: st
   ]
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#E9F0FF', padding: '64px 72px', fontFamily: bold ? 'Figtree' : 'sans-serif', color: '#17181D', position: 'relative' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#E9F0FF', padding: '64px 72px', fontFamily: bold ? 'Figtree' : 'sans-serif', color: '#20232B', position: 'relative' }}>
         <svg width="560" height="560" viewBox="0 0 100 100" style={{ position: 'absolute', right: -150, top: -170 }}>
-          <path d={piePath(50, 50, 49, MARK_SWEEP)} fill="none" stroke="rgba(53,89,207,0.3)" strokeWidth="0.8" />
+          <path d={piePath(50, 50, 49, MARK_SWEEP)} fill="none" stroke="rgba(36,59,112,0.3)" strokeWidth="0.8" />
         </svg>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <svg width="56" height="56" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="47" fill="#FFFFFF" stroke="#17181D" strokeWidth="5" />
+            <circle cx="50" cy="50" r="47" fill="#FFFFFF" stroke="#20232B" strokeWidth="5" />
             <path d={piePath(50, 50, 38, MARK_SWEEP)} fill={MARK_RED} />
           </svg>
           <div style={{ marginLeft: 18, fontSize: 34, fontWeight: 800, display: 'flex' }}>CirclePact</div>
@@ -38,8 +38,8 @@ export default async function Image({ params }: { params: Promise<{ username: st
         <div style={{ marginTop: 6, fontSize: 84, fontWeight: 800, letterSpacing: -3, lineHeight: 1, display: 'flex' }}>{name}</div>
         <div style={{ display: 'flex', marginTop: 'auto' }}>
           {stats.map(([value, label], i) => (
-            <div key={label} style={{ display: 'flex', flexDirection: 'column', marginLeft: i ? 22 : 0, width: 300, padding: '22px 28px', borderRadius: 28, background: '#FFFFFF', border: '1.5px solid #17181D' }}>
-              <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1, color: i === 0 ? '#456BDD' : '#17181D', display: 'flex' }}>{value}</div>
+            <div key={label} style={{ display: 'flex', flexDirection: 'column', marginLeft: i ? 22 : 0, width: 300, padding: '22px 28px', borderRadius: 28, background: '#FFFFFF', border: '1.5px solid #20232B' }}>
+              <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1, color: i === 0 ? '#243B70' : '#20232B', display: 'flex' }}>{value}</div>
               <div style={{ fontSize: 28, color: '#5F636B', marginTop: 10, display: 'flex' }}>{label}</div>
             </div>
           ))}

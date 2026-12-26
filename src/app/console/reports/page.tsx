@@ -64,7 +64,7 @@ function Detail({ item, status, onDone }: { item: ReportItem; status: Status; on
   const kinds = Object.keys(item.reasons);
   return (
     <aside className="w-full rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-[18px] lg:w-[340px] lg:shrink-0">
-      <div className="rounded-[14px] bg-[var(--ink)] p-3.5 text-white">
+      <div className="rounded-[14px] bg-[var(--navy)] p-3.5 text-white">
         <span className="text-[12px] opacity-70">
           Dare · sent {ago(item.created_at)}
           {item.creator_username && !item.is_official ? ` by @${item.creator_username}` : ''}
@@ -153,7 +153,7 @@ function Reports() {
               setWhat(k);
               window.history.replaceState(null, '', k === 'dares' ? window.location.pathname : `?what=${k}`);
             }}
-            className={`h-9 rounded-full px-4 text-[13px] font-bold ${what === k ? 'bg-[var(--ink)] text-white' : 'text-[var(--ink)]'}`}
+            className={`h-9 rounded-full px-4 text-[13px] font-bold ${what === k ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)]'}`}
           >
             {label}
           </button>
@@ -168,7 +168,7 @@ function Reports() {
             aria-selected={status === s}
             type="button"
             onClick={() => setStatus(s)}
-            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold capitalize ${status === s ? 'bg-[var(--ink)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
+            className={`flex h-[34px] items-center rounded-full px-3.5 text-[12.5px] font-bold capitalize ${status === s ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
           >
             {s}
             {s === 'open' && items && status === 'open' ? ` · ${items.length}` : ''}

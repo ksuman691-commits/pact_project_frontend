@@ -10,7 +10,7 @@ const weekday = (date: string) => {
 
 const SQUARE: Record<StoryDay['state'], string> = {
   moment: 'bg-[var(--navy)] text-white',
-  rest: 'bg-[#FFE9A3] text-[var(--ink)]',
+  rest: 'bg-[#E9EEF8] text-[var(--ink)]',
   missed: 'bg-[#ECEEF2] text-[var(--muted)]',
   today: 'border border-[var(--navy)] bg-white text-[var(--navy)]',
   future: 'border border-dashed border-[#C3C8D0] text-[var(--muted)]',

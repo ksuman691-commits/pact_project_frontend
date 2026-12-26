@@ -46,7 +46,7 @@ function CircleRow({ circle, targetUserId }: { circle: any; targetUserId: number
           Invited
         </span>
       ) : (
-        <button type="button" onClick={handleAdd} disabled={invite.isPending} aria-label={`Invite to ${circle.name}`} className="h-11 shrink-0 rounded-full bg-[#E8ECF7] px-4 text-[13px] font-bold text-[var(--pacts-ink)] disabled:opacity-60">
+        <button type="button" onClick={handleAdd} disabled={invite.isPending} aria-label={`Invite to ${circle.name}`} className="h-11 shrink-0 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] disabled:opacity-60">
           {invite.isPending ? 'Sending' : 'Invite'}
         </button>
       )}

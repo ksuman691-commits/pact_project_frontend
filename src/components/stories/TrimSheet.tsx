@@ -164,7 +164,7 @@ export default function TrimSheet({
           <div className="pointer-events-none absolute inset-y-0 right-0" style={{ width: `${Math.max(0, 100 - ((start + WINDOW) / duration) * 100)}%`, background: 'rgba(0,0,0,0.6)' }} />
           <div
             className="pointer-events-none absolute inset-y-0 rounded-[12px]"
-            style={{ left: `${(start / duration) * 100}%`, width: `${windowShare * 100}%`, boxShadow: 'inset 0 0 0 3px #FFE08A, 0 0 0 0.75px #17181D' }}
+            style={{ left: `${(start / duration) * 100}%`, width: `${windowShare * 100}%`, boxShadow: 'inset 0 0 0 3px #FFE08A, 0 0 0 0.75px #20232B' }}
           >
             <span className="absolute inset-y-3 left-1 w-1 rounded-full bg-[#FFE08A]" />
             <span className="absolute inset-y-3 right-1 w-1 rounded-full bg-[#FFE08A]" />
@@ -175,7 +175,7 @@ export default function TrimSheet({
           type="button"
           onClick={() => void cut()}
           disabled={busy != null}
-          className="mt-4 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-bold text-[#17181D] transition active:scale-[0.98] disabled:opacity-60"
+          className="mt-4 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-bold text-[#20232B] transition active:scale-[0.98] disabled:opacity-60"
         >
           <Scissors className="size-5" strokeWidth={2.2} aria-hidden="true" />
           Use these 15 seconds

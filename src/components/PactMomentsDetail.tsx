@@ -98,19 +98,19 @@ function SafePhoto({ src, alt = '', className = '', onShape }: { src: string; al
   )
 }
 
-const SOFT_TEXT = '#5A5C63'
+const SOFT_TEXT = '#5F6572'
 
 /** One day of an ended pact: posted (tick), rest day (yellow) or missed (hollow). */
 function DayDot({ kind }: { kind: DayMark }) {
   if (kind === 'posted')
     return (
-      <span className="flex aspect-square w-full items-center justify-center rounded-full bg-white" style={{ boxShadow: '0 0 0 0.75px #17181D' }}>
+      <span className="flex aspect-square w-full items-center justify-center rounded-full bg-white" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
         <svg viewBox="0 0 24 24" className="w-[58%]" aria-hidden="true">
           <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke={MARK_RED} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
     )
-  if (kind === 'rest') return <span className="aspect-square w-full rounded-full bg-[var(--dare)]" style={{ boxShadow: '0 0 0 0.75px #17181D' }} />
+  if (kind === 'rest') return <span className="aspect-square w-full rounded-full bg-[var(--dare)]" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }} />
   return <span className="aspect-square w-full rounded-full" style={{ boxShadow: 'inset 0 0 0 0.75px rgba(23,24,29,0.4)' }} />
 }
 
@@ -146,7 +146,7 @@ function EndedResult({
   const cols = total <= 28 ? 7 : total <= 60 ? 10 : 15
   const parts = [rule.unit === 'week' ? `${posted} ${posted === 1 ? 'day' : 'days'} posted` : `${posted} posted`, rests ? `${rests} rest ${rests === 1 ? 'day' : 'days'}` : null, needed ? `${needed} ${rule.unit === 'week' ? `${unitWord(needed, 'week')} ` : ''}needed` : null].filter(Boolean)
   return (
-    <div className="relative z-10 flex flex-1 flex-col overflow-hidden px-5 pb-5 pt-5 text-[var(--ink)]" style={{ background: kept ? '#E3F3E8' : 'var(--pacts-bg)' }}>
+    <div className="relative z-10 flex flex-1 flex-col overflow-hidden px-5 pb-5 pt-5 text-[var(--ink)]" style={{ background: kept ? '#E9EEF8' : 'var(--pacts-bg)' }}>
       {/* The mark, big and cropped, like the page tops. */}
       <svg viewBox="0 0 100 100" className="pointer-events-none absolute -right-20 -top-24 size-[300px]" aria-hidden="true">
         <path d={MARK_PATH} fill="none" stroke="rgba(23,24,29,0.1)" strokeWidth="0.6" />
@@ -155,7 +155,7 @@ function EndedResult({
       <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <span
           className="flex h-8 items-center rounded-full px-3.5 text-[12.5px] font-extrabold text-[var(--ink)]"
-          style={kept ? { background: '#FFFFFF', color: '#15803D', boxShadow: '0 0 0 0.75px #17181D' } : { background: '#FDECEA', color: '#B42318', boxShadow: '0 0 0 0.75px #17181D' }}
+          style={kept ? { background: '#FFFFFF', color: '#243B70', boxShadow: '0 0 0 0.75px var(--edge-btn)' } : { background: '#FDECEA', color: '#B42318', boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
         >
           {kept ? 'Completed' : 'Not completed'}
         </span>
@@ -190,14 +190,14 @@ function EndedResult({
           type="button"
           onClick={onRecap}
           className="relative mt-4 flex h-[60px] w-full items-center gap-3 rounded-[18px] bg-white pl-2.5 pr-2 text-left text-[var(--ink)] transition active:scale-[0.99]"
-          style={{ boxShadow: '0 0 0 0.75px #17181D' }}
+          style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
         >
           <span className="flex shrink-0 pl-1" aria-hidden="true">
             {thumbs.map((m, i) => (
               <span
                 key={m.id}
                 className="relative -ml-2.5 size-10 overflow-hidden rounded-[11px] bg-[var(--navy)] first:ml-0 max-[350px]:[&:not(:first-child)]:hidden"
-                style={{ boxShadow: '0 0 0 2px #FFFFFF, 0 0 0 3.5px #17181D', zIndex: i }}
+                style={{ boxShadow: '0 0 0 2px #FFFFFF, 0 0 0 3.5px #20232B', zIndex: i }}
               >
                 {m.type === 'video' ? (
                   <Play className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 fill-white text-white" />
@@ -711,7 +711,7 @@ export default function PactMomentsDetail({
       onClick={() => (isCreatorView ? void shareCard() : onShareRecap())}
       disabled={makingCard}
       className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-[13px] font-extrabold text-white disabled:opacity-60"
-      style={{ background: completionLooksSuccessful ? '#15803D' : 'var(--navy)' }}
+      style={{ background: completionLooksSuccessful ? '#243B70' : 'var(--navy)' }}
     >
       <Share2 className="size-5" />
       {makingCard ? 'Making your card…' : 'Share'}
@@ -855,7 +855,7 @@ export default function PactMomentsDetail({
   const heroEl = immersive ? (
     <section
       aria-label={`${cleanTitle(pact?.title)}: moments`}
-      className="cp-inline-bottom relative !mb-0 w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black transition-[height] duration-300 ease-out text-white [--cp-r:30px] [--cp-inline-z:15]"
+      className="relative !mb-0 w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black transition-[height] duration-300 ease-out text-white [--cp-r:30px] [--cp-inline-z:15]"
       // A tall photo or video gets nearly the whole screen, so it's shown at full width. Otherwise about two thirds: the photo leads, and what it's about sits right under it.
       style={{ height: tall ? 'max(400px, calc(100dvh - 124px))' : 'min(calc(100dvh - 72px), max(400px, 66dvh))', WebkitTouchCallout: 'none' }}
       onClick={(event) => {
@@ -1013,7 +1013,7 @@ export default function PactMomentsDetail({
         {storyDay?.comebackAfter != null && (
           <span
             className="ml-auto flex shrink-0 -rotate-3 items-center gap-1 rounded-[12px] px-2.5 py-1 text-[12px] font-extrabold"
-            style={{ background: '#FFE08A', color: '#17181D', border: '0.5px solid #17181D', boxShadow: '0 3px 0 #17181D' }}
+            style={{ background: '#E9EEF8', color: '#20232B', border: '0.5px solid var(--edge-btn)' }}
           >
             <RotateCcw className="size-3" strokeWidth={3} aria-hidden="true" />
             Came back after {storyDay.comebackAfter} {unitWord(storyDay.comebackAfter, rule.unit)}
@@ -1046,12 +1046,12 @@ export default function PactMomentsDetail({
               <ChevronLeft className="size-6" strokeWidth={2} aria-hidden="true" />
             </button>
             {pact?.media_locked ? (
-              <span className="flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#E8ECF7', color: 'var(--pacts-ink)' }}>
+              <span className="flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#E9EEF8', color: 'var(--pacts-ink)' }}>
                 <Lock className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
                 {pact?.watch_price ? `Private · ₹${pact.watch_price}` : 'Private'}
               </span>
             ) : pact?.circle_id != null ? (
-              <span className="flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#456BDD', color: '#FFFFFF' }}>
+              <span className="flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-2 pr-2.5 text-[12px] font-extrabold" style={{ background: '#243B70', color: '#FFFFFF' }}>
                 <Users className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
                 Circle only
               </span>
@@ -1146,7 +1146,7 @@ export default function PactMomentsDetail({
                         <video src={`${videoUrl}#t=0.1`} muted playsInline preload="auto" className="size-full object-cover" />
                       ) : null}
                       {story[entry.day - 1]?.comebackAfter != null && (
-                        <span className="absolute bottom-0.5 left-0.5 z-20 size-2 rounded-full bg-[#FFE08A] ring-[1.5px] ring-white" aria-hidden="true" />
+                        <span className="absolute bottom-0.5 left-0.5 z-20 size-2 rounded-full bg-[#E9EEF8] ring-[1.5px] ring-white" aria-hidden="true" />
                       )}
                       {posts > 1 && (
                         <span className="absolute right-0 top-0 z-10 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-black/60 px-0.5 text-[8.5px] font-extrabold text-white" aria-hidden="true">
@@ -1239,7 +1239,7 @@ export default function PactMomentsDetail({
           {presentationEnded && !watchingRecap ? (
             completionView === 'empty' ? (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[var(--pacts-bg)] px-6 text-center text-[var(--ink)]">
-                <span className="mb-5 flex size-20 items-center justify-center rounded-full border border-dashed border-[var(--ink)]">
+                <span className="mb-5 flex size-20 items-center justify-center rounded-full border border-dashed border-[var(--edge-btn)]">
                   <ImageIcon className="size-9" aria-hidden="true" />
                 </span>
                 <h2 className="text-[22px] font-extrabold leading-8">Nothing was shared</h2>
@@ -1282,7 +1282,7 @@ export default function PactMomentsDetail({
             <>
               <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent" />
               <div className="pointer-events-none absolute left-3.5 right-14 top-2.5 flex items-center gap-2.5 text-white" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>
-                <span className="flex size-[34px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--ink)] text-[12px] font-extrabold text-white ring-2 ring-white/70">
+                <span className="flex size-[34px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[12px] font-extrabold text-white ring-2 ring-white/70">
                   {String(current.authorName || current.username || 'Y').split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || 'Y'}
                 </span>
                 <span className="min-w-0">
@@ -1369,7 +1369,7 @@ export default function PactMomentsDetail({
               )}
               {isParticipant && !isEnded && hasMoments && (
                 postedToday || postedThisWeek ? (
-                  <button type="button" onClick={onAddMoment} aria-label="Add another moment" className="flex h-11 items-center gap-1.5 rounded-full bg-[#E8ECF7] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95">
+                  <button type="button" onClick={onAddMoment} aria-label="Add another moment" className="flex h-11 items-center gap-1.5 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95">
                     <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                     Add
                   </button>
@@ -1452,7 +1452,7 @@ export default function PactMomentsDetail({
                   <Repeat className="size-4 shrink-0 text-[var(--navy)]" strokeWidth={2.6} aria-hidden="true" />
                   <span className="min-w-0 flex-1">{weeklyPact ? 'One post a week' : 'One post a day'}</span>
                   {isParticipant && !starts && (weeklyPact ? postedThisWeek : postedToday) ? (
-                    <span className="flex h-6 shrink-0 items-center gap-1 rounded-full bg-[#D3EBDB] px-2.5 text-[12.5px] text-[#1C5B36]">
+                    <span className="flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--pacts-bg)] px-2.5 text-[12.5px] text-[var(--navy)]">
                       <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
                       {weeklyPact ? 'Done this week' : 'Done today'}
                     </span>
@@ -1640,7 +1640,7 @@ export default function PactMomentsDetail({
       {scrub && (
         <BodyPortal>
           <div
-            className="pointer-events-none fixed z-[80] -translate-x-1/2 -translate-y-full rounded-full bg-[var(--ink)] px-3.5 py-1.5 text-[12.5px] font-extrabold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
+            className="pointer-events-none fixed z-[80] -translate-x-1/2 -translate-y-full rounded-full bg-[var(--navy)] px-3.5 py-1.5 text-[12.5px] font-extrabold text-white shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
             style={{ left: scrub.x, top: scrub.top - 8 }}
             aria-hidden="true"
           >

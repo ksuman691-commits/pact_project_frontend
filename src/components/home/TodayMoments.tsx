@@ -18,7 +18,7 @@ export interface MomentsCircle {
   is_big?: boolean | null
 }
 
-const GREEN = '#22C55E'
+const GREEN = '#243B70'
 
 export interface TodayMomentsData {
   people: MomentPerson[]

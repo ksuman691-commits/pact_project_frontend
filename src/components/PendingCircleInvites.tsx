@@ -21,7 +21,7 @@ export default function PendingCircleInvites() {
   if (isLoading || list.length === 0) return null;
 
   return (
-    <div role="region" aria-label="Circle invitations" className="flex flex-col gap-3 border-b border-[var(--ink)] p-3">
+    <div role="region" aria-label="Circle invitations" className="flex flex-col gap-3 border-b border-[var(--edge)] p-3">
       {list.map((invite: any) => {
         const mine = (mutation: { isPending: boolean; variables?: { inviteId: number } }) => mutation.isPending && mutation.variables?.inviteId === invite.id;
         const answer = { circleId: invite.circle_id, inviteId: invite.id };

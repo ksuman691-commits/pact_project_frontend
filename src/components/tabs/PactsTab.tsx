@@ -238,7 +238,7 @@ function PactsTabInner() {
   const news = [
     streak ? <b key="streak">{streak} day streak</b> : null,
     scoreValue != null ? (
-      <button key="score" type="button" data-stat="score" onClick={() => setScoreOpen(true)} aria-label={`CP Score ${scoreValue}. Opens a quick look`} className="relative underline decoration-black/30 underline-offset-2 before:absolute before:-inset-x-2 before:-bottom-2 before:-top-1 before:content-['']">
+      <button key="score" type="button" data-stat="score" onClick={() => setScoreOpen(true)} aria-label={`CP Score ${scoreValue}. Opens a quick look`} className="relative rounded-full bg-[var(--pacts-bg)] px-1.5 py-px font-semibold text-[var(--navy)] before:absolute before:-inset-x-2 before:-bottom-2 before:-top-1 before:content-['']">
         Score {scoreValue}
       </button>
     ) : null,
@@ -308,7 +308,7 @@ function PactsTabInner() {
         {query.isLoading ? (
           <div aria-busy="true" aria-label="Loading pacts">
             {[0, 1].map((i) => (
-              <div key={i} className="border-b border-[var(--ink)] bg-white">
+              <div key={i} className="border-b border-[var(--edge)] bg-white">
                 <div className="pact-shimmer aspect-[16/10]" />
                 <div className="flex items-center gap-3 p-3.5">
                   <div className="pact-shimmer h-4 flex-1 rounded-full" />
@@ -373,7 +373,7 @@ function PactsTabInner() {
                       <button
                         type="button"
                         onClick={() => (r.status === 'pending' ? void cancelRequest(r) : dismissRequest(r))}
-                        className="h-10 shrink-0 rounded-full border border-[var(--ink)] px-3.5 text-[12.5px] font-bold text-[var(--ink)]"
+                        className="h-10 shrink-0 rounded-full border border-[var(--edge-btn)] px-3.5 text-[12.5px] font-bold text-[var(--ink)]"
                       >
                         {r.status === 'pending' ? 'Cancel' : 'Dismiss'}
                       </button>
@@ -404,7 +404,7 @@ function PactsTabInner() {
             {filter === 'Active' && dareRows.length > 0 && (
               <>
               <TabLabel count={dareRows.length}>Dares you sent</TabLabel>
-              <div className="divide-y divide-[var(--hairline)] border-b border-[var(--ink)] px-2">
+              <div className="divide-y divide-[var(--hairline)] border-b border-[var(--edge)] px-2">
                 {dareRows.map((dare) => (
                   <DarePactCard key={dare.id} dare={dare} />
                 ))}

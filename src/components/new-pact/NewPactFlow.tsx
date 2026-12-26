@@ -37,9 +37,9 @@ import { shareUrl } from '@/lib/siteUrl'
 import { rhythmOf } from '@/lib/pactRhythm'
 import { countsWeeks } from '@/lib/pactWhen'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 const CARD = '#FFFFFF'
 const PAPER = '#FFFFFF'
@@ -432,7 +432,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
   // The pact as written, on the last step.
   const card = (
-    <div className="rounded-[22px] bg-white px-4 py-3.5 text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px #17181D, 0 3px 0 rgba(53,89,207,0.18)' }} aria-label="Your pact">
+    <div className="rounded-[22px] bg-white px-4 py-3.5 text-[var(--ink)]" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }} aria-label="Your pact">
       <p className="flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: NAVY }}>
         <CircleMark size={14} />
         I will
@@ -445,9 +445,9 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       <p className={`mt-1 line-clamp-4 text-balance pb-1 font-bold leading-[1.1] tracking-[-0.015em] ${title.length <= 40 ? 'text-[25px]' : 'text-[20px]'}`}>{title}</p>
       <div className="mb-3 mt-2 h-px" style={{ background: `repeating-linear-gradient(90deg, ${LINE} 0 6px, transparent 6px 12px)` }} />
       <div className="flex flex-wrap items-center gap-1.5">
-        <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{rhythmOf(frequency)}</span>
-        <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E8EDFA', color: NAVY }}>{lengthLabel(days, frequency === 'Every week')}</span>
-        {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#FFF3C2', color: INK }}>Starts {startLabel}</span>}
+        <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: NAVY }}>{rhythmOf(frequency)}</span>
+        <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: NAVY }}>{lengthLabel(days, frequency === 'Every week')}</span>
+        {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: INK }}>Starts {startLabel}</span>}
         {[...new Set([...(occasion ? [occasion.topic] : []), ...topics])].slice(0, 3).map((t) => (
           <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1F3F6', color: NAVY }}>#{t}</span>
         ))}
@@ -513,7 +513,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
 
       {step === 'what' && (
         <FlowFooter>
-          <button type="button" disabled={!ready} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={ready ? { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' } : { background: '#E3E6EB', color: '#6B6C72' }}>
+          <button type="button" disabled={!ready} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={ready ? { background: NAVY, color: '#FFFFFF' } : { background: '#E3E6EB', color: '#6B6C72' }}>
             {nextLabel}
           </button>
         </FlowFooter>
@@ -576,7 +576,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
           </div>
 
           <FlowFooter>
-            <button type="button" disabled={audienceMissing} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={audienceMissing ? { background: '#E3E6EB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' }}>
+            <button type="button" disabled={audienceMissing} onClick={goNext} className={`${primary} mx-auto max-w-md`} style={audienceMissing ? { background: '#E3E6EB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF' }}>
               {audienceMissing ? 'Choose who sees it' : nextLabel}
             </button>
           </FlowFooter>
@@ -673,7 +673,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                     placeholder="So I can talk to Paati in Tamil"
                     aria-label="Why it matters"
                     enterKeyHint="done"
-                    className="h-12 w-full rounded-[16px] bg-white px-4 text-[16px] shadow-[inset_0_0_0_0.75px_#CDD1D8] outline-none placeholder:text-[#6B7079] focus:shadow-[inset_0_0_0_2px_#456BDD] focus-visible:outline-none"
+                    className="h-12 w-full rounded-[16px] bg-white px-4 text-[16px] shadow-[inset_0_0_0_0.75px_#CDD1D8] outline-none placeholder:text-[#6B7079] focus:shadow-[inset_0_0_0_2px_#243B70] focus-visible:outline-none"
                   />
                 )}
               </ExtraRow>
@@ -703,7 +703,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                           </button>
                         ))}
                     {topics.length < 3 && (
-                      <label className="flex h-12 w-full items-center gap-2 rounded-[16px] bg-white px-4 shadow-[inset_0_0_0_0.75px_#CDD1D8] focus-within:shadow-[inset_0_0_0_2px_#456BDD]">
+                      <label className="flex h-12 w-full items-center gap-2 rounded-[16px] bg-white px-4 shadow-[inset_0_0_0_0.75px_#CDD1D8] focus-within:shadow-[inset_0_0_0_2px_#243B70]">
                         <span className="text-[14.5px] font-bold" style={{ color: MUTED }} aria-hidden="true">#</span>
                         <input
                           id="pact-topic"
@@ -803,7 +803,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                   onClick={() => void post(null)}
                   disabled={Boolean(posting)}
                   className={primary}
-                  style={{ background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' }}
+                  style={{ background: NAVY, color: '#FFFFFF' }}
                 >
                   Start on {startLabel}
                 </button>
@@ -813,7 +813,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 onClick={() => setStep('shoot')}
                 disabled={Boolean(blockedReason) || Boolean(posting)}
                 className={primary}
-                style={blockedReason ? { background: '#E3E6EB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF', boxShadow: '0 3px 0 #3558C4' }}
+                style={blockedReason ? { background: '#E3E6EB', color: '#6B6C72' } : { background: NAVY, color: '#FFFFFF' }}
               >
                 {blockedReason ?? (
                   <>
@@ -848,7 +848,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       {/* Starting: the same mark as the Pacts page, turning until it's live. */}
       {posting && (
         <div role="status" aria-live="polite" className="fixed inset-0 z-[80] flex flex-col items-center justify-center px-8 text-center text-[var(--ink)]" style={{ background: 'var(--pacts-bg)' }}>
-          <HeroMark size={132} color="#CFDDFF" stroke="rgba(23,24,29,0.4)" ringColor="rgba(23,24,29,0.1)" busy />
+          <HeroMark size={132} color="#DDE5F5" stroke="rgba(23,24,29,0.4)" ringColor="rgba(23,24,29,0.1)" busy />
           <p className="mt-10 text-[22px] font-bold tracking-[-0.015em]">{title}</p>
           <p className="mt-2 text-[13.5px] font-semibold tabular-nums" style={{ color: 'var(--muted)' }}>{posting}</p>
         </div>

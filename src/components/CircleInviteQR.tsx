@@ -35,7 +35,7 @@ export const circleWallUrl = (id: number, key?: string | null) => {
   return `${origin}/circles/${id}/wall${key ? `?k=${encodeURIComponent(key)}` : ''}`;
 };
 
-const INK = '#17181D';
+const INK = '#20232B';
 // The app's own font: next/font gives it a made-up name, so it is read off the page.
 const appFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
 const QUIET_MODULES = 4;
@@ -103,7 +103,7 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
   ctx.textBaseline = 'alphabetic';
 
   // Brand
-  ctx.fillStyle = '#5A5C63';
+  ctx.fillStyle = '#5F6572';
   ctx.font = `700 34px ${appFont()}`;
   ctx.fillText('CIRCLEPACT', width / 2, 96);
 
@@ -123,7 +123,7 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
   ctx.fillStyle = INK;
   fitFont(ctx, circle.name, 700, 72, 40, 900);
   ctx.fillText(circle.name, width / 2, 350);
-  ctx.fillStyle = '#5A5C63';
+  ctx.fillStyle = '#5F6572';
   ctx.font = `400 32px ${appFont()}`;
   const members = circle.member_count && circle.member_count > 0 ? ` · ${circle.member_count} ${circle.member_count === 1 ? 'member' : 'members'}` : '';
   ctx.fillText(`A circle on CirclePact${members}`, width / 2, 404);
@@ -155,7 +155,7 @@ async function buildCard(circle: CircleLike, url: string, matrix: Matrix): Promi
   ctx.fillStyle = INK;
   ctx.font = `700 52px ${appFont()}`;
   ctx.fillText('Scan to join', width / 2, cardY + card + 96);
-  ctx.fillStyle = '#456BDD';
+  ctx.fillStyle = '#243B70';
   fitFont(ctx, url.replace(/^https?:\/\//, ''), 600, 30, 20, 940);
   ctx.fillText(url.replace(/^https?:\/\//, ''), width / 2, cardY + card + 148);
 

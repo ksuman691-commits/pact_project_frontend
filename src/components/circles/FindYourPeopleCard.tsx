@@ -27,7 +27,7 @@ export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="cp-shine cp-shine-soft relative flex w-full items-center gap-3 overflow-hidden border-b border-[var(--ink)] px-3 py-2.5 text-left text-[var(--ink)] transition active:scale-[0.99]"
+      className="cp-shine cp-shine-soft relative flex w-full items-center gap-3 overflow-hidden border-b border-[var(--edge)] px-3 py-2.5 text-left text-[var(--ink)] transition active:scale-[0.99]"
       style={{
         background: 'var(--circles)',
       }}

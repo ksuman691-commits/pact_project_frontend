@@ -168,7 +168,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
           {isPhoto && (
             <div className="scrollbar-hide mt-2 flex gap-2 overflow-x-auto px-0.5">
               {extra.map((c, i) => (
-                <span key={c.url} className="relative size-[64px] shrink-0 overflow-hidden rounded-[12px] bg-[var(--ink)]">
+                <span key={c.url} className="relative size-[64px] shrink-0 overflow-hidden rounded-[12px] bg-[var(--navy)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={c.url} alt={`Photo ${i + 2}`} className="h-full w-full object-cover" />
                   <button
@@ -187,7 +187,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
                   type="button"
                   disabled={busy}
                   onClick={() => galleryRef.current?.click()}
-                  className="flex size-[64px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border border-dashed border-[var(--ink)] text-[11px] font-bold disabled:opacity-50"
+                  className="flex size-[64px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border border-dashed border-[var(--edge)] text-[11px] font-bold disabled:opacity-50"
                 >
                   <ImagePlus className="size-5" aria-hidden="true" />
                   {extra.length + 1}/{MAX_PHOTOS}
@@ -219,7 +219,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             maxLength={280}
             rows={1}
             placeholder={`Tell ${first}`}
-            className="w-full resize-none rounded-[14px] border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-[14.5px] outline-none focus:border-[var(--ink)] disabled:opacity-50"
+            className="w-full resize-none rounded-[14px] border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-[14.5px] outline-none focus:border-[var(--edge)] disabled:opacity-50"
           />
           <div className="scrollbar-hide -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4">
             {QUICK_REPLIES.map((reply) => {
@@ -231,7 +231,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
                   disabled={busy}
                   aria-pressed={picked}
                   onClick={() => setCaption(picked ? '' : reply)}
-                  className={`cp-hit relative h-9 shrink-0 rounded-full px-3 text-[12.5px] font-semibold disabled:opacity-50 ${picked ? 'bg-[var(--ink)] text-[var(--dare)]' : 'border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]'}`}
+                  className={`cp-hit relative h-9 shrink-0 rounded-full px-3 text-[12.5px] font-semibold disabled:opacity-50 ${picked ? 'bg-[var(--navy)] text-[var(--dare)]' : 'border border-[var(--line)] bg-[var(--card)] text-[var(--ink)]'}`}
                 >
                   {reply}
                 </button>
@@ -245,7 +245,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             type="button"
             onClick={retake}
             disabled={busy}
-            className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--ink)] text-[13.5px] font-bold disabled:opacity-50"
+            className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--edge-btn)] text-[13.5px] font-bold disabled:opacity-50"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             Retake
@@ -254,7 +254,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             type="button"
             onClick={() => void send()}
             disabled={busy}
-            className="flex h-[52px] flex-[1.6] items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[14.5px] font-bold text-[var(--dare)] disabled:opacity-60"
+            className="flex h-[52px] flex-[1.6] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-[var(--dare)] disabled:opacity-60"
           >
             {busy ? <Loader className="size-4 animate-spin" aria-hidden="true" /> : <Zap className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
             {rendering !== null ? (rendering > 0 ? `Adding edits ${Math.round(rendering * 100)}%` : 'Adding edits…') : upload.isPending ? 'Sending…' : `Send to ${first}`}

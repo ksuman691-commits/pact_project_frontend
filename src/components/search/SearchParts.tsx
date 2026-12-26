@@ -30,7 +30,7 @@ export const SearchField = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes
         e.preventDefault()
         onSubmit?.()
       }}
-      className={`flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white pl-4 pr-0.5 text-[var(--ink)] ${ring ? 'border border-[var(--hairline)] focus-within:border-[var(--navy)] focus-within:shadow-[inset_0_0_0_0.75px_var(--navy)]' : ''}`}
+      className={`flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full pl-4 pr-0.5 text-[var(--ink)] ${ring ? 'bg-white' : 'bg-[#F1F3F7]'} ${ring ? 'border border-[var(--hairline)] focus-within:border-[var(--navy)] focus-within:shadow-[inset_0_0_0_0.75px_var(--navy)]' : ''}`}
     >
       <Search className={`size-5 shrink-0 ${ring ? 'text-[var(--navy)]' : 'text-[var(--muted)]'}`} strokeWidth={2.2} aria-hidden="true" />
       <input
@@ -79,7 +79,7 @@ export function SearchThumb({ url, text, tone = 'navy', round = false }: { url?:
     <span
       aria-hidden="true"
       className={`relative flex size-12 shrink-0 items-center justify-center overflow-hidden text-[14.5px] font-extrabold tabular-nums ${round ? 'rounded-full' : 'rounded-[14px]'}`}
-      style={tone === 'circle' ? { background: 'var(--circles)', color: 'var(--ink)' } : { background: '#E8ECF7', color: 'var(--pacts-ink)' }}
+      style={tone === 'circle' ? { background: 'var(--circles)', color: 'var(--ink)' } : { background: '#E9EEF8', color: 'var(--pacts-ink)' }}
     >
       {text}
       {url && (
@@ -119,7 +119,7 @@ export function RowAction({ label, doneLabel, done, busy, tone = 'navy', onClick
       disabled={busy}
       aria-label={`${label} ${name}`}
       className="h-11 shrink-0 rounded-full px-4 text-[13px] font-bold transition active:scale-95 disabled:opacity-60"
-      style={tone === 'circle' ? { background: 'var(--circles)', color: 'var(--ink)' } : { background: '#E8ECF7', color: 'var(--pacts-ink)' }}
+      style={tone === 'circle' ? { background: 'var(--circles)', color: 'var(--ink)' } : { background: '#E9EEF8', color: 'var(--pacts-ink)' }}
     >
       {busy ? '…' : label}
     </button>

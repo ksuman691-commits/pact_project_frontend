@@ -2,8 +2,8 @@
 
 import React from 'react'
 
-const SPARK = '#FFD84D'
-const NAVY = '#456BDD'
+const SPARK = '#243B70'
+const NAVY = '#243B70'
 
 /**
  * The dare's version of a circle's orbit ring: a clock ring whose arc is the
@@ -86,7 +86,7 @@ export default function SparkRing({
                   width: boltSize,
                   height: boltSize,
                   animationDuration: duration,
-                  background: dark ? '#17181D' : '#FFFFFF',
+                  background: dark ? '#20232B' : '#FFFFFF',
                   boxShadow: `0 0 0 ${Math.max(1.5, size * 0.016)}px ${dark ? 'rgba(255,255,255,0.2)' : '#CDD1D8'}`,
                 }}
               >

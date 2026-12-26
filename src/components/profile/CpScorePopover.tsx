@@ -9,9 +9,9 @@ import { CountUp } from '@/components/CountUp'
 import { CP_METALS, cpMetal } from '@/components/hero/HeroBadges'
 import type { CpScore } from '@/lib/api/cpScore'
 
-const INK = '#17181D'
-const MUTED = '#5A5C63'
-const NAVY = '#456BDD'
+const INK = '#20232B'
+const MUTED = '#5F6572'
+const NAVY = '#243B70'
 const SOFT = '#ECEEF2'
 const UP = { background: '#E6F2EA', color: '#22663F' }
 const DOWN = { background: '#F8E3DF', color: '#A23B2A' }
@@ -88,7 +88,7 @@ function Trend({ points }: { points: NonNullable<CpScore['trend']> }) {
       <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`Score over the last 90 days, from ${first.score} to ${last.score}`} className="mt-1.5 block overflow-visible">
         <line x1="0" y1={height - 1} x2={width} y2={height - 1} stroke="#ECEEF2" strokeWidth="1" />
         <path d={d} fill="none" stroke={NAVY} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" pathLength={1} className="cp-draw-line" />
-        <circle cx={ex} cy={ey} r={4} fill={last.score >= first.score ? '#22C55E' : '#E5363B'} stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <circle cx={ex} cy={ey} r={4} fill={last.score >= first.score ? '#243B70' : '#E5363B'} stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="mt-0.5 flex justify-between text-[11.5px] font-semibold" style={{ color: MUTED }}>
         <span>{new Date(`${first.date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>

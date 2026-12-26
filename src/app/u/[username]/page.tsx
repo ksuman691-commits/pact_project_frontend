@@ -17,7 +17,7 @@ import { MARK_PATH } from '@/lib/circleMark'
 import { publicName, type PublicProfile } from '@/lib/publicProfile'
 import { shareUrl } from '@/lib/siteUrl'
 
-const SOFT = '#5A5C63'
+const SOFT = '#5F6572'
 const TILE: React.CSSProperties = { background: 'rgba(255,255,255,0.7)', boxShadow: 'inset 0 0 0 0.75px rgba(23,24,29,0.3)' }
 
 function Tile({ icon, value, label, sub }: { icon: React.ReactNode; value: string; label: string; sub?: string }) {
@@ -79,7 +79,7 @@ export default function PublicProfilePage() {
 
   const profileHref = `/profile/${encodeURIComponent(p?.username ?? username)}`
   const cta = mine ? (
-    <button type="button" onClick={() => void share()} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-extrabold text-white" style={{ boxShadow: '0 0 0 0.75px #17181D' }}>
+    <button type="button" onClick={() => void share()} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-extrabold text-white" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
       <Share2 className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
       Share your page
     </button>
@@ -87,7 +87,7 @@ export default function PublicProfilePage() {
     <Link
       href={signedIn ? profileHref : `/auth/register?next=${encodeURIComponent(profileHref)}`}
       className="flex h-[52px] w-full items-center justify-center rounded-full bg-[var(--navy)] text-[14.5px] font-extrabold text-white"
-      style={{ boxShadow: '0 0 0 0.75px #17181D' }}
+      style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
     >
       {signedIn ? `Follow ${first}` : `Follow ${first} on CirclePact`}
     </Link>
@@ -102,13 +102,13 @@ export default function PublicProfilePage() {
 
         <div className="relative mx-auto flex max-w-md items-center justify-between">
           <Link href={signedIn ? '/feed' : '/'} className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-full bg-white" style={{ boxShadow: '0 0 0 0.75px #17181D' }}>
+            <span className="flex size-8 items-center justify-center rounded-full bg-white" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
               <CircleMark size={22} />
             </span>
             <span className="text-[15px] font-extrabold tracking-[-0.01em]">CirclePact</span>
           </Link>
           {!signedIn && isInitialized && (
-            <Link href={`/auth/login?next=${encodeURIComponent(profileHref)}`} className="flex h-9 items-center rounded-full px-3.5 text-[13px] font-bold" style={{ boxShadow: 'inset 0 0 0 0.75px #17181D' }}>
+            <Link href={`/auth/login?next=${encodeURIComponent(profileHref)}`} className="flex h-9 items-center rounded-full px-3.5 text-[13px] font-bold" style={{ boxShadow: 'inset 0 0 0 0.75px var(--edge-btn)' }}>
               Log in
             </Link>
           )}
@@ -138,7 +138,7 @@ export default function PublicProfilePage() {
                   onClick={() => setViewingPhoto(true)}
                   aria-label={`View ${name}'s photo`}
                   className="shrink-0 rounded-full bg-white p-[3px]"
-                  style={{ boxShadow: '0 0 0 0.75px #17181D' }}
+                  style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
                 >
                   <Avatar name={name} avatarUrl={p.avatar_url} size={78} />
                 </button>

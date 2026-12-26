@@ -23,7 +23,7 @@ export default function SegmentTabs({ tabs, active, onChange, className = '' }: 
             aria-selected={on}
             onClick={() => onChange(tab.id)}
             className="h-9 shrink-0 rounded-full px-3.5 text-[12.5px] font-bold transition active:scale-[0.97]"
-            style={on ? { background: '#17181D', color: '#FFFFFF', border: '0.5px solid #17181D' } : { background: '#FFFFFF', color: '#17181D', border: '0.5px solid #CDD1D8' }}
+            style={on ? { background: 'var(--navy)', color: '#FFFFFF', border: '0.5px solid var(--edge-btn)' } : { background: '#FFFFFF', color: '#20232B', border: '0.5px solid #CDD1D8' }}
           >
             {tab.label}
             {typeof tab.count === 'number' && <span style={{ opacity: on ? 0.7 : 0.55 }}> · {tab.count}</span>}

@@ -58,7 +58,7 @@ export default function AppSplash() {
           <CircleMark size={96} variant="disc" animation="draw" delay={0.08} />
           <motion.span
             className="text-[25px] font-bold leading-none tracking-[-0.0225em]"
-            style={{ color: 'var(--ink, #17181D)' }}
+            style={{ color: 'var(--ink, #20232B)' }}
             initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: reduce ? 0 : 0.45, duration: 0.35 }}
