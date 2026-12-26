@@ -60,12 +60,12 @@ export default function ReminderPrompt() {
       // Before the start date there was no check-in to talk about.
       if (today && isUpcoming(today)) return
       setPreview(today ? { day: today.day ?? null, title: today.title, weekly: Boolean(today.weekly) } : null)
-      // Wait for the camera sheet to close, so this never sits on top of it.
+      // Wait for the camera sheet to close, or any other sheet, so this never sits on top of it.
       let tries = 0
       const check = () => {
         tries += 1
         // Also wait for the check-in celebration, so the two never sit on top of each other.
-        if (!document.querySelector('[role="dialog"][aria-label="Post a moment"]') && !document.body.dataset.celebrating) {
+        if (!document.querySelector('[role="dialog"]') && !document.body.dataset.celebrating) {
           void pushService
             .vapidKey()
             .then(({ data }) => data?.enabled && setOpen(true))

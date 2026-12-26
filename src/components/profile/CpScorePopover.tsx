@@ -129,6 +129,7 @@ export default function CpScorePopover({
   data,
   anchorKey,
   fullHref,
+  onImprove,
 }: {
   open: boolean
   onClose: () => void
@@ -136,6 +137,7 @@ export default function CpScorePopover({
   /** `data-stat` of the tile to point at. */
   anchorKey: string
   fullHref: string
+  onImprove: () => void
 }) {
   const reduce = useReduceMotion()
   const [pos, setPos] = useState<{ top: number; arrowX: number; maxH: number } | null>(null)
@@ -280,6 +282,10 @@ export default function CpScorePopover({
                       </p>
                     )
                   )}
+
+                  <button type="button" onClick={onImprove} className="h-11 w-full shrink-0 rounded-full text-[14px] font-bold text-white transition active:scale-[0.98]" style={{ background: NAVY }}>
+                    Improve my score
+                  </button>
 
                   {(data.parts ?? []).length > 0 && (
                     <button

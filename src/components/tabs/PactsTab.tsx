@@ -8,6 +8,7 @@ import Link from 'next/link'
 import TabTop, { TabLabel, TabSteps, type TabOption } from '@/components/TabTop'
 import { useCpScore } from '@/hooks/useCpScore'
 import CpScorePopover from '@/components/profile/CpScorePopover'
+import ImproveScore from '@/components/profile/ImproveScore'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { Fragment, Suspense, useEffect, useMemo, useState } from 'react'
@@ -69,6 +70,7 @@ function PactsTabInner() {
   const [picked, setFilter] = useState<Filter | null>(null)
   const [pactLimit, setPactLimit] = useState(30)
   const [scoreOpen, setScoreOpen] = useState(false)
+  const [improving, setImproving] = useState(false)
   const chatsQuery = useMyChats()
   const chatsUnread = (chatsQuery.data || []).reduce((sum, c) => sum + (c.closed ? 0 : c.unread), 0)
 
@@ -447,7 +449,12 @@ function PactsTabInner() {
         data={scoreData}
         anchorKey="score"
         fullHref={(user as any)?.username ? `/profile/${(user as any).username}/score` : '/profile'}
+        onImprove={() => {
+          setScoreOpen(false)
+          setImproving(true)
+        }}
       />
+      <ImproveScore open={improving} onClose={() => setImproving(false)} userId={user?.id as number | undefined} />
     </main>
   )
 }

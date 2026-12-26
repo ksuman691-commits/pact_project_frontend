@@ -83,6 +83,8 @@ interface StoryCaptureSheetProps {
   metricUnit?: string | null
   /** "tomorrow" or "1 Jan" while the pact hasn't started: a moment posted now is Day 0. */
   starts?: string | null
+  /** Posting several pacts in a row: the one after this. Once posted, the sheet moves on by itself. */
+  nextTitle?: string | null
 }
 
 type Step = 'idle' | 'live' | 'preview'
@@ -100,7 +102,7 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null, metricUnit = null, starts = null }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
@@ -234,6 +236,12 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     reset()
     onClose()
   }, [onClose, replaceClip, reset, stopStream])
+
+  useEffect(() => {
+    if (phase !== 'done' || !nextTitle) return
+    const timer = window.setTimeout(closeSheet, 1800)
+    return () => window.clearTimeout(timer)
+  }, [phase, nextTitle, closeSheet])
 
   useEffect(() => () => stopStream(), [stopStream])
 
@@ -782,9 +790,9 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               </span>
               <p className="text-[17px] font-extrabold">Moment posted</p>
               <p className="-mt-2 text-[13px] text-white/80">{starts ? `Posted as Day 0. Day 1 starts ${starts}.` : 'Today counts for this pact.'}</p>
-              {proofId && <AskCirclePanel pactId={pactId} proofId={proofId} dark />}
+              {proofId && !nextTitle && <AskCirclePanel pactId={pactId} proofId={proofId} dark />}
               <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[14.5px] font-extrabold text-[var(--navy)]">
-                Done
+                <span className="block truncate px-5">{nextTitle ? `Next: ${nextTitle}` : 'Done'}</span>
               </button>
             </div>
           ) : busy ? (
