@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import AutoPlayVideo from '@/components/media/AutoPlayVideo';
+import FitMedia from '@/components/media/FitMedia';
+import { useFit } from '@/components/media/fit';
 import MomentGif from '@/components/MomentGif';
 import ProofCarousel from './ProofCarousel';
 
@@ -105,6 +106,28 @@ interface PactGalleryProps {
    * swipeable, even though it isn't a GalleryTile itself.
    */
   trailingSlot?: React.ReactNode;
+}
+
+/** A feed photo: fills the card, or is shown whole over a blurred copy when filling would cut it (media/fit.ts). */
+function TilePhoto({ src, alt, eager, onError }: { src: string; alt: string; eager: boolean; onError: () => void }) {
+  const { frameRef, onShape, whole } = useFit();
+  const sizes = '(max-width: 768px) 100vw, 480px';
+  return (
+    <span ref={frameRef} data-whole={whole || undefined} className="absolute inset-0 block overflow-hidden">
+      {whole && <Image src={src} alt="" fill sizes={sizes} draggable={false} className="scale-110 object-cover opacity-60 blur-2xl" />}
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        className={whole ? 'object-contain' : 'object-cover object-[50%_15%]'}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        draggable={false}
+        onLoad={(event) => onShape(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
+        onError={onError}
+      />
+    </span>
+  );
 }
 
 /**
@@ -300,17 +323,13 @@ export default function PactGallery({
                     <span className="text-white/40">Tap to retry</span>
                   </button>
                 ) : (
-                  <Image
+                  <TilePhoto
                     src={tile.url}
                     alt={tile.description || 'Proof'}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 480px"
                     // The photo on screen and its neighbours load now, so a swipe
                     // slides onto a photo that's already there instead of one
                     // that pops in; the rest wait until they're near.
-                    loading={Math.abs(index - activeSlide) <= 1 ? 'eager' : 'lazy'}
-                    draggable={false}
+                    eager={Math.abs(index - activeSlide) <= 1}
                     onError={() =>
                       setFailedTileKeys((prev) => new Set(prev).add(`${tile.kind}-${tile.id}`))
                     }
@@ -320,7 +339,7 @@ export default function PactGallery({
                 <div className="relative h-full w-full cp-media-loading bg-[var(--ink)]">
                   {/* Plays muted while on screen. The tile is itself a button (opens the viewer
                       with sound), so the sound toggle lives there, not here. */}
-                  <AutoPlayVideo src={tile.url} soundButton={false} className="h-full w-full object-cover" />
+                  <FitMedia src={tile.url} video soundButton={false} />
                 </div>
               )}
 

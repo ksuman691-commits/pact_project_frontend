@@ -167,11 +167,14 @@ export function PactAudienceLine({
   pendingAsks,
   canViewMoments,
   starts = null,
+  row = false,
   onOpen,
 }: {
   pact: any
   audience: Audience
   ended: boolean
+  /** A row inside a Panel, without its own box. */
+  row?: boolean
   isCreatorView: boolean
   creatorName: string
   pendingAsks: number
@@ -215,8 +218,8 @@ export function PactAudienceLine({
       type="button"
       onClick={onOpen}
       aria-label={`${title}. ${subtitle}. Who is in this pact and who can see it`}
-      className="flex h-[52px] w-full shrink-0 items-center gap-2.5 rounded-[26px] pr-3.5 text-left transition active:scale-[0.99]"
-      style={{ background: CARD, border: `1px solid ${LINE}`, color: INK, paddingLeft: kind === 'circle' ? 6 : 10 }}
+      className={`flex w-full shrink-0 items-center gap-2.5 text-left transition ${row ? 'h-[60px] pr-4 active:bg-[var(--card-muted)]' : 'h-[52px] rounded-[26px] pr-3.5 active:scale-[0.99]'}`}
+      style={row ? { color: INK, paddingLeft: kind === 'circle' ? 12 : 16 } : { background: CARD, border: `1px solid ${LINE}`, color: INK, paddingLeft: kind === 'circle' ? 6 : 10 }}
     >
       {kind === 'circle' ? (
         <OrbitRing name={pact?.circle_name || circle?.name || 'Circle'} photoUrl={circle?.photo_url ?? null} members={ringMembers} total={ringTotal} active={posted.length} size={40} discSize={22} faceSize={10} duration="40s" />

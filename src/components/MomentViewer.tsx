@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Flag, MessageCircle, Play, Send, Trash2, Volume2, VolumeX } from 'lucide-react'
 import toast from 'react-hot-toast'
+import FitMedia from '@/components/media/FitMedia'
+import { HIDE_AT_MOST_FULL, useFit } from '@/components/media/fit'
 import DeleteMomentSheet from '@/components/stories/DeleteMomentSheet'
 import ReportMomentSheet from '@/components/stories/ReportMomentSheet'
 import { useDeleteMoment } from '@/hooks/useStories'
@@ -89,6 +91,7 @@ function Avatar({ moment }: { moment: ViewerMoment }) {
 function FeedVideo({ src, muted, onToggleSound }: { src?: string; muted: boolean; onToggleSound: () => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [blocked, setBlocked] = useState(false)
+  const { frameRef, onShape, whole } = useFit(HIDE_AT_MOST_FULL)
   useEffect(() => {
     const video = ref.current
     if (!video) return
@@ -106,8 +109,17 @@ function FeedVideo({ src, muted, onToggleSound }: { src?: string; muted: boolean
     if (ref.current) ref.current.muted = muted
   }, [muted])
   return (
-    <div className="relative size-full">
-      <video ref={ref} src={src} playsInline loop muted={muted} preload="metadata" className="size-full object-cover" />
+    <div ref={frameRef} className="relative size-full">
+      <video
+        ref={ref}
+        src={src}
+        playsInline
+        loop
+        muted={muted}
+        preload="metadata"
+        className={`size-full ${whole ? 'object-contain' : 'object-cover'}`}
+        onLoadedMetadata={(event) => onShape(event.currentTarget.videoWidth, event.currentTarget.videoHeight)}
+      />
       <button
         type="button"
         onClick={onToggleSound}
@@ -145,7 +157,6 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
   const [muted, setMuted] = useState(true)
   const [failed, setFailed] = useState<Set<string>>(() => new Set())
   // Photos taller than wide fill the screen; wide ones fit inside it.
-  const [portrait, setPortrait] = useState<Record<string, boolean>>({})
   const [deleteTarget, setDeleteTarget] = useState<ViewerMoment | null>(null)
   const [reportTarget, setReportTarget] = useState<ViewerMoment | null>(null)
   // Tap the photo: everything on it hides, so you see the whole picture.
@@ -267,25 +278,13 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
               {moment.type === 'video' ? (
                 <FeedVideo src={moment.url} muted={muted} onToggleSound={() => setMuted((m) => !m)} />
               ) : !broken ? (
-                <>
-                  {/* A soft blurred copy fills any edges; the photo itself is never cropped much. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={moment.url} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={moment.url}
-                    alt={moment.description || `Day ${moment.day ?? i + 1} moment`}
-                    loading={Math.abs(i - startIndex) <= 1 ? 'eager' : 'lazy'}
-                    className="relative size-full object-cover"
-                    style={{ objectFit: portrait[String(moment.id)] === false ? 'contain' : 'cover' }}
-                    onLoad={(event) => {
-                      const img = event.currentTarget
-                      const tall = img.naturalHeight >= img.naturalWidth
-                      setPortrait((prev) => (prev[String(moment.id)] === tall ? prev : { ...prev, [String(moment.id)]: tall }))
-                    }}
-                    onError={() => moment.url && setFailed((prev) => new Set(prev).add(moment.url as string))}
-                  />
-                </>
+                <FitMedia
+                  src={moment.url as string}
+                  alt={moment.description || `Day ${moment.day ?? i + 1} moment`}
+                  hideAtMost={HIDE_AT_MOST_FULL}
+                  loading={Math.abs(i - startIndex) <= 1 ? 'eager' : 'lazy'}
+                  onError={() => moment.url && setFailed((prev) => new Set(prev).add(moment.url as string))}
+                />
               ) : (
                 <div className="flex size-full items-center justify-center text-[14px]" style={{ color: SOFT }}>This photo couldn&apos;t load.</div>
               )}

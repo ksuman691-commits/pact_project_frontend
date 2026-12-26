@@ -23,6 +23,7 @@ export function DayLine({
   unit = null,
   tone = 'dark',
   hideComeback = false,
+  hideDay = false,
   className = 'mt-2.5',
 }: {
   day: number
@@ -33,6 +34,8 @@ export function DayLine({
   unit?: string | null
   tone?: 'dark' | 'light'
   hideComeback?: boolean
+  /** The day is already said above: only what's special about it, or nothing. */
+  hideDay?: boolean
   className?: string
 }) {
   const felt = FEELINGS.find((f) => f.value === feeling)
@@ -40,12 +43,15 @@ export function DayLine({
   const milestone = hideComeback && found?.kind === 'comeback' ? undefined : found
   const comeback = milestone?.kind === 'comeback'
   const plain = tone === 'light' ? 'bg-[var(--card-muted)] text-[var(--ink)]' : 'bg-white/[0.22]'
+  if (hideDay && !milestone && !felt && metric == null) return null
   return (
     <div className={`${className} flex flex-wrap items-center gap-1.5 text-[12px] font-extrabold`}>
-      <span className={`rounded-[8px] px-2 py-[3px] ${plain}`}>
-        {day === 0 ? 'Day 0 · before the start' : `Day ${day} of ${total}`}
-        {story?.date ? ` · ${dayDate(story.date)}` : ''}
-      </span>
+      {!hideDay && (
+        <span className={`rounded-[8px] px-2 py-[3px] ${plain}`}>
+          {day === 0 ? 'Day 0 · before the start' : `Day ${day} of ${total}`}
+          {story?.date ? ` · ${dayDate(story.date)}` : ''}
+        </span>
+      )}
       {milestone && (
         <span
           className={`flex items-center gap-1 rounded-[8px] px-2 py-[3px] ${comeback ? '' : plain}`}
@@ -108,8 +114,8 @@ export function EmptyDay({
       : EMPTY_COPY[state](day, Math.max(1, daysAway))
   const Icon = state === 'rest' ? Coffee : state === 'future' ? CalendarDays : Moon
   return (
-    // pb-16: the caption no longer sits on the photo, so the empty day only clears the author pill.
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)] px-8 pb-16 text-center text-white">
+    // pt-12: clear of the back button and menu.
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(120%_90%_at_25%_15%,#2E4DB3_0%,#1F3A93_55%,#142766_100%)] px-8 pb-4 pt-12 text-center text-white">
       <span
         className="mb-5 flex size-20 items-center justify-center rounded-full"
         style={state === 'rest' ? { background: '#FFD23F', color: '#17181D' } : state === 'missed' ? { border: '2.5px solid rgba(255,255,255,0.75)' } : { border: '2.5px dashed rgba(255,255,255,0.6)' }}
@@ -161,7 +167,7 @@ export function ShowedUpRow({
 }) {
   const light = tone === 'light'
   return (
-    <div className="mt-1 flex items-center gap-2">
+    <div className="flex min-h-[52px] items-center gap-2 px-4">
       {people.length > 0 && (
         <div className="flex -space-x-1.5">
           {people.slice(0, 6).map((p) => (
@@ -174,7 +180,7 @@ export function ShowedUpRow({
               className="flex size-9 items-center justify-center"
               style={{ textShadow: 'none' }}
             >
-              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#FFD23F]' : light ? 'ring-[1.5px] ring-[var(--paper)]' : 'ring-[1.5px] ring-white/80'}`}>
+              <span className={`rounded-full ${currentId === p.momentId ? 'ring-2 ring-[#FFD23F]' : light ? 'ring-[1.5px] ring-[var(--card)]' : 'ring-[1.5px] ring-white/80'}`}>
                 <Avatar name={p.name} avatarUrl={p.avatarUrl ?? null} size={26} />
               </span>
             </button>
@@ -197,10 +203,7 @@ export function JumpChips({
   onJump,
   onAllDays,
   onStory,
-  label,
 }: {
-  /** "Days": a heading at the start of the row. */
-  label?: string
   current: number
   today: number | null
   comebacks: number[]
@@ -212,23 +215,24 @@ export function JumpChips({
 }) {
   const nextComeback = comebacks.find((d) => d > current) ?? comebacks[0]
   const chips: { label: string; day: number | null; strong?: boolean }[] = [
-    { label: 'Day 1', day: 1 },
+    // On the first day, Today says it.
+    { label: 'Day 1', day: today === 1 ? null : 1 },
     { label: 'Today', day: today },
     { label: comebacks.length > 1 ? `Comebacks · ${comebacks.length}` : 'Comeback', day: nextComeback ?? null, strong: true },
     { label: 'Most talked about', day: bestDay },
   ]
+  const shown = chips.filter((chip) => chip.day != null)
+  // Nowhere else to jump to: no row at all.
+  if (!onStory && !onAllDays && shown.every((chip) => chip.day === current)) return null
   return (
     <div className="scrollbar-hide -mx-1 flex items-center gap-0.5 overflow-x-auto px-1">
-      {label && <h2 className="mr-1.5 shrink-0 text-[15px] font-extrabold text-[var(--ink)]">{label}</h2>}
       {onStory && (
         <button type="button" onClick={onStory} className="mr-1 flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold" style={{ background: 'var(--navy)', color: '#fff' }}>
           <Play className="size-3 fill-current" aria-hidden="true" />
           Story so far
         </button>
       )}
-      {chips
-        .filter((chip) => chip.day != null)
-        .map((chip) => (
+      {shown.map((chip) => (
           <button
             key={chip.label}
             type="button"

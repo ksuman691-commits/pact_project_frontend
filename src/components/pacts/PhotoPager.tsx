@@ -1,32 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Image from 'next/image'
-import AutoPlayVideo from '@/components/media/AutoPlayVideo'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import FitMedia from '@/components/media/FitMedia'
 
 export type PagerSlide = { key: string; day: number | null; momentId: number | string | null; url?: string; video?: boolean; alt?: string }
 
-/** A photo that fills the frame, or fits inside it over a blurred copy when it's wider than tall. */
-function Photo({ src, alt }: { src: string; alt: string }) {
-  const [wide, setWide] = useState(false)
-  const [failed, setFailed] = useState(false)
-  if (failed) return <span className="absolute inset-0 flex items-center justify-center text-[14px] font-semibold text-white/70">This photo couldn&apos;t load</span>
-  return (
-    <>
-      {wide && <Image src={src} alt="" fill unoptimized draggable={false} className="scale-110 object-cover opacity-60 blur-2xl" />}
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        unoptimized
-        draggable={false}
-        onError={() => setFailed(true)}
-        onLoad={(event) => setWide(event.currentTarget.naturalHeight < event.currentTarget.naturalWidth)}
-        className={wide ? 'object-contain' : 'object-cover'}
-      />
-    </>
-  )
-}
+/** The back button and menu sit over the top of the photo: a photo shown whole starts under them. */
+const ROOM = { top: 60, bottom: 14, left: 14, right: 14 }
 
 /**
  * The pact page's photos, one per swipe, in the order they were posted. It is the browser's own
@@ -45,7 +25,7 @@ export default function PhotoPager({
   onChange: (slide: PagerSlide) => void
   /** A day with nothing posted. */
   renderEmpty: (slide: PagerSlide) => React.ReactNode
-  /** Drawn on a photo, and moves with it: who posted, when, the GIF. */
+  /** Drawn on a photo, and moves with it: the GIF. */
   renderOver: (slide: PagerSlide) => React.ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -140,11 +120,7 @@ export default function PhotoPager({
               renderEmpty(slide)
             ) : (
               <>
-                {slide.video ? (
-                  <AutoPlayVideo src={slide.url as string} soundButtonClassName="right-3 top-[168px]" className="absolute inset-0 size-full object-cover" />
-                ) : (
-                  <Photo src={slide.url as string} alt={slide.alt || ''} />
-                )}
+                <FitMedia src={slide.url as string} alt={slide.alt || ''} video={slide.video} room={ROOM} framed soundButtonClassName="bottom-3 right-3" />
                 {renderOver(slide)}
               </>
             )}

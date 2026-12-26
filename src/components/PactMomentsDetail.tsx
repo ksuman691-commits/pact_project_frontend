@@ -8,8 +8,9 @@ import PactChatButton from '@/components/chat/PactChatButton'
 import ShowedUpLine from '@/components/occasions/ShowedUpLine'
 import AutoPlayVideo from '@/components/media/AutoPlayVideo'
 import { cleanTitle } from '@/lib/titleCase'
+import Panel from '@/components/ui/Panel'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Camera, Check, ChevronLeft, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
+import { CalendarDays, Camera, Check, ChevronLeft, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import LockedMedia from '@/components/private/LockedMedia'
 import WatchersSheet from '@/components/private/WatchersSheet'
@@ -830,8 +831,8 @@ export default function PactMomentsDetail({
     <section
       aria-label={`${cleanTitle(pact?.title)}: moments`}
       className="cp-inline-bottom relative !mb-0 w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black text-white [--cp-r:30px] [--cp-inline-z:15]"
-      // About 60% of the screen: the photo leads, and what it's about sits right under it.
-      style={{ height: 'min(calc(100dvh - 72px), max(360px, 60dvh))', WebkitTouchCallout: 'none' }}
+      // About two thirds of the screen: the photo leads, and what it's about sits right under it.
+      style={{ height: 'min(calc(100dvh - 72px), max(400px, 66dvh))', WebkitTouchCallout: 'none' }}
       onClick={(event) => {
         // A tap on the photo (not on its buttons, not the end of a swipe) opens it full screen.
         if ((event.target as HTMLElement).closest('button, a, input, textarea, [role="menu"], [role="dialog"]')) return
@@ -870,6 +871,8 @@ export default function PactMomentsDetail({
         }
       }}
     >
+      {/* The photo stops above its own strip, which says whose it is, so nothing is written on it. */}
+      <div className="absolute inset-x-0 bottom-[52px] top-0">
       <PhotoPager
         slides={slides}
         activeKey={current ? `m${current.id}` : `d${shownDay}`}
@@ -897,24 +900,40 @@ export default function PactMomentsDetail({
         renderOver={(slide) => {
           const moment = orderedMoments.find((m) => m.id === slide.momentId)
           if (!moment) return null
-          const mine = viewerId != null && String(moment.userId ?? '') === String(viewerId)
-          const name = mine ? 'You' : moment.authorName || moment.username || 'Someone'
-          return (
+          return moment.gif ? (
             <div className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`}>
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" />
-              {moment.gif && <MomentGif name={moment.gif} size={104} lazy={false} className="absolute bottom-14 right-3" />}
-              <span className="absolute bottom-4 left-4 flex h-9 max-w-[calc(100%-32px)] items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[13px] font-bold text-white" style={glass}>
-                <Avatar name={moment.authorName || moment.username || 'You'} avatarUrl={moment.avatarUrl} size={28} />
-                {moment.day != null && <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[11.5px] font-extrabold text-[var(--ink)]">Day {moment.day}</span>}
-                <span className="truncate">
-                  <span className="font-extrabold">{name}</span>
-                  <span className="text-white/85"> · {whenOf(moment, true)}</span>
-                </span>
-              </span>
+              <MomentGif name={moment.gif} size={104} lazy={false} className="absolute bottom-3 right-3" />
             </div>
-          )
+          ) : null
         }}
       />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 z-10 flex h-[52px] items-center gap-2.5 bg-[var(--ink)] pl-4 pr-5 text-[14px]">
+        {current ? (
+          <>
+            <span className="shrink-0 rounded-full ring-[1.5px] ring-white/70">
+              <Avatar name={current.authorName || current.username || 'You'} avatarUrl={current.avatarUrl} size={28} />
+            </span>
+            <span className="min-w-0 flex-1 truncate">
+              <span className="font-extrabold">{mineOnScreen ? 'You' : current.authorName || current.username || 'Someone'}</span>
+              <span className="font-semibold text-white/75"> · {whenOf(current, true)}</span>
+            </span>
+          </>
+        ) : (
+          <span className="min-w-0 flex-1 truncate font-semibold text-white/75">{storyDay?.date ? dayDate(storyDay.date) : ''}</span>
+        )}
+        {/* A dot per photo of the day on screen. */}
+        {currentDayMoments.length > 1 && (
+          <span className="flex shrink-0 items-center gap-[5px]" role="img" aria-label={`Photo ${positionInDay + 1} of ${currentDayMoments.length} on Day ${shownDay}`}>
+            {currentDayMoments.length <= 6
+              ? currentDayMoments.map((moment, index) => (
+                  <span key={moment.id} className="h-[6px] rounded-full transition-all duration-200" style={{ width: index === positionInDay ? 16 : 6, background: index === positionInDay ? '#FFFFFF' : 'rgba(255,255,255,0.45)' }} />
+                ))
+              : <span className="text-[12.5px] font-extrabold tabular-nums text-white/85">{positionInDay + 1} of {currentDayMoments.length}</span>}
+          </span>
+        )}
+        <span className="shrink-0 rounded-full bg-white px-2.5 py-[3px] text-[12.5px] font-extrabold text-[var(--ink)]">Day {shownDay}</span>
+      </div>
       {flash && (
         <div key={flash.key} className="pact-day-flash pointer-events-none absolute inset-x-0 top-[34%] z-20 flex flex-col items-center text-center text-white" aria-live="polite">
           <span className="text-[52px] font-extrabold leading-none tracking-[-0.04em] [text-shadow:0_2px_18px_rgba(0,0,0,0.55)]">Day {flash.day}</span>
@@ -1066,9 +1085,8 @@ export default function PactMomentsDetail({
                 comebacks={story.filter((d) => d.comebackAfter != null).map((d) => d.day)}
                 bestDay={bestDay}
                 onJump={(d) => selectDay({ day: d })}
-                onAllDays={story.length >= 7 ? () => setDaysOpen(true) : undefined}
+                onAllDays={!immersive && story.length >= 7 ? () => setDaysOpen(true) : undefined}
                 onStory={canWatchStory && !visualDayEnded && currentDay >= 8 ? () => setStoryOpen(true) : undefined}
-                label={immersive ? 'Days' : undefined}
               />
             )}
             <div className="flex shrink-0 items-center gap-2">
@@ -1141,7 +1159,7 @@ export default function PactMomentsDetail({
   )
   const audienceEl = (
     <>
-        <PactAudienceLine starts={starts} pact={pact} audience={audience} ended={presentationEnded || isEnded} isCreatorView={isCreatorView} creatorName={creatorName} pendingAsks={pendingAsks} canViewMoments={!lockedForMe && pact?.can_view_moments !== false} onOpen={() => setAudienceOpen(true)} />
+        <PactAudienceLine row={immersive} starts={starts} pact={pact} audience={audience} ended={presentationEnded || isEnded} isCreatorView={isCreatorView} creatorName={creatorName} pendingAsks={pendingAsks} canViewMoments={!lockedForMe && pact?.can_view_moments !== false} onOpen={() => setAudienceOpen(true)} />
 
     </>
   )
@@ -1383,30 +1401,41 @@ export default function PactMomentsDetail({
     </div>
   ) : null
 
+  // Under the photo: one panel per subject, each with its own colour strip.
+  const special = <DayLine tone="light" hideDay hideComeback className="" day={shownDay} total={total} story={storyDay} feeling={current?.feeling ?? null} metric={current?.metric ?? null} unit={unit} />
+  const hasSpecial = !starts && (current?.feeling != null || current?.metric != null || Boolean(storyDay?.milestones.some((m) => m.kind !== 'comeback' && (m.kind !== 'first' || shownDay !== 1))))
   const heroMetaEl = immersive ? (
-    <div className="flex shrink-0 flex-col">
-      {/* A dot per photo of the day on screen, under the photo where they don't cover it. */}
-      {currentDayMoments.length > 1 && (
-        <div className="-mt-0.5 mb-2 flex items-center justify-center gap-[5px]" role="img" aria-label={`Photo ${positionInDay + 1} of ${currentDayMoments.length} on Day ${shownDay}`}>
-          {currentDayMoments.length <= 8
-            ? currentDayMoments.map((moment, index) => (
-                <span key={moment.id} className="h-[7px] rounded-full transition-all duration-200" style={{ width: index === positionInDay ? 18 : 7, background: index === positionInDay ? 'var(--navy)' : '#CFC9BD' }} />
-              ))
-            : <span className="text-[12.5px] font-extrabold tabular-nums text-[var(--muted)]">{positionInDay + 1} of {currentDayMoments.length}</span>}
-        </div>
-      )}
+    <div className="flex shrink-0 flex-col gap-3">
       {actionsEl}
-      <h1 className="mt-0.5 line-clamp-2 text-[21px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[var(--ink)]">{cleanTitle(pact?.title)}</h1>
-      {starts ? (
-        <p className="mt-0.5 text-[14px] font-semibold text-[var(--muted)]">
-          <span className="font-extrabold text-[var(--ink)]">Starts {starts}</span> · Post {rule.needed} of {rule.total} {unitWord(rule.total, rule.unit)} to finish
-        </p>
-      ) : (
-        <>
-          <DayLine tone="light" hideComeback className="mt-1.5" day={shownDay} total={total} story={storyDay} feeling={current?.feeling ?? null} metric={current?.metric ?? null} unit={unit} />
-          {finish?.long && <p className="mt-1 text-[13.5px] font-semibold text-[var(--muted)]">{finish.long}</p>}
-        </>
-      )}
+      <Panel
+        tone="pact"
+        level={1}
+        title={cleanTitle(pact?.title)}
+        sub={starts ? `Starts ${starts}` : `${shownDay === 0 ? 'Day 0 · before the start' : `Day ${shownDay} of ${total}`}${storyDay?.date ? ` · ${dayDate(storyDay.date)}` : ''}`}
+      >
+        {starts || finish || hasSpecial ? (
+          <div className="flex flex-col gap-2.5 px-4 py-3">
+            {starts ? (
+              <p className="text-[14px] font-semibold">
+                Post {rule.needed} of {rule.total} {unitWord(rule.total, rule.unit)} to finish
+              </p>
+            ) : (
+              finish && (
+                <div>
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px]">
+                    <span className="font-extrabold">{finish.long}</span>
+                    {finish.reachable && finish.left > 0 && rule.done > 0 && <span className="font-semibold text-[var(--muted)]">{finish.short}</span>}
+                  </p>
+                  <span className="mt-2 block h-2 overflow-hidden rounded-full bg-[#E3DBC9]" aria-hidden="true">
+                    <span className="block h-full rounded-full bg-[var(--navy)]" style={{ width: `${Math.max(rule.done > 0 ? 4 : 0, Math.min(100, (rule.done / Math.max(1, rule.needed)) * 100))}%` }} />
+                  </span>
+                </div>
+              )
+            )}
+            {hasSpecial && special}
+          </div>
+        ) : null}
+      </Panel>
       {photo && (
         <PhotoTalk
           pactId={Number(pact.id)}
@@ -1419,10 +1448,30 @@ export default function PactMomentsDetail({
           onOpen={(all) => openComments(false, all)}
         />
       )}
-      {/* Who else posted that day; for one person on Day 0 the photo already says it. */}
-      {showedUpOnDay.members > 1 && (shownDay > 0 || showedUpOnDay.people.length > 1) && (
-        <ShowedUpRow tone="light" people={showedUpOnDay.people} members={showedUpOnDay.members} day={shownDay} currentId={current?.id ?? null} onPick={(id) => goToDay(shownDay, id)} />
+      {/* No days to show until the pact starts. */}
+      {strip?.length !== 0 && (
+        <Panel
+          tone="days"
+          title="Days"
+          aside={
+            showModernStrip && !recapMode && story.length >= 7 ? (
+              <button type="button" onClick={() => setDaysOpen(true)} className="flex min-h-11 shrink-0 items-center gap-1 text-[13.5px] font-extrabold text-[var(--navy)]">
+                <CalendarDays className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
+                All {story.length} days
+              </button>
+            ) : null
+          }
+        >
+          <div className="flex flex-col gap-1 px-3 pb-3 pt-1.5">{stripEl}</div>
+        </Panel>
       )}
+      <Panel tone="people" title="People">
+        {/* Who else posted that day; for one person on Day 0 the photo already says it. */}
+        {showedUpOnDay.members > 1 && (shownDay > 0 || showedUpOnDay.people.length > 1) && (
+          <ShowedUpRow tone="light" people={showedUpOnDay.people} members={showedUpOnDay.members} day={shownDay} currentId={current?.id ?? null} onPick={(id) => goToDay(shownDay, id)} />
+        )}
+        {audienceEl}
+      </Panel>
     </div>
   ) : null
 
@@ -1450,12 +1499,8 @@ export default function PactMomentsDetail({
         {quietEl}
         {!immersive && !quiet && headerEl}
         {heroMetaEl}
-        {/* With jump links the "Days" label sits in their row; without them it stands alone. */}
-        {immersive && !starts && !(showModernStrip && !recapMode && !lockedForMe && story.length > 1) && (
-          <h2 className="text-[15px] font-extrabold text-[var(--ink)]">Days</h2>
-        )}
-        {!quiet && stripEl}
-        {!quiet && audienceEl}
+        {!immersive && !quiet && stripEl}
+        {!immersive && !quiet && audienceEl}
         {!immersive && !(quiet && isParticipant) && mediaEl}
         {!immersive && !quiet && actionsEl}
         {(isEnded || presentationEnded) && (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import FitMedia from '@/components/media/FitMedia';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { CheckCheck, Zap } from 'lucide-react';
@@ -115,14 +116,7 @@ function ProofHero({ share }: { share: DarePublicShare }) {
 
       {hasPhoto ? (
         <div className="relative mt-5 aspect-[4/5] w-full overflow-hidden rounded-[28px] sm:aspect-[16/9]">
-          <Image
-            src={share.proof_url as string}
-            alt={`Proof for ${share.title}`}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 640px"
-            crossOrigin="anonymous"
-          />
+          <FitMedia src={share.proof_url as string} alt={`Proof for ${share.title}`} />
           <span
             className="absolute left-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
             style={{ background: 'var(--pact-mint)' }}
