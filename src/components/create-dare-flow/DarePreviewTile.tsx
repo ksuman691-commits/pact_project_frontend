@@ -6,14 +6,22 @@ import Avatar from '@/components/Avatar';
 import { useAuthStore } from '@/store/auth';
 import type { DareDraft } from '@/types/createDareFlow';
 
-/**
- * The dare as a ticket, the same ink card as the "Dare sent." screen. It
- * fills in as you answer, so there's nothing left to review at the end.
- */
-export default function DarePreviewTile({ draft, named = true }: { draft: DareDraft; /** false when the top already says who it's for. */ named?: boolean }) {
-  const { user } = useAuthStore();
+/** "I dare you, Priya": what the card says before the dare itself. */
+export function dareLabel(draft: DareDraft, named = true): string {
+  if (draft.open) return 'I dare anyone';
   const names = draft.recipients.map((r) => (r.full_name || r.username).split(' ')[0]);
-  const to = draft.circle ? draft.circle.name : names.length === 0 ? null : names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names[0]} and ${names.length - 1} others`;
+  const to = draft.circle ? draft.circle.name : names.length <= 2 ? names.join(' and ') : `${names[0]} and ${names.length - 1} others`;
+  return named && to ? `I dare you, ${to}` : 'I dare you';
+}
+
+/**
+ * The dare as a ticket, the same ink card as the "Dare sent." screen, once it's
+ * written (DareWriteCard is the card it's written on). It fills in as you answer,
+ * so there's nothing left to review at the end.
+ */
+export default function DarePreviewTile({ draft, named = true, onEdit }: { draft: DareDraft; /** false when the top already says who it's for. */ named?: boolean; /** On the last step: larger, with a way back to change it. */ onEdit?: () => void }) {
+  const { user } = useAuthStore();
+  const label = dareLabel(draft, named);
   const title = draft.title.trim();
   const chip = 'flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold';
   return (
@@ -25,16 +33,16 @@ export default function DarePreviewTile({ draft, named = true }: { draft: DareDr
     >
       <p className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--dare)]">
         <Zap className="cp-zap h-3.5 w-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-        <span key={draft.open ? 'open' : to ?? ''} className="cp-pop-in truncate">{draft.open ? 'I dare anyone' : to && named ? `I dare you, ${to}` : 'I dare you'}</span>
+        <span key={label} className="cp-pop-in truncate">{label}</span>
         {draft.rewardAmount ? (
           <span key={draft.rewardAmount} className="cp-pop-in ml-auto shrink-0 rounded-full bg-[var(--dare)] px-2.5 py-0.5 text-[13px] font-bold text-[var(--ink)]">for ₹{draft.rewardAmount}</span>
         ) : null}
       </p>
-      <p className={`mt-1.5 line-clamp-3 text-balance text-[24px] font-bold leading-[1.1] tracking-[-0.03em] ${title ? '' : 'text-white/40'}`}>
+      <p className={`mt-1.5 line-clamp-3 text-balance pb-1 font-bold leading-[1.1] ${onEdit && title.length <= 40 ? 'text-[30px]' : onEdit ? 'text-[26px]' : 'text-[24px]'} tracking-[-0.03em] ${title ? '' : 'text-white/40'}`}>
         {title || 'What will you dare them to do?'}
       </p>
       {draft.description.trim() && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#C9C8CF]">{draft.description.trim()}</p>}
-      <div className="my-3 h-px" style={{ background: 'repeating-linear-gradient(90deg, #46454D 0 6px, transparent 6px 12px)' }} />
+      <div className="mb-3 mt-2 h-px" style={{ background: 'repeating-linear-gradient(90deg, #46454D 0 6px, transparent 6px 12px)' }} />
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 flex items-center gap-1.5 text-[12.5px] font-semibold text-[#C9C8CF]">
           <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url} size={20} />
@@ -52,6 +60,11 @@ export default function DarePreviewTile({ draft, named = true }: { draft: DareDr
           {draft.verificationMethod === 'video' ? 'Video' : 'Photo'} proof
         </span>
       </div>
+      {onEdit && (
+        <button type="button" onClick={onEdit} className="-mb-2 mt-1 min-h-11 text-[14px] font-bold text-[var(--dare)] underline underline-offset-4">
+          Change the dare or its rules
+        </button>
+      )}
     </div>
   );
 }

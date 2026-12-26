@@ -41,7 +41,7 @@ export function createEmptyDareDraft(): DareDraft {
   };
 }
 
-/** What → Who → Send (the terms and the slide), then the "Dare sent." screen. */
+/** Who → What → Send (the terms and the slide), then the "Dare sent." screen. */
 export type DareFlowStep = 'title' | 'recipients' | 'terms' | 'success';
 
 export const MAX_DARE_RECIPIENTS = 5;

@@ -21,6 +21,8 @@ interface CreateDareFlowContextValue {
   canGoBack: boolean;
   goNext: () => void;
   goBack: () => void;
+  /** Back to the card, to change the dare or its rules. */
+  goToCard: () => void;
   isSubmitting: boolean;
   submit: () => Promise<void>;
   createdDare: CreatedDare | null;
@@ -81,6 +83,7 @@ export function CreateDareFlowProvider({
   const updateDraft = (patch: Partial<DareDraft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   const goBack = () => setStepIndex((i) => Math.max(0, i - 1));
+  const goToCard = () => setStepIndex(resolvedSteps.indexOf('title'));
 
   const goNext = () => {
     if (currentStep === 'title' && !draft.title.trim()) {
@@ -165,6 +168,7 @@ export function CreateDareFlowProvider({
     canGoBack: safeIndex > 0 && currentStep !== 'success',
     goNext,
     goBack,
+    goToCard,
     isSubmitting: createDareMutation.isPending || groupSending,
     submit,
     createdDare,
