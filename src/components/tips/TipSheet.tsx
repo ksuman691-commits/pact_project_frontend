@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Clock, Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
+import PayByHand from '@/components/tips/PayByHand'
 import UpiRefField from '@/components/tips/UpiRefField'
 import { CircleQR } from '@/components/CircleQR'
 import Sheet from '@/components/ui/Sheet'
@@ -147,7 +148,7 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
           <>
             {fixedAmount ? (
               <div className="mt-4 rounded-[16px] px-4 py-3 text-[12.5px] leading-snug" style={{ background: '#F5F7FD', color: MUTED }}>
-                Pay <span className="font-extrabold" style={{ color: INK }}>₹{fixedAmount}</span> to {firstName}, then tap <span className="font-extrabold" style={{ color: INK }}>I sent it</span>. {firstName} lets you in once it arrives.
+                Pay <span className="font-extrabold" style={{ color: INK }}>₹{fixedAmount}</span> to {firstName}, then tap <span className="font-extrabold" style={{ color: INK }}>I&apos;ve paid</span>. {firstName} lets you in once it arrives.
               </div>
             ) : (
             <div className="mt-4 grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Tip amount">
@@ -170,45 +171,44 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
             </div>
             )}
 
-            <div className="mt-4 flex items-center gap-4 rounded-[20px] bg-white p-3" style={{ border: '0.5px solid var(--hairline)' }}>
-              <div className="shrink-0 rounded-[12px] bg-white p-1.5">
-                <CircleQR url={uri} size={mobile ? 104 : 148} label={`UPI QR code to tip ${firstName}`} />
-              </div>
-              <div className="min-w-0 text-[12.5px] leading-snug" style={{ color: MUTED }}>
-                <span className="block text-[13px] font-extrabold" style={{ color: INK }}>{mobile ? 'Or scan from another phone' : 'Scan with any UPI app'}</span>
-                {code ? (
-                  <>
-                    The payment note says <span className="font-extrabold" style={{ color: INK }}>{code}</span>, so {firstName} can match it.
-                  </>
-                ) : (
-                  'GPay, PhonePe, Paytm or BHIM.'
-                )}
-              </div>
-            </div>
-
             {mobile ? (
-              <a
-                href={uri}
-                onClick={() => window.setTimeout(() => setStage('confirm'), 600)}
-                className="mt-4 flex h-[52px] w-full items-center justify-center rounded-full text-[14.5px] font-bold"
-                style={{ background: NAVY, color: '#FFFFFF' }}
-              >
-                {amount ? `Pay ₹${amount} with UPI app` : 'Pay with UPI app'}
-              </a>
+              <div className="mt-4">
+                <PayByHand
+                  upiId={tip.upi_id}
+                  name={firstName}
+                  rupees={amount ? `₹${amount}` : 'the amount'}
+                  note={code}
+                  qrUri={uri}
+                  qrName={`circlepact-tip-${amount ?? ''}.png`}
+                  onPaid={() => setStage('confirm')}
+                  onBack={() => setStage('confirm')}
+                />
+              </div>
             ) : (
-              <button type="button" onClick={() => setStage('confirm')} className="mt-4 h-[52px] w-full rounded-full text-[14.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
-                I&apos;ve paid
-              </button>
-            )}
-
-            <button type="button" onClick={() => void copyId()} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[13px] font-bold" style={{ background: '#ECEEF2', color: INK }}>
-              {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-              {copied ? 'Copied' : tip.upi_id}
-            </button>
-            {mobile && (
-              <button type="button" onClick={() => setStage('confirm')} className="mt-1 h-11 w-full text-[13px] font-bold" style={{ color: NAVY }}>
-                Paid another way? Tell {firstName}
-              </button>
+              <>
+                <div className="mt-4 flex items-center gap-4 rounded-[20px] bg-white p-3" style={{ border: '0.5px solid var(--hairline)' }}>
+                  <div className="shrink-0 rounded-[12px] bg-white p-1.5">
+                    <CircleQR url={uri} size={148} label={`UPI QR code to tip ${firstName}`} />
+                  </div>
+                  <div className="min-w-0 text-[12.5px] leading-snug" style={{ color: MUTED }}>
+                    <span className="block text-[13px] font-extrabold" style={{ color: INK }}>Scan with any UPI app</span>
+                    {code ? (
+                      <>
+                        The payment note says <span className="font-extrabold" style={{ color: INK }}>{code}</span>, so {firstName} can match it.
+                      </>
+                    ) : (
+                      'GPay, PhonePe, Paytm or BHIM.'
+                    )}
+                  </div>
+                </div>
+                <button type="button" onClick={() => setStage('confirm')} className="mt-4 h-[52px] w-full rounded-full text-[14.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
+                  I&apos;ve paid
+                </button>
+                <button type="button" onClick={() => void copyId()} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[13px] font-bold" style={{ background: '#ECEEF2', color: INK }}>
+                  {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+                  {copied ? 'Copied' : tip.upi_id}
+                </button>
+              </>
             )}
             <div className="mt-2 px-1 text-center text-[12.5px] leading-snug" style={{ color: MUTED }}>
               One-time payment, nothing renews. Goes straight to {firstName}&apos;s UPI. CirclePact never sees the money.{fixedAmount ? ' Sort out any problem with the payment directly with ' + firstName + '.' : ' One tip a day per person. Tips are never refunded.'}
