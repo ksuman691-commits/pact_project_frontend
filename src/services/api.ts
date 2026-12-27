@@ -1143,6 +1143,11 @@ export const dareService = {
     const response = await api.post(`/api/dares/${id}/ask-again`);
     return { ...response, data: mapDare(response.data) };
   },
+  /** Doer: "I did do it", after the creator marked it not done. Once per dare. */
+  secondLook: async (id: number, note?: string) => {
+    const response = await api.post(`/api/dares/${id}/second-look`, { note: note || undefined });
+    return { ...response, data: mapDare(response.data) };
+  },
   /** Creator: back out after proof. Costs CP Score points. */
   optOut: async (id: number) => {
     const response = await api.post(`/api/dares/${id}/opt-out`);

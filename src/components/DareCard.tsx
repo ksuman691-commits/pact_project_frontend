@@ -15,6 +15,7 @@ import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
 import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
 import NotDoneSheet from '@/components/dares/NotDoneSheet';
+import SecondLookSheet from '@/components/dares/SecondLookSheet';
 import AskMoreSheet from '@/components/dares/AskMoreSheet';
 import CircleWatch from '@/components/brand/CircleWatch';
 import { useAuthStore } from '@/store/auth';
@@ -104,6 +105,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const [payOpen, setPayOpen] = useState(false);
   // False between the tap and the server saving "done": the pay sheet is already up by then.
   const [payReady, setPayReady] = useState(true);
+  const [lookOpen, setLookOpen] = useState(false);
   const [notDone, setNotDone] = useState<'pick' | 'opt-out' | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirmCallOff, setConfirmCallOff] = useState(false);
@@ -240,7 +242,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
           )}
           {reward ? (
             <span>
-              · {state === 'completed' || dare.opted_out ? rewardLine(dare, role) ?? `₹${reward}` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
+              · {state === 'completed' || dare.opted_out ? rewardLine(dare, role) ?? `₹${reward}` : state === 'not_completed' ? `₹${reward} not paid` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
             </span>
           ) : null}
         </p>
@@ -382,14 +384,30 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
     // Stacked: "Mark done and pay ₹500" and "Not done or opt out" don't fit side by side on a small phone.
     bar = (
       <div className="w-full pb-0.5">
+        {dare.second_look_at && (
+          <p className="mb-2.5 text-[12.5px] leading-[1.4] text-[var(--ink)]">
+            <span className="font-extrabold">{otherName} says they did it</span>
+            <span className="text-[var(--muted)]"> · take a second look</span>
+            {dare.second_look_note && <span className="mt-0.5 block break-words text-[var(--muted)]">“{dare.second_look_note}”</span>}
+          </p>
+        )}
         <button type="button" className={`${primary} w-full`} disabled={review.isPending} onClick={() => void markDone()}>
           <Check className="size-4" strokeWidth={2.6} aria-hidden="true" />
           {!reward ? 'Mark done' : dare.payee_upi_ready ? `Mark done and pay ₹${reward}` : `Mark done, pay ₹${reward} later`}
         </button>
         <button type="button" className="flex h-11 w-full items-center justify-center text-[13px] font-semibold text-[var(--muted)] transition active:scale-95 disabled:opacity-50" disabled={review.isPending} onClick={() => setNotDone('pick')}>
-          Not done or opt out
+          {dare.second_look_at ? 'Still not done or opt out' : 'Not done or opt out'}
         </button>
       </div>
+    );
+  } else if (next === 'second_look') {
+    bar = (
+      <>
+        <p className={note}>{otherName} marked it not done. Did you do it?</p>
+        <button type="button" className={`${primary} shrink-0`} onClick={() => setLookOpen(true)}>
+          I did do it
+        </button>
+      </>
     );
   } else if (next === 'pay') {
     const by = payBy(dare);
@@ -540,12 +558,16 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
       {role === 'creator' && (
         <DareRewardPaySheet dareId={dare.id} payeeName={recipient ? firstName(recipient.name) : 'them'} amount={dare.reward_amount} ready={payReady} open={payOpen} onClose={() => setPayOpen(false)} />
       )}
+      {role === 'doer' && (dare.can_ask_second_look || lookOpen) && (
+        <SecondLookSheet dareId={dare.id} senderName={otherName} reward={reward} open={lookOpen} onClose={() => setLookOpen(false)} />
+      )}
       {role === 'creator' && (
         <NotDoneSheet
           dareId={dare.id}
           doerName={otherName}
           reward={reward}
           canPay={Boolean(dare.payee_upi_ready)}
+          secondLook={Boolean(dare.second_look_at)}
           askedAgain={Boolean(dare.asked_again)}
           startAt={notDone ?? 'pick'}
           open={notDone !== null}
@@ -635,6 +657,7 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
       if (dare.asked_again) return `You asked ${other} for new proof${left ? ` · ${left} left` : ''}`;
       return dare.accepted_at ? `${other} said yes ${justNow(dare.accepted_at)}. We'll tell you when the proof is in.` : `${other} is on it${left ? ` · ${left} left` : ''}`;
     case 'awaiting_review':
+      if (role === 'doer' && dare.second_look_at) return `You asked ${other} to look again. We'll tell you what they say.`;
       return role === 'doer' ? `Proof sent. Waiting for ${other} to check it.` : 'Proof submitted';
     case 'completed': {
       const when = shortDate(dare.completed_at);
@@ -648,6 +671,7 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
       return dare.reward_amount && dare.reward?.status === 'received' ? `Completed · ₹${dare.reward_amount} paid` : `Completed${when ? ` · ${when}` : ''}`;
     }
     case 'not_completed':
+      if (dare.second_look_at && dare.proof_url) return role === 'creator' ? 'You looked again and kept it as not done' : `${other} looked again and kept it as not done`;
       return dare.proof_url ? 'Marked not done' : "Time ran out before proof came in";
     case 'declined':
       return role === 'creator' ? `${other} passed on this one` : 'You passed on this one';

@@ -84,6 +84,7 @@ export type DareNext =
   | 'pay' // creator: done, reward to send
   | 'add_upi' // person dared: proof is in, needs a UPI ID to be paid
   | 'confirm_reward' // person dared: creator says they paid
+  | 'second_look' // person dared: marked not done, can say "I did do it" once
   | 'claim' // an open dare, or the dare of the day
   | 'see_mine' // an open dare you already took: your own dare has the clock
   | null
@@ -98,6 +99,7 @@ export function nextStep(dare: Dare, role: DareRole): DareNext {
     if (state === 'in_progress') return 'post_proof'
     // Before it's marked done, so the sender can pay in the same tap.
     if (state === 'awaiting_review' && dare.reward_amount && dare.payee_upi_ready === false) return 'add_upi'
+    if (state === 'not_completed' && dare.can_ask_second_look) return 'second_look'
     // They opted out and then paid after all.
     if (dare.opted_out && dare.reward?.status === 'sent') return 'confirm_reward'
     if (rewardOwed(dare)) {

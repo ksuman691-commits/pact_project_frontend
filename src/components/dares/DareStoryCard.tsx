@@ -2,7 +2,7 @@
 
 import ProfileLink from '@/components/ProfileLink'
 import { useEffect, useState } from 'react'
-import { Camera, Check, Globe, IndianRupee, Send, ThumbsUp, Video, X, Zap } from 'lucide-react'
+import { Camera, Check, Eye, Globe, IndianRupee, Send, ThumbsUp, Video, X, Zap } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import CircleMark from '@/components/brand/CircleMark'
 import { creatorFace, dareState, firstName, isActive, proofAsk, recipientFace, type DareFace, type DareRole } from '@/lib/dareView'
@@ -95,6 +95,8 @@ function StepRow({ step, next, video }: { step: DareStep; next?: DareStep; video
       <Check className="size-4" strokeWidth={3.2} />
     ) : status === 'stopped' ? (
       <X className="size-4" strokeWidth={3} />
+    ) : step.key === 'again' ? (
+      <Eye className="size-4" strokeWidth={2.3} />
     ) : step.key === 'yes' ? (
       <ThumbsUp className="size-4" strokeWidth={2.3} />
     ) : step.key === 'proof' ? (

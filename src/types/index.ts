@@ -350,6 +350,12 @@ export interface Dare {
   opted_out?: boolean;
   /** The creator already asked for new proof (once per dare). */
   asked_again?: boolean;
+  /** Marked not done, and you (who did it) can still say "I did do it". */
+  can_ask_second_look?: boolean;
+  /** The doer asked the creator to look again (once per dare); the next answer stands. */
+  second_look_at?: string | null;
+  second_look_note?: string | null;
+  not_done_at?: string | null;
   /** "Ask for more": the person dared asked once for a bigger reward. Only the two of them see it. */
   ask?: DareAsk | null;
   /** The sender's cheers while they do it, once there is one. Only the two of them see it. */
