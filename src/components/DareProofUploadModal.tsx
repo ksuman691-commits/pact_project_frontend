@@ -139,6 +139,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
         isOpen
         autoStart
         lockMode={lockMode}
+        firstMode="photo"
         pactId={0}
         pactTitle={dareTitle || 'Dare proof'}
         introText={`Shoot your proof or pick it from your gallery. It goes straight to ${first}.`}

@@ -29,6 +29,7 @@ import {
   dareState,
   firstName,
   nextStep,
+  proofAsk,
   recipientFace,
   takenLine,
   rewardOwed,
@@ -338,7 +339,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   } else if (next === 'post_proof') {
     bar = (
       <>
-        <p className={note}>{dare.verification_method === 'video' ? 'Video' : 'Photo'} proof goes straight to {otherName}</p>
+        <p className={note}>{proofAsk(dare) === 'video' ? 'Video' : proofAsk(dare) === 'photo' ? 'Photo' : 'Photo or video'} proof goes straight to {otherName}</p>
         <button type="button" className={primary} onClick={() => setProofOpen(true)}>
           <Camera className="size-4" strokeWidth={2.2} aria-hidden="true" />
           Post proof
@@ -470,7 +471,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
       )}
       {role === 'doer' && state === 'in_progress' && (
         <div onClick={stop}>
-          <DareProofUploadModal isOpen={proofOpen} onClose={() => setProofOpen(false)} dareId={dare.id} dareTitle={dare.title} toName={creator.name} method={dare.verification_method} />
+          <DareProofUploadModal isOpen={proofOpen} onClose={() => setProofOpen(false)} dareId={dare.id} dareTitle={dare.title} toName={creator.name} method={proofAsk(dare)} />
         </div>
       )}
       {role === 'creator' && (

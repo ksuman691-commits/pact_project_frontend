@@ -16,7 +16,6 @@ export interface DareDraft {
   circle?: { id: number; name: string; others: number } | null;
   /** Or dare everyone on CirclePact: one open dare anyone can take. No reward on these. */
   open?: boolean;
-  verificationMethod: 'photo' | 'video';
   /** Optional reward in rupees (1 to 500), paid by you over UPI after you mark it done. */
   rewardAmount: number | null;
   /**
@@ -36,7 +35,6 @@ export function createEmptyDareDraft(): DareDraft {
     respondByHours: 12,
     completeByHours: 24,
     recipients: [],
-    verificationMethod: 'photo',
     rewardAmount: null,
   };
 }
