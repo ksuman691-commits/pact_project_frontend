@@ -5,6 +5,7 @@ import { Globe, Link2, Send, X, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import Avatar from '@/components/Avatar';
+import PushRow from '@/components/dares/PushRow';
 import LogoMark from '@/components/LogoMark';
 import { useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import { copyText } from '@/lib/circleInvite';
@@ -115,6 +116,7 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
         </ul>
         {reward ? <p className="mt-3 text-[12.5px] leading-[1.4]" style={{ color: '#C9C8CF' }}>You pay ₹{reward}{many ? ' to each person who does it' : ''} over UPI, only after you mark it done.</p> : null}
       </section>
+      <PushRow text={everyone ? 'Get it on your phone when someone takes it.' : `Get it on your phone when ${first === 'them' ? 'they' : first} ${first === 'them' ? 'answer' : 'answers'}.`} />
 
       <div className="mt-auto flex flex-col gap-2 pt-8">
         <button type="button" onClick={() => void tell()} className="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white">

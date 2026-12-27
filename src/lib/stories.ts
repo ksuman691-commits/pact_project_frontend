@@ -9,6 +9,8 @@ export const STORY_LIMITS_TEXT = 'A photo, or a video up to 15 seconds (30 MB ma
 /** The pact photo upload takes images up to 10 MB. */
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024
 const PHOTO_MAX_EDGE = 2048
+/** The most the server takes for one photo sent as shot (dare proof). */
+export const AS_SHOT_MAX_BYTES = 30 * 1024 * 1024
 
 export function isImageFile(file: Blob & { name?: string }): boolean {
   const raw = (file.type || '').toLowerCase()
@@ -37,9 +39,12 @@ function loadImage(blob: Blob): Promise<HTMLImageElement> {
  * Gets a photo ready to post: big or unusual images are redrawn as a JPEG no
  * wider than 2048 px, so phone photos upload fast and stay under 10 MB.
  * Returns null when the photo can't be used.
+ *
+ * `asShot` (dare proof) leaves the photo alone: the very file goes up, at its full size.
  */
-export async function preparePhoto(file: Blob & { name?: string }): Promise<{ blob: Blob; contentType: string } | null> {
+export async function preparePhoto(file: Blob & { name?: string }, asShot = false): Promise<{ blob: Blob; contentType: string } | null> {
   const type = (file.type || '').toLowerCase()
+  if (asShot) return file.size <= AS_SHOT_MAX_BYTES ? { blob: file, contentType: type || 'image/jpeg' } : null
   const plain = ['image/jpeg', 'image/png', 'image/webp'].includes(type)
   let img: HTMLImageElement
   try {

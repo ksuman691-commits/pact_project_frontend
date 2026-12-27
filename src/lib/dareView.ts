@@ -208,3 +208,11 @@ export function compactLeft(target: string | null | undefined, now = Date.now())
   const minutes = Math.floor(ms / 60_000)
   return minutes < 1 ? '<1m' : `${minutes}m`
 }
+
+/** How many times you can cheer someone on while they do your dare (CHEERS_PER_DARE on the server). */
+export const CHEERS_PER_DARE = 2
+
+/** The viewer sent this dare, someone is doing it, and there's a cheer left. */
+export function canCheer(dare: Dare, role: DareRole): boolean {
+  return role === 'creator' && !dare.is_open && !dare.is_official && dareState(dare) === 'in_progress' && (dare.cheer?.count ?? 0) < CHEERS_PER_DARE
+}

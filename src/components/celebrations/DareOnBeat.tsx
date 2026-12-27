@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
-import { Check, Send, X, Zap } from 'lucide-react'
+import { Check, PartyPopper, X, Zap } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import CircleWatch from '@/components/brand/CircleWatch'
 import LogoMark from '@/components/LogoMark'
@@ -13,8 +13,12 @@ import { parseApiDate } from '@/lib/dareCountdown'
 import type { DareOnSide } from '@/lib/dareOn'
 import { clockLeft, creatorFace, firstName, proofWords, recipientFace, timeLeft } from '@/lib/dareView'
 import { EASE, SPRING, haptic } from '@/lib/motion'
-import { shareUrl } from '@/lib/siteUrl'
+import PushRow from '@/components/dares/PushRow'
+import { useCheerDares } from '@/hooks/useDareMutations'
 import type { Dare } from '@/types'
+
+const MAIN = 'flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.97] disabled:opacity-60'
+const QUIET = 'h-11 px-4 text-[13.5px] font-bold underline underline-offset-4 disabled:opacity-50'
 
 /**
  * Someone said yes to a dare. A full yellow screen, like "Dare sent.": the face of whoever
@@ -47,19 +51,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
     }
   }, [reduce])
 
-  const cheer = async () => {
-    const text = `You said yes! "${dare.title}"${left ? `, ${left} to go` : ''}. Can't wait to see it.`
-    const url = shareUrl(`/dares/${dare.id}`)
-    try {
-      if (navigator.share) {
-        await navigator.share({ text, url })
-        return
-      }
-    } catch (err: any) {
-      if (err?.name === 'AbortError') return
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener')
-  }
+  const cheer = useCheerDares()
 
   const rise = (delay: number) => ({
     initial: { opacity: reduce ? 1 : 0, y: reduce ? 0 : 16 },
@@ -134,20 +126,32 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
               : `Post ${proofWords(dare)} before time runs out.${reward ? ` ₹${reward} is yours when ${other} marks it done.` : ''}`}
           </p>
         </motion.section>
+        <PushRow text={sender ? `Get the proof on your phone the moment ${other} posts it.` : 'Get a reminder before your time runs out.'} />
       </div>
 
       <motion.div {...rise(1.15)} className="flex flex-col items-center gap-1">
-        <button
-          type="button"
-          onClick={sender ? () => void cheer() : onGo}
-          className="flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.97]"
-        >
-          {sender ? <Send className="size-4" strokeWidth={2.4} aria-hidden="true" /> : <Zap className="size-4 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
-          {sender ? `Cheer ${other} on` : "Let's do it"}
-        </button>
-        <button type="button" onClick={sender ? onGo : onClose} className="h-11 px-4 text-[13.5px] font-bold underline underline-offset-4">
-          {sender ? 'See the dare' : 'Later'}
-        </button>
+        {!sender ? (
+          <>
+            <button type="button" onClick={onGo} className={MAIN}>
+              <Zap className="size-4 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+              Let&apos;s do it
+            </button>
+            <button type="button" onClick={onClose} className={QUIET}>
+              Later
+            </button>
+          </>
+        ) : (
+          <>
+            {/* The confetti page for the cheer takes over from this one. */}
+            <button type="button" disabled={cheer.isPending} onClick={() => cheer.mutate([dare], { onSuccess: onClose })} className={MAIN}>
+              <PartyPopper className="size-4" strokeWidth={2.4} aria-hidden="true" />
+              {cheer.isPending ? 'Sending…' : `Cheer ${other} on`}
+            </button>
+            <button type="button" onClick={onGo} className={QUIET}>
+              See the dare
+            </button>
+          </>
+        )}
       </motion.div>
     </motion.div>
   )

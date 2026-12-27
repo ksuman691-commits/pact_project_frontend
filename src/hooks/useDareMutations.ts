@@ -5,7 +5,7 @@ import type { Dare } from '@/types';
 import { dareService, mapDare } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { toErrorMessage } from '@/lib/errorMessages';
-import { announceDareOn } from '@/lib/dareOn';
+import { announceCheer, announceDareOn } from '@/lib/dareOn';
 import { useMissingDobRedirect } from '@/hooks/useMissingDobRedirect';
 import toast from 'react-hot-toast';
 
@@ -273,6 +273,38 @@ export function useReviewDare() {
     onError: (error: any, _vars, context) => {
       context?.rollback();
       toast.error(toErrorMessage(error, "Couldn't save that. Try again."));
+    },
+  });
+}
+
+/**
+ * Cheer on whoever is doing your dare: one person, or everyone in the circle who said yes.
+ * The confetti page opens as soon as one of them has it.
+ */
+export function useCheerDares() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (dares: Dare[]) => {
+      const reached: Dare[] = [];
+      let problem: unknown = null;
+      for (const dare of dares) {
+        try {
+          reached.push((await dareService.cheer(dare.id)).data as Dare);
+        } catch (error) {
+          problem = error;
+        }
+      }
+      if (reached.length === 0) throw problem;
+      return reached;
+    },
+    onSuccess: (reached) => {
+      reached.forEach((fresh) => patchDareEverywhere(queryClient, fresh.id, () => fresh));
+      announceCheer({ dares: reached, side: 'creator', count: Math.min(...reached.map((d) => d.cheer?.count ?? 1)) });
+    },
+    onError: (error: any) => {
+      toast.error(toErrorMessage(error, "Couldn't send that. Try again."));
+      // They may have just posted proof, or it went out from another phone: show what's true now.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dares.all });
     },
   });
 }

@@ -138,6 +138,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
       <StoryCaptureSheet
         isOpen
         autoStart
+        asShot
         lockMode={lockMode}
         firstMode="photo"
         pactId={0}

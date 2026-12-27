@@ -950,6 +950,7 @@ export interface PushPreferences {
   circle_nudges: boolean;
   comments: boolean;
   circle_pacts: boolean;
+  dares: boolean;
   /** Devices with push turned on for this account. */
   devices: number;
 }
@@ -1102,6 +1103,11 @@ export const dareService = {
   askMore: (id: number, amount: number, note?: string) => api.post(`/api/dares/${id}/ask-more`, { amount, note: note || undefined }),
   /** The creator agrees to the amount asked, or keeps it as it was. */
   answerAsk: (id: number, agree: boolean) => api.post(`/api/dares/${id}/ask-more/answer`, { agree }),
+  /** The sender cheers on whoever said yes, up to twice while they're doing it. */
+  cheer: async (id: number) => {
+    const response = await api.post(`/api/dares/${id}/cheer`);
+    return { ...response, data: mapDare(response.data) };
+  },
   decline: (id: number) => api.post(`/api/dares/${id}/decline`),
   /** One video, or up to 4 photos sent together as one proof. */
   uploadProof: (id: number, files: File | File[], proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string) => {
@@ -1114,6 +1120,8 @@ export const dareService = {
     // surfaces to the user as an opaque Network Error.
     return api.post(`/api/dares/${id}/upload-proof`, formData, {
       headers: { 'Content-Type': undefined },
+      // Photos go up at their full size, up to four at once: give a slow connection time.
+      timeout: 180000,
     });
   },
   verify: (id: number, data: any) => api.post(`/api/dares/${id}/verify`, data),

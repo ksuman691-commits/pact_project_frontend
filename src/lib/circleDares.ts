@@ -12,8 +12,9 @@ export function daredCircle(dare: Dare): string | null {
   return dare.circle_id && dare.circle_name && !dare.is_open && !dare.is_official ? dare.circle_name : null
 }
 
-/** Copies sent together share all of this. The reward isn't here: "ask for more" can change one person's. */
-const batchKey = (dare: Dare) => [dare.circle_id, dare.respond_by, dare.complete_by, dare.title].join('|')
+/** Copies sent together share all of this. The reward isn't here: "ask for more" can change one person's.
+ *  Nor is complete_by: each person's clock starts when they say yes, so it differs from then on. */
+const batchKey = (dare: Dare) => [dare.circle_id, dare.respond_by, dare.title].join('|')
 
 export type DareItem = { key: string; dare: Dare; circle?: undefined } | { key: string; circle: string; dares: Dare[] }
 

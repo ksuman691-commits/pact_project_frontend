@@ -67,9 +67,12 @@ function loadImage(url: string) {
   })
 }
 
+const MOST_PIXELS = 16_700_000
+
 export async function renderPhoto(url: string, edits: ProofEdits): Promise<{ blob: Blob; contentType: string }> {
   const img = await loadImage(url)
-  const scale = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight))
+  // Full size. Only a photo past what an iPhone can draw on (16.7 million pixels) comes down to that.
+  const scale = Math.min(1, Math.sqrt(MOST_PIXELS / Math.max(1, img.naturalWidth * img.naturalHeight)))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(img.naturalWidth * scale)
   canvas.height = Math.round(img.naturalHeight * scale)
@@ -78,7 +81,7 @@ export async function renderPhoto(url: string, edits: ProofEdits): Promise<{ blo
   ctx.filter = filterCss(edits.filterId)
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
   drawTexts(ctx, canvas.width, canvas.height, edits.texts)
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95))
   if (!blob) throw new Error('Could not save the edited photo')
   return { blob, contentType: 'image/jpeg' }
 }

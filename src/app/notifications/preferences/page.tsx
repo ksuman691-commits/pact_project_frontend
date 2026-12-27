@@ -20,7 +20,7 @@ const HOURS: { hour: 9 | 13 | 19; label: string }[] = [
   { hour: 19, label: '7 pm' },
 ];
 
-const DEFAULTS: PushPreferences = { daily_reminder: true, reminder_hour: 19, last_call: true, circle_nudges: true, comments: true, circle_pacts: true, devices: 0 };
+const DEFAULTS: PushPreferences = { daily_reminder: true, reminder_hour: 19, last_call: true, circle_nudges: true, comments: true, circle_pacts: true, dares: true, devices: 0 };
 
 type DeviceState = 'loading' | 'on' | 'off' | 'blocked' | 'needs-install' | 'unsupported' | 'server-off';
 
@@ -222,6 +222,17 @@ export default function NotificationPreferencesPage() {
           </div>
         </section>
 
+        <h2 className="px-0.5 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-[var(--muted)]">DARES</h2>
+        <section className="mb-0 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]" aria-label="Dares">
+          <div className="flex items-center gap-3 p-3.5">
+            <span className="flex flex-1 flex-col gap-0.5">
+              <span className="text-[13.5px] font-extrabold">Your dares</span>
+              <span className="text-[12.5px] leading-snug text-[var(--muted)]">New dares, answers, cheers, proof and results, and a reminder before time runs out.</span>
+            </span>
+            <Switch on={prefs.dares} label="Dares" onChange={() => void save({ dares: !prefs.dares })} />
+          </div>
+        </section>
+
         <h2 className="px-0.5 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-[var(--muted)]">FROM YOUR CIRCLES</h2>
         <section className="mb-0 rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]" aria-label="From your circles">
           <div className="flex items-center gap-3 p-3.5">
@@ -253,7 +264,7 @@ export default function NotificationPreferencesPage() {
         </section>
 
         <p className="px-1 text-[12.5px] leading-[1.45] text-[var(--muted)]">
-          At most 2 reminders a day, never between 10 pm and 8 am, in your phone&apos;s time zone. Comments and new pacts arrive when they happen.
+          At most 2 check-in reminders a day. No reminders between 10 pm and 8 am, in your phone&apos;s time zone. Dares, comments and new pacts arrive when they happen.
         </p>
       </div>
     </div>
