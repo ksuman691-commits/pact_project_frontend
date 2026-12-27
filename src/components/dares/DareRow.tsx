@@ -42,8 +42,8 @@ export default function DareRow({ dare }: { dare: Dare }) {
   return (
     <div className="relative flex items-center gap-3 px-3.5 py-3 text-[var(--ink)] transition active:bg-[var(--card-muted)]">
       {/* The whole row opens the dare; the photo and the name on it open the person. */}
-      <ProfileLink username={openDare ? null : face.username} name={face.name} className="relative z-10 shrink-0 overflow-hidden rounded-full">
-        <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
+      <ProfileLink username={openDare ? null : face.username} name={face.name} className="relative z-10 shrink-0 rounded-full">
+        <Avatar name={face.name} avatarUrl={face.avatarUrl} onFire={face.onFire} size={44} />
       </ProfileLink>
       <span className="min-w-0 flex-1">
         <Link

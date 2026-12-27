@@ -140,7 +140,7 @@ export default function PublicProfilePage() {
                   className="shrink-0 rounded-full bg-white p-[3px]"
                   style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
                 >
-                  <Avatar name={name} avatarUrl={p.avatar_url} size={78} />
+                  <Avatar name={name} avatarUrl={p.avatar_url} onFire={p.on_fire} size={78} />
                 </button>
                 <PhotoViewer open={viewingPhoto} url={p.avatar_url} name={name} username={p.username} onClose={() => setViewingPhoto(false)} />
                 <div className="min-w-0">

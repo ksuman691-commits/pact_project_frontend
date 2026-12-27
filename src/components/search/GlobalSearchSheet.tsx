@@ -186,7 +186,7 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
             {people.map((p) => (
               <SearchRow
                 key={p.id}
-                lead={<Avatar name={p.full_name || p.username} avatarUrl={p.avatar_url} size={46} />}
+                lead={<Avatar name={p.full_name || p.username} avatarUrl={p.avatar_url} onFire={p.on_fire} size={46} />}
                 title={p.full_name || p.username}
                 sub={`@${p.username}`}
                 query={debounced}
@@ -379,7 +379,7 @@ function Landing({
               return (
                 <li key={p.id} className="flex w-[108px] shrink-0 flex-col items-center rounded-[20px] border border-[var(--hairline)] bg-white px-2 pt-3.5">
                   <button type="button" onClick={() => onOpen(`/profile/${encodeURIComponent(p.username)}`)} aria-label={`${p.name}, in ${p.circle}`} className="flex w-full flex-col items-center">
-                    <Avatar name={p.name} avatarUrl={p.avatarUrl} size={48} />
+                    <Avatar name={p.name} avatarUrl={p.avatarUrl} onFire={p.onFire} size={48} />
                     <span className="mt-2 w-full truncate text-center text-[13px] font-bold leading-snug">{first(p.name)}</span>
                     <span className="w-full truncate text-center text-[12.5px] text-[var(--muted)]">{p.circle}</span>
                   </button>

@@ -31,12 +31,12 @@ function Group({ title, right, children }: { title: string; right?: ReactNode; c
 }
 
 /** Who, about what, and the answer on the right. `below` is for a note or a second line of buttons. */
-function Row({ person, title, sub, href, action, below }: { person?: { full_name?: string | null; username?: string | null; avatar_url?: string | null } | null; title: string; sub: string; href: string; action?: ReactNode; below?: ReactNode }) {
+function Row({ person, title, sub, href, action, below }: { person?: { full_name?: string | null; username?: string | null; avatar_url?: string | null; on_fire?: boolean | null } | null; title: string; sub: string; href: string; action?: ReactNode; below?: ReactNode }) {
   return (
     <li className="px-3.5 py-3">
       <div className="flex min-h-11 items-center gap-3">
         <Link href={href} className="flex min-w-0 flex-1 items-center gap-3">
-          <Avatar name={person?.full_name || person?.username || 'Someone'} avatarUrl={person?.avatar_url} size={44} />
+          <Avatar name={person?.full_name || person?.username || 'Someone'} avatarUrl={person?.avatar_url} onFire={person?.on_fire} size={44} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-bold leading-snug">{title}</span>
             <span className="line-clamp-2 break-words text-[12.5px] leading-snug text-[var(--muted)]">{sub}</span>

@@ -12,7 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Share, Flame } from 'lucide-react';
+import { Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Share } from 'lucide-react';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportSheet from '@/components/ui/ReportSheet';
@@ -21,6 +21,8 @@ import StoryCaptureSheet from './stories/StoryCaptureSheet';
 import CommentsBottomSheet from './CommentsBottomSheet';
 import CardConversation from './CardConversation';
 import Avatar from './Avatar';
+import LivingFlame, { AvatarFlame } from './fire/LivingFlame';
+import LikeHeart, { useHeartPlay } from './likes/LikeHeart';
 import ProfileLink from './ProfileLink';
 import PactGallery, { buildGalleryTiles } from './PactGallery';
 import { useReportPact } from '@/hooks/usePactActions';
@@ -318,7 +320,7 @@ export default function FeedPactCard({
   const [likeCount, setLikeCount] = useState(0);
   const [liked, setLiked] = useState(false);
   const [likeError, setLikeError] = useState<string | null>(null);
-  const [isLikeBouncing, setIsLikeBouncing] = useState(false);
+  const [heartPlay, startHeartPlay] = useHeartPlay();
   const likeInFlightRef = useRef(false);
   const queryClient = useQueryClient();
   const [isJoining, setIsJoining] = useState(false);
@@ -660,10 +662,7 @@ export default function FeedPactCard({
     setLiked(!wasLiked);
     setLikeCount(optimisticCount);
     syncPactLike(queryClient, Number(pact.id), { liked: !wasLiked, likeCount: optimisticCount });
-    if (!wasLiked) {
-      setIsLikeBouncing(true);
-      window.setTimeout(() => setIsLikeBouncing(false), 150);
-    }
+    startHeartPlay(wasLiked ? 'unlike' : 'like');
     try {
       const response: any = wasLiked ? await socialService.unlikePact(pact.id) : await socialService.likePact(pact.id);
       const server = response?.data;
@@ -902,7 +901,9 @@ export default function FeedPactCard({
     <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2.5" onClick={(event) => event.stopPropagation()}>
       <ProfileLink username={headerUsername} className="flex min-w-0 items-center gap-2.5">
         {todayWatch && !onPhoto ? (
-          <span className="inline-flex">
+          <span className="relative inline-flex">
+          {/* On the watch, not the face: the watch clips what's inside it, and its tick has the bottom right. */}
+          {user?.on_fire && <AvatarFlame size={fit ? 36 : 48} corner="top" />}
           <CircleWatch
             size={fit ? 36 : 48}
             elapsed={todayWatch.elapsed}
@@ -914,11 +915,11 @@ export default function FeedPactCard({
           </CircleWatch>
           </span>
         ) : (
-        <span className="inline-flex shrink-0 overflow-hidden rounded-full" style={{ width: faceSize, height: faceSize }}>
+        <span className="inline-flex shrink-0" style={{ width: faceSize, height: faceSize }}>
           {momentStory ? (
-            <Avatar name={momentAuthor === 'You' ? user?.full_name || user?.username || 'You' : momentAuthor} avatarUrl={momentStory.avatar_url || (momentAuthor === 'You' ? user?.avatar_url : null) || null} size={faceSize} />
+            <Avatar name={momentAuthor === 'You' ? user?.full_name || user?.username || 'You' : momentAuthor} avatarUrl={momentStory.avatar_url || (momentAuthor === 'You' ? user?.avatar_url : null) || null} onFire={momentStory.on_fire || (momentAuthor === 'You' && user?.on_fire)} size={faceSize} />
           ) : (
-            <Avatar name={creatorAvatarName} avatarUrl={creatorAvatarUrl} size={faceSize} />
+            <Avatar name={creatorAvatarName} avatarUrl={creatorAvatarUrl} onFire={pact.creator_on_fire || (isOwnPact && user?.on_fire)} size={faceSize} />
           )}
         </span>
         )}
@@ -1018,7 +1019,7 @@ export default function FeedPactCard({
     : showMomentum && !starts
       ? (
           <span className="inline-flex items-center gap-1">
-            <Flame className="size-3.5" strokeWidth={2.6} fill="#E5363B" color="#E5363B" aria-hidden="true" />
+            <LivingFlame />
             On a roll
           </span>
         )
@@ -1133,19 +1134,9 @@ export default function FeedPactCard({
         onClick={() => void handleLikeTap()}
         aria-label={liked ? 'unlike this pact' : 'like this pact'}
         aria-pressed={liked}
-        className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${isLikeBouncing ? 'scale-110' : 'scale-100'}`}
-        style={{ transitionDuration: '150ms' }}
+        className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} active:scale-95`}
       >
-        <span className="relative inline-flex">
-          <Heart className="h-6 w-6" strokeWidth={2} fill={liked ? 'var(--like)' : 'none'} />
-          {liked && isLikeBouncing && (
-            <span className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden="true">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <span key={i} className="cp-spark cp-spark-like" style={{ ['--a' as string]: `${i * 60}deg` }} />
-              ))}
-            </span>
-          )}
-        </span>
+        <LikeHeart liked={liked} play={heartPlay} />
         {likeLabelCount}
       </button>
       <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95">
@@ -1170,19 +1161,9 @@ export default function FeedPactCard({
         onClick={() => void handleLikeTap()}
         aria-label={liked ? 'unlike this pact' : 'like this pact'}
         aria-pressed={liked}
-        className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${isLikeBouncing ? 'scale-110' : 'scale-100'}`}
-        style={{ transitionDuration: '150ms' }}
+        className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} active:scale-95`}
       >
-        <span className="relative inline-flex">
-          <Heart className="h-6 w-6" strokeWidth={2} fill={liked ? 'var(--like)' : 'none'} />
-          {liked && isLikeBouncing && (
-            <span className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden="true">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <span key={i} className="cp-spark cp-spark-like" style={{ ['--a' as string]: `${i * 60}deg` }} />
-              ))}
-            </span>
-          )}
-        </span>
+        <LikeHeart liked={liked} play={heartPlay} />
         {likeLabelCount}
       </button>
       <button type="button" onClick={() => openComments()} aria-label={`Comments, ${shownCommentCount}`} className="flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95">

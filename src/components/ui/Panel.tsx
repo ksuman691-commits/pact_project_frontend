@@ -1,14 +1,17 @@
 import React from 'react'
 
-/** What a panel holds; it sets the size of its title. Every strip is white, split from the rows by a thin line. */
+/**
+ * What a panel holds; it sets the size of its title. The strips of a pact page's Comments, Weeks and People
+ * are a light grey so the boxes stand apart on the white page (owner, 27 Dec 2026); the rows under them stay white.
+ */
 export type PanelTone = 'plain' | 'pact' | 'talk' | 'days' | 'people'
 
 const STRIP: Record<PanelTone, string> = {
   plain: 'bg-white',
   pact: 'bg-white',
-  talk: 'bg-white',
-  days: 'bg-white',
-  people: 'bg-white',
+  talk: 'bg-[var(--panel-head)]',
+  days: 'bg-[var(--panel-head)]',
+  people: 'bg-[var(--panel-head)]',
 }
 
 /**

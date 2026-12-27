@@ -38,7 +38,7 @@ function PersonRow({ person, onOpen, now }: { person: MomentPerson; onOpen: () =
           className="relative flex shrink-0 items-center justify-center rounded-full p-[2.5px]"
           style={{ border: person.hasUnseen ? '2.5px solid var(--navy)' : '0.5px solid var(--hairline)' }}
         >
-          <RingFace name={person.name} imageUrl={person.avatarUrl} size={40} />
+          <RingFace name={person.name} imageUrl={person.avatarUrl} size={40} onFire={person.onFire} />
           {live && (
             <span className="cp-pulse-dot absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[var(--card)]" style={{ background: MARK_RED }} aria-hidden="true" />
           )}

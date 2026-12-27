@@ -5,6 +5,7 @@ export interface NotificationActor {
   username?: string;
   full_name?: string | null;
   avatar_url?: string | null;
+  on_fire?: boolean | null;
 }
 
 export interface RawNotification {

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { AvatarFlame, FLAME_MIN_AVATAR } from '@/components/fire/LivingFlame';
 
 export interface AvatarRingConfig {
   /**
@@ -29,6 +30,10 @@ interface AvatarProps {
    * an object to also draw a progress arc and/or the at-risk state.
    */
   ring?: boolean | AvatarRingConfig;
+  /** The little flame: on a live streak, or their CP Score went up this week. The API sends it as `on_fire`. */
+  onFire?: boolean | null;
+  /** Where the flame sits; 'top' when a badge already has the bottom right. */
+  flameCorner?: 'bottom' | 'top';
   className?: string;
   imgSizes?: string;
 }
@@ -57,6 +62,8 @@ export default function Avatar({
   avatarUrl,
   size = 48,
   ring,
+  onFire,
+  flameCorner = 'bottom',
   className = '',
   imgSizes,
 }: AvatarProps) {
@@ -107,7 +114,15 @@ export default function Avatar({
   );
 
   if (!ringConfig) {
-    return <div className={className}>{avatarCore}</div>;
+    if (!onFire || size < FLAME_MIN_AVATAR) return <div className={className}>{avatarCore}</div>;
+    return (
+      <div className={className}>
+        <div className="relative" style={{ width: size, height: size }}>
+          {avatarCore}
+          <AvatarFlame size={size} corner={flameCorner} />
+        </div>
+      </div>
+    );
   }
 
   const ringBand = Math.max(3, Math.round(size * 0.07));
@@ -155,6 +170,7 @@ export default function Avatar({
 
       {/* Center content, above all ring layers. */}
       <div className="relative">{avatarCore}</div>
+      {onFire && <AvatarFlame size={outerSize} corner={flameCorner} />}
     </div>
   );
 }

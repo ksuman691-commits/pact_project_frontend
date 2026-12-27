@@ -48,6 +48,9 @@ export default function CelebrationHost() {
         .flatMap(([, data]) => (Array.isArray(data) ? data : []))
         .find((p) => p.id === pactId)
       if (!today || today.posted_today || isUpcoming(today)) return
+      // Posting today is a live streak: your own flame lights now, not at the next visit.
+      const me = useAuthStore.getState()
+      if (me.user && !me.user.on_fire) me.setUser({ ...me.user, on_fire: true })
 
       const base: CheckInCelebrationData = {
         kind: 'check-in',

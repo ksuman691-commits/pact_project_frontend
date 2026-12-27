@@ -11,6 +11,7 @@ export interface CirclePerson {
   name: string
   username: string
   avatarUrl: string | null
+  onFire?: boolean | null
   /** The first of your circles they're in. */
   circle: string
 }
@@ -34,7 +35,7 @@ export function useCirclePeople(enabled = true, exceptCircleId?: number): Circle
       for (const m of Array.isArray(list.data) ? (list.data as any[]) : []) {
         const id = Number(m.user_id)
         if (!id || id === Number(user?.id) || people.has(id)) continue
-        people.set(id, { id, name: m.full_name || m.username, username: m.username, avatarUrl: m.avatar_url ?? null, circle: String(small[i]?.name || '') })
+        people.set(id, { id, name: m.full_name || m.username, username: m.username, avatarUrl: m.avatar_url ?? null, onFire: Boolean(m.on_fire), circle: String(small[i]?.name || '') })
       }
     })
     return [...people.values()]

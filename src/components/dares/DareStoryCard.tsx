@@ -79,8 +79,8 @@ function Side({ face, label, note, mark = false, everyone = false }: { face?: Da
   const name = everyone ? 'Everyone' : label ?? (mark ? 'CirclePact' : firstName(face?.name ?? 'Someone'))
   return (
     <ProfileLink username={everyone || mark ? null : face?.username} className="flex w-[92px] shrink-0 flex-col items-center text-center text-[var(--ink)]">
-      <span className="flex size-[60px] items-center justify-center overflow-hidden rounded-full border border-[var(--edge-btn)] bg-[var(--card)]">
-        {everyone ? <Globe className="size-7" strokeWidth={1.8} aria-hidden="true" /> : mark ? <CircleMark size={36} /> : <Avatar name={face?.name ?? 'Someone'} avatarUrl={face?.avatarUrl} size={56} />}
+      <span className="flex size-[60px] items-center justify-center rounded-full border border-[var(--edge-btn)] bg-[var(--card)]">
+        {everyone ? <Globe className="size-7" strokeWidth={1.8} aria-hidden="true" /> : mark ? <CircleMark size={36} /> : <Avatar name={face?.name ?? 'Someone'} avatarUrl={face?.avatarUrl} onFire={face?.onFire} size={56} />}
       </span>
       <span className="mt-2 w-full truncate text-[14.5px] font-extrabold leading-tight tracking-[-0.01em]">{name}</span>
       <span className="mt-0.5 text-[12.5px] font-medium leading-tight">{note}</span>

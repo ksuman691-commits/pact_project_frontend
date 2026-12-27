@@ -55,6 +55,7 @@ export interface FollowingMomentPerson {
   name: string | null
   username: string | null
   avatar_url: string | null
+  on_fire?: boolean | null
   has_unseen: boolean
   latest_at: string
   stories: PactStory[]
@@ -76,6 +77,7 @@ export interface StoryViewer {
   name: string | null
   username: string | null
   avatar_url: string | null
+  on_fire?: boolean | null
   viewed_at: string
   reaction?: string | null
 }
@@ -85,6 +87,7 @@ export interface StoryReply {
   user_id: number
   name: string | null
   avatar_url: string | null
+  on_fire?: boolean | null
   text: string
   created_at: string
 }

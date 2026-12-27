@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Heart } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { socialService } from '@/services/api'
 import { syncPactLike } from '@/lib/syncPactLike'
+import LikeHeart, { useHeartPlay } from '@/components/likes/LikeHeart'
 
 interface LikeButtonProps {
   pactId: number
@@ -24,6 +24,7 @@ export default function LikeButton({ pactId, count = 0, liked: initialLiked = fa
   const [liked, setLiked] = useState(initialLiked)
   const [likeCount, setLikeCount] = useState(count)
   const inFlight = useRef(false)
+  const [play, startPlay] = useHeartPlay()
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export default function LikeButton({ pactId, count = 0, liked: initialLiked = fa
     const was = liked
     const optimistic = Math.max(0, likeCount + (was ? -1 : 1))
     setLiked(!was)
+    startPlay(was ? 'unlike' : 'like')
     setLikeCount(optimistic)
     syncPactLike(queryClient, pactId, { liked: !was, likeCount: optimistic })
     try {
@@ -66,7 +68,7 @@ export default function LikeButton({ pactId, count = 0, liked: initialLiked = fa
         className={`flex min-h-[52px] w-12 flex-col items-center justify-center gap-0.5 text-[12px] font-bold text-white transition active:scale-95 ${className}`}
         style={{ filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.5))' }}
       >
-        <Heart className="size-7" strokeWidth={2} fill={liked ? 'var(--like)' : 'none'} color={liked ? 'var(--like)' : '#FFFFFF'} />
+        <LikeHeart liked={liked} play={play} size={28} />
         {likeCount > 0 && likeCount}
       </button>
     )
@@ -81,7 +83,7 @@ export default function LikeButton({ pactId, count = 0, liked: initialLiked = fa
         aria-pressed={liked}
         className={`flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold transition active:scale-95 ${liked ? 'text-[var(--like)]' : 'text-[var(--ink)]'} ${className}`}
       >
-        <Heart className="h-6 w-6" strokeWidth={2} fill={liked ? 'var(--like)' : 'none'} />
+        <LikeHeart liked={liked} play={play} />
         {likeCount > 0 && likeCount}
       </button>
     )
@@ -95,7 +97,7 @@ export default function LikeButton({ pactId, count = 0, liked: initialLiked = fa
       aria-pressed={liked}
       className={`flex size-12 flex-col items-center justify-center rounded-full bg-[var(--card)] text-[var(--like)] shadow-lg transition active:scale-95 ${className}`}
     >
-      <Heart className="size-[18px]" strokeWidth={1.9} fill={liked ? 'var(--like)' : 'none'} />
+      <LikeHeart liked={liked} play={play} size={18} strokeWidth={1.9} />
       <span className="text-[11px] font-bold leading-none text-[var(--ink)]">{likeCount}</span>
     </button>
   )

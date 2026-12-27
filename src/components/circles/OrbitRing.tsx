@@ -15,6 +15,7 @@ export interface OrbitMember {
   name?: string | null
   username?: string | null
   avatar_url?: string | null
+  on_fire?: boolean | null
   sent_proof_this_week?: boolean | null
   is_you?: boolean
 }

@@ -8,6 +8,7 @@ export interface User {
   is_active?: boolean;
   created_at?: string;
   avatar_url?: string;
+  on_fire?: boolean | null;
   bio?: string;
   is_staff?: boolean;
   // Self-declared, provider-agnostic age verification (see /verify-age and
@@ -51,6 +52,7 @@ export interface CircleMemberPreview {
   user_id: number;
   name: string;
   avatar_url?: string | null;
+  on_fire?: boolean | null;
   /** true = sent proof this week, false = didn't, null = unknown (never treat as missed). */
   sent_proof_this_week: boolean | null;
   reason?: 'connected' | 'active' | 'new' | 'member';
@@ -64,6 +66,7 @@ export interface Circle {
   owner_id: number;
   owner_username?: string;
   owner_avatar_url?: string;
+  owner_on_fire?: boolean | null;
   is_public?: boolean;
   visibility?: 'public' | 'private';
   member_count?: number;
@@ -119,6 +122,7 @@ export interface Pact {
   creator_username?: string;
   creator_full_name?: string;
   creator_avatar_url?: string;
+  creator_on_fire?: boolean | null;
   circle_name?: string;
   circle_icon_emoji?: string;
 }
@@ -142,6 +146,7 @@ export interface PactMatch {
   username: string;
   full_name: string;
   avatar_url: string | null;
+  on_fire?: boolean | null;
   pact_id: number;
   pact_title: string;
 }
@@ -209,6 +214,7 @@ export interface DareRecipient {
   user_id: number;
   username: string;
   avatar_url?: string | null;
+  on_fire?: boolean | null;
   full_name?: string | null;
   status: 'pending' | 'accepted' | 'declined' | 'completed' | 'failed';
   responded_at?: string;
@@ -260,6 +266,7 @@ export interface DarePerson {
   username?: string | null;
   full_name?: string | null;
   avatar_url?: string | null;
+  on_fire?: boolean | null;
 }
 
 /** started -> sent (creator says they paid) -> received | not_received (doer's answer). */
@@ -314,6 +321,7 @@ export interface Dare {
   creator_username?: string;
   creator_full_name?: string;
   creator_avatar_url?: string;
+  creator_on_fire?: boolean | null;
   circle_name?: string;
   // Real field from the backend — total recipients on the dare.
   recipient_count?: number;

@@ -48,7 +48,7 @@ export default function CircleDetailPage() {
   const queryClient = useQueryClient(); const [deleteModal, setDeleteModal] = useState(false); const [deletingCircle, setDeletingCircle] = useState(false)
   const [requested, setRequested] = useState(false)
   // Invited and not yet a member: Accept / Decline replaces Join or Ask to join.
-  const [invite, setInvite] = useState<{ id: number; message?: string | null; invited_by?: { id: number; username: string; full_name?: string | null; avatar_url?: string | null } | null } | null>(null)
+  const [invite, setInvite] = useState<{ id: number; message?: string | null; invited_by?: { id: number; username: string; full_name?: string | null; avatar_url?: string | null; on_fire?: boolean | null } | null } | null>(null)
   const [answering, setAnswering] = useState<'accept' | 'decline' | null>(null)
   const [savingPrivacy, setSavingPrivacy] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -344,6 +344,7 @@ export default function CircleDetailPage() {
             inviterName={invite.invited_by?.full_name || (invite.invited_by?.username ? `@${invite.invited_by.username}` : 'Someone')}
             inviterUsername={invite.invited_by?.username}
             inviterAvatarUrl={invite.invited_by?.avatar_url}
+            inviterOnFire={invite.invited_by?.on_fire}
             message={invite.message}
             note={isPrivateCircle ? "No need to ask: you're let straight in." : null}
             busy={answering}
