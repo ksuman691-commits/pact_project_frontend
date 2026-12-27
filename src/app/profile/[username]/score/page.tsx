@@ -1,7 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import { useParams } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
+import ImproveScore from '@/components/profile/ImproveScore'
 import ScoreRing from '@/components/profile/ScoreRing'
 import { useCpScore } from '@/hooks/useCpScore'
 import { useSmartBack } from '@/hooks/useSmartBack'
@@ -65,6 +67,7 @@ export default function CpScorePage() {
   const userId = isOwn ? me?.id : profile.data?.data?.id
   const name = isOwn ? 'Your' : `${String(profile.data?.data?.full_name || username).split(' ')[0]}'s`
   const { data, isLoading } = useCpScore(userId)
+  const [improving, setImproving] = useState(false)
 
   return (
     <main id="main" className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
@@ -121,6 +124,11 @@ export default function CpScorePage() {
                     ? `Everyone starts at 75. Showing up on the days ${isOwn ? 'your' : 'their'} pacts need moves it up; missing them moves it down. Day ${Math.max(1, data.new_day ?? 1)} of ${data.new_days ?? 14} as New.`
                     : `How reliably ${isOwn ? 'you do' : 'they do'} what ${isOwn ? 'you' : 'they'} say, from the last 90 days. Everyone who visits ${isOwn ? 'your' : 'their'} profile sees it.`}
               </p>
+              {isOwn && (
+                <button type="button" onClick={() => setImproving(true)} className="mt-4 h-11 rounded-full px-7 text-[14px] font-bold text-white transition active:scale-[0.98]" style={{ background: NAVY }}>
+                  Improve my score
+                </button>
+              )}
             </section>
 
             <Trend points={data.trend ?? []} />
@@ -194,6 +202,7 @@ export default function CpScorePage() {
           </>
         )}
       </div>
+      {isOwn && <ImproveScore open={improving} onClose={() => setImproving(false)} userId={userId} />}
     </main>
   )
 }

@@ -12,6 +12,8 @@ import CircleMark from '@/components/brand/CircleMark'
 import { slotOf } from '@/lib/pactWhen'
 
 const AUTO_CLOSE_MS = 5000
+/** Posting several pacts in a row (ImproveScore): long enough to see it, then on to the next camera. */
+const RUN_CLOSE_MS = 2600
 
 /**
  * Shown right after a moment posts. The CirclePact mark draws in, today's
@@ -50,7 +52,7 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
       window.setTimeout(() => {
         if (data.circle) setCircleTarget(data.circle.after)
       }, t * 1500),
-      window.setTimeout(onClose, AUTO_CLOSE_MS),
+      window.setTimeout(onClose, document.body.dataset.postingRun ? RUN_CLOSE_MS : AUTO_CLOSE_MS),
     ]
     return () => {
       timers.forEach(window.clearTimeout)

@@ -1,7 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
+import ImproveScore from '@/components/profile/ImproveScore'
 import ScoreRing from '@/components/profile/ScoreRing'
 import { useCpScore } from '@/hooks/useCpScore'
 
@@ -19,6 +21,7 @@ const ROW_STYLE = { background: CARD, border: `0.5px solid ${LINE}`, color: INK 
  */
 export default function CpScoreCard({ userId, username, isOwn = false }: { userId: number | null | undefined; username: string; isOwn?: boolean }) {
   const { data, isLoading, isError, refetch, isFetching } = useCpScore(userId)
+  const [improving, setImproving] = useState(false)
   const href = `/profile/${encodeURIComponent(username)}/score`
 
   if (isError || data?.status === 'unavailable') {
@@ -62,8 +65,8 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
   }
 
   const change = data.change_30d
-  return (
-    <Link href={href} aria-label={`CP Score ${data.score} out of 100, ${data.band}. See how it's worked out`} className={ROW} style={ROW_STYLE}>
+  const row = (
+    <Link href={href} aria-label={`CP Score ${data.score} out of 100, ${data.band}. See how it's worked out`} className={isOwn ? 'flex min-w-0 flex-1 items-center gap-3' : ROW} style={isOwn ? undefined : ROW_STYLE}>
       <ScoreRing score={data.score} size={42} stroke={12} label="" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
@@ -79,11 +82,23 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
           )}
         </span>
         <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>
-          {data.is_new && data.new_day != null ? `New · day ${Math.max(1, data.new_day)} of ${data.new_days ?? 14}` : data.summary}
+          {data.is_new && data.new_day != null ? `Day ${Math.max(1, data.new_day)} of ${data.new_days ?? 14}` : data.summary}
         </span>
       </span>
-      <ChevronRight className="size-4 shrink-0" style={{ color: MUTED }} aria-hidden="true" />
+      {!isOwn && <ChevronRight className="size-4 shrink-0" style={{ color: MUTED }} aria-hidden="true" />}
     </Link>
+  )
+  if (!isOwn) return row
+  return (
+    <>
+      <div className={ROW} style={ROW_STYLE}>
+        {row}
+        <button type="button" onClick={() => setImproving(true)} className="relative h-9 shrink-0 rounded-full px-4 text-[13px] font-bold transition after:absolute after:-inset-1 active:scale-[0.98]" style={{ background: 'var(--pacts-bg)', color: 'var(--navy)' }}>
+          Improve
+        </button>
+      </div>
+      <ImproveScore open={improving} onClose={() => setImproving(false)} userId={userId} />
+    </>
   )
 }
 
