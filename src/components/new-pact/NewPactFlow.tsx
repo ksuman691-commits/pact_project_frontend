@@ -122,7 +122,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const me = useAuthStore((state) => state.user)
   const followerCount = (((useFollowers(me?.id).data as any)?.data || []) as any[]).length
   const withQuery = useUser(withUserId ?? 0)
-  const withUser = (withQuery.data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined
+  const withUser = (withQuery.data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null; on_fire?: boolean | null } | undefined
   const withName = withUser ? (withUser.full_name || withUser.username || '').split(' ')[0] : null
 
   // Someone new has no circle or followers yet, so their promise comes first. From a circle, who is

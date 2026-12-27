@@ -192,11 +192,11 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                     showName && m.user.username ? (
                       // Their photo opens their profile.
                       <Link href={`/profile/${encodeURIComponent(m.user.username)}`} aria-label={`Open ${m.user.name}'s profile`} className="shrink-0 rounded-full">
-                        <Avatar name={m.user.name} avatarUrl={m.user.avatar_url} size={28} />
+                        <Avatar name={m.user.name} avatarUrl={m.user.avatar_url} onFire={m.user.on_fire} size={28} />
                       </Link>
                     ) : (
                       <span className={showName ? '' : 'invisible'}>
-                        <Avatar name={m.user.name} avatarUrl={m.user.avatar_url} size={28} />
+                        <Avatar name={m.user.name} avatarUrl={m.user.avatar_url} onFire={m.user.on_fire} size={28} />
                       </span>
                     )
                   )}

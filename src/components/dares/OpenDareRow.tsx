@@ -21,8 +21,8 @@ export default function OpenDareRow({ dare }: { dare: Dare }) {
     <div className="flex items-center gap-3 px-3.5 py-3">
       {/* The whole row opens the dare; the photo and the name on it open the person. */}
       <div className="relative flex min-w-0 flex-1 items-center gap-3 text-[var(--ink)]">
-        <ProfileLink username={face.username} name={face.name} className="relative z-10 shrink-0 self-start overflow-hidden rounded-full">
-          <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
+        <ProfileLink username={face.username} name={face.name} className="relative z-10 shrink-0 self-start rounded-full">
+          <Avatar name={face.name} avatarUrl={face.avatarUrl} onFire={face.onFire} size={44} />
         </ProfileLink>
         <div className="min-w-0 flex-1">
           <Link href={`/dares/${dare.id}`} className="text-[13.5px] font-extrabold leading-[1.25] tracking-[-0.005em] text-[var(--ink)] after:absolute after:inset-0">

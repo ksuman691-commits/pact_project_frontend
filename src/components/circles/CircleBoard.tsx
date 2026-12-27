@@ -67,7 +67,7 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
         {entry.rank}
       </span>
       <ProfileLink username={entry.username} name={entry.full_name || entry.username} className="shrink-0 rounded-full">
-        <Avatar name={entry.full_name || entry.username} avatarUrl={entry.avatar_url} size={36} />
+        <Avatar name={entry.full_name || entry.username} avatarUrl={entry.avatar_url} onFire={entry.on_fire} size={36} />
       </ProfileLink>
       <div className="min-w-0 flex-1">
         <ProfileLink username={entry.username} className="block truncate text-[13.5px] font-bold text-[var(--ink)]">{entry.is_you ? 'You' : entry.full_name || entry.username}</ProfileLink>

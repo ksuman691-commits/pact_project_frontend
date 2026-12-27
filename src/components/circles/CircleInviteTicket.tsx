@@ -7,6 +7,7 @@ export default function CircleInviteTicket({
   inviterName,
   inviterUsername,
   inviterAvatarUrl,
+  inviterOnFire,
   circleName,
   circlePhotoUrl,
   message,
@@ -19,6 +20,7 @@ export default function CircleInviteTicket({
   inviterName: string
   inviterUsername?: string | null
   inviterAvatarUrl?: string | null
+  inviterOnFire?: boolean | null
   /** Left out on the circle's own page, where the name is already on top. */
   circleName?: string | null
   circlePhotoUrl?: string | null
@@ -38,8 +40,8 @@ export default function CircleInviteTicket({
       top={
         <div className="flex items-center gap-3 px-4 py-4">
           <span className="flex shrink-0 items-center">
-            <ProfileLink username={inviterUsername} name={inviterName} className="relative z-[1] overflow-hidden rounded-full border-2 border-white">
-              <Avatar name={inviterName} avatarUrl={inviterAvatarUrl} size={44} />
+            <ProfileLink username={inviterUsername} name={inviterName} className="relative z-[1] rounded-full border-2 border-white">
+              <Avatar name={inviterName} avatarUrl={inviterAvatarUrl} onFire={inviterOnFire} flameCorner={circleName ? 'top' : 'bottom'} size={44} />
             </ProfileLink>
             {circleName && (
               <span className="-ml-3 overflow-hidden rounded-full border-2 border-white">

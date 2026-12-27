@@ -26,7 +26,7 @@ const EDGE = '#FFFFFF'
 
 const firstName = (name: string) => String(name || '').trim().split(/\s+/)[0] || 'Someone'
 
-function Faces({ people, size = 24 }: { people: { user_id: number; name: string; avatar_url?: string | null }[]; size?: number }) {
+function Faces({ people, size = 24 }: { people: { user_id: number; name: string; avatar_url?: string | null; on_fire?: boolean | null }[]; size?: number }) {
   if (people.length === 0) return null
   return (
     <span className="flex shrink-0 items-center" aria-hidden="true">

@@ -939,7 +939,7 @@ export default function PactMomentsDetail({
         {current ? (
           <ProfileLink username={current.username} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-white">
             <span className="shrink-0 rounded-full ring-[1.5px] ring-white/70">
-              <Avatar name={current.authorName || current.username || 'You'} avatarUrl={current.avatarUrl} size={28} />
+              <Avatar name={current.authorName || current.username || 'You'} avatarUrl={current.avatarUrl} onFire={current.onFire} size={28} />
             </span>
             <span className="min-w-0 flex-1 truncate">
               <span className="font-extrabold">{mineOnScreen ? 'You' : current.authorName || current.username || 'Someone'}</span>

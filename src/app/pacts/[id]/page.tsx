@@ -107,6 +107,7 @@ export default function PactDetailPage() {
           username: moment.uploader,
           full_name: moment.uploaderName,
           avatar_url: user?.avatar_url,
+          on_fire: user?.on_fire,
         }));
       return [...local, ...server]
         .map((moment: any) => ({
@@ -122,6 +123,7 @@ export default function PactDetailPage() {
           username: moment.username || moment.submitted_by_username,
           authorName: moment.full_name || moment.name || moment.username || moment.submitted_by_username,
           avatarUrl: moment.avatar_url || undefined,
+          onFire: Boolean(moment.on_fire),
           feeling: moment.feeling ?? null,
           metric: moment.metric_value ?? null,
         }))

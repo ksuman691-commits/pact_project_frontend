@@ -10,6 +10,7 @@ export interface BoardEntry {
   username: string
   full_name: string
   avatar_url: string | null
+  on_fire?: boolean | null
   days_posted: number
   days_possible: number | null
   pct: number | null

@@ -176,7 +176,7 @@ export default function RecipientsStep() {
           {draft.recipients.map((recipient) => (
             <div key={recipient.id} className="flex items-center gap-2 rounded-full bg-[var(--navy)] py-1 pl-1 pr-1.5 text-white">
               <span className="flex rounded-full" style={{ boxShadow: '0 0 0 2px var(--dare)' }}>
-                <Avatar name={recipient.full_name || recipient.username} avatarUrl={recipient.avatar_url} size={28} />
+                <Avatar name={recipient.full_name || recipient.username} avatarUrl={recipient.avatar_url} onFire={recipient.on_fire} size={28} />
               </span>
               <span className="text-[13px] font-semibold">{(recipient.full_name || recipient.username).split(' ')[0]}</span>
               <button type="button" onClick={() => removeRecipient(recipient.id)} aria-label={`Remove ${recipient.full_name || recipient.username}`} className="cp-hit relative flex h-7 w-7 items-center justify-center rounded-full text-[var(--dare)]">
@@ -228,11 +228,12 @@ export default function RecipientsStep() {
                         username: candidate.username,
                         full_name: candidate.full_name,
                         avatar_url: candidate.avatar_url,
+                        on_fire: candidate.on_fire,
                       })
                     }
                     className="flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--pact-surface-2)]"
                   >
-                <Avatar name={candidate.full_name || candidate.username} avatarUrl={candidate.avatar_url} size={36} />
+                <Avatar name={candidate.full_name || candidate.username} avatarUrl={candidate.avatar_url} onFire={candidate.on_fire} size={36} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-[var(--pact-text)]">{candidate.full_name || candidate.username}</p>
                       <p className="truncate text-xs text-[var(--pact-text-faint)]">@{candidate.username}</p>

@@ -9,6 +9,7 @@ export interface FlowPerson {
   full_name?: string | null
   username?: string | null
   avatar_url?: string | null
+  on_fire?: boolean | null
 }
 
 const first = (p: FlowPerson) => String(p.full_name || p.username || 'them').split(' ')[0]
@@ -28,13 +29,13 @@ export default function WithPeople({ tone, title, sub, people }: { tone: FlowTon
   const me = useAuthStore((state) => state.user)
   const dare = tone === 'dare'
   const edge = dare ? 'var(--dare)' : tone === 'circle' ? 'var(--circles)' : 'var(--pacts-bg)'
-  const faces = [{ id: 0, full_name: me?.full_name || me?.username || 'You', avatar_url: me?.avatar_url }, ...(people ?? []).slice(0, 2)] as FlowPerson[]
+  const faces = [{ id: 0, full_name: me?.full_name || me?.username || 'You', avatar_url: me?.avatar_url, on_fire: me?.on_fire }, ...(people ?? []).slice(0, 2)] as FlowPerson[]
   return (
     <div className="flex min-h-14 items-center gap-3" aria-busy={people === null}>
       <span className="flex shrink-0" aria-hidden="true">
         {faces.map((p, i) => (
           <span key={p.id} className="relative rounded-full" style={{ marginLeft: i ? -14 : 0, zIndex: i, boxShadow: `0 0 0 3px ${edge}` }}>
-            <Avatar name={p.full_name || p.username || '?'} avatarUrl={p.avatar_url} size={54} />
+            <Avatar name={p.full_name || p.username || '?'} avatarUrl={p.avatar_url} onFire={p.on_fire} size={54} />
           </span>
         ))}
         {people === null && <span className="relative size-[54px] rounded-full" style={{ marginLeft: -14, background: 'rgba(23,24,29,0.12)', boxShadow: `0 0 0 3px ${edge}` }} />}

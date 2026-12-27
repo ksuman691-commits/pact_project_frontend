@@ -45,7 +45,7 @@ export default function DarePreviewTile({ draft, named = true, onEdit }: { draft
       <div className="mb-3 mt-2 h-px" style={{ background: 'repeating-linear-gradient(90deg, #46454D 0 6px, transparent 6px 12px)' }} />
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 flex items-center gap-1.5 text-[12.5px] font-semibold text-[#C9C8CF]">
-          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url} size={20} />
+          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url} onFire={user?.on_fire} size={20} />
           from you
         </span>
         <span key={`r${draft.respondByHours}`} className={`${chip} cp-pop-in`} style={{ background: 'rgba(255,255,255,0.1)' }}>

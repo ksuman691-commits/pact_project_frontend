@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { useAuthStore } from '@/store/auth'
@@ -27,6 +28,7 @@ export interface TodayMomentsData {
   postedToday: boolean
   myName: string
   myAvatar: string | null
+  myOnFire?: boolean | null
 }
 
 /** Who posted a moment today (in your circles and people you follow), and your own. */
@@ -41,15 +43,16 @@ export function useTodayMoments(circles: MomentsCircle[]): TodayMomentsData {
     postedToday,
     myName: user?.full_name || user?.username || 'You',
     myAvatar: user?.avatar_url || null,
+    myOnFire: user?.on_fire,
   }
 }
 
-function Face({ name, imageUrl, size, ring, dashed = false }: { name?: string | null; imageUrl?: string | null; size: number; ring: string; dashed?: boolean }) {
+function Face({ name, imageUrl, size, ring, dashed = false, onFire }: { name?: string | null; imageUrl?: string | null; size: number; ring: string; dashed?: boolean; onFire?: boolean | null }) {
   const [failed, setFailed] = useState(false)
   const initials = (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
   return (
     <span
-      className="inline-flex shrink-0 rounded-full p-[2px]"
+      className="relative inline-flex shrink-0 rounded-full p-[2px]"
       style={{ width: size, height: size, border: `${dashed ? 2 : 3}px ${dashed ? 'dashed' : 'solid'} ${ring}`, boxSizing: 'border-box' }}
       aria-hidden="true"
     >
@@ -61,6 +64,8 @@ function Face({ name, imageUrl, size, ring, dashed = false }: { name?: string | 
           initials
         )}
       </span>
+      {/* You, not posted yet: the plus has the bottom right. The flame sits on the ring, so step over its border. */}
+      {onFire && <AvatarFlame size={size} corner={dashed ? 'top' : 'bottom'} inset={dashed ? -2 : -3} />}
     </span>
   )
 }
@@ -109,7 +114,7 @@ export function MomentsRow({
             aria-label={data.postedToday ? 'Watch your moment' : "Post today's moment"}
           >
             <span className="relative flex">
-              <Face name={data.myName} imageUrl={data.myAvatar} size={46} ring={data.postedToday ? GREEN : 'var(--hairline)'} dashed={!data.postedToday} />
+              <Face name={data.myName} imageUrl={data.myAvatar} size={46} ring={data.postedToday ? GREEN : 'var(--hairline)'} dashed={!data.postedToday} onFire={data.myOnFire} />
               {!data.postedToday && (
                 <span className="absolute -bottom-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full border-2 border-[var(--paper)] bg-[var(--navy)]" aria-hidden="true">
                   <Plus className="size-3 text-white" strokeWidth={3.4} />
@@ -134,7 +139,7 @@ export function MomentsRow({
                   className="flex w-[56px] flex-col items-center gap-[3px]"
                   aria-label={`Watch ${firstName(person.name)}'s moment${person.stories.length > 1 ? 's' : ''}${agoLabel(person.latestAt, now) ? `, ${agoLabel(person.latestAt, now)}` : ''}`}
                 >
-                  <Face name={person.name} imageUrl={person.avatarUrl} size={46} ring={person.hasUnseen ? 'var(--navy)' : 'var(--hairline)'} />
+                  <Face name={person.name} imageUrl={person.avatarUrl} size={46} ring={person.hasUnseen ? 'var(--navy)' : 'var(--hairline)'} onFire={person.onFire} />
                   <span className={`w-full truncate text-center text-[12px] leading-[15px] ${person.hasUnseen ? 'font-bold text-[var(--ink)]' : 'font-semibold text-[var(--muted)]'}`}>{firstName(person.name)}</span>
                 </button>
               </li>

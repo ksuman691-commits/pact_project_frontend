@@ -107,7 +107,7 @@ export default function SuccessStep({ onDone }: { onDone: () => void }) {
             const failed = failedFor.includes(name);
             return (
               <li key={r.id} className="flex items-center gap-2.5">
-                <Avatar name={r.full_name || r.username} avatarUrl={r.avatar_url} size={30} />
+                <Avatar name={r.full_name || r.username} avatarUrl={r.avatar_url} onFire={r.on_fire} size={30} />
                 <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">{name}</span>
                 <span className="text-[12.5px] font-semibold" style={{ color: failed ? '#FF8A80' : '#C9C8CF' }}>{failed ? 'Not sent' : 'Waiting for a yes'}</span>
               </li>

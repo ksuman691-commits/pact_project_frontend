@@ -68,14 +68,14 @@ function RowAvatar({ row }: { row: NotificationRow }) {
       {second ? (
         <>
           <span className="absolute left-0 top-0 rounded-full ring-2 ring-[var(--card)]">
-            <Avatar name={second.full_name || second.username} avatarUrl={second.avatar_url} size={28} />
+            <Avatar name={second.full_name || second.username} avatarUrl={second.avatar_url} onFire={second.on_fire} size={28} />
           </span>
           <span className="absolute bottom-0 right-0 rounded-full ring-2 ring-[var(--card)]">
-            <Avatar name={first.full_name || first.username} avatarUrl={first.avatar_url} size={28} />
+            <Avatar name={first.full_name || first.username} avatarUrl={first.avatar_url} onFire={first.on_fire} size={28} />
           </span>
         </>
       ) : (
-        <Avatar name={first.full_name || first.username} avatarUrl={first.avatar_url} size={44} />
+        <Avatar name={first.full_name || first.username} avatarUrl={first.avatar_url} onFire={first.on_fire} flameCorner={badge ? 'top' : 'bottom'} size={44} />
       )}
       {badge && !second && (
         <span className="absolute -bottom-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full bg-[var(--navy)] text-white ring-2 ring-[var(--card)]">{badge}</span>

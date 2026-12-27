@@ -80,7 +80,7 @@ export default function SuggestedPacts() {
               {/* Over the photo, as wide and as tall as it is, so the name can open the person and the rest the pact. */}
               <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[4/5] items-end p-2.5">
                 <ProfileLink username={pact.creator_username} className="pointer-events-auto flex min-w-0 items-center gap-2 text-white">
-                  <Avatar name={name} avatarUrl={pact.creator_avatar_url || null} size={26} />
+                  <Avatar name={name} avatarUrl={pact.creator_avatar_url || null} onFire={pact.creator_on_fire} size={26} />
                   <span className="min-w-0 truncate text-[12.5px] font-extrabold drop-shadow">{name}</span>
                 </ProfileLink>
               </div>

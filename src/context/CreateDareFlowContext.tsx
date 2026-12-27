@@ -69,7 +69,7 @@ export function CreateDareFlowProvider({
     setDraft((prev) => ({
       ...prev,
       recipients: [
-        { id: user.id, username: user.username, full_name: user.full_name, avatar_url: user.avatar_url },
+        { id: user.id, username: user.username, full_name: user.full_name, avatar_url: user.avatar_url, on_fire: user.on_fire },
       ],
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps

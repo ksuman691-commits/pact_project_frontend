@@ -16,6 +16,7 @@ import { useDeleteMoment } from '@/hooks/useStories'
 import { useAuthStore } from '@/store/auth'
 import MomentGif from '@/components/MomentGif'
 import LikeButton from '@/components/LikeButton'
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 import { shareUrl } from '@/lib/siteUrl'
 import { slot, slotOf } from '@/lib/pactWhen'
 
@@ -33,6 +34,7 @@ export interface ViewerMoment {
   username?: string
   authorName?: string
   avatarUrl?: string
+  onFire?: boolean | null
   userId?: number | string
   /** How the day felt: 1 easy … 4 brutal. */
   feeling?: number | null
@@ -81,13 +83,16 @@ function Avatar({ moment }: { moment: ViewerMoment }) {
   const [broken, setBroken] = useState(false)
   const letter = getInitials(moment.authorName || moment.username)
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#243B70', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
-      {moment.avatarUrl && !broken ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={moment.avatarUrl} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
-      ) : (
-        letter
-      )}
+    <span className="relative flex shrink-0">
+      <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#243B70', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
+        {moment.avatarUrl && !broken ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={moment.avatarUrl} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
+        ) : (
+          letter
+        )}
+      </span>
+      {moment.onFire && <AvatarFlame size={32} />}
     </span>
   )
 }
