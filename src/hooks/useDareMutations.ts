@@ -181,6 +181,32 @@ export function useCancelDare() {
   });
 }
 
+/** Cancels a dare sent to a circle: each member has their own copy, so each one is ended. */
+export function useCancelDares() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (dareIds: number[]) => {
+      let failed = 0;
+      // One at a time: the last one to answer shouldn't race forty others.
+      for (const id of dareIds) {
+        try {
+          await dareService.cancel(id);
+        } catch {
+          failed += 1;
+        }
+      }
+      return { failed, total: dareIds.length };
+    },
+    onSuccess: ({ failed, total }) => {
+      if (failed === 0) toast.success('Dare cancelled');
+      else if (failed === total) toast.error("Couldn't cancel it. Try again.");
+      else toast.error(`Cancelled for ${total - failed} of ${total}. Try again for the rest.`);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.dares.all }),
+  });
+}
+
 /** Everything that changes one dare refreshes the lists, the detail and Home. */
 function useRefreshDare() {
   const queryClient = useQueryClient();

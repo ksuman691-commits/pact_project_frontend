@@ -1,5 +1,6 @@
 import type { Dare } from '@/types'
 import { activeDeadline, creatorFace, dareState, firstName, recipientFace, timeLeft, type DareRole } from '@/lib/dareView'
+import { daredCircle } from '@/lib/circleDares'
 import { parseApiDate } from '@/lib/dareCountdown'
 
 /** done: it happened. now: the one thing everyone is waiting for. next: still to come. stopped: it ended here. */
@@ -72,7 +73,8 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
     return steps
   }
 
-  steps.push({ key: 'send', status: 'done', title: dare.is_official ? 'CirclePact set the dare' : `${sender} sent the dare`, detail: stepTime(dare.starts_at ?? dare.created_at) })
+  const circle = role === 'viewer' ? null : daredCircle(dare)
+  steps.push({ key: 'send', status: 'done', title: dare.is_official ? 'CirclePact set the dare' : circle ? `${sender} dared ${circle}` : `${sender} sent the dare`, detail: stepTime(dare.starts_at ?? dare.created_at) })
 
   // 2. The yes
   if (state === 'declined') {

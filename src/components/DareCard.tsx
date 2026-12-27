@@ -37,6 +37,8 @@ import {
   type DareFace,
   type DareRole,
 } from '@/lib/dareView';
+import { daredCircle } from '@/lib/circleDares';
+import { ago } from '@/lib/dareTime';
 import { shareUrl } from '@/lib/siteUrl';
 
 interface DareCardProps {
@@ -50,17 +52,6 @@ interface DareCardProps {
 }
 
 const ACTIVE: DareState[] = ['awaiting_response', 'in_progress', 'awaiting_review', 'open'];
-
-function ago(raw?: string | null): string {
-  const at = parseApiDate(raw);
-  if (!at) return '';
-  const minutes = Math.max(0, Math.round((Date.now() - at.getTime()) / 60000));
-  if (minutes < 1) return 'now';
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-}
 
 /** ago(), worded for the middle of a sentence. */
 const justNow = (raw: string) => (ago(raw) === 'now' ? 'just now' : /ago$/.test(ago(raw)) ? ago(raw) : `on ${ago(raw)}`);
@@ -127,12 +118,14 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   // Someone's dare to everyone: it has no one person on it, just how many took it.
   const openDare = Boolean(dare.is_open);
   const face: DareFace = openDare ? creator : role === 'creator' ? recipient ?? { name: 'Someone' } : role === 'viewer' && recipient && state === 'completed' ? recipient : creator;
+  // Sent to a whole circle: say so, or it reads as a dare to this one person.
+  const circle = daredCircle(dare);
   const headerSub = openDare
     ? `${role === 'creator' ? 'Your dare to everyone' : 'Dares anyone'} · ${ago(dare.created_at)}`
     : role === 'creator'
-      ? `Sent by you · ${ago(dare.created_at)}`
+      ? `${circle ? `You dared ${circle}` : 'Sent by you'} · ${ago(dare.created_at)}`
       : role === 'doer'
-        ? `Dared you · ${ago(dare.created_at)}`
+        ? `Dared ${circle ?? 'you'} · ${ago(dare.created_at)}`
         : state === 'completed'
           ? `Dared by ${firstName(creator.name)} · ${shortDate(dare.completed_at)}`
           : `Dare · ${ago(dare.created_at)}`;
@@ -565,7 +558,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
 function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, left: string | null): string {
   switch (state) {
     case 'awaiting_response':
-      return role === 'creator' ? `Waiting for ${other} to respond${left ? ` · ${left} left` : ''}` : 'Waiting for a response';
+      return role === 'creator' ? `Waiting for ${other} to respond` : 'Waiting for a response';
     case 'in_progress':
       if (role !== 'creator') return 'In progress';
       return dare.accepted_at ? `${other} said yes ${justNow(dare.accepted_at)}. We'll tell you when the proof is in.` : `${other} is on it${left ? ` · ${left} left` : ''}`;
