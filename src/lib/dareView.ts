@@ -60,6 +60,11 @@ export function rewardOwed(dare: Dare): boolean {
   return dareState(dare) === 'completed' && Boolean(dare.reward_amount) && dare.reward?.status !== 'received'
 }
 
+/** You owe a reward and they have no UPI ID yet: you can remind them, or say you paid another way. */
+export function waitingForUpi(dare: Dare, role: DareRole): boolean {
+  return role === 'creator' && rewardOwed(dare) && !dare.payee_upi_ready && dare.reward?.status !== 'sent';
+}
+
 /**
  * What the proof has to be: a video, a photo, or either (null). The sender stopped choosing on
  * 27 Dec 2026, so a person's dare takes either, unless it was sent earlier asking for a video.

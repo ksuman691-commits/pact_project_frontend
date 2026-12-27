@@ -1105,7 +1105,19 @@ html[data-sheet] .cp-toasts { bottom: calc(100dvh - 84px - env(safe-area-inset-t
 .cp-deck-panel[data-peek='right'] { transform: translateX(100%); }
 /* A page that glided in is already there: its cards and top don't fade up again. Kept on until it
    is next opened by a tap, because taking it off would play them late. */
-.cp-deck-panel[data-glided] :is(.pact-page-enter, .pact-list-item, .cp-hero, .cp-hero-title, .cp-rise, .cp-rise-in, .cp-rise-1, .cp-rise-2, .cp-rise-3, .cp-badge-pop, .cp-fade-down, .cp-slide-down, .cp-ring-in, .cp-fill-x, .cp-draw-line) { animation: none; }
+:is(.cp-deck-panel, .cp-cols-panel)[data-glided] :is(.pact-page-enter, .pact-list-item, .cp-hero, .cp-hero-title, .cp-rise, .cp-rise-in, .cp-rise-1, .cp-rise-2, .cp-rise-3, .cp-badge-pop, .cp-fade-down, .cp-slide-down, .cp-ring-in, .cp-fill-x, .cp-draw-line) { animation: none; }
+
+/* Pact cards fade up with JavaScript, which a sleeping page or list doesn't run: without this they slide in blank. */
+:is(.cp-deck-panel, .cp-cols-panel)[data-glided] .cp-card-in { opacity: 1 !important; transform: none !important; }
+
+/* The lists behind a page's tabs, side by side (Columns, 27 Dec 2026): the same rules, one level in. */
+.cp-cols { position: relative; }
+.cp-cols[data-gliding] { overflow-x: clip; }
+.cp-cols-track, .cp-cols-panel { transition: none; }
+.cp-cols[data-gliding] .cp-cols-track { will-change: transform; }
+.cp-cols-panel[data-peek] { position: absolute; left: 0; right: 0; top: 0; }
+.cp-cols-panel[data-peek='left'] { transform: translateX(-100%); }
+.cp-cols-panel[data-peek='right'] { transform: translateX(100%); }
 
 /* Home page motion. Everything is drawn in place first; these only play for people who allow motion. */
 @media (prefers-reduced-motion: no-preference) {

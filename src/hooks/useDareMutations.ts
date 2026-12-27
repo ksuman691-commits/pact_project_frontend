@@ -362,6 +362,15 @@ export function useDareRewardStep() {
   });
 }
 
+/** Reminds the person who did it to add a UPI ID. The server allows one a day and says so. */
+export function useAskForUpi() {
+  return useMutation({
+    mutationFn: (dareId: number) => dareService.askForUpi(dareId),
+    onSuccess: () => toast.success("Reminded. We'll tell you when it's there."),
+    onError: (error: any) => toast.error(toErrorMessage(error, "Couldn't send that. Try again.")),
+  });
+}
+
 export function useShareDare() {
   const refresh = useRefreshDare();
   return useMutation({

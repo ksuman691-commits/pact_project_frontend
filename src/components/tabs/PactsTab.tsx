@@ -16,6 +16,7 @@ import { Fragment, Suspense, useEffect, useMemo, useState } from 'react'
 import ChatsList from '@/components/chat/ChatsList'
 import { useMyChats } from '@/hooks/usePactChat'
 import { useRouter } from 'next/navigation'
+import Columns from '@/components/tabs/Columns'
 import { useTabSearchParams } from '@/components/tabs/tabPanel'
 import { useQueryClient } from '@tanstack/react-query'
 import { Eye, Plus } from 'lucide-react'
@@ -216,7 +217,7 @@ function PactsTabInner() {
   const leftToday = today.isLoading || (today.pacts.length === 0 && today.upcoming.length > 0) ? null : today.pacts.filter((p) => !p.posted_today).length
   // Someone who only watches other people's pacts opens on those.
   const filter: Filter = picked ?? (query.isSuccess && activeShown.length === 0 && dareRows.length === 0 && watchingLive.length > 0 ? 'Watching' : 'Active')
-  const nothingToShow =
+  const isEmpty = (filter: Filter) =>
     filter === 'Active' ? activeShown.length === 0 && dareRows.length === 0
     : filter === 'Completed' ? completed.length + notFinished.length + watchingEnded.length === 0
     : filter === 'Watching' ? watchingLive.length === 0 && visibleRequests.length === 0
@@ -256,6 +257,159 @@ function PactsTabInner() {
         ? activeShown.length === 0 ? 'Nothing running right now' : 'Show up to keep them'
         : news.map((part, i) => <Fragment key={i}>{i > 0 && <span className={i === 2 || (i === 1 && scoreValue == null) ? 'max-[389px]:hidden' : ''}> · </span>}{part}</Fragment>)
 
+  // One of the lists. `brief` is a neighbour waiting to be swiped to: only enough of it to fill the screen.
+  const column = (filter: Filter, brief: boolean) => {
+    if (filter === 'Chats') return <ChatsList />
+    const some = (list: any[]) => (brief ? list.slice(0, 2) : list)
+    return (
+      <>
+      {query.isError && (
+        <div className="p-3">
+          <EmptyTicket tone="over" title="Couldn't load your pacts" body="They're safe. Check your internet and try again.">
+            <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
+              Try again
+            </button>
+          </EmptyTicket>
+        </div>
+      )}
+
+      {query.isLoading ? (
+        <div aria-busy="true" aria-label="Loading pacts">
+          {[0, 1].map((i) => (
+            <div key={i} className="border-b border-[var(--edge)] bg-white">
+              <div className="pact-shimmer aspect-[16/10]" />
+              <div className="flex items-center gap-3 p-3.5">
+                <div className="pact-shimmer h-4 flex-1 rounded-full" />
+                <div className="pact-shimmer h-11 w-28 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : isEmpty(filter) && !query.isError && filter === 'Watching' ? (
+        <div className="p-3">
+          <EmptyTicket tone="pact" icon={<Eye className="size-9" strokeWidth={1.9} aria-hidden="true" />} title="Pacts you watch live here" body="When you pay to watch a pact and the creator accepts you, it shows up here, and it stays at the top of your feed.">
+            <Link href="/feed?paid=1" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
+              Browse the feed
+            </Link>
+          </EmptyTicket>
+        </div>
+      ) : isEmpty(filter) && !query.isError ? (
+        <div className="p-3">
+          {pacts.length === 0 && watchingAll.length === 0 ? (
+            <EmptyTicket tone="pact" animateKey={filter} title={TAGLINE} body="A pact is one thing you'll do for a set number of days, with a photo each day to show for it.">
+              <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
+                <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+                Make your first pact
+              </Link>
+            </EmptyTicket>
+          ) : (
+            <EmptyTicket tone="pact" animateKey={filter} title={filter === 'Completed' ? 'No ended pacts yet' : 'No active pacts right now'} body={filter === 'Completed' ? 'When a pact reaches its last day, it lands here.' : 'Pick one thing and a number of days.'}>
+              {filter === 'Active' && (
+                <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
+                  <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+                  Start a pact
+                </Link>
+              )}
+            </EmptyTicket>
+          )}
+        </div>
+      ) : (
+        <div>
+          {filter === 'Watching' && visibleRequests.length > 0 && (
+            <>
+              <Panel className="m-3" title="Asked to watch" aside={<span className="text-[13px] font-bold tabular-nums">{visibleRequests.length}</span>}>
+                {visibleRequests.map((r) => (
+                  <div key={requestId(r)} className="flex items-center gap-3 px-4 py-3">
+                    <Link href={`/pacts/${r.pact_id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                      <span className="relative flex shrink-0">
+                        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[12.5px] font-extrabold text-white">
+                          {r.creator?.avatar_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={r.creator.avatar_url} alt="" className="size-full object-cover" />
+                          ) : (
+                            (r.creator?.full_name || r.creator?.username || '?').slice(0, 1).toUpperCase()
+                          )}
+                        </span>
+                        {r.creator?.on_fire && <AvatarFlame size={40} />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13px] font-extrabold">{r.pact_title}</span>
+                        <span className="block truncate text-[12.5px] text-[var(--muted)]">
+                          {r.status === 'pending'
+                            ? `Waiting for ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`
+                            : `Not approved by ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`}
+                        </span>
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => (r.status === 'pending' ? void cancelRequest(r) : dismissRequest(r))}
+                      className="h-10 shrink-0 rounded-full border border-[var(--edge-btn)] px-3.5 text-[12.5px] font-bold text-[var(--ink)]"
+                    >
+                      {r.status === 'pending' ? 'Cancel' : 'Dismiss'}
+                    </button>
+                  </div>
+                ))}
+              </Panel>
+            </>
+          )}
+
+          {filter === 'Watching' && some(watchingLive).map((pact) => <FeedPactCard key={pact.id} pact={pact} canReport={false} fit />)}
+
+          {filter === 'Active' &&
+            some(activeShown).map((pact) => {
+              const stories = storyQueries[activeIds.indexOf(Number(pact.id))]?.data
+              const postedToday = stories ? stories.some((story: any) => story.user_id === user?.id) : undefined
+              return (
+                <div key={pact.id} className="cp-rise-in" style={{ ['--i' as string]: Math.min(activeShown.indexOf(pact), 6) }}>
+                  <FeedPactCard
+                    pact={pact}
+                    fit
+                    postedToday={postedToday}
+                    onAddMoment={() => (STORIES_ENABLED && !storiesUnavailable ? setCapturePact(pact) : router.push(`/pacts/${pact.id}`))}
+                  />
+                </div>
+              )
+            })}
+
+          {filter === 'Active' && dareRows.length > 0 && (!brief || activeShown.length === 0) && (
+            <>
+            <TabLabel count={dareRows.length}>Dares you sent</TabLabel>
+            <div className="divide-y divide-[var(--hairline)] border-b border-[var(--edge)] px-2">
+              {dareRows.map((dare) => (
+                <DarePactCard key={dare.id} dare={dare} />
+              ))}
+            </div>
+            </>
+          )}
+
+          {filter === 'Completed' &&
+            [
+              { label: null, pacts: completed },
+              { label: "Didn't finish", pacts: notFinished },
+              { label: 'You watched', pacts: watchingEnded },
+            ].filter((group) => group.pacts.length > 0).map((group) => (
+              <Fragment key={group.label ?? 'completed'}>
+                {group.label && <TabLabel count={group.pacts.length}>{group.label}</TabLabel>}
+                {some(group.pacts).map((pact) => <FeedPactCard key={pact.id} pact={pact} fit />)}
+              </Fragment>
+            ))}
+          {filter !== 'Watching' && pacts.length >= pactLimit && pactLimit < 100 && (
+            <button
+              type="button"
+              onClick={() => setPactLimit((current) => (current === 30 ? 60 : 100))}
+              disabled={query.isFetching}
+              className="mx-auto my-3 flex h-11 items-center rounded-full border border-[var(--navy)] px-5 text-[13px] font-semibold text-[var(--navy)] disabled:opacity-60"
+            >
+              {query.isFetching ? 'Loading…' : 'Load more'}
+            </button>
+          )}
+        </div>
+      )}
+      </>
+    )
+  }
+
   return (
     <main className="cp-tight min-h-screen pb-[100px] text-[var(--ink)]">
       <div className="mx-auto max-w-2xl">
@@ -294,155 +448,7 @@ function PactsTabInner() {
           />
         )}
 
-        {filter === 'Chats' ? (
-          <ChatsList />
-        ) : (
-        <>
-        {query.isError && (
-          <div className="p-3">
-            <EmptyTicket tone="over" title="Couldn't load your pacts" body="They're safe. Check your internet and try again.">
-              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
-                Try again
-              </button>
-            </EmptyTicket>
-          </div>
-        )}
-
-        {query.isLoading ? (
-          <div aria-busy="true" aria-label="Loading pacts">
-            {[0, 1].map((i) => (
-              <div key={i} className="border-b border-[var(--edge)] bg-white">
-                <div className="pact-shimmer aspect-[16/10]" />
-                <div className="flex items-center gap-3 p-3.5">
-                  <div className="pact-shimmer h-4 flex-1 rounded-full" />
-                  <div className="pact-shimmer h-11 w-28 rounded-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : nothingToShow && !query.isError && filter === 'Watching' ? (
-          <div className="p-3">
-            <EmptyTicket tone="pact" icon={<Eye className="size-9" strokeWidth={1.9} aria-hidden="true" />} title="Pacts you watch live here" body="When you pay to watch a pact and the creator accepts you, it shows up here, and it stays at the top of your feed.">
-              <Link href="/feed?paid=1" className="flex h-12 items-center rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
-                Browse the feed
-              </Link>
-            </EmptyTicket>
-          </div>
-        ) : nothingToShow && !query.isError ? (
-          <div className="p-3">
-            {pacts.length === 0 && watchingAll.length === 0 ? (
-              <EmptyTicket tone="pact" animateKey={filter} title={TAGLINE} body="A pact is one thing you'll do for a set number of days, with a photo each day to show for it.">
-                <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
-                  <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
-                  Make your first pact
-                </Link>
-              </EmptyTicket>
-            ) : (
-              <EmptyTicket tone="pact" animateKey={filter} title={filter === 'Completed' ? 'No ended pacts yet' : 'No active pacts right now'} body={filter === 'Completed' ? 'When a pact reaches its last day, it lands here.' : 'Pick one thing and a number of days.'}>
-                {filter === 'Active' && (
-                  <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
-                    <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
-                    Start a pact
-                  </Link>
-                )}
-              </EmptyTicket>
-            )}
-          </div>
-        ) : (
-          <div>
-            {filter === 'Watching' && visibleRequests.length > 0 && (
-              <>
-                <Panel className="m-3" title="Asked to watch" aside={<span className="text-[13px] font-bold tabular-nums">{visibleRequests.length}</span>}>
-                  {visibleRequests.map((r) => (
-                    <div key={requestId(r)} className="flex items-center gap-3 px-4 py-3">
-                      <Link href={`/pacts/${r.pact_id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="relative flex shrink-0">
-                          <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[12.5px] font-extrabold text-white">
-                            {r.creator?.avatar_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={r.creator.avatar_url} alt="" className="size-full object-cover" />
-                            ) : (
-                              (r.creator?.full_name || r.creator?.username || '?').slice(0, 1).toUpperCase()
-                            )}
-                          </span>
-                          {r.creator?.on_fire && <AvatarFlame size={40} />}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-[13px] font-extrabold">{r.pact_title}</span>
-                          <span className="block truncate text-[12.5px] text-[var(--muted)]">
-                            {r.status === 'pending'
-                              ? `Waiting for ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`
-                              : `Not approved by ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`}
-                          </span>
-                        </span>
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => (r.status === 'pending' ? void cancelRequest(r) : dismissRequest(r))}
-                        className="h-10 shrink-0 rounded-full border border-[var(--edge-btn)] px-3.5 text-[12.5px] font-bold text-[var(--ink)]"
-                      >
-                        {r.status === 'pending' ? 'Cancel' : 'Dismiss'}
-                      </button>
-                    </div>
-                  ))}
-                </Panel>
-              </>
-            )}
-
-            {filter === 'Watching' && watchingLive.map((pact) => <FeedPactCard key={pact.id} pact={pact} canReport={false} fit />)}
-
-            {filter === 'Active' &&
-              activeShown.map((pact) => {
-                const stories = storyQueries[activeIds.indexOf(Number(pact.id))]?.data
-                const postedToday = stories ? stories.some((story: any) => story.user_id === user?.id) : undefined
-                return (
-                  <div key={pact.id} className="cp-rise-in" style={{ ['--i' as string]: Math.min(activeShown.indexOf(pact), 6) }}>
-                    <FeedPactCard
-                      pact={pact}
-                      fit
-                      postedToday={postedToday}
-                      onAddMoment={() => (STORIES_ENABLED && !storiesUnavailable ? setCapturePact(pact) : router.push(`/pacts/${pact.id}`))}
-                    />
-                  </div>
-                )
-              })}
-
-            {filter === 'Active' && dareRows.length > 0 && (
-              <>
-              <TabLabel count={dareRows.length}>Dares you sent</TabLabel>
-              <div className="divide-y divide-[var(--hairline)] border-b border-[var(--edge)] px-2">
-                {dareRows.map((dare) => (
-                  <DarePactCard key={dare.id} dare={dare} />
-                ))}
-              </div>
-              </>
-            )}
-
-            {filter === 'Completed' &&
-              [
-                { label: null, pacts: completed },
-                { label: "Didn't finish", pacts: notFinished },
-                { label: 'You watched', pacts: watchingEnded },
-              ].filter((group) => group.pacts.length > 0).map((group) => (
-                <Fragment key={group.label ?? 'completed'}>
-                  {group.label && <TabLabel count={group.pacts.length}>{group.label}</TabLabel>}
-                  {group.pacts.map((pact) => <FeedPactCard key={pact.id} pact={pact} fit />)}
-                </Fragment>
-              ))}
-            {filter !== 'Watching' && pacts.length >= pactLimit && pactLimit < 100 && (
-              <button
-                type="button"
-                onClick={() => setPactLimit((current) => (current === 30 ? 60 : 100))}
-                disabled={query.isFetching}
-                className="mx-auto my-3 flex h-11 items-center rounded-full border border-[var(--navy)] px-5 text-[13px] font-semibold text-[var(--navy)] disabled:opacity-60"
-              >
-                {query.isFetching ? 'Loading…' : 'Load more'}
-              </button>
-            )}
-          </div>
-        )}
-        </>
-        )}
+        <Columns keys={nothingYet ? [filter] : tabs.map((tab) => tab.key as Filter)} current={filter} onChange={setFilter} render={column} />
       </div>
       {STORIES_ENABLED && capturePact && (
         <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} starts={startsWhen(capturePact)} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />

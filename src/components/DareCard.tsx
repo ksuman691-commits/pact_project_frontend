@@ -15,11 +15,12 @@ import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
 import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
 import NotDoneSheet from '@/components/dares/NotDoneSheet';
+import PaidAnotherWaySheet from '@/components/dares/PaidAnotherWaySheet';
 import SecondLookSheet from '@/components/dares/SecondLookSheet';
 import AskMoreSheet from '@/components/dares/AskMoreSheet';
 import CircleWatch from '@/components/brand/CircleWatch';
 import { useAuthStore } from '@/store/auth';
-import { useAcceptDare, useAnswerAsk, useCancelDare, useCheerDares, useClaimDare, useDareRewardStep, useDeclineDare, useDeleteDareProof, useLeaveDare, useReviewDare } from '@/hooks/useDareMutations';
+import { useAcceptDare, useAnswerAsk, useAskForUpi, useCancelDare, useCheerDares, useClaimDare, useDareRewardStep, useDeclineDare, useDeleteDareProof, useLeaveDare, useReviewDare } from '@/hooks/useDareMutations';
 import { copyText } from '@/lib/circleInvite';
 import { parseApiDate } from '@/lib/dareCountdown';
 import {
@@ -42,6 +43,7 @@ import {
   rewardLine,
   timeLeft,
   UNPAID_POINTS,
+  waitingForUpi,
   type DareFace,
   type DareRole,
 } from '@/lib/dareView';
@@ -105,6 +107,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const [payOpen, setPayOpen] = useState(false);
   // False between the tap and the server saving "done": the pay sheet is already up by then.
   const [payReady, setPayReady] = useState(true);
+  const [paidOpen, setPaidOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
   const [notDone, setNotDone] = useState<'pick' | 'opt-out' | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -120,6 +123,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const claim = useClaimDare();
   const review = useReviewDare();
   const rewardStep = useDareRewardStep();
+  const askForUpi = useAskForUpi();
   const cancel = useCancelDare();
   const leave = useLeaveDare();
   const deleteProof = useDeleteDareProof();
@@ -428,6 +432,23 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         </button>
       </>
     );
+  } else if (waitingForUpi(dare, role)) {
+    // It's done and you owe them, but there's nowhere to send it yet. Never a dead end.
+    bar = (
+      <div className="w-full pb-0.5">
+        <p className="mb-2 text-[12.5px] leading-[1.4] text-[var(--muted)]">
+          {dare.reward?.status === 'not_received' ? `${otherName} hasn't received it yet, and has no UPI ID here.` : `${otherName} has no UPI ID here yet, so you can't pay from CirclePact.`}
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className={`${secondary} !px-2`} onClick={() => setPaidOpen(true)}>
+            Paid another way
+          </button>
+          <button type="button" className={`${primary} !px-2`} disabled={askForUpi.isPending || askForUpi.isSuccess} onClick={() => askForUpi.mutate(dare.id)}>
+            <span className="truncate">{askForUpi.isPending ? 'Sending…' : askForUpi.isSuccess ? 'Reminded' : `Remind ${otherName}`}</span>
+          </button>
+        </div>
+      </div>
+    );
   } else if (role === 'creator' && optedOutUnpaid(dare) && dare.reward?.status !== 'sent') {
     bar = (
       <>
@@ -558,6 +579,9 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
       {role === 'creator' && (
         <DareRewardPaySheet dareId={dare.id} payeeName={recipient ? firstName(recipient.name) : 'them'} amount={dare.reward_amount} ready={payReady} open={payOpen} onClose={() => setPayOpen(false)} />
       )}
+      {role === 'creator' && reward && (
+        <PaidAnotherWaySheet dareId={dare.id} payeeName={otherName} amount={reward} open={paidOpen} onClose={() => setPaidOpen(false)} />
+      )}
       {role === 'doer' && (dare.can_ask_second_look || lookOpen) && (
         <SecondLookSheet dareId={dare.id} senderName={otherName} reward={reward} open={lookOpen} onClose={() => setLookOpen(false)} />
       )}
@@ -664,7 +688,6 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
       if (role === 'viewer') return `Completed${when ? ` · ${when}` : ''}`;
       if (rewardOwed(dare)) {
         if (dare.reward?.status === 'sent') return role === 'creator' ? `Waiting for ${other} to confirm ₹${dare.reward_amount} arrived` : `Completed${when ? ` · ${when}` : ''}`;
-        if (role === 'creator' && !dare.payee_upi_ready) return `Waiting for ${other} to add a UPI ID`;
         if (role === 'doer') return `Completed. ${other} will pay you ₹${dare.reward_amount} over UPI.`;
         return `Completed${when ? ` · ${when}` : ''}`;
       }

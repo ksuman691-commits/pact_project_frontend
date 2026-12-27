@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/store/auth'
 import { prefersReducedMotion } from '@/lib/motion'
 import { setGlideTarget, TAB_HREFS } from '@/lib/tabGlide'
+import { columnsOf, type ColumnMover } from './columnMover'
 import { TabPanelContext } from './tabPanel'
 import FeedTab from './FeedTab'
 import CirclesTab from './CirclesTab'
@@ -85,6 +86,8 @@ function stripsUnder(target: EventTarget | null, deck: HTMLElement): HTMLElement
  * - The neighbours are built while the phone is idle and kept asleep (React's Activity: drawn,
  *   but hidden and with nothing running), so there is a real page to pull in from the first pixel.
  *   It is only woken once it has landed: waking a page mid-swipe made slower phones stutter.
+ * - A page's own columns (Columns) go first: a swipe on the list opens the next one, and turns the
+ *   page only at the last. A swipe that starts on the page's top (TabTop) always turns the page.
  * - Swiping back finds a page where you left it. Tapping a tab still opens it afresh, at the top.
  * - The finger moves one element (`track`) directly; React only runs when the page has turned.
  * - Touch events, like PullToRefresh, which takes downward pulls; this takes sideways ones.
@@ -156,7 +159,7 @@ export default function TabDeck() {
     const redraw = () => {
       window.clearTimeout(timer)
       timer = window.setTimeout(() => {
-        if (deckRef.current?.dataset.gliding !== undefined) redraw()
+        if (deckRef.current?.dataset.gliding !== undefined || deckRef.current?.querySelector('.cp-cols[data-gliding]')) redraw()
         else startTransition(() => setNews((n) => n + 1))
       }, 400)
     }
@@ -184,6 +187,9 @@ export default function TabDeck() {
     /** -1 the tab on the left, 1 the one on the right, 0 not swiping. */
     let side = 0
     let next: number | null = null
+    /** Set while the swipe moves the page's columns, not the page. */
+    let columns: ColumnMover | null = null
+    let onTop = false
     let nextY = 0
     let x = 0
     let width = 1
@@ -193,6 +199,10 @@ export default function TabDeck() {
 
     const place = (to: number, ms = 0) => {
       x = to
+      if (columns) {
+        columns.place(to, ms)
+        return
+      }
       track.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none'
       track.style.transform = `translate3d(${to}px, 0, 0)`
     }
@@ -200,6 +210,14 @@ export default function TabDeck() {
     const begin = (direction: 1 | -1) => {
       side = direction
       from = live.current.deck.shown
+      next = null
+      const mover = onTop ? undefined : columnsOf(TAB_HREFS[from])
+      const column = mover?.begin(direction) ?? null
+      if (mover && column !== null) {
+        columns = mover
+        width = column
+        return
+      }
       const to = from + direction
       next = to >= 0 && to < TAB_HREFS.length ? to : null
       width = el.clientWidth || window.innerWidth
@@ -228,6 +246,12 @@ export default function TabDeck() {
       const to = next
       side = 0
       next = null
+      if (columns) {
+        const mover = columns
+        columns = null
+        mover.land(turned)
+        return
+      }
       if (turned && to !== null) {
         leftAt[from] = window.scrollY
         landingRef.current = nextY
@@ -285,6 +309,7 @@ export default function TabDeck() {
       if (document.body.style.overflow === 'hidden' || (window.visualViewport?.scale ?? 1) > 1.01) return
       strips = stripsUnder(event.target, el)
       if (strips?.length && performance.now() - stripMovedAt < STRIP_REST_MS) strips = null
+      onTop = event.target instanceof Element && event.target.closest('[data-tab-top]') !== null
       startX = touch.clientX
       startY = touch.clientY
       trail = [{ x: startX, at: event.timeStamp }]
@@ -318,7 +343,7 @@ export default function TabDeck() {
       trail.push({ x: touch.clientX, at: event.timeStamp })
       // Only ever towards the neighbour we opened: back past the start just closes it.
       const pulled = side === 1 ? Math.min(0, moved) : Math.max(0, moved)
-      place(next === null ? Math.sign(pulled) * Math.min(EDGE_GIVE_MAX, Math.abs(pulled) * EDGE_GIVE) : Math.max(-width, Math.min(width, pulled)))
+      place(next === null && !columns ? Math.sign(pulled) * Math.min(EDGE_GIVE_MAX, Math.abs(pulled) * EDGE_GIVE) : Math.max(-width, Math.min(width, pulled)))
     }
 
     const onEnd = (event: TouchEvent) => {
@@ -333,7 +358,7 @@ export default function TabDeck() {
       const pulled = Math.abs(x)
       const flicked = speed > FLICK_PX_PER_MS && -side * (last.x - trail[0].x) > FLICK_MIN_PX
       const far = pulled > width * TURN_AT && speed > -FLICK_PX_PER_MS
-      settle(event.type === 'touchend' && next !== null && (flicked || far), Math.abs(speed))
+      settle(event.type === 'touchend' && (next !== null || columns !== null) && (flicked || far), Math.abs(speed))
     }
 
     // Scroll events don't bubble, but they can be caught on the way down.

@@ -1320,7 +1320,7 @@ export default function FeedPactCard({
         onClick={handleCardNavigate}
         className={`${chromeless ? '' : 'pact-card'} group relative cursor-pointer transition-colors hover:border-[var(--pact-violet)]/60 ${
           fullBleed ? 'mx-0 rounded-none sm:rounded-[26px]' : `mx-4 sm:mx-0 ${chromeless ? '' : 'rounded-[26px] shadow-[0_10px_30px_-18px_rgba(23,24,29,0.45)]'}`
-        } ${fitCard ? 'cp-fit-card' : ''} overflow-hidden`}
+        } ${fitCard ? 'cp-fit-card' : ''} cp-card-in overflow-hidden`}
       >
         {lockedForMe ? (
           <>
