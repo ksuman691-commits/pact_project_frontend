@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
-import { Check, Send, X, Zap } from 'lucide-react'
+import { Check, PartyPopper, X, Zap } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import CircleWatch from '@/components/brand/CircleWatch'
 import LogoMark from '@/components/LogoMark'
@@ -13,11 +13,11 @@ import { parseApiDate } from '@/lib/dareCountdown'
 import type { DareOnSide } from '@/lib/dareOn'
 import { clockLeft, creatorFace, firstName, proofWords, recipientFace, timeLeft } from '@/lib/dareView'
 import { EASE, SPRING, haptic } from '@/lib/motion'
-import { DARE_CHEERS, type DareCheerLine } from '@/lib/dareCheers'
-import { useCheerDare } from '@/hooks/useDareMutations'
+import PushRow from '@/components/dares/PushRow'
+import { useCheerDares } from '@/hooks/useDareMutations'
 import type { Dare } from '@/types'
 
-const MAIN = 'flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.97]'
+const MAIN = 'flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.97] disabled:opacity-60'
 const QUIET = 'h-11 px-4 text-[13.5px] font-bold underline underline-offset-4 disabled:opacity-50'
 
 /**
@@ -51,24 +51,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
     }
   }, [reduce])
 
-  // "Cheer Suman on" opens the lines in place; a tap on one sends it straight to them.
-  const cheer = useCheerDare()
-  const [picking, setPicking] = useState(false)
-  const [sent, setSent] = useState<string | null>(dare.cheer?.text ?? null)
-  const send = (line: DareCheerLine, text: string) => {
-    if (cheer.isPending) return
-    cheer.mutate(
-      { dareId: dare.id, line },
-      {
-        onSuccess: () => {
-          setSent(text)
-          setPicking(false)
-          haptic(20)
-          if (!reduce) fireConfetti('small', { dare: true, y: 0.8 })
-        },
-      },
-    )
-  }
+  const cheer = useCheerDares()
 
   const rise = (delay: number) => ({
     initial: { opacity: reduce ? 1 : 0, y: reduce ? 0 : 16 },
@@ -143,6 +126,7 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
               : `Post ${proofWords(dare)} before time runs out.${reward ? ` ₹${reward} is yours when ${other} marks it done.` : ''}`}
           </p>
         </motion.section>
+        <PushRow text={sender ? `Get the proof on your phone the moment ${other} posts it.` : 'Get a reminder before your time runs out.'} />
       </div>
 
       <motion.div {...rise(1.15)} className="flex flex-col items-center gap-1">
@@ -156,43 +140,12 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
               Later
             </button>
           </>
-        ) : sent ? (
-          <>
-            <p role="status" className="mb-2 flex max-w-[420px] items-start gap-1.5 text-[14px] font-semibold leading-[1.35]">
-              <Check className="mt-0.5 size-4 shrink-0 text-[var(--navy)]" strokeWidth={3} aria-hidden="true" />
-              <span>Sent to {other}: “{sent}”</span>
-            </p>
-            <button type="button" onClick={onGo} className={MAIN}>
-              See the dare
-            </button>
-            <button type="button" onClick={onClose} className={QUIET}>
-              Done
-            </button>
-          </>
-        ) : picking ? (
-          <>
-            <div role="group" aria-label={`Pick a cheer for ${other}`} className="grid w-full max-w-[420px] grid-cols-2 gap-2">
-              {DARE_CHEERS.map(({ line, text }) => (
-                <button
-                  key={line}
-                  type="button"
-                  disabled={cheer.isPending}
-                  onClick={() => send(line, text)}
-                  className={`flex min-h-[54px] items-center justify-center rounded-[18px] border border-[var(--navy)] px-3 text-[13.5px] font-bold leading-[1.2] transition active:scale-[0.97] ${cheer.isPending && cheer.variables?.line === line ? 'bg-[var(--navy)] text-white' : 'bg-white text-[var(--navy)] disabled:opacity-50'}`}
-                >
-                  {cheer.isPending && cheer.variables?.line === line ? 'Sending…' : text}
-                </button>
-              ))}
-            </div>
-            <button type="button" disabled={cheer.isPending} onClick={() => setPicking(false)} className={QUIET}>
-              Not now
-            </button>
-          </>
         ) : (
           <>
-            <button type="button" onClick={() => setPicking(true)} className={MAIN}>
-              <Send className="size-4" strokeWidth={2.4} aria-hidden="true" />
-              Cheer {other} on
+            {/* The confetti page for the cheer takes over from this one. */}
+            <button type="button" disabled={cheer.isPending} onClick={() => cheer.mutate([dare], { onSuccess: onClose })} className={MAIN}>
+              <PartyPopper className="size-4" strokeWidth={2.4} aria-hidden="true" />
+              {cheer.isPending ? 'Sending…' : `Cheer ${other} on`}
             </button>
             <button type="button" onClick={onGo} className={QUIET}>
               See the dare

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, ChevronRight, MoreHorizontal, X } from 'lucide-react';
+import { Check, ChevronRight, MoreHorizontal, PartyPopper, X } from 'lucide-react';
 import Avatar from '@/components/Avatar';
 import CircleWatch from '@/components/brand/CircleWatch';
 import ConfirmModal from '@/components/ConfirmModal';
@@ -10,10 +10,10 @@ import { SettingsButton } from '@/components/profile/SettingsGroup';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { closeThenNavigate } from '@/hooks/useBackToClose';
 import { useCircles } from '@/hooks/useCircles';
-import { useCancelDares } from '@/hooks/useDareMutations';
+import { useCancelDares, useCheerDares } from '@/hooks/useDareMutations';
 import { circleClock, circleTally } from '@/lib/circleDares';
 import { parseApiDate } from '@/lib/dareCountdown';
-import { STATE_LABEL, activeDeadline, clockLeft, dareState, firstName, recipientFace, timeLeft } from '@/lib/dareView';
+import { STATE_LABEL, activeDeadline, canCheer, clockLeft, dareState, firstName, recipientFace, timeLeft } from '@/lib/dareView';
 import { ago } from '@/lib/dareTime';
 import type { Dare } from '@/types';
 
@@ -50,6 +50,7 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const cancel = useCancelDares();
+  const cheer = useCheerDares();
 
   const { waiting, doing, proof, done, out } = circleTally(dares);
   const said = doing.length + proof.length + done.length;
@@ -82,6 +83,8 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
   // Proof that's in, or a finished dare, is theirs: calling it off only reaches people still answering or doing it.
   const stoppable = [...waiting, ...doing];
   const callOff = doing.length > 0;
+  // One tap cheers on everyone who's doing it.
+  const cheerable = doing.filter((d) => canCheer(d, 'creator'));
 
   return (
     <>
@@ -148,7 +151,22 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
             </span>
           )}
           <p className="min-w-0 flex-1 text-[12.5px] leading-[1.35] text-[var(--muted)]">{line}</p>
-          {!one && <ChevronRight className="size-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />}
+          {cheerable.length > 0 ? (
+            <button
+              type="button"
+              disabled={cheer.isPending}
+              onClick={(e) => {
+                e.stopPropagation();
+                cheer.mutate(cheerable);
+              }}
+              className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--navy)] px-4 text-[13px] font-semibold text-white transition active:scale-95 disabled:opacity-50"
+            >
+              <PartyPopper className="size-4" strokeWidth={2.2} aria-hidden="true" />
+              {cheer.isPending ? 'Sending…' : cheerable.every((d) => d.cheer?.count) ? 'Cheer again' : 'Cheer'}
+            </button>
+          ) : (
+            !one && <ChevronRight className="size-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+          )}
         </div>
       </article>
 

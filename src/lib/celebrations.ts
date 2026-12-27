@@ -10,13 +10,13 @@ const DARE_COLORS = ['#20232B', '#FFFFFF', '#E5363B']
 export type ConfettiSize = 'small' | 'medium' | 'big'
 
 /** Confetti that stays off for people who asked for less motion. */
-export function fireConfetti(size: ConfettiSize = 'medium', opts: { light?: boolean; dare?: boolean; y?: number } = {}): void {
+export function fireConfetti(size: ConfettiSize = 'medium', opts: { light?: boolean; dare?: boolean; x?: number; y?: number } = {}): void {
   if (typeof window === 'undefined' || prefersReducedMotion()) return
   const count = size === 'small' ? 50 : size === 'medium' ? 80 : 130
   confetti({
     particleCount: count,
     spread: size === 'big' ? 90 : 70,
-    origin: { y: opts.y ?? 0.55 },
+    origin: { x: opts.x ?? 0.5, y: opts.y ?? 0.55 },
     colors: opts.dare ? DARE_COLORS : opts.light ? LIGHT_COLORS : COLORS,
     disableForReducedMotion: true,
     zIndex: 120,

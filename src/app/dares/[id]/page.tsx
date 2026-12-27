@@ -11,7 +11,7 @@ import { useSeedBackHistory } from '@/hooks/useSeedBackHistory';
 import { useDareDetail } from '@/hooks/useDareQueries';
 import { useShareDare } from '@/hooks/useDareMutations';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { announceDareOn, firstLookAtYes } from '@/lib/dareOn';
+import { announceCheer, announceDareOn, firstLookAtCheer, firstLookAtYes } from '@/lib/dareOn';
 import { buildDareCard } from '@/lib/dareShareCard';
 import { creatorFace, dareRole, dareState, firstName, recipientFace } from '@/lib/dareView';
 
@@ -35,6 +35,13 @@ export default function DareDetailPage() {
     if (dareRole(dare, userId) !== 'creator' || dareState(dare) !== 'in_progress') return;
     if (firstLookAtYes(userId, dare.id)) announceDareOn({ dare, side: 'creator' });
   }, [dare, userId]);
+
+  // Each cheer gets its page of confetti, from the notification or live if the dare is open.
+  const cheers = dare?.cheer?.count ?? 0;
+  React.useEffect(() => {
+    if (!dare || userId == null || !cheers || dareRole(dare, userId) !== 'doer' || dareState(dare) !== 'in_progress') return;
+    if (firstLookAtCheer(userId, dare.id, cheers)) announceCheer({ dares: [dare], side: 'doer', count: cheers });
+  }, [dare, userId, cheers]);
 
   if (!isInitialized || dareQuery.isLoading) {
     return (

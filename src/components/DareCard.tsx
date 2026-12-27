@@ -2,14 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, Check, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, Send, Trash2, X, Zap } from 'lucide-react';
+import { Camera, Check, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, PartyPopper, Trash2, X, Zap } from 'lucide-react';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportDareSheet from '@/components/dares/ReportDareSheet';
 import toast from 'react-hot-toast';
 import type { Dare, DareState } from '@/types';
 import Avatar from '@/components/Avatar';
-import CheerSheet from '@/components/dares/CheerSheet';
 import ProofMedia from '@/components/dares/ProofMedia';
 import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
@@ -17,12 +16,13 @@ import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
 import AskMoreSheet from '@/components/dares/AskMoreSheet';
 import CircleWatch from '@/components/brand/CircleWatch';
 import { useAuthStore } from '@/store/auth';
-import { useAcceptDare, useAnswerAsk, useCancelDare, useClaimDare, useDareRewardStep, useDeclineDare, useDeleteDareProof, useLeaveDare, useReviewDare } from '@/hooks/useDareMutations';
+import { useAcceptDare, useAnswerAsk, useCancelDare, useCheerDares, useClaimDare, useDareRewardStep, useDeclineDare, useDeleteDareProof, useLeaveDare, useReviewDare } from '@/hooks/useDareMutations';
 import { copyText } from '@/lib/circleInvite';
 import { parseApiDate } from '@/lib/dareCountdown';
 import {
   STATE_LABEL,
   activeDeadline,
+  canCheer,
   clockLeft,
   compactLeft,
   creatorFace,
@@ -105,7 +105,6 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const [confirmDeleteProof, setConfirmDeleteProof] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
-  const [cheerOpen, setCheerOpen] = useState(false);
 
   const accept = useAcceptDare();
   const decline = useDeclineDare();
@@ -116,6 +115,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const leave = useLeaveDare();
   const deleteProof = useDeleteDareProof();
   const answerAsk = useAnswerAsk();
+  const cheer = useCheerDares();
 
   // Who sits on top of the card: whoever the viewer is dealing with.
   // Someone's dare to everyone: it has no one person on it, just how many took it.
@@ -194,9 +194,6 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const saidYes = state === 'in_progress' && !openDare && involved;
   const statusWord = openDare && state !== 'open' ? 'Closed' : saidYes ? (role === 'creator' ? `${otherName}’s in` : 'You’re in') : STATE_LABEL[state];
   const detail = variant === 'detail';
-  // The sender can cheer them on once, while they're doing it.
-  const cheer = involved && state === 'in_progress' ? dare.cheer ?? null : null;
-  const canCheer = saidYes && role === 'creator' && !dare.is_official && !dare.cheer;
   // The clock stands beside the title while time runs and there is no proof to show.
   const showWatch = !inactive && !showMedia && (Boolean(ringTime) || state === 'completed');
 
@@ -419,13 +416,13 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         </button>
       </>
     );
-  } else if (canCheer) {
+  } else if (canCheer(dare, role)) {
     bar = (
       <>
         <p className={note}>{quietLine(dare, state, role, otherName, left)}</p>
-        <button type="button" className={`${secondary} shrink-0`} onClick={() => setCheerOpen(true)}>
-          <Send className="size-4" strokeWidth={2.2} aria-hidden="true" />
-          Cheer
+        <button type="button" className={`${primary} shrink-0`} disabled={cheer.isPending} onClick={() => cheer.mutate([dare])}>
+          <PartyPopper className="size-4" strokeWidth={2.2} aria-hidden="true" />
+          {cheer.isPending ? 'Sending…' : dare.cheer?.count ? 'Cheer again' : 'Cheer'}
         </button>
       </>
     );
@@ -454,10 +451,10 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         )}
         {caption}
 
-        {cheer && (
-          <p className="mx-3.5 mt-2.5 rounded-[14px] bg-[var(--dare)] px-3 py-2 text-[13px] leading-[1.4] text-[var(--ink)]">
-            <span className="text-[var(--muted)]">{role === 'creator' ? `You cheered ${otherName} on:` : `${otherName} is cheering you on:`}</span>{' '}
-            <span className="font-semibold">{cheer.text}</span>
+        {role === 'doer' && state === 'in_progress' && dare.cheer && (
+          <p className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-[14px] bg-[var(--dare)] px-3 py-2 text-[13px] font-semibold leading-[1.4] text-[var(--ink)]">
+            <PartyPopper className="size-4 shrink-0 text-[var(--navy)]" strokeWidth={2.2} aria-hidden="true" />
+            {otherName} is cheering you on
           </p>
         )}
 
@@ -488,7 +485,6 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
           <DareProofUploadModal isOpen={proofOpen} onClose={() => setProofOpen(false)} dareId={dare.id} dareTitle={dare.title} toName={creator.name} method={proofAsk(dare)} />
         </div>
       )}
-      {canCheer && <CheerSheet open={cheerOpen} onClose={() => setCheerOpen(false)} dareId={dare.id} title={dare.title} name={otherName} />}
       {role === 'creator' && (
         <DareRewardPaySheet dareId={dare.id} payeeName={recipient ? firstName(recipient.name) : 'them'} open={payOpen} onClose={() => setPayOpen(false)} />
       )}

@@ -950,6 +950,7 @@ export interface PushPreferences {
   circle_nudges: boolean;
   comments: boolean;
   circle_pacts: boolean;
+  dares: boolean;
   /** Devices with push turned on for this account. */
   devices: number;
 }
@@ -1102,9 +1103,9 @@ export const dareService = {
   askMore: (id: number, amount: number, note?: string) => api.post(`/api/dares/${id}/ask-more`, { amount, note: note || undefined }),
   /** The creator agrees to the amount asked, or keeps it as it was. */
   answerAsk: (id: number, agree: boolean) => api.post(`/api/dares/${id}/ask-more/answer`, { agree }),
-  /** The sender cheers on whoever said yes: one ready-made line, once per dare. */
-  cheer: async (id: number, line: string) => {
-    const response = await api.post(`/api/dares/${id}/cheer`, { line });
+  /** The sender cheers on whoever said yes, up to twice while they're doing it. */
+  cheer: async (id: number) => {
+    const response = await api.post(`/api/dares/${id}/cheer`);
     return { ...response, data: mapDare(response.data) };
   },
   decline: (id: number) => api.post(`/api/dares/${id}/decline`),

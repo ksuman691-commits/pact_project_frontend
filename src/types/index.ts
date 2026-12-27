@@ -346,8 +346,8 @@ export interface Dare {
   payee_upi_ready?: boolean | null;
   /** "Ask for more": the person dared asked once for a bigger reward. Only the two of them see it. */
   ask?: DareAsk | null;
-  /** The sender's one cheer after a yes. Only the two of them see it. */
-  cheer?: { line: string; text: string; sent_at?: string | null } | null;
+  /** The sender's cheers while they do it, once there is one. Only the two of them see it. */
+  cheer?: { count: number; left: number; sent_at?: string | null } | null;
   shared_publicly?: boolean;
   completed_at?: string | null;
   proof_caption?: string | null;
