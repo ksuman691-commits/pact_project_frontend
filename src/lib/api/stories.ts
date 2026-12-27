@@ -1,9 +1,21 @@
 import api from '@/services/api'
+import { onOldAddress, SITE_HOST } from '@/lib/siteUrl'
 import { StorageUploadError, type PactStory, type StoryUploadUrl } from '@/lib/stories'
 
 export async function requestStoryUploadUrl(pactId: number, body: { content_type: string; size_bytes: number }) {
   const response = await api.post(`/api/pacts/${pactId}/stories/upload-url`, body)
   return response.data as StoryUploadUrl
+}
+
+/**
+ * Why an upload to storage got no answer. The browser reports a lost connection and storage
+ * refusing this address (the bucket's CORS list) the same way, so only blame the connection
+ * when the phone says it's offline.
+ */
+function noAnswerMessage(): string {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return "You're offline. Your video is still here, try again when you're back online."
+  if (onOldAddress()) return `Videos can't be posted from this old version of the app. Open ${SITE_HOST} in your browser and post it there. Photos still work here.`
+  return "The video didn't go through. It's still here, try again. If it keeps happening, the problem may be on our side."
 }
 
 /** Raw PUT to the presigned URL. XHR rather than axios/fetch for upload progress. */
@@ -23,7 +35,7 @@ export function putStoryVideo(uploadUrl: string, blob: Blob, contentType: string
         reject(new StorageUploadError(xhr.status, `The video didn't reach storage (status ${xhr.status}). Your video is still here, try again.`))
       }
     }
-    xhr.onerror = () => reject(new StorageUploadError(0, "The video couldn't reach storage. Check your connection, your video is still here."))
+    xhr.onerror = () => reject(new StorageUploadError(0, noAnswerMessage()))
     xhr.ontimeout = () => reject(new StorageUploadError(0, 'Storage took too long to answer. Your video is still here, try again.'))
     xhr.send(blob)
   })
