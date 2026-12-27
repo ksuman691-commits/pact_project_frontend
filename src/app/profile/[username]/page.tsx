@@ -1,5 +1,6 @@
 'use client';
 
+import { getInitials } from '@/components/Avatar'
 import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
@@ -270,7 +271,7 @@ export default function PublicProfilePage() {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={person.avatar_url} alt="" className="size-full object-cover" />
                         ) : (
-                          (person.full_name || person.username).charAt(0).toUpperCase()
+                          getInitials(person.full_name || person.username)
                         )}
                       </span>
                     ))}
@@ -367,7 +368,7 @@ export default function PublicProfilePage() {
       />
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} label={`More about ${firstName}`}>
         <div className="flex items-center gap-3 px-1">
-          <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13.5px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
+          <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13.5px] font-extrabold text-[var(--navy)]" style={{ background: 'var(--pacts-bg)' }}>
             <ProfilePhoto name={name} url={profileUser.avatar_url} />
           </span>
           <span className="min-w-0">

@@ -141,7 +141,7 @@ export default function EditProfilePage() {
               className="block rounded-full bg-white p-[3px] transition active:scale-95"
               style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
             >
-              <span className="relative flex size-[98px] items-center justify-center overflow-hidden rounded-full text-[28px] font-extrabold text-white" style={{ background: '#8C6F63', opacity: uploading ? 0.5 : 1 }}>
+              <span className="relative flex size-[98px] items-center justify-center overflow-hidden rounded-full text-[28px] font-extrabold text-[var(--navy)]" style={{ background: '#FFFFFF', opacity: uploading ? 0.5 : 1 }}>
                 <ProfilePhoto name={shownName} url={user.avatar_url} />
               </span>
             </button>

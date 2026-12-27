@@ -13,6 +13,7 @@ import OpenDareRow from '@/components/dares/OpenDareRow';
 import CreateDareModal from '@/components/CreateDareModal';
 import PausedNote from '@/components/app/PausedNote';
 import { usePaused } from '@/lib/appStatus';
+import { useHydrated } from '@/hooks/useHydrated';
 import { useDareFeed, useMyDares, useOpenDares } from '@/hooks/useDareQueries';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { STATE_LABEL, activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, timeLeft, type DareFace } from '@/lib/dareView';
@@ -65,7 +66,11 @@ function DaresTabInner() {
   }, [tabParam, statusParam, createdParam]);
 
   // Gate on auth: on a hard reload this page mounts before the session is restored.
-  const mine = useMyDares({ enabled: isInitialized && !!user });
+  const loaded = useMyDares({ enabled: isInitialized && !!user });
+  // The bottom bar's count asks for the same list and can have it before this page is ready. Showing
+  // it that early made React throw the page away and start again, logo and all.
+  const hydrated = useHydrated();
+  const mine = hydrated ? loaded : ({ isLoading: true } as typeof loaded);
   const feed = useDareFeed();
   const openQuery = useOpenDares({ enabled: isInitialized && !!user });
   const all: Dare[] = useMemo(() => mine.data?.pages?.flatMap((page: any) => page.data) || [], [mine.data]);
@@ -216,7 +221,7 @@ function DaresTabInner() {
           title="Dares"
           label="Which dares to show"
           line={heroLine}
-          busy={mine.isFetching}
+          busy={mine.isLoading}
           action={sendAction}
           tabs={nothingYet ? undefined : tabs}
           tools={

@@ -48,7 +48,7 @@ function PersonRow({ person, onOpen, now }: { person: MomentPerson; onOpen: () =
           <span className="block truncate text-[12.5px] font-semibold text-[var(--muted)]">
             {count} {count === 1 ? 'moment' : 'moments'}
             {ago ? ' · ' : ''}
-            {ago && <span style={live ? { color: MARK_RED, fontWeight: 800 } : undefined}>{ago}</span>}
+            {ago && <span style={live ? { color: '#B3261E', fontWeight: 800 } : undefined}>{ago}</span>}
           </span>
           <span className={`block truncate text-[12px] font-extrabold ${inCircle ? 'text-[var(--navy)]' : 'text-[var(--ink)]'}`}>{tag}</span>
         </span>
@@ -93,8 +93,7 @@ export default function MomentsPage() {
       <DetailPageHeader title="Moments" fallbackHref="/feed" showHomeLink={false} maxWidthClassName="max-w-md" />
       <div className="mx-auto flex max-w-md flex-col gap-6 px-4 pt-5">
         <div className="px-0.5">
-          <h1 className="text-[24px] font-bold leading-none tracking-[-0.015em]">Moments</h1>
-          <p className="mt-2 text-[13px] text-[var(--muted)]">
+          <p className="text-[13px] text-[var(--muted)]">
             Last 24 hours{!loading && people.length > 0 ? ` · ${people.length} ${people.length === 1 ? 'person' : 'people'}` : ''}
           </p>
         </div>
@@ -116,8 +115,8 @@ export default function MomentsPage() {
           </div>
         ) : (
           <>
-            <Group label="From Your Circles" people={fromCircles} onOpen={setViewing} navy now={now} />
-            <Group label="From People You Follow" people={fromFollowing} onOpen={setViewing} now={now} />
+            <Group label="From your circles" people={fromCircles} onOpen={setViewing} navy now={now} />
+            <Group label="From people you follow" people={fromFollowing} onOpen={setViewing} now={now} />
           </>
         )}
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import ProfileLink from '@/components/ProfileLink'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -67,7 +68,7 @@ export default function SuggestedPacts() {
         <h2 id="suggested-heading" className="text-[15px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">Suggested for you</h2>
         <span className="text-[12.5px] font-semibold text-[var(--muted)]">Do it with them</span>
       </div>
-      <div ref={rowRef} className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+      <div ref={rowRef} className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
         {items.map((item) => {
           const pact = item.pact
           const id = Number(pact.id)
@@ -76,6 +77,13 @@ export default function SuggestedPacts() {
           const isJoined = joined.has(id)
           return (
             <article key={id} className="relative w-[210px] shrink-0 snap-start overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-[var(--card)]">
+              {/* Over the photo, as wide and as tall as it is, so the name can open the person and the rest the pact. */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[4/5] items-end p-2.5">
+                <ProfileLink username={pact.creator_username} className="pointer-events-auto flex min-w-0 items-center gap-2 text-white">
+                  <Avatar name={name} avatarUrl={pact.creator_avatar_url || null} size={26} />
+                  <span className="min-w-0 truncate text-[12.5px] font-extrabold drop-shadow">{name}</span>
+                </ProfileLink>
+              </div>
               <button type="button" onClick={() => open(item)} className="block w-full text-left" aria-label={`Open ${pact.title}`}>
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--pacts-bg)]">
                   {cover ? (
@@ -85,10 +93,6 @@ export default function SuggestedPacts() {
                     <div className="flex h-full w-full items-center justify-center px-4 text-center text-[15px] font-extrabold leading-tight text-[var(--ink)]">{pact.title}</div>
                   )}
                   <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 to-transparent" aria-hidden="true" />
-                  <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center gap-2 text-white">
-                    <Avatar name={name} avatarUrl={pact.creator_avatar_url || null} size={26} />
-                    <span className="min-w-0 truncate text-[12.5px] font-extrabold drop-shadow">{name}</span>
-                  </div>
                   <span className="absolute left-2.5 top-2.5 flex h-6 items-center gap-1 rounded-full bg-black/45 px-2 text-[11px] font-extrabold text-white">
                     {pact.visibility === 'public' ? <Globe className="size-3" aria-hidden="true" /> : <Heart className="size-3" aria-hidden="true" />}
                     {pact.visibility === 'public' ? 'Everyone' : 'Followers'}

@@ -1,5 +1,7 @@
 'use client';
 
+import ProfileLink from '@/components/ProfileLink';
+import NamedText from '@/components/NamedText';
 import CircleMark from '@/components/brand/CircleMark'
 import LogoSpinner from '@/components/LogoSpinner'
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -81,6 +83,9 @@ function RowAvatar({ row }: { row: NotificationRow }) {
     </span>
   );
 }
+
+// The row under a name is one big button; the name itself stays tappable, a little taller than its letters.
+const NAME_TAP = 'pointer-events-auto relative py-1';
 
 export default function NotificationsPage() {
   const router = useRouter();
@@ -279,19 +284,27 @@ export default function NotificationsPage() {
                         const wantsReview = row.kind === 'other' && String(row.source.title || '').toLowerCase().includes('wants to watch your pact');
                         return (
                           <div key={row.key} className={`px-4 py-3 ${index > 0 ? 'border-t border-[var(--hairline)]' : ''}`}>
-                            <div className="flex items-start gap-3">
-                              <button type="button" onClick={() => void openRow(row)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
-                                <RowAvatar row={row} />
+                            {/* The row opens what happened; the photo and the name open the person. */}
+                            <div className="relative flex items-start gap-3">
+                              <button type="button" onClick={() => void openRow(row)} aria-label={row.kind === 'other' ? `${row.source.title ?? ''}` : `${row.names} ${row.verb} ${row.pactTitle ?? ''}`} className="absolute inset-0" />
+                              <div className="pointer-events-none relative flex min-w-0 flex-1 items-start gap-3">
+                                {row.actors.length === 1 && row.actors[0].username ? (
+                                  <ProfileLink username={row.actors[0].username} name={row.actors[0].full_name || row.actors[0].username} className="pointer-events-auto shrink-0 rounded-full">
+                                    <RowAvatar row={row} />
+                                  </ProfileLink>
+                                ) : (
+                                  <RowAvatar row={row} />
+                                )}
                                 <span className="min-w-0 flex-1">
                                   <span className="block text-[13px] leading-[1.4] text-[var(--ink)]">
                                     {row.kind === 'other' ? (
                                       <>
-                                        <b>{row.source.title}</b>
+                                        <b><NamedText text={row.source.title ?? ''} people={row.actors} className={NAME_TAP} /></b>
                                         {row.source.description ? <span className="text-[var(--muted)]"> {row.source.description}</span> : null}
                                       </>
                                     ) : (
                                       <>
-                                        <b>{row.names}</b> {row.verb}
+                                        <b><NamedText text={row.names} people={row.actors.slice(0, 2)} className={NAME_TAP} /></b> {row.verb}
                                         {row.pactTitle ? <> <b>{row.pactTitle}</b></> : null}
                                         {row.tail ? <span className="text-[var(--muted)]">: {row.tail}</span> : null}
                                       </>
@@ -299,7 +312,7 @@ export default function NotificationsPage() {
                                   </span>
                                   <span className="mt-0.5 block text-[12.5px] text-[var(--muted)]">{shortTime(row.createdAt)}</span>
                                 </span>
-                              </button>
+                              </div>
                               {row.unread && <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[var(--navy)]" aria-label="Unread" />}
                             </div>
                             {canRespondInline ? (

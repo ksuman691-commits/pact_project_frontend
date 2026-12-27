@@ -1,5 +1,6 @@
 'use client';
 
+import ProfileLink from '@/components/ProfileLink';
 import Link from 'next/link';
 import { Zap } from 'lucide-react';
 import Avatar from '@/components/Avatar';
@@ -18,18 +19,21 @@ export default function OpenDareRow({ dare }: { dare: Dare }) {
 
   return (
     <div className="flex items-center gap-3 px-3.5 py-3">
-      <Link href={`/dares/${dare.id}`} className="flex min-w-0 flex-1 items-center gap-3 text-[var(--ink)]">
-        <span className="shrink-0 self-start overflow-hidden rounded-full">
+      {/* The whole row opens the dare; the photo and the name on it open the person. */}
+      <div className="relative flex min-w-0 flex-1 items-center gap-3 text-[var(--ink)]">
+        <ProfileLink username={face.username} name={face.name} className="relative z-10 shrink-0 self-start overflow-hidden rounded-full">
           <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-[13.5px] font-extrabold leading-[1.25] tracking-[-0.005em]">{dare.title}</span>
-          <span className="mt-0.5 block text-[12.5px] leading-[1.35] text-[var(--muted)]">
-            {yours ? 'Your dare' : firstName(face.name)} · {takenLine(dare)}
+        </ProfileLink>
+        <div className="min-w-0 flex-1">
+          <Link href={`/dares/${dare.id}`} className="text-[13.5px] font-extrabold leading-[1.25] tracking-[-0.005em] text-[var(--ink)] after:absolute after:inset-0">
+            <span className="line-clamp-2">{dare.title}</span>
+          </Link>
+          <div className="mt-0.5 text-[12.5px] leading-[1.35] text-[var(--muted)]">
+            {yours ? 'Your dare' : <ProfileLink username={face.username} className="cp-hit relative z-10 font-semibold">{firstName(face.name)}</ProfileLink>} · {takenLine(dare)}
             {left ? ` · ${left} left` : ''}
-          </span>
-        </span>
-      </Link>
+          </div>
+        </div>
+      </div>
       {!yours && (
         <button
           type="button"

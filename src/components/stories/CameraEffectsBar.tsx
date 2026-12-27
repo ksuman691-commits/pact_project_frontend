@@ -1,5 +1,6 @@
 'use client'
 
+import { MarkTicker } from '@/components/brand/CircleMark'
 import { useEffect, useRef, useState } from 'react'
 import type { CameraFilter } from '@/lib/cameraFilters'
 import { FACE_EFFECTS, type FaceEffectId } from '@/lib/camera/faceEffects'
@@ -145,7 +146,7 @@ export default function CameraEffectsBar({
               {item.face}
               {tab === 'effects' && item.on && effectStatus === 'loading' && (
                 <span className="absolute inset-0 flex items-center justify-center rounded-full" style={{ background: 'rgba(0,0,0,0.45)' }}>
-                  <span className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent" aria-label="Loading" />
+                  <MarkTicker size={20} color="#FFFFFF" />
                 </span>
               )}
             </span>

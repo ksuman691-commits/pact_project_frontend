@@ -1,7 +1,8 @@
 'use client'
 
+import { MarkTicker } from '@/components/brand/CircleMark'
 import { useState } from 'react'
-import { Check, HelpCircle, Loader } from 'lucide-react'
+import { Check, HelpCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { socialService } from '@/services/api'
@@ -142,7 +143,7 @@ export default function AskCirclePanel({ pactId, proofId, dark = false }: { pact
           className="flex h-12 flex-[1.4] items-center justify-center rounded-full text-[13.5px] font-extrabold disabled:opacity-50"
           style={dark ? { background: '#FFFFFF', color: '#243B70' } : { background: '#243B70', color: '#FFFFFF' }}
         >
-          {saving ? <Loader className="size-4 animate-spin" /> : 'Ask'}
+          {saving ? <MarkTicker size={16} color="currentColor" /> : 'Ask'}
         </button>
       </div>
     </div>

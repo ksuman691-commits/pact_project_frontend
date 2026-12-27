@@ -1,5 +1,6 @@
 'use client'
 
+import ProfileLink from '@/components/ProfileLink'
 import { useQuery } from '@tanstack/react-query'
 import { Heart } from 'lucide-react'
 import type { PactComment } from '@/components/CommentSection'
@@ -9,10 +10,10 @@ import { socialService } from '@/services/api'
 
 const nameOf = (c: Pick<PactComment, 'full_name' | 'username'>) => String(c.full_name || c.username || 'Someone').trim().split(/\s+/)[0]
 
-function Line({ name, children }: { name: string; children: React.ReactNode }) {
+function Line({ name, username, children }: { name: string; username?: string | null; children: React.ReactNode }) {
   return (
     <p className="line-clamp-3 break-words text-[13px] leading-[1.4] text-[var(--ink)]">
-      <span className="font-extrabold">{name}</span> {children}
+      <ProfileLink username={username} className="cp-hit relative font-extrabold">{name}</ProfileLink> {children}
     </p>
   )
 }
@@ -22,6 +23,7 @@ export default function PhotoTalk({
   pactId,
   momentId,
   poster,
+  posterUsername,
   note,
   count,
   pactCount,
@@ -32,6 +34,7 @@ export default function PhotoTalk({
   pactId: number
   momentId: number
   poster: string
+  posterUsername?: string | null
   note: string | null
   /** Comments on this photo, its note and replies included. */
   count: number
@@ -70,9 +73,9 @@ export default function PhotoTalk({
       <div className="px-3 py-3">
         {(note || latest.length > 0) && (
           <div className="mb-3 flex flex-col gap-1.5 px-1">
-            {note && <Line name={poster}>{note}</Line>}
+            {note && <Line name={poster} username={posterUsername}>{note}</Line>}
             {latest.map((c) => (
-              <Line key={c.id} name={c.user_id === me ? 'You' : nameOf(c)}>
+              <Line key={c.id} username={c.username} name={c.user_id === me ? 'You' : nameOf(c)}>
                 {c.text}
                 {Number(c.like_count ?? 0) > 0 && (
                   <span className="ml-1.5 inline-flex items-center gap-0.5 align-middle text-[12px] font-bold text-[var(--muted)]">

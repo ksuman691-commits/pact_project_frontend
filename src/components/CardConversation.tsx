@@ -1,5 +1,6 @@
 'use client';
 
+import ProfileLink from './ProfileLink';
 import { Heart } from 'lucide-react';
 import { type MomentQuestion } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
@@ -44,7 +45,7 @@ export default function CardConversation({
   creatorId?: number | null;
   question?: MomentQuestion | null;
   /** The photo on screen, when the server counts comments per photo: its note, and what people said about it. */
-  photo?: { id: number; poster: string; note: string | null; latest: PhotoComment | null } | null;
+  photo?: { id: number; poster: string; posterUsername?: string | null; note: string | null; latest: PhotoComment | null } | null;
   topComment?: CardTopComment | null;
   /** Comments on the photo on screen (or on the pact, without one). */
   commentCount: number;
@@ -73,12 +74,12 @@ export default function CardConversation({
 
       {photo?.note && (
         <div className="line-clamp-3 break-words px-1 text-[13px] leading-[1.4]" style={{ color: INK }}>
-          <span className="font-extrabold">{photo.poster}</span> {photo.note}
+          <ProfileLink username={photo.posterUsername} className="cp-hit relative font-extrabold">{photo.poster}</ProfileLink> {photo.note}
         </div>
       )}
       {topComment && (
         <div className={`px-1 text-[13px] leading-[1.35] ${photo?.note ? 'pt-1' : 'pt-2.5'}`} style={{ color: INK }}>
-          <span className="font-extrabold">{Number(user?.id) === topComment.user_id ? 'You' : first(topComment)}</span>{' '}
+          <ProfileLink username={topComment.username} className="cp-hit relative font-extrabold">{Number(user?.id) === topComment.user_id ? 'You' : first(topComment)}</ProfileLink>{' '}
           <span className="break-words">{topComment.text}</span>
           {Number(topComment.like_count ?? 0) > 0 && (
             <span className="ml-1.5 inline-flex items-center gap-0.5 align-middle text-[12px] font-bold" style={{ color: MUTED }}>
@@ -90,7 +91,7 @@ export default function CardConversation({
       )}
       {reply && (
         <div className="px-1 pt-0.5 text-[12.5px] leading-[1.35]" style={{ color: '#3E4150' }}>
-          <span className="font-extrabold" style={{ color: INK }}>{isCreator ? 'You' : first(reply)}</span>{' '}
+          <ProfileLink username={reply.username} className="cp-hit relative font-extrabold" style={{ color: INK }}>{isCreator ? 'You' : first(reply)}</ProfileLink>{' '}
           <span className="mr-1 inline-block rounded-[6px] bg-[#E9EEF8] px-1.5 text-[10.5px] font-extrabold text-[#243B70] align-middle">Creator</span>
           <span className="break-words">{reply.text}</span>
         </div>

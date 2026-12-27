@@ -1,7 +1,8 @@
 'use client';
 
+import { MarkTicker } from '@/components/brand/CircleMark';
 import { useState } from 'react';
-import { Loader, Search, UserPlus, UserRoundPlus, X } from 'lucide-react';
+import { Search, UserPlus, UserRoundPlus, X } from 'lucide-react';
 import Avatar from '@/components/Avatar';
 import DetailPageHeader from '@/components/DetailPageHeader';
 import { useSearchUsers } from '@/hooks/useUserQueries';
@@ -45,7 +46,7 @@ function AddSomeoneSearch({ excludeIds, onAdd }: { excludeIds: number[]; onAdd: 
         <div className="min-h-[60px]">
           {isLoading ? (
             <div className="flex items-center justify-center py-6">
-              <Loader className="h-4 w-4 animate-spin text-[var(--pact-violet)]" />
+              <MarkTicker size={24} />
             </div>
           ) : results.length === 0 ? (
             <p className="py-6 text-center text-xs text-[var(--pact-text-faint)]">

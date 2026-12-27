@@ -1,5 +1,6 @@
 'use client'
 
+import { getInitials } from '@/components/Avatar'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -629,7 +630,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                               style={{ borderColor: '#ECEEF2' }}
                             >
                               <span className="flex size-10 shrink-0 items-center justify-center rounded-full text-[14.5px] font-bold" style={{ background: '#ECEEF2' }}>
-                                {String(c.name || '?').trim().charAt(0).toUpperCase()}
+                                {getInitials(c.name)}
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-[14px] font-bold">{String(c.name || '')}</span>

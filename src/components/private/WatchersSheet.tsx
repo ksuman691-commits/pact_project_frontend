@@ -1,5 +1,6 @@
 'use client'
 
+import { getInitials } from '@/components/Avatar'
 import { useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
 import PriceChooser from '@/components/private/PriceChooser'
@@ -19,12 +20,12 @@ const LINE = '#CDD1D8'
 function Face({ row }: { row: AccessRow }) {
   const name = row.user.full_name || row.user.username
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
+    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold" style={{ background: 'var(--pacts-bg)', color: 'var(--navy)' }}>
       {row.user.avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={row.user.avatar_url} alt="" className="size-full object-cover" />
       ) : (
-        name.charAt(0).toUpperCase()
+        getInitials(name)
       )}
     </span>
   )

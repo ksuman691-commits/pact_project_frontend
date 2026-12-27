@@ -29,6 +29,7 @@ export default function PendingCircleInvites() {
           <CircleInviteTicket
             key={invite.id}
             inviterName={invite.inviter?.full_name || invite.inviter?.username || 'Someone'}
+            inviterUsername={invite.inviter?.username}
             inviterAvatarUrl={invite.inviter?.avatar_url}
             circleName={invite.circle?.name || 'a circle'}
             circlePhotoUrl={invite.circle?.photo_url}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
+import { MARK_EASE, MARK_MOTION } from '@/lib/markMotion'
 import { tween } from '@/lib/tween'
 import { MARK_DARK, MARK_ON_DISC, MARK_RED, MARK_START, MARK_SWEEP, piePath } from '@/lib/circleMark'
 
@@ -18,8 +19,6 @@ import { MARK_DARK, MARK_ON_DISC, MARK_RED, MARK_START, MARK_SWEEP, piePath } fr
  */
 
 type Variant = 'mark' | 'disc'
-
-const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 function Frame({
   size,
@@ -123,7 +122,7 @@ export default function CircleMark({
     }
     let cancelled = false
     const controls: { stop: () => void }[] = []
-    const run = (from: number, to: number, duration: number, onUpdate: (v: number) => void, ease: 'linear' | [number, number, number, number] = easeOut) =>
+    const run = (from: number, to: number, duration: number, onUpdate: (v: number) => void, ease: Parameters<typeof tween>[2]['ease'] = MARK_EASE.out) =>
       new Promise<void>((resolve) => {
         controls.push(tween(from, to, { duration, ease, onUpdate, onComplete: () => resolve() }))
       })
@@ -132,19 +131,19 @@ export default function CircleMark({
       await wait(delay * 1000)
       if (cancelled) return
       if (animation === 'draw') {
-        await run(0, MARK_SWEEP, 0.62, setSweep)
+        await run(0, MARK_SWEEP, MARK_MOTION.draw, setSweep)
         if (cancelled) return
-        await run(0, 1, 0.22, (t) => setScale(1 + 0.06 * Math.sin(Math.PI * t)), 'linear')
+        await run(0, 1, MARK_MOTION.settle, (t) => setScale(1 + 0.06 * Math.sin(Math.PI * t)), 'linear')
       } else {
-        await run(MARK_SWEEP, 360, 0.28, setSweep, [0.65, 0, 0.35, 1])
+        await run(MARK_SWEEP, 360, MARK_MOTION.close, setSweep, MARK_EASE.inOut)
         if (cancelled) return
         run(0, 1, 0.55, setBurst)
         if (tick) setTickShown(true)
-        await run(0, 1, 0.3, (t) => setScale(1 + 0.14 * Math.sin(Math.PI * t)), 'linear')
+        await run(0, 1, MARK_MOTION.pop, (t) => setScale(1 + 0.14 * Math.sin(Math.PI * t)), 'linear')
         if (reopen && !cancelled) {
-          await wait(650)
+          await wait(MARK_MOTION.hold * 1000)
           setTickShown(false)
-          await run(360, MARK_SWEEP, 0.42, setSweep, [0.65, 0, 0.35, 1])
+          await run(360, MARK_SWEEP, MARK_MOTION.open, setSweep, MARK_EASE.inOut)
         }
       }
       if (!cancelled) doneRef.current?.()
@@ -217,8 +216,8 @@ export function MarkTicker({
 }
 
 /**
- * How far along something is, as a pie filling clockwise from 12 o'clock over
- * a faint track. 1 = a closed circle. Animates from 0 on mount (or between values).
+ * How far along something is: the mark drawing itself, from the same edge and the same way round as
+ * the logo, over a faint track. Seven eighths looks exactly like the logo; 1 = a closed circle. Animates from 0 on mount (or between values).
  */
 export function MarkProgress({
   value,
@@ -249,7 +248,7 @@ export function MarkProgress({
       setShown(target)
       return
     }
-    const c = tween(shownRef.current, target, { duration: 0.7, ease: easeOut, onUpdate: setShown })
+    const c = tween(shownRef.current, target, { duration: 0.7, ease: MARK_EASE.out, onUpdate: setShown })
     return () => c.stop()
   }, [target, reduce])
   return (
@@ -264,7 +263,7 @@ export function MarkProgress({
       aria-hidden={title ? undefined : true}
     >
       <circle cx="50" cy="50" r="50" fill={track} />
-      <path d={piePath(50, 50, 50, shown * 360, 90, true)} fill={color} />
+      <path d={piePath(50, 50, 50, shown * 360, MARK_START)} fill={color} />
     </svg>
   )
 }

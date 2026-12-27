@@ -104,7 +104,7 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
           <span className={`flex size-7 shrink-0 items-center justify-center rounded-full shadow-[0_4px_10px_-4px_rgba(0,0,0,0.45)] bg-white`}>
             <CircleMark size={17} animation="draw" delay={0.15} />
           </span>
-          <span className="truncate">{title}</span>
+          <span className="truncate py-1 leading-tight">{title}</span>
         </h1>
         {action &&
           (() => {
@@ -138,7 +138,7 @@ export default function PageHero({ tone, title, tagline, line, busy = false, act
           })()}
       </div>
       {(line || tagline) && (
-        <p className={`cp-hero-title ${action ? 'mt-3' : 'mt-1.5'} line-clamp-2 max-w-[88%] text-[12.5px] font-medium leading-[1.35]`} style={{ animationDelay: '100ms', color: dare ? 'var(--ink)' : '#FFFFFF' }}>
+        <p className={`cp-hero-title ${action ? 'mt-3' : 'mt-1.5'} line-clamp-2 max-w-[88%] text-[12.5px] font-medium leading-[1.35]`} style={{ animationDelay: '100ms', color: 'var(--ink)' }}>
           {line ?? tagline}
         </p>
       )}

@@ -1,5 +1,7 @@
 'use client'
 
+import ProfileLink from '@/components/ProfileLink'
+import { getInitials } from '@/components/Avatar'
 import { ChevronLeft } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useSmartBack } from '@/hooks/useSmartBack'
@@ -29,7 +31,7 @@ function Face({ tip }: { tip: TipRecord }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={tip.tipper.avatar_url} alt="" className="size-full object-cover" />
       ) : (
-        name.charAt(0).toUpperCase()
+        getInitials(name)
       )}
     </span>
   )
@@ -90,10 +92,10 @@ export default function TipInboxPage() {
               return (
                 <div key={tip.id} className="rounded-[20px] p-4" style={{ background: 'var(--card)', border: `0.5px solid ${LINE}` }}>
                   <div className="flex items-center gap-3">
-                    <Face tip={tip} />
+                    <ProfileLink username={tip.tipper?.username} name={name} className="shrink-0 rounded-full"><Face tip={tip} /></ProfileLink>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[13.5px] font-extrabold" style={{ color: INK }}>
-                        {name} {tip.amount ? `· ₹${tip.amount}` : ''}
+                        <ProfileLink username={tip.tipper?.username}>{name}</ProfileLink> {tip.amount ? `· ₹${tip.amount}` : ''}
                       </div>
                       <div className="truncate text-[12.5px]" style={{ color: MUTED }}>
                         {tip.pact_title ? `${tip.pact_title} · ` : ''}
@@ -122,10 +124,10 @@ export default function TipInboxPage() {
             <div className="mt-2 flex flex-col">
               {resolved.map((tip) => (
                 <div key={tip.id} className="flex min-h-14 items-center gap-3 py-1.5">
-                  <Face tip={tip} />
+                  <ProfileLink username={tip.tipper?.username} name={tip.tipper?.full_name || tip.tipper?.username} className="shrink-0 rounded-full"><Face tip={tip} /></ProfileLink>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[13px] font-bold" style={{ color: INK }}>
-                      {tip.tipper?.full_name || tip.tipper?.username} {tip.amount ? `· ₹${tip.amount}` : ''}
+                      <ProfileLink username={tip.tipper?.username}>{tip.tipper?.full_name || tip.tipper?.username}</ProfileLink> {tip.amount ? `· ₹${tip.amount}` : ''}
                     </div>
                     <div className="truncate text-[12.5px]" style={{ color: MUTED }}>{tip.code} · {ago(tip.resolved_at)}</div>
                   </div>

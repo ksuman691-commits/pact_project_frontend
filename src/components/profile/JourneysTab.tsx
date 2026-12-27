@@ -81,9 +81,10 @@ function Calendar({ days, start }: { days: string; start: string }) {
         ))}
       </div>
       <div className="relative mt-1.5 h-4 text-[10.5px] font-bold text-[var(--muted)]" aria-hidden="true">
-        {months.map((m) => (
+        {/* A month with only a sliver at the edge has no room for its name. */}
+        {months.filter((m, i) => (months[i + 1]?.col ?? weeks.length) - m.col > 2).map((m) => (
           <span key={`${m.col}-${m.label}`} className="absolute" style={{ left: `${(m.col / weeks.length) * 100}%` }}>
-            {m.col < weeks.length - 2 ? m.label : ''}
+            {m.label}
           </span>
         ))}
       </div>

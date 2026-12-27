@@ -1,5 +1,7 @@
 'use client'
 
+import { getInitials } from '@/components/Avatar'
+import ProfileLink, { OverlayClose } from '@/components/ProfileLink'
 import { lockScroll } from '@/lib/scrollLock'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -77,7 +79,7 @@ function when(iso?: string) {
 
 function Avatar({ moment }: { moment: ViewerMoment }) {
   const [broken, setBroken] = useState(false)
-  const letter = (moment.authorName || moment.username || 'M').charAt(0).toUpperCase()
+  const letter = getInitials(moment.authorName || moment.username)
   return (
     <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#243B70', boxShadow: '0 0 0 2px rgba(255,255,255,0.85)' }}>
       {moment.avatarUrl && !broken ? (
@@ -300,11 +302,15 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 <button type="button" aria-label="Close moments" onClick={close} className="flex size-11 shrink-0 items-center justify-center rounded-full">
                   <ChevronLeft className="size-6" strokeWidth={2.4} />
                 </button>
-                <Avatar moment={moment} />
-                <div className="min-w-0 flex-1 leading-tight" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
-                  <div className="truncate text-[13px] font-extrabold">{name}</div>
-                  {stamp && <div className="truncate text-[12px] font-semibold" style={{ color: SOFT }}>{stamp}</div>}
-                </div>
+                <OverlayClose.Provider value={close}>
+                  <ProfileLink username={moment.username} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-white">
+                    <Avatar moment={moment} />
+                    <span className="min-w-0 flex-1 leading-tight" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
+                      <span className="block truncate text-[13px] font-extrabold">{name}</span>
+                      {stamp && <span className="block truncate text-[12px] font-semibold" style={{ color: SOFT }}>{stamp}</span>}
+                    </span>
+                  </ProfileLink>
+                </OverlayClose.Provider>
                 {moment.day != null && (
                   <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-extrabold tabular-nums" style={GLASS}>
                     {weekly ? slotOf(moment.day, totalDays, true) : `Day ${moment.day}${totalDays && moment.day > 0 ? `/${totalDays}` : ''}`}

@@ -1,5 +1,6 @@
 'use client';
 
+import ProfileLink from '@/components/ProfileLink';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Check, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, PartyPopper, Trash2, X, Zap } from 'lucide-react';
@@ -233,12 +234,16 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
 
   const identity = (
     <div className="flex min-h-[50px] items-center gap-2.5 pl-3.5 pr-0.5">
-      <span className="inline-flex h-[34px] w-[34px] shrink-0 overflow-hidden rounded-full">
-        <Avatar name={face.name} avatarUrl={face.avatarUrl} size={34} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-semibold leading-[17px]">{face.name}</div>
-        <div className="truncate text-[12px] leading-[16px] text-[var(--muted)]">{headerSub}</div>
+      <div className="flex min-w-0 flex-1">
+        <ProfileLink username={face.username} className="flex min-w-0 items-center gap-2.5 text-[var(--ink)]">
+          <span className="inline-flex h-[34px] w-[34px] shrink-0 overflow-hidden rounded-full">
+            <Avatar name={face.name} avatarUrl={face.avatarUrl} size={34} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[13px] font-semibold leading-[17px]">{face.name}</span>
+            <span className="block truncate text-[12px] leading-[16px] text-[var(--muted)]">{headerSub}</span>
+          </span>
+        </ProfileLink>
       </div>
       {menuItems.length > 0 && (
         <div className="relative" onClick={stop}>

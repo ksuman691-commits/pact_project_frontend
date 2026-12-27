@@ -1,6 +1,7 @@
 'use client'
 
 import Avatar from '@/components/Avatar'
+import ProfileLink from '@/components/ProfileLink'
 import { daysSinceEnded, endedLabel, endedOnDate } from '@/lib/pactEnded'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -936,7 +937,7 @@ export default function PactMomentsDetail({
       </div>
       <div className="absolute inset-x-0 bottom-0 z-10 flex h-[52px] items-center gap-2.5 bg-[var(--ink)] pl-4 pr-5 text-[13px]">
         {current ? (
-          <>
+          <ProfileLink username={current.username} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-white">
             <span className="shrink-0 rounded-full ring-[1.5px] ring-white/70">
               <Avatar name={current.authorName || current.username || 'You'} avatarUrl={current.avatarUrl} size={28} />
             </span>
@@ -944,7 +945,7 @@ export default function PactMomentsDetail({
               <span className="font-extrabold">{mineOnScreen ? 'You' : current.authorName || current.username || 'Someone'}</span>
               <span className="font-semibold text-white/75"> · {whenOf(current, true)}</span>
             </span>
-          </>
+          </ProfileLink>
         ) : (
           <span className="min-w-0 flex-1 truncate font-semibold text-white/75">{storyDay?.date ? dayDate(storyDay.date) : ''}</span>
         )}
@@ -1487,6 +1488,7 @@ export default function PactMomentsDetail({
           pactId={Number(pact.id)}
           momentId={photo.id}
           poster={mineOnScreen ? 'You' : String(current?.authorName || current?.username || 'Someone').split(/\s+/)[0]}
+          posterUsername={current?.username}
           note={current?.description || null}
           count={photo.count}
           pactCount={pactComments}

@@ -64,7 +64,7 @@ export default function YourCirclesRail({ circles, isLoading }: YourCirclesRailP
           <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
-      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1" role="group" aria-label="Your circles">
+      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1" role="group" aria-label="Your circles">
         {circles.map((circle) => (
           <Link
             key={circle.id}

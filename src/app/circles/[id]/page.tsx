@@ -26,6 +26,7 @@ import CirclePhotoScreen, { type CirclePhotoKind } from '@/components/circles/Ci
 import OrbitRing from '@/components/circles/OrbitRing'
 import CircleBoard from '@/components/circles/CircleBoard'
 import CircleWeekCard, { CirclePeoplePanel } from '@/components/circles/CircleWeekCard'
+import ProfileLink from '@/components/ProfileLink'
 import CircleInviteTicket from '@/components/circles/CircleInviteTicket'
 import Panel from '@/components/ui/Panel'
 import { SettingsButton, SettingsInfo, SettingsLink, SettingsSwitch } from '@/components/profile/SettingsGroup'
@@ -330,7 +331,8 @@ export default function CircleDetailPage() {
         </div>
         {startedLabel && (
           <p className="mt-2 text-[12.5px]" style={{ color: '#5F6572' }}>
-            {isOwner ? `Started by you · ${startedLabel}` : `Started ${startedLabel}${(circle as any).owner_username ? ` by @${(circle as any).owner_username}` : ''}`}
+            {isOwner ? `Started by you · ${startedLabel}` : `Started ${startedLabel}`}
+            {!isOwner && (circle as any).owner_username && <> by <ProfileLink username={(circle as any).owner_username} className="font-semibold text-[var(--navy)]">@{(circle as any).owner_username}</ProfileLink></>}
           </p>
         )}
       </div>
@@ -340,6 +342,7 @@ export default function CircleDetailPage() {
           <CircleInviteTicket
             className="w-full"
             inviterName={invite.invited_by?.full_name || (invite.invited_by?.username ? `@${invite.invited_by.username}` : 'Someone')}
+            inviterUsername={invite.invited_by?.username}
             inviterAvatarUrl={invite.invited_by?.avatar_url}
             message={invite.message}
             note={isPrivateCircle ? "No need to ask: you're let straight in." : null}

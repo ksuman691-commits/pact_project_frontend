@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, ChevronRight, MoreHorizontal, PartyPopper, X } from 'lucide-react';
 import Avatar from '@/components/Avatar';
@@ -99,14 +100,19 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
         className="pact-card relative mx-1.5 cursor-pointer overflow-visible rounded-[22px] bg-white sm:mx-0"
       >
         <div className="flex min-h-[50px] items-center gap-2.5 pl-3.5 pr-0.5">
-          <span className="inline-flex h-[34px] w-[34px] shrink-0 overflow-hidden rounded-full">
-            <Avatar name={circle} avatarUrl={photo?.photo_url || photo?.avatar_url} size={34} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-semibold leading-[17px]">{circle}</div>
-            <div className="truncate text-[12px] leading-[16px] text-[var(--muted)]">
-              Circle · Sent by you · {ago(clock.created_at)}
-            </div>
+          {/* The circle's name opens the circle, like a person's opens their profile. */}
+          <div className="flex min-w-0 flex-1">
+            <Link href={`/circles/${clock.circle_id}`} onClick={(e) => e.stopPropagation()} className="flex min-w-0 items-center gap-2.5 text-[var(--ink)]">
+              <span className="inline-flex h-[34px] w-[34px] shrink-0 overflow-hidden rounded-full">
+                <Avatar name={circle} avatarUrl={photo?.photo_url || photo?.avatar_url} size={34} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-semibold leading-[17px]">{circle}</span>
+                <span className="block truncate text-[12px] leading-[16px] text-[var(--muted)]">
+                  Circle · Sent by you · {ago(clock.created_at)}
+                </span>
+              </span>
+            </Link>
           </div>
           {stoppable.length > 0 && (
             <div onClick={(e) => e.stopPropagation()}>

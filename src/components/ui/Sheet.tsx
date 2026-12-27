@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { motion, useDragControls } from 'framer-motion'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
 import BodyPortal from '@/components/BodyPortal'
+import { OverlayClose } from '@/components/ProfileLink'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 
@@ -42,7 +43,9 @@ export default function Sheet({ open, ...props }: SheetProps) {
   if (!open) return null
   return (
     <BodyPortal>
-      <Panel {...props} onClose={close} />
+      <OverlayClose.Provider value={close}>
+        <Panel {...props} onClose={close} />
+      </OverlayClose.Provider>
     </BodyPortal>
   )
 }

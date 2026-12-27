@@ -1,9 +1,11 @@
+import ProfileLink from '@/components/ProfileLink'
 import Avatar from '@/components/Avatar'
 import Ticket from '@/components/ui/Ticket'
 
 /** "Akshay invited you to Morning runners": both faces, their note, and the two answers. */
 export default function CircleInviteTicket({
   inviterName,
+  inviterUsername,
   inviterAvatarUrl,
   circleName,
   circlePhotoUrl,
@@ -15,6 +17,7 @@ export default function CircleInviteTicket({
   className = '',
 }: {
   inviterName: string
+  inviterUsername?: string | null
   inviterAvatarUrl?: string | null
   /** Left out on the circle's own page, where the name is already on top. */
   circleName?: string | null
@@ -35,9 +38,9 @@ export default function CircleInviteTicket({
       top={
         <div className="flex items-center gap-3 px-4 py-4">
           <span className="flex shrink-0 items-center">
-            <span className="relative z-[1] overflow-hidden rounded-full border-2 border-white">
+            <ProfileLink username={inviterUsername} name={inviterName} className="relative z-[1] overflow-hidden rounded-full border-2 border-white">
               <Avatar name={inviterName} avatarUrl={inviterAvatarUrl} size={44} />
-            </span>
+            </ProfileLink>
             {circleName && (
               <span className="-ml-3 overflow-hidden rounded-full border-2 border-white">
                 <Avatar name={circleName} avatarUrl={circlePhotoUrl} size={44} />
@@ -45,7 +48,7 @@ export default function CircleInviteTicket({
             )}
           </span>
           <p className="min-w-0 flex-1 text-[14.5px] font-semibold leading-[1.3]">
-            <b className="font-extrabold">{inviterName}</b> invited you to {circleName ? <b className="font-extrabold">{circleName}</b> : 'this circle'}
+            <ProfileLink username={inviterUsername} className="font-extrabold">{inviterName}</ProfileLink> invited you to {circleName ? <b className="font-extrabold">{circleName}</b> : 'this circle'}
           </p>
         </div>
       }
