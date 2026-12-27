@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 
 interface SeatProps {
   name?: string | null
@@ -9,6 +10,8 @@ interface SeatProps {
   size?: number
   /** true = sent proof this week (blue + tick). false/undefined = plain seat. */
   lit?: boolean
+  /** The little flame: a live streak, or a CP Score that went up this week. */
+  onFire?: boolean | null
   className?: string
 }
 
@@ -45,7 +48,7 @@ export function TickBadge({ size }: { size: number }) {
   )
 }
 
-export default function Seat({ name, avatarUrl, size = 40, lit = false, className = '' }: SeatProps) {
+export default function Seat({ name, avatarUrl, size = 40, lit = false, onFire, className = '' }: SeatProps) {
   // A photo link that fails (expired or unsigned) falls back to initials
   // instead of a broken-image icon.
   const [failed, setFailed] = useState(false)
@@ -69,6 +72,7 @@ export default function Seat({ name, avatarUrl, size = 40, lit = false, classNam
           </span>
         )}
       </div>
+      {onFire && <AvatarFlame size={size} corner={lit ? 'top' : 'bottom'} />}
       {lit && <TickBadge size={Math.max(12, Math.round(size * 0.42))} />}
     </div>
   )

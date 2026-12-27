@@ -118,7 +118,7 @@ export default function NewCircleFlow({
   // Opened for someone (Add to a circle → New circle with them): they're on the top from the start.
   const invitedAtStart = initialInviteUserIds.filter((id) => invited.includes(id))
   const firstInvite = useUser(invitedAtStart[0] ?? 0)
-  const firstPerson = (firstInvite.data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined
+  const firstPerson = (firstInvite.data as any)?.data as { full_name?: string; username?: string; avatar_url?: string | null; on_fire?: boolean | null } | undefined
   const startedWith =
     invitedAtStart.length === 0 || firstInvite.isError
       ? undefined
@@ -356,7 +356,7 @@ export default function NewCircleFlow({
                         className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left"
                         style={{ borderBottom: index === people.length - 1 ? 0 : `0.5px solid ${SOFT}` }}
                       >
-                        <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} size={36} />
+                        <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} onFire={person.on_fire} size={36} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-bold" style={{ color: INK }}>{person.full_name || person.username}</span>
                           {person.username && <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>@{person.username}</span>}

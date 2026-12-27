@@ -90,6 +90,7 @@ export interface PactStory {
   pact_weekly?: boolean | null
   name: string | null
   avatar_url: string | null
+  on_fire?: boolean | null
   /** The moment's media link, photo or video (named for the original video-only API). */
   video_url: string
   /** "photo" or "video". Older servers leave it out: treat that as video. */

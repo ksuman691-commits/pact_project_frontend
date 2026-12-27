@@ -8,6 +8,7 @@ export type DarePublicShare = {
   creator_username: string | null;
   creator_full_name: string | null;
   creator_avatar_url: string | null;
+  creator_on_fire?: boolean | null;
   proof_url: string | null;
   /** Every photo sent together, or the one video. */
   proof_media: { url: string; type: string }[];

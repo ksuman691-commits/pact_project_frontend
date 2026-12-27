@@ -202,7 +202,7 @@ export function PeopleCard({ data }: { data: Wrapped }) {
             {people.map((p) => (
               <div key={p.id} className="flex items-center gap-3 rounded-[18px] bg-[#20232B] px-3.5 py-3 text-white">
                 <span className="shrink-0 rounded-full" style={{ boxShadow: '0 0 0 2.5px #FFE08A' }}>
-                  <Avatar name={p.name} avatarUrl={p.avatar_url} size={44} />
+                  <Avatar name={p.name} avatarUrl={p.avatar_url} onFire={p.on_fire} size={44} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <b className="text-[14.5px]">{p.name}</b>

@@ -1,5 +1,6 @@
 'use client'
 
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 import ProfileLink from '@/components/ProfileLink'
 import { getInitials } from '@/components/Avatar'
 import { ChevronLeft } from 'lucide-react'
@@ -27,13 +28,16 @@ function ago(value: string | null) {
 function Face({ tip }: { tip: TipRecord }) {
   const name = tip.tipper?.full_name || tip.tipper?.username || '?'
   return (
-    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13.5px] font-extrabold" style={{ background: INK, color: '#FFFFFF' }}>
-      {tip.tipper?.avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={tip.tipper.avatar_url} alt="" className="size-full object-cover" />
-      ) : (
-        getInitials(name)
-      )}
+    <span className="relative flex shrink-0">
+      <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13.5px] font-extrabold" style={{ background: INK, color: '#FFFFFF' }}>
+        {tip.tipper?.avatar_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={tip.tipper.avatar_url} alt="" className="size-full object-cover" />
+        ) : (
+          getInitials(name)
+        )}
+      </span>
+      {tip.tipper?.on_fire && <AvatarFlame size={44} />}
     </span>
   )
 }

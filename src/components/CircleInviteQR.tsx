@@ -273,7 +273,7 @@ function InviteByName({ title, circleId, memberIds, query, setQuery }: { title: 
   const { data: invitedIds = [] } = usePendingCircleInvites(circleId);
   const invite = useInviteUserToCircle(circleId);
   const people = trimmed
-    ? ((found?.data || []) as any[]).map((p) => ({ id: Number(p.id), name: p.full_name || p.username, username: p.username, avatarUrl: p.avatar_url ?? null, sub: `@${p.username}` }))
+    ? ((found?.data || []) as any[]).map((p) => ({ id: Number(p.id), name: p.full_name || p.username, username: p.username, avatarUrl: p.avatar_url ?? null, onFire: Boolean(p.on_fire), sub: `@${p.username}` }))
     : known.filter((p) => !memberIds.includes(p.id)).slice(0, 6).map((p) => ({ ...p, sub: `In ${p.circle} with you` }));
 
   return (
@@ -288,7 +288,7 @@ function InviteByName({ title, circleId, memberIds, query, setQuery }: { title: 
             const sending = invite.isPending && invite.variables?.userId === person.id;
             return (
               <li key={person.id} className="flex min-h-[62px] items-center gap-3 px-3.5 py-2">
-                <Avatar name={person.name} avatarUrl={person.avatarUrl} size={42} />
+                <Avatar name={person.name} avatarUrl={person.avatarUrl} onFire={person.onFire} size={42} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-bold leading-snug">{person.name}</span>
                   <span className="block truncate text-[12.5px] text-[var(--muted)]">{person.sub}</span>

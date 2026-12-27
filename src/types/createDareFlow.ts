@@ -3,6 +3,7 @@ export interface DareRecipientPick {
   username: string;
   full_name?: string;
   avatar_url?: string | null;
+  on_fire?: boolean | null;
 }
 
 export interface DareDraft {

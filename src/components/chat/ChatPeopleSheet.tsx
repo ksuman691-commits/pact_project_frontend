@@ -104,7 +104,7 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
             return (
               <div key={p.id} className="flex min-h-[62px] items-center pr-1.5">
                 <button type="button" disabled={!p.username} onClick={() => openProfile(p)} className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left">
-                  <Avatar name={p.name} avatarUrl={p.avatar_url} size={42} />
+                  <Avatar name={p.name} avatarUrl={p.avatar_url} onFire={p.on_fire} size={42} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-bold leading-snug">{you ? 'You' : p.name}</span>
                     <span className="block truncate text-[12.5px] text-[var(--muted)]">{p.removed ? "Can't see this chat" : p.is_creator ? 'Started it' : p.username ? `@${p.username}` : ''}</span>
@@ -125,7 +125,7 @@ export default function ChatPeopleSheet({ open, page, onClose, onChanged }: { op
         {picked && (
           <>
             <div className="flex items-center gap-3 px-1">
-              <Avatar name={picked.name} avatarUrl={picked.avatar_url} size={44} />
+              <Avatar name={picked.name} avatarUrl={picked.avatar_url} onFire={picked.on_fire} size={44} />
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-extrabold leading-snug tracking-[-0.005em]">{picked.name}</span>
                 {picked.username && <span className="block truncate text-[12.5px] text-[var(--muted)]">@{picked.username}</span>}

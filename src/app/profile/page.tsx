@@ -115,6 +115,7 @@ function ProfileContent() {
           name={name}
           username={user.username}
           avatarUrl={user.avatar_url}
+          onFire={user.on_fire}
           bio={user.bio}
           followers={followers.length}
           following={following.length}

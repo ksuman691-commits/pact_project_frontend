@@ -269,8 +269,8 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
     <div className="flex min-h-[50px] items-center gap-2.5 pl-3.5 pr-0.5">
       <div className="flex min-w-0 flex-1">
         <ProfileLink username={face.username} className="flex min-w-0 items-center gap-2.5 text-[var(--ink)]">
-          <span className="inline-flex h-[34px] w-[34px] shrink-0 overflow-hidden rounded-full">
-            <Avatar name={face.name} avatarUrl={face.avatarUrl} size={34} />
+          <span className="inline-flex h-[34px] w-[34px] shrink-0 rounded-full">
+            <Avatar name={face.name} avatarUrl={face.avatarUrl} onFire={face.onFire} size={34} />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-semibold leading-[17px]">{face.name}</span>

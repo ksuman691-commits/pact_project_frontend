@@ -41,7 +41,7 @@ export default function CirclesPeoplePage() {
   const isLoading = circlesQuery.isLoading || (circles.length > 0 && memberQueries.some((q) => q.isLoading));
 
   const people = useMemo(() => {
-    const byUserId = new Map<number, { user_id: number; username?: string; full_name?: string; avatar_url?: string; circles: string[] }>();
+    const byUserId = new Map<number, { user_id: number; username?: string; full_name?: string; avatar_url?: string; on_fire?: boolean | null; circles: string[] }>();
     circles.forEach((circle, index) => {
       const members = (memberQueries[index]?.data || []) as any[];
       members.forEach((member) => {
@@ -55,6 +55,7 @@ export default function CirclesPeoplePage() {
             username: member.username,
             full_name: member.full_name,
             avatar_url: member.avatar_url,
+            on_fire: member.on_fire,
             circles: [circle.name],
           });
         }
@@ -82,7 +83,7 @@ export default function CirclesPeoplePage() {
             {people.map((person) => (
               <div key={person.user_id} className="flex min-h-[68px] items-center gap-3 px-4 py-2.5">
                 <ProfileLink username={person.username} className="flex min-w-0 flex-1 items-center gap-3 text-[var(--ink)]">
-                  <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} size={44} />
+                  <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} onFire={person.on_fire} size={44} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14.5px] font-bold">{person.full_name || person.username}</span>
                     <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-[var(--muted)]">{person.circles.join(', ')}</span>
