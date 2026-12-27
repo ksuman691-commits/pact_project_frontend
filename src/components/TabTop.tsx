@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import HeroMark from '@/components/brand/HeroMark'
 import { useAuthStore } from '@/store/auth'
@@ -27,6 +28,8 @@ const LINE: Record<TabTone, string> = { circle: 'var(--circles-line)', navy: 'va
  * and button. The name, one line of news and the page's main action, then one row that holds both
  * what the list shows (the tabs) and the search. The list starts right under it, so a
  * whole card fits between here and the bottom bar: --cp-card-max in globals.css counts on the 84.
+ * The name scrolls away with the page and the tab row stays (27 Dec 2026), so you always see which list
+ * you swiped to. That costs a card nothing: it was sized for the whole 84px.
  * The mark ticks while the page's list loads for the first time (`busy`). Pass isLoading, not
  * isFetching: a quiet refresh in the background shouldn't set the logo off.
  */
@@ -43,6 +46,14 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
   label: string
 }) {
   const isInitialized = useAuthStore((state) => state.isInitialized)
+  // Swiped to a tab that's off the side of a narrow phone's row: bring it in.
+  const rowRef = useRef<HTMLDivElement>(null)
+  const selected = tabs?.find((tab) => tab.selected)?.key
+  useEffect(() => {
+    const row = rowRef.current
+    const tab = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (row && tab && row.scrollWidth > row.clientWidth + 1) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
+  }, [selected])
   // The pill is 36px; the tap area is the whole height of the band.
   const className = 'group flex h-full shrink-0 items-center pl-1'
   const inside = action && (
@@ -52,7 +63,7 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
     </span>
   )
   return (
-    <header className="border-b border-[var(--edge)]">
+    <header data-tab-top className="sticky top-[calc(env(safe-area-inset-top)-46px)] z-30 border-b border-[var(--edge)] bg-white">
       <div className="flex h-[46px] items-center gap-2.5 bg-white pl-3 pr-2.5">
         <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[var(--edge)] bg-white">
           <HeroMark size={18} busy={busy || !isInitialized} />
@@ -71,7 +82,7 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
       {tabs && (
         <div className="flex h-[38px] items-stretch bg-white">
           {/* Shares the width by what each tab says; on a very narrow phone the row slides. */}
-          <div role="group" aria-label={label} className="flex min-w-0 flex-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div ref={rowRef} role="group" aria-label={label} className="relative flex min-w-0 flex-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((tab) => (
               <button
                 key={tab.key}

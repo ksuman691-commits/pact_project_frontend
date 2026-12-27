@@ -1160,6 +1160,8 @@ export const dareService = {
     const response = await api.post(`/api/dares/${id}/reward/${step}`);
     return { ...response, data: mapDare(response.data) };
   },
+  /** They did it and have no UPI ID yet: a nudge to add one, once a day. */
+  askForUpi: (id: number) => api.post(`/api/dares/${id}/reward/ask-upi`),
   /** The doer shows it in Discover (or either side takes it down). */
   share: async (id: number, shared: boolean) => {
     const response = await api.post(`/api/dares/${id}/share`, { shared });

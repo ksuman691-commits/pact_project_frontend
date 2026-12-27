@@ -3,6 +3,7 @@
 import CircleMark from '@/components/brand/CircleMark'
 import EmptyTicket from '@/components/ui/EmptyTicket'
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import Columns from '@/components/tabs/Columns';
 import { useTabSearchParams } from '@/components/tabs/tabPanel';
 import { ChevronLeft, Zap, WifiOff } from 'lucide-react';
 import TabTop, { TabLabel, TabSteps, type TabOption } from '@/components/TabTop';
@@ -107,8 +108,9 @@ function DaresTabInner() {
       const finishedForMe = dareState(dare) === 'completed' && !mineToAct && !owed;
       if (isActive(dare) && !finishedForMe) {
         (mineToAct ? move : play).push(dare);
-        // Done, with a reward still to settle: also in Done, so its number matches its list.
-        if (dareState(dare) === 'completed') history.push(dare);
+        // You did it, and there's a reward to settle: also in Done, so its number matches its list.
+        // One you still owe isn't there until you've paid: it sits in one place, with its button.
+        if (dareState(dare) === 'completed' && !owed) history.push(dare);
         if (mineToAct) {
           const dl = activeDeadline(dare);
           const at = dl ? new Date(/[Zz]|[+-]\d{2}:?\d{2}$/.test(dl.target) ? dl.target : `${dl.target}Z`).getTime() : NaN;
@@ -123,13 +125,10 @@ function DaresTabInner() {
       }
       // Counts dares you did and dares you sent and marked done: both are
       // "done" from where you sit, and both live in History.
-      if (role !== 'viewer' && dareState(dare) === 'completed') {
-        doneByYou += 1;
-        if (dare.reward_amount) {
-          if (role === 'doer') won += Number(dare.reward_amount);
-          else paid += Number(dare.reward_amount);
-        }
-      }
+      if (role !== 'viewer' && dareState(dare) === 'completed' && !owed) doneByYou += 1;
+      // Money counts once it moved: when they say it arrived, or you say you sent it.
+      if (role === 'doer' && dare.reward?.status === 'received') won += Number(dare.reward.amount);
+      if (role === 'creator' && (dare.reward?.status === 'received' || dare.reward?.status === 'sent')) paid += Number(dare.reward.amount);
     }
     // Done first (newest on top), then the ones that didn't happen.
     const finishedAt = (d: Dare) => new Date(d.completed_at || d.created_at).getTime();
@@ -166,13 +165,7 @@ function DaresTabInner() {
   const discovering = view === 'discover';
   const query = discovering ? feed : mine;
   const loading = discovering ? feed.isLoading || openQuery.isLoading : mine.isLoading || !isInitialized;
-  // Your lists end with a few dares anyone can take; Discover starts with all of them.
-  const mineNow = view === 'move' || view === 'play' || view === 'all';
   const canTake = openDares.filter((d) => dareRole(d, user?.id) !== 'creator');
-  const openShown = discoverPaused || daresPaused ? [] : discovering ? openDares : mineNow ? canTake.slice(0, 3) : [];
-  const shown: Dare[] = view === 'done' ? lists.history : discovering ? discover : view === 'play' ? lists.play : lists.move;
-  const nothingShown = shown.length === 0;
-  const firstNotDone = view === 'done' ? lists.history.findIndex((d) => dareState(d) !== 'completed') : -1;
   const nextLeft = lists.soonest != null ? timeLeft(new Date(lists.soonest).toISOString()) : null;
   const faces = lists.waitingOn;
   const nothingYet = mine.isSuccess && all.length === 0;
@@ -215,6 +208,107 @@ function DaresTabInner() {
               : 'Dare one person to do one thing';
 
   const sendAction = daresPaused ? undefined : { label: 'Send a dare', onClick: () => setCreateOpen(true), icon: <Zap strokeWidth={0} fill="currentColor" aria-hidden="true" /> };
+
+  // One of the lists. `brief` is a neighbour waiting to be swiped to: only enough of it to fill the screen.
+  const column = (view: View, brief: boolean) => {
+    // Your lists end with a few dares anyone can take; Discover starts with all of them.
+    const mineNow = view === 'move' || view === 'play' || view === 'all';
+    const openShown = discoverPaused || daresPaused ? [] : discovering ? openDares : mineNow ? canTake.slice(0, 3) : [];
+    const shown: Dare[] = view === 'done' ? lists.history : discovering ? discover : view === 'play' ? lists.play : lists.move;
+    const nothingShown = shown.length === 0;
+    const firstNotDone = view === 'done' ? lists.history.findIndex((d) => dareState(d) !== 'completed') : -1;
+    const some = !brief ? undefined : view === 'done' ? 12 : 3;
+    return (
+      <>
+        {discovering && !loading && openShown.length > 0 && (
+          <OpenDares dares={openShown} more={openQuery.hasNextPage ? () => void openQuery.fetchNextPage() : undefined} moreLabel={openQuery.isFetchingNextPage ? 'Loading…' : 'Show more'} />
+        )}
+        {discovering && !loading && openShown.length > 0 && !nothingShown && <TabLabel>Done and shared</TabLabel>}
+        {discovering && discoverPaused ? (
+          <PausedNote text={discoverPaused} className="m-3" />
+        ) : loading ? (
+          [0, 1].map((i) => (
+            <div key={i} className="pact-card overflow-hidden rounded-[22px]">
+              <div className="pact-shimmer aspect-[16/10]" />
+              <div className="flex items-center gap-3 p-3.5">
+                <div className="pact-shimmer h-4 flex-1 rounded-full" />
+                <div className="pact-shimmer h-11 w-28 rounded-full" />
+              </div>
+            </div>
+          ))
+        ) : query.isError && nothingShown ? (
+          <EmptyTicket className="m-3" tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Dares didn't load" body="Check your connection and try again.">
+            <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
+              Try again
+            </button>
+          </EmptyTicket>
+        ) : nothingShown && openShown.length > 0 ? (
+          // Nothing of your own, but there's something to take: that leads, not a big empty card.
+          mineNow ? <p className="border-b border-[var(--edge)] px-3 py-2.5 text-[13px] text-[var(--muted)]">{view === 'play' ? 'Nothing in play right now.' : 'Nothing waiting on you right now.'} Take one of these?</p> : null
+        ) : nothingShown ? (
+          <EmptyTicket className="m-3" tone="dare" animateKey={view} title={EMPTY[view].title} body={EMPTY[view].body}>
+            {EMPTY[view].cta === 'create' && !daresPaused && (
+              <button type="button" onClick={() => setCreateOpen(true)} className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
+                <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
+                Send a dare
+              </button>
+            )}
+            {EMPTY[view].cta === 'discover' && !discoverPaused && (
+              <button type="button" onClick={() => setView('discover')} className="flex h-12 items-center rounded-full border border-[var(--edge-btn)] px-6 text-[13.5px] font-extrabold text-[var(--ink)]">
+                Browse Discover
+              </button>
+            )}
+          </EmptyTicket>
+        ) : view === 'done' ? (
+          // Finished dares as a compact list (about five on a screen); tap one for the proof.
+          <>
+            {[
+              { title: null, items: firstNotDone === -1 ? lists.history : lists.history.slice(0, firstNotDone) },
+              { title: "Didn't happen", items: firstNotDone === -1 ? [] : lists.history.slice(firstNotDone) },
+            ]
+              .filter((group) => group.items.length > 0)
+              .map((group) => (
+                <div key={group.title ?? 'done'}>
+                  {group.title && <TabLabel>{group.title}</TabLabel>}
+                  <div className="pact-card divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
+                    {group.items.slice(0, some).map((dare) => (
+                      <DareRow key={dare.id} dare={dare} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+          </>
+        ) : (
+          (view === 'play' ? lists.playing : shown.map((dare) => ({ key: String(dare.id), dare, circle: undefined }))).slice(0, some).map((item, index) => (
+            <div key={item.key} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
+              {item.circle !== undefined ? <CircleDareCard circle={item.circle} dares={item.dares} /> : <DareCard dare={item.dare} slim />}
+            </div>
+          ))
+        )}
+
+        {mineNow && !loading && openShown.length > 0 && <OpenDares dares={openShown} more={() => setView('discover')} moreLabel="See all in Discover" />}
+
+        {!loading && query.hasNextPage && (
+          <div className="flex justify-center py-3">
+            <button
+              type="button"
+              onClick={() => query.fetchNextPage()}
+              disabled={query.isFetchingNextPage}
+              className="h-11 rounded-full border border-[var(--line)] px-6 text-[13px] font-semibold text-[var(--ink)] disabled:opacity-50"
+            >
+              {query.isFetchingNextPage ? 'Loading…' : discovering ? 'Load more' : 'Load older dares'}
+            </button>
+          </div>
+        )}
+
+        {mineNow && !loading && openShown.length === 0 && !discoverPaused && !(query.isError && nothingShown) && !(nothingShown && view === 'move') && (
+          <button type="button" onClick={() => setView('discover')} className="mx-auto flex h-11 items-center px-4 text-[13px] font-extrabold underline underline-offset-4">
+            See what others are daring
+          </button>
+        )}
+      </>
+    );
+  };
 
   return (
     <main className="cp-tight min-h-screen pb-[100px] text-[var(--ink)]">
@@ -265,92 +359,8 @@ function DaresTabInner() {
         )}
 
         <section className="!m-0" aria-live="polite">
-          {discovering && !loading && openShown.length > 0 && (
-            <OpenDares dares={openShown} more={openQuery.hasNextPage ? () => void openQuery.fetchNextPage() : undefined} moreLabel={openQuery.isFetchingNextPage ? 'Loading…' : 'Show more'} />
-          )}
-          {discovering && !loading && openShown.length > 0 && !nothingShown && <TabLabel>Done and shared</TabLabel>}
-          {discovering && discoverPaused ? (
-            <PausedNote text={discoverPaused} className="m-3" />
-          ) : loading ? (
-            [0, 1].map((i) => (
-              <div key={i} className="pact-card overflow-hidden rounded-[22px]">
-                <div className="pact-shimmer aspect-[16/10]" />
-                <div className="flex items-center gap-3 p-3.5">
-                  <div className="pact-shimmer h-4 flex-1 rounded-full" />
-                  <div className="pact-shimmer h-11 w-28 rounded-full" />
-                </div>
-              </div>
-            ))
-          ) : query.isError && nothingShown ? (
-            <EmptyTicket className="m-3" tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Dares didn't load" body="Check your connection and try again.">
-              <button type="button" onClick={() => query.refetch()} className="h-12 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
-                Try again
-              </button>
-            </EmptyTicket>
-          ) : nothingShown && openShown.length > 0 ? (
-            // Nothing of your own, but there's something to take: that leads, not a big empty card.
-            mineNow ? <p className="border-b border-[var(--edge)] px-3 py-2.5 text-[13px] text-[var(--muted)]">{view === 'play' ? 'Nothing in play right now.' : 'Nothing waiting on you right now.'} Take one of these?</p> : null
-          ) : nothingShown ? (
-            <EmptyTicket className="m-3" tone="dare" animateKey={view} title={EMPTY[view].title} body={EMPTY[view].body}>
-              {EMPTY[view].cta === 'create' && !daresPaused && (
-                <button type="button" onClick={() => setCreateOpen(true)} className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-[var(--dare)]">
-                  <Zap className="size-4" strokeWidth={0} fill="currentColor" aria-hidden="true" />
-                  Send a dare
-                </button>
-              )}
-              {EMPTY[view].cta === 'discover' && !discoverPaused && (
-                <button type="button" onClick={() => setView('discover')} className="flex h-12 items-center rounded-full border border-[var(--edge-btn)] px-6 text-[13.5px] font-extrabold text-[var(--ink)]">
-                  Browse Discover
-                </button>
-              )}
-            </EmptyTicket>
-          ) : view === 'done' ? (
-            // Finished dares as a compact list (about five on a screen); tap one for the proof.
-            <>
-              {[
-                { title: null, items: firstNotDone === -1 ? lists.history : lists.history.slice(0, firstNotDone) },
-                { title: "Didn't happen", items: firstNotDone === -1 ? [] : lists.history.slice(firstNotDone) },
-              ]
-                .filter((group) => group.items.length > 0)
-                .map((group) => (
-                  <div key={group.title ?? 'done'}>
-                    {group.title && <TabLabel>{group.title}</TabLabel>}
-                    <div className="pact-card divide-y divide-[var(--hairline)] overflow-hidden rounded-[22px]">
-                      {group.items.map((dare) => (
-                        <DareRow key={dare.id} dare={dare} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-            </>
-          ) : (
-            (view === 'play' ? lists.playing : shown.map((dare) => ({ key: String(dare.id), dare, circle: undefined }))).map((item, index) => (
-              <div key={item.key} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
-                {item.circle !== undefined ? <CircleDareCard circle={item.circle} dares={item.dares} /> : <DareCard dare={item.dare} slim />}
-              </div>
-            ))
-          )}
-
-          {mineNow && !loading && openShown.length > 0 && <OpenDares dares={openShown} more={() => setView('discover')} moreLabel="See all in Discover" />}
-
-          {!loading && query.hasNextPage && (
-            <div className="flex justify-center py-3">
-              <button
-                type="button"
-                onClick={() => query.fetchNextPage()}
-                disabled={query.isFetchingNextPage}
-                className="h-11 rounded-full border border-[var(--line)] px-6 text-[13px] font-semibold text-[var(--ink)] disabled:opacity-50"
-              >
-                {query.isFetchingNextPage ? 'Loading…' : discovering ? 'Load more' : 'Load older dares'}
-              </button>
-            </div>
-          )}
-
-          {mineNow && !loading && openShown.length === 0 && !discoverPaused && !(query.isError && nothingShown) && !(nothingShown && view === 'move') && (
-            <button type="button" onClick={() => setView('discover')} className="mx-auto flex h-11 items-center px-4 text-[13px] font-extrabold underline underline-offset-4">
-              See what others are daring
-            </button>
-          )}
+          {/* Discover opens over the three lists, so it isn't one you swipe to. */}
+          <Columns keys={discovering || nothingYet ? [view] : ['move', 'play', 'done']} current={view === 'all' && !nothingYet ? 'move' : view} onChange={setView} render={column} />
         </section>
       </div>
 
