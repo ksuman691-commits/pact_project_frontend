@@ -4,11 +4,12 @@ import LogoSpinner from '@/components/LogoSpinner'
 import { useEffect, useMemo, useState } from 'react'
 import { Copy, Eye, EyeOff, QrCode } from 'lucide-react'
 import toast from 'react-hot-toast'
+import UpiRefField from '@/components/tips/UpiRefField'
 import { CircleQR } from '@/components/CircleQR'
 import { dareService } from '@/services/api'
 import { useDareRewardStep } from '@/hooks/useDareMutations'
 import { copyText } from '@/lib/circleInvite'
-import { buildUpiUri, isLikelyMobile, maskUpiId, saveUpiQr } from '@/lib/upi'
+import { buildUpiUri, isLikelyMobile, maskUpiId, saveUpiQr, upiRefDigits, upiRefOk } from '@/lib/upi'
 import { toErrorMessage } from '@/lib/errorMessages'
 import Sheet, { SheetButton, SheetTitle } from '@/components/ui/Sheet'
 
@@ -43,6 +44,7 @@ export default function DareRewardPaySheet({
   const [error, setError] = useState<string | null>(null)
   const [stage, setStage] = useState<'pay' | 'ask'>('pay')
   const [shown, setShown] = useState(false)
+  const [upiRef, setUpiRef] = useState('')
   const step = useDareRewardStep()
   const mobile = typeof window !== 'undefined' && isLikelyMobile()
 
@@ -50,6 +52,7 @@ export default function DareRewardPaySheet({
     if (!open) return
     setStage('pay')
     setShown(false)
+    setUpiRef('')
   }, [open])
 
   useEffect(() => {
@@ -86,7 +89,7 @@ export default function DareRewardPaySheet({
 
   const markSent = async () => {
     try {
-      await step.mutateAsync({ dareId, step: 'sent' })
+      await step.mutateAsync({ dareId, step: 'sent', upiRef: upiRefDigits(upiRef) })
       onClose()
     } catch {
       // The step says what went wrong; the sheet stays open to try again.
@@ -99,12 +102,13 @@ export default function DareRewardPaySheet({
     return (
       <Sheet open={open} onClose={onClose} label={`Did ${rupees} go through?`} locked={step.isPending}>
         <SheetTitle sub={`${payeeName} will be asked to check it arrived.`}>Did {rupees} go through?</SheetTitle>
+        <UpiRefField value={upiRef} onChange={setUpiRef} name={payeeName} disabled={step.isPending} />
         <div className="grid grid-cols-2 gap-2">
           <SheetButton tone="quiet" onClick={onClose} disabled={step.isPending}>Not yet</SheetButton>
-          <SheetButton onClick={() => void markSent()} disabled={step.isPending}>{step.isPending ? 'Saving…' : 'Yes, paid'}</SheetButton>
+          <SheetButton onClick={() => void markSent()} disabled={step.isPending || !upiRefOk(upiRef)}>{step.isPending ? 'Saving…' : 'Yes, paid'}</SheetButton>
         </div>
         <button type="button" onClick={() => setStage('pay')} disabled={step.isPending} className="h-11 w-full text-[13px] font-bold text-[var(--navy)]">
-          The app refused it. Show the other ways to pay
+          {mobile ? 'The app refused it. Show the other ways to pay' : 'Back to the QR code'}
         </button>
       </Sheet>
     )
@@ -166,9 +170,7 @@ export default function DareRewardPaySheet({
                 </button>
               </>
             ) : (
-              <SheetButton onClick={() => void markSent()} disabled={step.isPending}>
-                {step.isPending ? 'Saving…' : "I've paid"}
-              </SheetButton>
+              <SheetButton onClick={() => setStage('ask')}>I&apos;ve paid</SheetButton>
             )}
           </div>
         </>

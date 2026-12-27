@@ -275,6 +275,10 @@ export interface DareRewardState {
   amount: number;
   sent_at?: string | null;
   resolved_at?: string | null;
+  /** The UPI reference number the sender added, if they did. */
+  upi_ref?: string | null;
+  /** They said they paid a week ago and there's been no answer. */
+  unconfirmed?: boolean;
 }
 
 export interface DareAsk {

@@ -53,7 +53,7 @@ We also use some data without asking, where the DPDP Act allows it (section 7 of
 
 **Tips, paid pacts and dare rewards (optional; money is involved)**
 - **Your UPI ID and payee name:** shown only to people who choose to tip you, buy access to your paid pact or pay you a dare reward, so they can pay you.
-- **For each tip, paid pact or dare reward:** the amount, payment code, who it was between, and whether it was confirmed, so we can match payments, give buyers access, and meet our tax and accounting duties. Payments happen in your UPI app; **we never see your bank, card or UPI PIN details.**
+- **For each tip, paid pact or dare reward:** the amount, payment code, the UPI reference number if the person paying adds it, who it was between, and whether it was confirmed, so we can match payments, give buyers access, and meet our tax and accounting duties. Payments happen in your UPI app; **we never see your bank, card or UPI PIN details.**
 - **Tax details (only when the law needs them):** if CirclePact charges you, pays you or collects money for you, we may ask for your PAN, your GSTIN if you have one, and your billing state, to charge the right GST, deduct or collect tax (such as TDS or TCS) and issue invoices and tax statements.
 
 **Collected automatically (needed)**

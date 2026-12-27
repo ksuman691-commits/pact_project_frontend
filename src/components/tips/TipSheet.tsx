@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Clock, Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
+import UpiRefField from '@/components/tips/UpiRefField'
 import { CircleQR } from '@/components/CircleQR'
 import Sheet from '@/components/ui/Sheet'
-import { buildUpiUri, isLikelyMobile } from '@/lib/upi'
+import { toErrorMessage } from '@/lib/errorMessages'
+import { buildUpiUri, isLikelyMobile, upiRefDigits, upiRefOk } from '@/lib/upi'
 import { claimTip, startTip, type PublicTipInfo, type TipRecord } from '@/lib/api/tips'
 
 // A tip is a small thank-you. The server rejects anything above ₹9.
@@ -46,6 +48,7 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
   const [stage, setStage] = useState<Stage>('pick')
   const [record, setRecord] = useState<TipRecord | null>(null)
   const [busy, setBusy] = useState(false)
+  const [upiRef, setUpiRef] = useState('')
   const [copied, setCopied] = useState(false)
   const [mobile, setMobile] = useState(false)
   const [avatarFailed, setAvatarFailed] = useState(false)
@@ -58,6 +61,7 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
       setStage('pick')
       setRecord(null)
       setBlocked(null)
+      setUpiRef('')
       return
     }
     let cancelled = false
@@ -101,12 +105,12 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
     }
     setBusy(true)
     try {
-      const claimed = await claimTip(record.id, amount)
+      const claimed = await claimTip(record.id, amount, upiRefDigits(upiRef))
       setRecord(claimed)
       onClaimed?.(claimed)
       setStage('waiting')
-    } catch {
-      toast.error("Couldn't send that to " + firstName + '. Try again.')
+    } catch (error) {
+      toast.error(toErrorMessage(error, "Couldn't send that to " + firstName + '. Try again.'))
     } finally {
       setBusy(false)
     }
@@ -218,7 +222,8 @@ export default function TipSheet({ open, onClose, tip, context, pactId, creatorN
             <div className="mt-1 text-[13px] leading-snug" style={{ color: MUTED }}>
               Check your UPI app. We&apos;ll ask {firstName} to confirm it arrived{code ? ` (${code})` : ''}.
             </div>
-            <button type="button" onClick={() => void claim()} disabled={busy} className="mt-5 h-[52px] w-full rounded-full text-[14.5px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
+            <div className="mt-4"><UpiRefField value={upiRef} onChange={setUpiRef} name={firstName} disabled={busy} /></div>
+            <button type="button" onClick={() => void claim()} disabled={busy || !upiRefOk(upiRef)} className="mt-5 h-[52px] w-full rounded-full text-[14.5px] font-bold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
               {busy ? 'Sending…' : amount ? `Yes, I sent ₹${amount}` : 'Yes, I sent it'}
             </button>
             <button type="button" onClick={() => setStage('pick')} className="mt-2 h-12 w-full rounded-full text-[13px] font-bold" style={{ background: '#ECEEF2', color: INK }}>

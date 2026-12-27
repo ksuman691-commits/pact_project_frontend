@@ -32,6 +32,8 @@ const notificationTarget = (notification: any) => {
   if (notification?.link) return notification.link as string;
   // "Priya says they tipped you ₹51" goes to the creator's confirm screen.
   if (`${notification?.title || ''}`.toLowerCase().includes('says they tipped you')) return '/profile/tips/inbox';
+  // "Did Priya's ₹5 arrive?" goes to where you answer it.
+  if (notification?.subtype === 'payment_check') return notification.related_pact_id ? `/pacts/${notification.related_pact_id}?watchers=1` : '/profile/tips/inbox';
   // "Priya wants to watch your pact" opens the pact with the asks sheet up.
   if (`${notification?.title || ''}`.toLowerCase().includes('wants to watch your pact') && notification.related_pact_id) return `/pacts/${notification.related_pact_id}?watchers=1`;
   if (notification.related_dare_id) return `/dares/${notification.related_dare_id}`;

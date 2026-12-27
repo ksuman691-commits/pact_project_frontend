@@ -70,7 +70,7 @@ export default function DareRow({ dare }: { dare: Dare }) {
         <img src={photo} alt="" className="size-10 shrink-0 rounded-[10px] object-cover" />
       )}
       <span
-        className="shrink-0 rounded-[11px] px-2 py-1 text-right text-[12px] font-extrabold leading-tight"
+        className="max-w-[92px] shrink-0 rounded-[11px] px-2 py-1 text-center text-[12px] font-extrabold leading-tight"
         style={
           !done
             ? { background: 'var(--card-muted)', color: 'var(--muted)' }

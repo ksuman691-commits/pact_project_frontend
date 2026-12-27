@@ -9,6 +9,7 @@ import { useSmartBack } from '@/hooks/useSmartBack'
 import { useResolveTip, useTipInbox } from '@/hooks/useTips'
 import { useAuthStore } from '@/store/auth'
 import type { TipRecord } from '@/lib/api/tips'
+import { showUpiRef } from '@/lib/upi'
 
 const INK = '#20232B'
 const MUTED = '#5F6572'
@@ -62,6 +63,38 @@ export default function TipInboxPage() {
 
   const waiting = data?.waiting ?? []
   const resolved = data?.resolved ?? []
+  // Nobody answered for a week: out of the way, but it can still be confirmed.
+  const unconfirmed = data?.unconfirmed ?? []
+
+  const ask = (tip: TipRecord) => {
+    const name = tip.tipper?.full_name || tip.tipper?.username || 'Someone'
+    return (
+      <div key={tip.id} className="rounded-[20px] p-4" style={{ background: 'var(--card)', border: `0.5px solid ${LINE}` }}>
+        <div className="flex items-center gap-3">
+          <ProfileLink username={tip.tipper?.username} name={name} className="shrink-0 rounded-full"><Face tip={tip} /></ProfileLink>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[13.5px] font-extrabold" style={{ color: INK }}>
+              <ProfileLink username={tip.tipper?.username}>{name}</ProfileLink> {tip.amount ? `· ₹${tip.amount}` : ''}
+            </div>
+            <div className="truncate text-[12.5px]" style={{ color: MUTED }}>
+              {tip.pact_title ? `${tip.pact_title} · ` : ''}
+              {ago(tip.claimed_at)}
+            </div>
+          </div>
+          <span className="shrink-0 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: '#E9EEF8', color: NAVY }}>{tip.code}</span>
+        </div>
+        {tip.upi_ref && <div className="mt-3 text-[12.5px]" style={{ color: MUTED }}>UPI reference <span className="font-bold tabular-nums" style={{ color: INK }}>{showUpiRef(tip.upi_ref)}</span></div>}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'reject')} className="h-11 rounded-full text-[13px] font-bold disabled:opacity-60" style={{ background: '#FFFFFF', color: INK, border: `0.5px solid ${LINE}` }}>
+            Didn&apos;t arrive
+          </button>
+          <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'confirm')} className="h-11 rounded-full text-[13px] font-extrabold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
+            Received
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <main id="main" className="min-h-screen pb-28" style={{ background: 'var(--paper)', color: INK }}>
@@ -91,35 +124,16 @@ export default function TipInboxPage() {
           </div>
         ) : (
           <div className="mt-3 flex flex-col gap-3">
-            {waiting.map((tip) => {
-              const name = tip.tipper?.full_name || tip.tipper?.username || 'Someone'
-              return (
-                <div key={tip.id} className="rounded-[20px] p-4" style={{ background: 'var(--card)', border: `0.5px solid ${LINE}` }}>
-                  <div className="flex items-center gap-3">
-                    <ProfileLink username={tip.tipper?.username} name={name} className="shrink-0 rounded-full"><Face tip={tip} /></ProfileLink>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13.5px] font-extrabold" style={{ color: INK }}>
-                        <ProfileLink username={tip.tipper?.username}>{name}</ProfileLink> {tip.amount ? `· ₹${tip.amount}` : ''}
-                      </div>
-                      <div className="truncate text-[12.5px]" style={{ color: MUTED }}>
-                        {tip.pact_title ? `${tip.pact_title} · ` : ''}
-                        {ago(tip.claimed_at)}
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full px-2.5 py-1 text-[12.5px] font-extrabold" style={{ background: '#E9EEF8', color: NAVY }}>{tip.code}</span>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'reject')} className="h-11 rounded-full text-[13px] font-bold disabled:opacity-60" style={{ background: '#FFFFFF', color: INK, border: `0.5px solid ${LINE}` }}>
-                      Didn&apos;t arrive
-                    </button>
-                    <button type="button" disabled={resolve.isPending} onClick={() => void act(tip, 'confirm')} className="h-11 rounded-full text-[13px] font-extrabold disabled:opacity-60" style={{ background: NAVY, color: '#FFFFFF' }}>
-                      Received
-                    </button>
-                  </div>
-                </div>
-              )
-            })}
+            {waiting.map(ask)}
           </div>
+        )}
+
+        {unconfirmed.length > 0 && (
+          <>
+            <div className="mt-7 text-[13.5px] font-extrabold" style={{ color: INK }}>Not confirmed · {unconfirmed.length}</div>
+            <div className="mt-1 text-[12.5px] leading-snug" style={{ color: MUTED }}>They said they paid over a week ago. You can still answer.</div>
+            <div className="mt-3 flex flex-col gap-3">{unconfirmed.map(ask)}</div>
+          </>
         )}
 
         {resolved.length > 0 && (

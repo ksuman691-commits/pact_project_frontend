@@ -4,6 +4,9 @@ import { useState } from 'react'
 import { IndianRupee, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import TipSheet from '@/components/tips/TipSheet'
+import { useQuery } from '@tanstack/react-query'
+import { getMyWatching } from '@/lib/api/access'
+import { useAuthStore } from '@/store/auth'
 import { useAskToWatch, useWithdrawAsk } from '@/hooks/usePactAccess'
 import { useUserTipInfo } from '@/hooks/useTips'
 
@@ -32,6 +35,14 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
   const { data: tipInfo } = useUserTipInfo(tipsKnownOff ? null : pact?.creator_id)
   const price: number | null = pact?.watch_price ?? null
   const pending = status === 'pending'
+  const { user } = useAuthStore()
+  // Same list as Pacts → Watching: it knows whether the creator has gone a week without answering.
+  const { data: noAnswer } = useQuery({
+    queryKey: ['my-watching', user?.id],
+    queryFn: getMyWatching,
+    enabled: Boolean(user) && pending && price != null,
+    select: (mine) => mine.requests.some((r) => r.pact_id === pactId && r.unconfirmed),
+  })
   const said_no = status === 'denied' || status === 'revoked'
 
   const askNow = async (tipId?: number) => {
@@ -59,7 +70,9 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
         {moments > 0 ? `${moments} ${moments === 1 ? 'moment' : 'moments'} · ` : ''}
         {pending
           ? price
-            ? `${firstName} lets you in once your ₹${price} arrives.`
+            ? noAnswer
+              ? `You said you paid ₹${price}. ${firstName} hasn't said if it arrived. Check the payment in your UPI app, then ask ${firstName}.`
+              : `${firstName} lets you in once your ₹${price} arrives.`
             : `You asked. ${firstName} decides who watches.`
           : said_no
             ? `${firstName} hasn't let you in.`
@@ -71,7 +84,7 @@ export default function LockedMedia({ pact, variant = 'card', className = '' }: 
       {pending ? (
         <div className="mt-4 flex flex-col items-center gap-1">
           <span className="flex h-11 items-center rounded-full px-5 text-[13px] font-extrabold" style={{ background: 'rgba(255,255,255,0.14)', color: '#FFFFFF' }}>
-            Waiting for {firstName}
+            {noAnswer ? 'Paid, not confirmed' : `Waiting for ${firstName}`}
           </span>
           {!price && (
             <button type="button" onClick={() => withdraw.mutate()} className="h-10 px-3 text-[12.5px] font-bold" style={{ color: 'rgba(255,255,255,0.78)' }}>

@@ -1157,8 +1157,9 @@ export const dareService = {
   /** Creator: who to pay, how much, and the code for the UPI note. */
   rewardStart: (id: number) =>
     api.post<{ status: string; amount: number; code: string; upi_id: string; payee_name?: string | null }>(`/api/dares/${id}/reward/start`),
-  rewardStep: async (id: number, step: 'sent' | 'received' | 'not-received') => {
-    const response = await api.post(`/api/dares/${id}/reward/${step}`);
+  /** `upiRef` only goes with "sent": the UPI reference number, if they added it. */
+  rewardStep: async (id: number, step: 'sent' | 'received' | 'not-received', upiRef?: string) => {
+    const response = await api.post(`/api/dares/${id}/reward/${step}`, step === 'sent' && upiRef ? { upi_ref: upiRef } : undefined);
     return { ...response, data: mapDare(response.data) };
   },
   /** They did it and have no UPI ID yet: a nudge to add one, once a day. */
