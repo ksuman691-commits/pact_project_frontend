@@ -3,7 +3,6 @@
 import AuthInitializer from '@/components/AuthInitializer';
 import AgeVerificationGate from '@/components/AgeVerificationGate';
 import AppBanner from '@/components/app/AppBanner';
-import MovedNotice from '@/components/app/MovedNotice';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/store/auth';
 
@@ -16,13 +15,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/** The parts of the app that sit above the page: the session, the age check, the way to the new address, the team's note. */
+/** The parts of the app that sit above the page: the session, the age check, the team's note. */
 export default function AppTopParts() {
   return (
     <>
       <AuthInitializer />
       <AgeVerificationGate />
-      <MovedNotice />
       <AppBanner />
     </>
   );
