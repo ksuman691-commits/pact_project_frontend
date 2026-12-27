@@ -344,6 +344,12 @@ export interface Dare {
   reward?: DareRewardState | null;
   /** The person dared has a UPI ID, so the creator can pay. */
   payee_upi_ready?: boolean | null;
+  /** Pay by then to keep your CP Score. */
+  reward_due_at?: string | null;
+  /** The creator backed out after the proof was in; state is 'cancelled'. */
+  opted_out?: boolean;
+  /** The creator already asked for new proof (once per dare). */
+  asked_again?: boolean;
   /** "Ask for more": the person dared asked once for a bigger reward. Only the two of them see it. */
   ask?: DareAsk | null;
   /** The sender's cheers while they do it, once there is one. Only the two of them see it. */

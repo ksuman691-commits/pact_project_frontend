@@ -15,7 +15,7 @@ import PausedNote from '@/components/app/PausedNote';
 import { usePaused } from '@/lib/appStatus';
 import { useDareFeed, useMyDares, useOpenDares } from '@/hooks/useDareQueries';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { STATE_LABEL, activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, timeLeft, type DareFace } from '@/lib/dareView';
+import { STATE_LABEL, activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, rewardOwed, timeLeft, type DareFace } from '@/lib/dareView';
 import { daredCircle, gatherCircleDares } from '@/lib/circleDares';
 import type { Dare } from '@/types';
 import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch';
@@ -97,7 +97,9 @@ function DaresTabInner() {
       const mineToAct = nextStep(dare, role) !== null;
       // A finished dare with nothing left for you to do (a reward on its way to you, say)
       // belongs with the finished ones, not in play with no button on it.
-      const finishedForMe = dareState(dare) === 'completed' && !mineToAct;
+      // But money you still owe never drops out of sight: it stays in play until they can be paid.
+      const owed = role === 'creator' && rewardOwed(dare) && dare.reward?.status !== 'sent';
+      const finishedForMe = dareState(dare) === 'completed' && !mineToAct && !owed;
       if (isActive(dare) && !finishedForMe) {
         (mineToAct ? move : play).push(dare);
         // Done, with a reward still to settle: also in Done, so its number matches its list.
@@ -133,8 +135,9 @@ function DaresTabInner() {
     });
     // Waiting on you: whatever runs out soonest.
     const endsAt = (d: Dare) => {
-      if (dareState(d) === 'completed') return Infinity; // only a reward to settle: no clock on it
-      const target = activeDeadline(d)?.target ?? d.respond_by;
+      const settling = dareState(d) === 'completed'; // only a reward to settle: the clock is the last day to pay, if there is one
+      if (settling && !d.reward_due_at) return Infinity;
+      const target = settling ? (d.reward_due_at as string) : activeDeadline(d)?.target ?? d.respond_by;
       const at = new Date(/[Zz]|[+-]\d{2}:?\d{2}$/.test(target) ? target : `${target}Z`).getTime();
       return Number.isNaN(at) ? Infinity : at;
     };

@@ -309,6 +309,34 @@ export function useCheerDares() {
   });
 }
 
+/** The proof doesn't show it: they get a day to send new proof. */
+export function useAskForNewProof() {
+  const refresh = useRefreshDare();
+  return useMutation({
+    mutationFn: (dareId: number) => dareService.askAgain(dareId),
+    onSuccess: (_, dareId) => {
+      toast.success("Asked. We'll tell you when it's in");
+      return refresh(dareId);
+    },
+    onError: (error: any) => toast.error(toErrorMessage(error, "Couldn't send that. Try again.")),
+  });
+}
+
+/** Back out after the proof is in. The CP Score changes with it, so that is read again too. */
+export function useOptOutOfDare() {
+  const refresh = useRefreshDare();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dareId: number) => dareService.optOut(dareId),
+    onSuccess: (_, dareId) => {
+      toast.success('You opted out');
+      queryClient.invalidateQueries({ queryKey: ['cp-score'] });
+      return refresh(dareId);
+    },
+    onError: (error: any) => toast.error(toErrorMessage(error, "Couldn't opt out. Try again.")),
+  });
+}
+
 export function useDareRewardStep() {
   const refresh = useRefreshDare();
   return useMutation({

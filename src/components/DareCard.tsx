@@ -13,6 +13,7 @@ import ProofMedia from '@/components/dares/ProofMedia';
 import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
 import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
+import NotDoneSheet from '@/components/dares/NotDoneSheet';
 import AskMoreSheet from '@/components/dares/AskMoreSheet';
 import CircleWatch from '@/components/brand/CircleWatch';
 import { useAuthStore } from '@/store/auth';
@@ -30,12 +31,15 @@ import {
   dareState,
   firstName,
   nextStep,
+  optedOutUnpaid,
+  payBy,
   proofAsk,
   recipientFace,
   takenLine,
   rewardOwed,
   rewardLine,
   timeLeft,
+  UNPAID_POINTS,
   type DareFace,
   type DareRole,
 } from '@/lib/dareView';
@@ -97,7 +101,9 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const [mediaFailed, setMediaFailed] = useState(false);
   const [proofOpen, setProofOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
-  const [confirmNotDone, setConfirmNotDone] = useState(false);
+  // False between the tap and the server saving "done": the pay sheet is already up by then.
+  const [payReady, setPayReady] = useState(true);
+  const [notDone, setNotDone] = useState<'pick' | 'opt-out' | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirmCallOff, setConfirmCallOff] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -145,6 +151,23 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const shareable = Boolean(dare.shared_publicly) && !dare.is_official;
   const otherName = role === 'creator' ? firstName(recipient?.name ?? 'them') : firstName(creator.name);
 
+  // One tap: done is saved, and the pay sheet opens. Whether they then pay or not, it stays done.
+  const markDone = async () => {
+    const pay = Boolean(reward) && Boolean(dare.payee_upi_ready);
+    if (pay) {
+      setPayReady(false);
+      setPayOpen(true);
+    }
+    try {
+      await review.mutateAsync({ dareId: dare.id, done: true });
+      setPayReady(true);
+      if (reward && !pay) toast(`We'll tell you when ${otherName} adds a UPI ID, so you can pay ₹${reward}.`);
+    } catch {
+      setPayOpen(false); // useReviewDare puts the card back and says why
+      setPayReady(true);
+    }
+  };
+
   const open = () => canNavigate && router.push(`/dares/${dare.id}`);
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
@@ -165,8 +188,10 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
     });
   }
   // Once they've said yes the creator can still call it off; nobody is failed.
-  // With a reward on it, proof has to be reviewed first (the server enforces this too).
-  if (role === 'creator' && (state === 'in_progress' || (state === 'awaiting_review' && !dare.reward_amount))) {
+  // Once proof was posted it's opting out instead, which costs CP Score points (the server enforces this too).
+  if (role === 'creator' && state === 'in_progress' && dare.asked_again) {
+    menuItems.push({ label: 'Opt out', icon: <LogOut className="size-4" aria-hidden="true" />, onSelect: () => setNotDone('opt-out'), danger: true });
+  } else if (role === 'creator' && state === 'in_progress') {
     menuItems.push({ label: 'Call off dare', icon: <X className="size-4" aria-hidden="true" />, onSelect: () => setConfirmCallOff(true), danger: true });
   }
   if (role === 'doer' && state === 'in_progress') {
@@ -192,7 +217,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   // An open dare that ran its time isn't "expired" when people took it.
   // Once someone says yes the card says who's in, not just that something is in progress.
   const saidYes = state === 'in_progress' && !openDare && involved;
-  const statusWord = openDare && state !== 'open' ? 'Closed' : saidYes ? (role === 'creator' ? `${otherName}’s in` : 'You’re in') : STATE_LABEL[state];
+  const statusWord = openDare && state !== 'open' ? 'Closed' : saidYes ? (role === 'creator' ? `${otherName}’s in` : 'You’re in') : dare.opted_out ? 'Opted out' : STATE_LABEL[state];
   const detail = variant === 'detail';
   // The clock stands beside the title while time runs and there is no proof to show.
   const showWatch = !inactive && !showMedia && (Boolean(ringTime) || state === 'completed');
@@ -214,7 +239,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
           )}
           {reward ? (
             <span>
-              · {state === 'completed' ? rewardLine(dare, role) ?? `₹${reward}` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
+              · {state === 'completed' || dare.opted_out ? rewardLine(dare, role) ?? `₹${reward}` : role === 'creator' ? `You pay ₹${reward}` : `You earn ₹${reward}`}
             </span>
           ) : null}
         </p>
@@ -341,7 +366,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   } else if (next === 'post_proof') {
     bar = (
       <>
-        <p className={note}>{proofAsk(dare) === 'video' ? 'Video' : proofAsk(dare) === 'photo' ? 'Photo' : 'Photo or video'} proof goes straight to {otherName}</p>
+        <p className={note}>{dare.asked_again ? `${otherName} asked for new proof. ` : ''}{proofAsk(dare) === 'video' ? 'Video' : proofAsk(dare) === 'photo' ? 'Photo' : 'Photo or video'} proof goes straight to {otherName}</p>
         <button type="button" className={primary} onClick={() => setProofOpen(true)}>
           <Camera className="size-4" strokeWidth={2.2} aria-hidden="true" />
           Post proof
@@ -349,24 +374,46 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
       </>
     );
   } else if (next === 'review') {
+    // Stacked: "Mark done and pay ₹500" and "Not done or opt out" don't fit side by side on a small phone.
     bar = (
-      <div className="grid w-full grid-cols-2 gap-2">
-        <button type="button" className={secondary} disabled={review.isPending} onClick={() => setConfirmNotDone(true)}>
-          Not done
-        </button>
-        <button type="button" className={primary} disabled={review.isPending} onClick={() => review.mutate({ dareId: dare.id, done: true })}>
+      <div className="w-full pb-0.5">
+        <button type="button" className={`${primary} w-full`} disabled={review.isPending} onClick={() => void markDone()}>
           <Check className="size-4" strokeWidth={2.6} aria-hidden="true" />
-          Mark done
+          {!reward ? 'Mark done' : dare.payee_upi_ready ? `Mark done and pay ₹${reward}` : `Mark done, pay ₹${reward} later`}
+        </button>
+        <button type="button" className="flex h-11 w-full items-center justify-center text-[13px] font-semibold text-[var(--muted)] transition active:scale-95 disabled:opacity-50" disabled={review.isPending} onClick={() => setNotDone('pick')}>
+          Not done or opt out
         </button>
       </div>
     );
   } else if (next === 'pay') {
+    const by = payBy(dare);
+    const late = Boolean(dare.reward_due_at) && !by;
     bar = (
       <>
-        <p className={note}>{dare.reward?.status === 'not_received' ? `${otherName} hasn't received it yet` : `${otherName} did it. Time to pay.`}</p>
-        <button type="button" className={primary} onClick={() => setPayOpen(true)}>
+        <p className={note}>
+          {dare.reward?.status === 'not_received'
+            ? `${otherName} hasn't received it yet`
+            : late
+              ? `Not paid yet. It's taking ${UNPAID_POINTS} points off your CP Score.`
+              : by
+                ? `Pay by ${by} to keep your CP Score`
+                : `${otherName} did it. Time to pay.`}
+        </p>
+        <button type="button" className={`${primary} shrink-0`} onClick={() => setPayOpen(true)}>
           Pay {otherName} ₹{dare.reward_amount}
         </button>
+      </>
+    );
+  } else if (role === 'creator' && optedOutUnpaid(dare) && dare.reward?.status !== 'sent') {
+    bar = (
+      <>
+        <p className={note}>{dare.payee_upi_ready ? `Pay and you get your ${UNPAID_POINTS} points back` : `You opted out. ${otherName} has no UPI ID yet.`}</p>
+        {dare.payee_upi_ready && (
+          <button type="button" className={`${secondary} shrink-0`} onClick={() => setPayOpen(true)}>
+            Pay {otherName} ₹{dare.reward_amount}
+          </button>
+        )}
       </>
     );
   } else if (next === 'confirm_reward') {
@@ -486,21 +533,28 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         </div>
       )}
       {role === 'creator' && (
-        <DareRewardPaySheet dareId={dare.id} payeeName={recipient ? firstName(recipient.name) : 'them'} open={payOpen} onClose={() => setPayOpen(false)} />
+        <DareRewardPaySheet dareId={dare.id} payeeName={recipient ? firstName(recipient.name) : 'them'} amount={dare.reward_amount} ready={payReady} open={payOpen} onClose={() => setPayOpen(false)} />
       )}
-      <ConfirmModal
-        isOpen={confirmNotDone}
-        onClose={() => setConfirmNotDone(false)}
-        onConfirm={async () => {
-          await review.mutateAsync({ dareId: dare.id, done: false });
-          setConfirmNotDone(false);
-        }}
-        title="Mark as not done?"
-        description={`${otherName} will be told, and this can't be changed.${reward ? ` No reward is paid.` : ''}`}
-        confirmLabel="Not done"
-        destructive
-        loading={review.isPending}
-      />
+      {role === 'creator' && (
+        <NotDoneSheet
+          dareId={dare.id}
+          doerName={otherName}
+          reward={reward}
+          canPay={Boolean(dare.payee_upi_ready)}
+          askedAgain={Boolean(dare.asked_again)}
+          startAt={notDone ?? 'pick'}
+          open={notDone !== null}
+          onClose={() => setNotDone(null)}
+          onPay={
+            state === 'awaiting_review'
+              ? () => {
+                  setNotDone(null);
+                  void markDone();
+                }
+              : undefined
+          }
+        />
+      )}
       <ConfirmModal
         isOpen={confirmCancel}
         onClose={() => setConfirmCancel(false)}
@@ -523,7 +577,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
           setConfirmCallOff(false);
         }}
         title="Call off this dare?"
-        description={`${otherName} will be told. It won't count as a fail for them${dare.proof_url ? ', and their proof stays theirs' : ''}.`}
+        description={`${otherName} will be told. It won't count as a fail for them.`}
         confirmLabel="Call off"
         cancelLabel="Keep it going"
         destructive
@@ -573,6 +627,7 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
       return role === 'creator' ? `Waiting for ${other} to respond` : 'Waiting for a response';
     case 'in_progress':
       if (role !== 'creator') return 'In progress';
+      if (dare.asked_again) return `You asked ${other} for new proof${left ? ` · ${left} left` : ''}`;
       return dare.accepted_at ? `${other} said yes ${justNow(dare.accepted_at)}. We'll tell you when the proof is in.` : `${other} is on it${left ? ` · ${left} left` : ''}`;
     case 'awaiting_review':
       return role === 'doer' ? `Proof sent. Waiting for ${other} to check it.` : 'Proof submitted';
@@ -594,6 +649,10 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
     case 'expired':
       return 'Nobody answered in time';
     case 'cancelled':
+      if (dare.opted_out) {
+        if (role !== 'doer') return dare.reward?.status === 'sent' ? `Waiting for ${other} to confirm ₹${dare.reward_amount} arrived` : dare.reward?.status === 'received' ? 'You opted out, then paid' : 'You opted out';
+        return dare.reward?.status === 'received' ? `${other} opted out, then paid you ₹${dare.reward_amount}` : `${other} opted out. It doesn't count against you.`;
+      }
       return role === 'doer' ? `${other} called it off. It doesn't count against you.` : 'Cancelled';
     default:
       return STATE_LABEL[state];

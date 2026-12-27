@@ -1138,6 +1138,16 @@ export const dareService = {
     const response = await api.post(`/api/dares/${id}/review`, { done });
     return { ...response, data: mapDare(response.data) };
   },
+  /** Creator: the proof doesn't show it. The doer gets a day to send new proof; once per dare. */
+  askAgain: async (id: number) => {
+    const response = await api.post(`/api/dares/${id}/ask-again`);
+    return { ...response, data: mapDare(response.data) };
+  },
+  /** Creator: back out after proof. Costs CP Score points. */
+  optOut: async (id: number) => {
+    const response = await api.post(`/api/dares/${id}/opt-out`);
+    return { ...response, data: mapDare(response.data) };
+  },
   /** Creator: who to pay, how much, and the code for the UPI note. */
   rewardStart: (id: number) =>
     api.post<{ status: string; amount: number; code: string; upi_id: string; payee_name?: string | null }>(`/api/dares/${id}/reward/start`),

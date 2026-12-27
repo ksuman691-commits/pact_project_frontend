@@ -1,5 +1,5 @@
 import type { Dare } from '@/types'
-import { activeDeadline, creatorFace, dareState, firstName, proofWords, recipientFace, timeLeft, type DareRole } from '@/lib/dareView'
+import { activeDeadline, creatorFace, dareState, firstName, payBy, proofWords, recipientFace, timeLeft, type DareRole } from '@/lib/dareView'
 import { daredCircle } from '@/lib/circleDares'
 import { parseApiDate } from '@/lib/dareCountdown'
 
@@ -95,7 +95,14 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
   }
   if (state === 'cancelled') {
     if (dare.proof_submitted_at) steps.push({ key: 'proof', status: 'done', title: `${doer} posted ${sent}`, detail: stepTime(dare.proof_submitted_at) })
-    steps.push({ key: 'review', status: 'stopped', title: `${sender} called it off`, detail: `Never counts against ${them}` })
+    steps.push({ key: 'review', status: 'stopped', title: `${sender} ${dare.opted_out ? 'opted out' : 'called it off'}`, detail: `Never counts against ${them}` })
+    const promised = Number(dare.reward_amount ?? 0)
+    if (dare.opted_out && promised && role !== 'viewer') {
+      const paid = dare.reward?.status
+      if (paid === 'received') steps.push({ key: 'pay', status: 'done', title: `${sender} paid ${them} ₹${promised} after all`, detail: stepTime(dare.reward?.resolved_at) })
+      else if (paid === 'sent') steps.push({ key: 'pay', status: 'now', title: say(doer, `check ₹${promised} arrived`, `checks ₹${promised} arrived`), detail: 'Marked as sent' })
+      else steps.push({ key: 'pay', status: 'stopped', title: `₹${promised} wasn't paid` })
+    }
     return steps
   }
 
@@ -114,6 +121,7 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
   // Posting the proof finishes a CirclePact dare: nobody has to check it.
   if (dare.is_official) return steps
 
+  const amount = Number(dare.reward_amount ?? 0)
   // 4. The check
   if (state === 'not_completed') {
     steps.push({ key: 'review', status: 'stopped', title: say(sender, 'marked it not done', 'marked it not done') })
@@ -122,18 +130,17 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
   if (state === 'completed') {
     steps.push({ key: 'review', status: 'done', title: `${sender} marked it done`, detail: stepTime(dare.completed_at) })
   } else {
-    steps.push({ key: 'review', status: state === 'awaiting_review' ? 'now' : 'next', title: say(sender, 'mark it done', 'marks it done') })
+    steps.push({ key: 'review', status: state === 'awaiting_review' ? 'now' : 'next', title: amount && role !== 'viewer' ? say(sender, 'mark it done and pay', 'marks it done and pays') : say(sender, 'mark it done', 'marks it done') })
   }
 
   // 5. The reward: only the two people in it ever have the amount.
-  const amount = Number(dare.reward_amount ?? 0)
   if (amount && role !== 'viewer') {
     const money = `₹${amount}`
     const status = dare.reward?.status
     if (state !== 'completed') steps.push({ key: 'pay', status: 'next', title: `${say(sender, 'pay', 'pays')} ${them} ${money}`, detail: `Over UPI, straight to ${them}` })
     else if (status === 'received') steps.push({ key: 'pay', status: 'done', title: `${sender} paid ${them} ${money}`, detail: stepTime(dare.reward?.resolved_at ?? dare.reward?.sent_at) })
     else if (status === 'sent') steps.push({ key: 'pay', status: 'now', title: say(doer, `check ${money} arrived`, `checks ${money} arrived`), detail: 'Marked as sent' })
-    else steps.push({ key: 'pay', status: 'now', title: `${say(sender, 'pay', 'pays')} ${them} ${money}`, detail: status === 'not_received' ? `${doer === 'You' ? "You haven't" : `${doer} hasn't`} received it yet` : `Over UPI, straight to ${them}` })
+    else steps.push({ key: 'pay', status: 'now', title: `${say(sender, 'pay', 'pays')} ${them} ${money}`, detail: status === 'not_received' ? `${doer === 'You' ? "You haven't" : `${doer} hasn't`} received it yet` : role === 'creator' && payBy(dare) ? `By ${payBy(dare)}, to keep your CP Score` : `Over UPI, straight to ${them}` })
   }
   return steps
 }

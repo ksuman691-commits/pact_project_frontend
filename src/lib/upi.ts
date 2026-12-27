@@ -18,6 +18,39 @@ export function buildUpiUri({ upiId, payeeName, note, amount }: { upiId: string;
   return `upi://pay?${parts.join('&')}`
 }
 
+/** "su••••@okaxis": enough to recognise it, not enough to use. A UPI ID is often a phone number. */
+export function maskUpiId(upiId: string) {
+  const [name, bank] = upiId.split('@')
+  const phone = /^\d{10}$/.test(name)
+  const seen = phone ? name.slice(-4) : name.slice(0, name.length > 4 ? 2 : 1)
+  return `${phone ? `••••${seen}` : `${seen}••••`}${bank ? `@${bank}` : ''}`
+}
+
+/** Puts the payment QR in the phone's gallery (or its share sheet), to pick inside a UPI app. Null when they closed the share sheet. */
+export async function saveUpiQr(uri: string, fileName: string): Promise<'saved' | 'shared' | null> {
+  const { default: QRCode } = await import('qrcode')
+  const picture = await QRCode.toDataURL(uri, { width: 900, margin: 4, errorCorrectionLevel: 'M' })
+  const bytes = Uint8Array.from(atob(picture.split(',')[1]), (c) => c.charCodeAt(0))
+  const file = new File([bytes], fileName, { type: 'image/png' })
+  // iPhones have no download folder people look in: the share sheet has Save Image.
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] })
+      return 'shared'
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return null
+      throw err
+    }
+  }
+  const href = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = href
+  link.download = fileName
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(href), 2000)
+  return 'saved'
+}
+
 /** Reads the UPI ID and name out of the text inside a GPay/PhonePe QR code. */
 export function parseUpiUri(text: string): { upiId: string; payeeName: string | null } | null {
   const trimmed = text.trim()

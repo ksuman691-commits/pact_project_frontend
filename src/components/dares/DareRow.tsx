@@ -34,7 +34,7 @@ export default function DareRow({ dare }: { dare: Dare }) {
   const money = rewardLine(dare, role);
   const photo = dare.proof_type !== 'video' && dare.proof_url && (state === 'completed' || state === 'awaiting_review') ? dare.proof_url : null;
   const done = state === 'completed';
-  const status = openDare ? 'No takers' : STATE_LABEL[state];
+  const status = openDare ? 'No takers' : dare.opted_out ? (role !== 'viewer' && money) || 'Opted out' : STATE_LABEL[state];
 
   return (
     <Link

@@ -189,7 +189,7 @@ export default function CpScorePage() {
 
             <h2 className="px-5 pt-6 text-[12px] font-extrabold tracking-[0.08em]" style={{ color: MUTED }}>WHAT BRINGS IT DOWN</h2>
             <ul className="mx-4 mt-2.5 flex flex-col gap-2.5 rounded-[22px] px-4 py-3.5 text-[13px] leading-snug" style={{ background: '#FFFFFF', border: `0.5px solid ${LINE}`, color: INK }}>
-              {['Missing days your pacts need you', 'Quitting a pact in its first week', 'Saying you paid when you didn’t', 'Posts reported and taken down'].map((line) => (
+              {['Missing days your pacts need you', 'Quitting a pact in its first week', 'Saying you paid when you didn’t', 'Opting out of a dare once the proof is in', 'Not paying a dare reward within 3 days', 'Posts reported and taken down'].map((line) => (
                 <li key={line} className="flex gap-2.5">
                   <span className="font-extrabold" style={{ color: '#A23B2A' }} aria-hidden="true">–</span>
                   <span>{line}</span>
