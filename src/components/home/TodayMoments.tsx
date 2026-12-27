@@ -53,7 +53,7 @@ function Face({ name, imageUrl, size, ring, dashed = false }: { name?: string | 
       style={{ width: size, height: size, border: `${dashed ? 2 : 3}px ${dashed ? 'dashed' : 'solid'} ${ring}`, boxSizing: 'border-box' }}
       aria-hidden="true"
     >
-      <span className="flex flex-1 items-center justify-center overflow-hidden rounded-full font-extrabold text-white" style={{ background: '#8C6F63', fontSize: Math.round(size * 0.36) }}>
+      <span className="flex flex-1 items-center justify-center overflow-hidden rounded-full font-semibold text-[var(--navy)]" style={{ background: 'var(--pacts-bg)', fontSize: Math.round(size * 0.36) }}>
         {imageUrl && !failed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt="" className="size-full object-cover" onError={() => setFailed(true)} />

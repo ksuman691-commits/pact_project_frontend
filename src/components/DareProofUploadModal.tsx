@@ -1,8 +1,9 @@
 'use client';
 
+import { MarkTicker } from '@/components/brand/CircleMark';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ImagePlus, Loader, RotateCcw, X, Zap } from 'lucide-react';
+import { ImagePlus, RotateCcw, X, Zap } from 'lucide-react';
 import LogoMark from '@/components/LogoMark';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet';
 import toast from 'react-hot-toast';
@@ -258,7 +259,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             disabled={busy}
             className="flex h-[52px] flex-[1.6] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-[var(--dare)] disabled:opacity-60"
           >
-            {busy ? <Loader className="size-4 animate-spin" aria-hidden="true" /> : <Zap className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
+            {busy ? <MarkTicker size={16} color="currentColor" /> : <Zap className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
             {rendering !== null ? (rendering > 0 ? `Adding edits ${Math.round(rendering * 100)}%` : 'Adding edits…') : upload.isPending ? 'Sending…' : `Send to ${first}`}
           </button>
         </div>

@@ -4,7 +4,8 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { useQueries } from '@tanstack/react-query';
 import DetailPageHeader from '@/components/DetailPageHeader';
-import UserAvatarLink from '@/components/UserAvatarLink';
+import Avatar from '@/components/Avatar'
+import ProfileLink from '@/components/ProfileLink'
 import EmptyTicket from '@/components/ui/EmptyTicket';
 import Panel from '@/components/ui/Panel';
 import LogoSpinner from '@/components/LogoSpinner';
@@ -80,11 +81,13 @@ export default function CirclesPeoplePage() {
           <Panel title="In your circles" aside={<span className="shrink-0 text-[13px] font-bold tabular-nums">{people.length} {people.length === 1 ? 'person' : 'people'}</span>}>
             {people.map((person) => (
               <div key={person.user_id} className="flex min-h-[68px] items-center gap-3 px-4 py-2.5">
-                <UserAvatarLink name={person.full_name || person.username} avatarUrl={person.avatar_url} username={person.username} size={44} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14.5px] font-bold">{person.full_name || person.username}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-[var(--muted)]">{person.circles.join(', ')}</p>
-                </div>
+                <ProfileLink username={person.username} className="flex min-w-0 flex-1 items-center gap-3 text-[var(--ink)]">
+                  <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} size={44} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14.5px] font-bold">{person.full_name || person.username}</span>
+                    <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-[var(--muted)]">{person.circles.join(', ')}</span>
+                  </span>
+                </ProfileLink>
               </div>
             ))}
           </Panel>

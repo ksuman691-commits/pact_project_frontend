@@ -169,7 +169,7 @@ function BlockedPeople() {
       )}
       {open && people.map((p) => (
         <div key={p.id} className="flex min-h-[62px] items-center gap-3 px-4 py-2.5">
-          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-white" style={{ background: '#8C6F63' }}>
+          <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[12.5px] font-extrabold text-[var(--navy)]" style={{ background: 'var(--pacts-bg)' }}>
             <ProfilePhoto name={p.name} url={p.avatar_url} />
           </span>
           <span className="min-w-0 flex-1">

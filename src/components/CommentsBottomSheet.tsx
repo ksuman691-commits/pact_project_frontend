@@ -3,6 +3,7 @@
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import { OverlayClose } from './ProfileLink';
 import CommentSection, { type CommentPhoto } from './CommentSection';
 import type { MomentQuestion } from '@/services/api';
 import { cleanTitle } from '@/lib/titleCase';
@@ -60,6 +61,7 @@ export default function CommentsBottomSheet({
   if (typeof document === 'undefined') return null;
 
   return createPortal(
+    <OverlayClose.Provider value={onClose}>
     <AnimatePresence>
       {isOpen && (
         <>
@@ -119,7 +121,8 @@ export default function CommentsBottomSheet({
           </motion.div>
         </>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </OverlayClose.Provider>,
     document.body
   );
 }

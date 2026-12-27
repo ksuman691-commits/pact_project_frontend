@@ -21,7 +21,7 @@ import StoryCaptureSheet from './stories/StoryCaptureSheet';
 import CommentsBottomSheet from './CommentsBottomSheet';
 import CardConversation from './CardConversation';
 import Avatar from './Avatar';
-import UserAvatarLink from './UserAvatarLink';
+import ProfileLink from './ProfileLink';
 import PactGallery, { buildGalleryTiles } from './PactGallery';
 import { useReportPact } from '@/hooks/usePactActions';
 import { useAuthStore } from '@/store/auth';
@@ -190,7 +190,7 @@ function getProofs(pact: any) {
     type: (pact.proof_type || 'image').toString().toLowerCase() === 'video' ? 'video' : 'image',
     description: pact.latest_proof_caption || '',
     uploadedAt: pact.latest_proof_upload_date || null,
-    uploader: pact.creator || pact.creator_username || null,
+    uploader: pact.creator_username || pact.creator || null,
     day: undefined,
   }];
 }
@@ -383,7 +383,6 @@ export default function FeedPactCard({
     pact.creator || pact.creator_username || 'creator',
   );
   const creatorUsername = pact.creator_username || null;
-  const creatorProfileHref = creatorUsername ? `/profile/${encodeURIComponent(creatorUsername)}` : null;
   const isOwnPact = creatorLabel === 'You';
   const creatorAvatarUrl = pact.creatorAvatarUrl || pact.creator_avatar_url || (isOwnPact ? user?.avatar_url : null) || null;
   // Initials come from the real name, never from "You".
@@ -848,6 +847,8 @@ export default function FeedPactCard({
   const fullBleed = edgeToEdge && immersive && !chromeless;
   const fitCard = fit && immersive && !chromeless;
   const momentAuthor = momentStory ? (user?.id != null && momentStory.user_id === user.id ? 'You' : momentStory.name || 'Member') : null;
+  // The photo and the name on top open the profile of the person they show.
+  const headerUsername = momentStory ? momentStory.username || (momentAuthor === 'You' ? user?.username : null) : creatorUsername || (creatorLabel === 'You' ? user?.username : null);
   const likeLabelCount = likeCount > 0 ? formatCompactCount(likeCount) : null;
   const chatLabelCount = shownCommentCount > 0 ? formatCompactCount(shownCommentCount) : null;
 
@@ -899,39 +900,39 @@ export default function FeedPactCard({
   const faceSize = fit ? 34 : 38;
   const identity = (onPhoto: boolean) => (
     <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2.5" onClick={(event) => event.stopPropagation()}>
-      {todayWatch && !onPhoto ? (
-        <span className="inline-flex">
-        <CircleWatch
-          size={fit ? 36 : 48}
-          elapsed={todayWatch.elapsed}
-          endsAt={todayWatch.endsAt}
-          state={todayWatch.done ? 'done' : 'running'}
-          title={todayWatch.done ? `Checked in ${todayWatch.when}` : `${todayWatch.leftLabel} left to check in ${todayWatch.when}`}
-        >
-          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={fit ? 28 : 37} />
-        </CircleWatch>
-        </span>
-      ) : (
-      <span className="inline-flex shrink-0 overflow-hidden rounded-full" style={{ width: faceSize, height: faceSize }}>
-        {momentStory ? (
-          <Avatar name={momentAuthor === 'You' ? user?.full_name || user?.username || 'You' : momentAuthor} avatarUrl={momentStory.avatar_url || (momentAuthor === 'You' ? user?.avatar_url : null) || null} size={faceSize} />
-        ) : creatorProfileHref ? (
-          <UserAvatarLink name={creatorAvatarName} avatarUrl={creatorAvatarUrl} username={creatorUsername} size={faceSize} stopPropagation />
+      <ProfileLink username={headerUsername} className="flex min-w-0 items-center gap-2.5">
+        {todayWatch && !onPhoto ? (
+          <span className="inline-flex">
+          <CircleWatch
+            size={fit ? 36 : 48}
+            elapsed={todayWatch.elapsed}
+            endsAt={todayWatch.endsAt}
+            state={todayWatch.done ? 'done' : 'running'}
+            title={todayWatch.done ? `Checked in ${todayWatch.when}` : `${todayWatch.leftLabel} left to check in ${todayWatch.when}`}
+          >
+            <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={fit ? 28 : 37} />
+          </CircleWatch>
+          </span>
         ) : (
-          <Avatar name={creatorAvatarName} avatarUrl={creatorAvatarUrl} size={faceSize} />
+        <span className="inline-flex shrink-0 overflow-hidden rounded-full" style={{ width: faceSize, height: faceSize }}>
+          {momentStory ? (
+            <Avatar name={momentAuthor === 'You' ? user?.full_name || user?.username || 'You' : momentAuthor} avatarUrl={momentStory.avatar_url || (momentAuthor === 'You' ? user?.avatar_url : null) || null} size={faceSize} />
+          ) : (
+            <Avatar name={creatorAvatarName} avatarUrl={creatorAvatarUrl} size={faceSize} />
+          )}
+        </span>
         )}
-      </span>
-      )}
-      <div className="min-w-0 text-[var(--ink)]">
-        <div className={`truncate font-bold tracking-[-0.005em] ${fit ? 'text-[13px] leading-[17px]' : 'text-[14px] leading-[1.25]'}`}>{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
-        {headerSub && (
-          <div className={`truncate ${fit ? 'text-[12.5px] leading-[15px]' : 'text-[12.5px] leading-[1.3]'} text-[var(--muted)]`}>
-            {headerSub}
-            {/* Home's Today strip already says the time left; elsewhere the card does. */}
-            {onPhoto && (!edgeToEdge || fit) && todayWatch && !todayWatch.done && <span className="font-bold text-[var(--pacts-ink)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
-          </div>
-        )}
-      </div>
+        <div className="min-w-0 text-[var(--ink)]">
+          <div className={`truncate font-bold tracking-[-0.005em] ${fit ? 'text-[13px] leading-[17px]' : 'text-[14px] leading-[1.25]'}`}>{momentStory ? momentAuthor : creatorLabel === 'You' ? 'You' : pact.creator_full_name || `@${creatorLabel}`}</div>
+          {headerSub && (
+            <div className={`truncate ${fit ? 'text-[12.5px] leading-[15px]' : 'text-[12.5px] leading-[1.3]'} text-[var(--muted)]`}>
+              {headerSub}
+              {/* Home's Today strip already says the time left; elsewhere the card does. */}
+              {onPhoto && (!edgeToEdge || fit) && todayWatch && !todayWatch.done && <span className="font-bold text-[var(--pacts-ink)]"> · {todayWatch.leftLabel} left {todayWatch.when}</span>}
+            </div>
+          )}
+        </div>
+      </ProfileLink>
     </div>
   );
 
@@ -1249,12 +1250,12 @@ export default function FeedPactCard({
   const topForPhoto = photoCommentCount != null
     ? pact.top_comment?.moment_id === activeProof?.id ? pact.top_comment : activeProof?.latestComment ?? null
     : pact.top_comment ?? null;
-  const saidLine: { who: string; text: string } | null = pinnedQuestion
-    ? { who: isCreator ? 'You asked' : `${String(creatorAvatarName || creatorLabel || 'They').split(/\s+/)[0]} asks`, text: String(pinnedQuestion.question ?? '') }
+  const saidLine: { who: string; username?: string | null; text: string } | null = pinnedQuestion
+    ? { username: creatorUsername, who: isCreator ? 'You asked' : `${String(creatorAvatarName || creatorLabel || 'They').split(/\s+/)[0]} asks`, text: String(pinnedQuestion.question ?? '') }
     : photoCommentCount != null && activeProof?.description
-      ? { who: slideWho || 'Someone', text: activeProof.description }
+      ? { username: activeProof.uploader, who: slideWho || 'Someone', text: activeProof.description }
       : topForPhoto
-        ? { who: Number(user?.id) === topForPhoto.user_id ? 'You' : String(topForPhoto.full_name || topForPhoto.username || 'Someone').trim().split(/\s+/)[0], text: String(topForPhoto.text ?? '') }
+        ? { username: topForPhoto.username, who: Number(user?.id) === topForPhoto.user_id ? 'You' : String(topForPhoto.full_name || topForPhoto.username || 'Someone').trim().split(/\s+/)[0], text: String(topForPhoto.text ?? '') }
         : null;
   const fitRows = (
     <>
@@ -1314,9 +1315,10 @@ export default function FeedPactCard({
           </>
         )}
         {saidLine && (
-          <button type="button" onClick={(event) => { event.stopPropagation(); openComments(); }} className="-mb-1 block w-full truncate py-1 text-left text-[12.5px] leading-[18px] text-[var(--ink)]">
-            <span className="font-extrabold">{saidLine.who}</span> {saidLine.text}
-          </button>
+          <div className="-mb-1 flex text-[12.5px] leading-[18px] text-[var(--ink)]">
+            <ProfileLink username={saidLine.username} className="max-w-[45%] shrink-0 truncate py-1 pr-1 font-extrabold">{saidLine.who}</ProfileLink>
+            <button type="button" onClick={(event) => { event.stopPropagation(); openComments(); }} className="min-w-0 flex-1 truncate py-1 text-left">{saidLine.text}</button>
+          </div>
         )}
         {!saidLine && commentCount > 0 && (
           <button type="button" onClick={(event) => { event.stopPropagation(); openComments(photoCommentCount === 0); }} className="-mb-1 block w-full truncate py-1 text-left text-[12.5px] leading-[18px] text-[var(--muted)]">
@@ -1443,7 +1445,7 @@ export default function FeedPactCard({
                 creatorName={String(creatorAvatarName || creatorLabel || '')}
                 creatorId={pact.creator_id ?? null}
                 question={pact.moment_question ?? null}
-                photo={photoCommentCount != null ? { poster: slideWho || 'Someone', note: activeProof?.description || null, latest: activeProof?.latestComment ?? null, id: Number(activeProof?.id) } : null}
+                photo={photoCommentCount != null ? { posterUsername: activeProof?.uploader, poster: slideWho || 'Someone', note: activeProof?.description || null, latest: activeProof?.latestComment ?? null, id: Number(activeProof?.id) } : null}
                 topComment={pact.top_comment ?? null}
                 commentCount={shownCommentCount}
                 pactCommentCount={commentCount}

@@ -1,13 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { animate } from 'framer-motion'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { MARK_RED, MARK_START, MARK_SWEEP, piePath } from '@/lib/circleMark'
+import { MARK_EASE, MARK_MOTION } from '@/lib/markMotion'
+import { tween } from '@/lib/tween'
 import { PULL_EVENT } from '@/components/PullToRefresh'
-
-const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1]
-const easeInOut: [number, number, number, number] = [0.65, 0, 0.35, 1]
 
 interface HeroMarkProps {
   size: number
@@ -16,7 +14,7 @@ interface HeroMarkProps {
   stroke?: string
   /** Faint rings round the mark, also 2px. */
   ringColor?: string
-  /** The page is loading: the mark keeps turning until it's done, then pops. */
+  /** The page is loading: once drawn, the mark ticks round until it's done, then pops. */
   busy?: boolean
   /** Called at the moment of the pop, for the sparks around it. */
   onPop?: () => void
@@ -25,143 +23,128 @@ interface HeroMarkProps {
 }
 
 /**
- * The big mark sunk into the coloured top of Dares, Pacts and Circles.
+ * The mark on the top of Dares, Pacts and Circles, and sunk into coloured page tops.
  *
- *   opening the page  it sweeps round into shape
- *   pulling down      the missing slice closes with your finger
- *   loading           it turns
+ *   opening the page  it sweeps into shape
+ *   still loading     the gap ticks round, like every other loading mark
  *   data in           it closes with a pop and a ring, then opens again
+ *   pulling down      the missing slice closes with your finger
  *
- * Reduced motion: it just sits there.
+ * One thing at a time, in that order, whatever the network does: a page that loads before the
+ * drawing ends just draws. Reduced motion: it sits still.
  */
 export default function HeroMark({ size, color = MARK_RED, stroke, ringColor, busy = false, onPop, className, style }: HeroMarkProps) {
   const reduce = useReduceMotion()
   const [sweep, setSweep] = useState(reduce ? MARK_SWEEP : 0)
-  const [rot, setRot] = useState(reduce ? 0 : -140)
-  const [scale, setScale] = useState(reduce ? 1 : 0.82)
+  const [rot, setRot] = useState(0)
+  const [scale, setScale] = useState(1)
   const [burst, setBurst] = useState(0)
 
-  const live = useRef({ rot: reduce ? 0 : -140, sweep: reduce ? MARK_SWEEP : 0, spinning: false, pulling: false, drawn: !!reduce })
-  const controls = useRef<{ stop: () => void }[]>([])
-  const raf = useRef<number | null>(null)
+  const busyRef = useRef(busy)
+  const wake = useRef<() => void>(() => {})
   const popRef = useRef(onPop)
-  popRef.current = onPop
-
-  const stopAll = () => {
-    controls.current.forEach((c) => c.stop())
-    controls.current = []
-  }
-  const tween = (from: number, to: number, duration: number, onUpdate: (v: number) => void, ease: any = easeOut) =>
-    new Promise<void>((resolve) => {
-      controls.current.push(animate(from, to, { duration, ease, onUpdate, onComplete: () => resolve() }))
-    })
-  const setR = (v: number) => {
-    live.current.rot = v
-    setRot(v)
-  }
-  const setS = (v: number) => {
-    live.current.sweep = v
-    setSweep(v)
-  }
-
-  const startSpin = () => {
-    if (live.current.spinning) return
-    live.current.spinning = true
-    let last = performance.now()
-    const step = (now: number) => {
-      // About one turn a second, a touch faster than a clock hand so it reads as "working".
-      setR(live.current.rot + (now - last) * 0.38)
-      last = now
-      raf.current = requestAnimationFrame(step)
-    }
-    raf.current = requestAnimationFrame(step)
-  }
-
-  const pop = async () => {
-    stopAll()
-    const from = live.current.sweep
-    await tween(from, 360, 0.26, setS, easeInOut)
-    popRef.current?.()
-    tween(0, 1, 0.75, setBurst)
-    await tween(0, 1, 0.34, (t) => setScale(1 + 0.12 * Math.sin(Math.PI * t)), 'linear')
-    await new Promise((r) => setTimeout(r, 420))
-    if (live.current.spinning || live.current.pulling) return
-    await tween(360, MARK_SWEEP, 0.5, setS, easeInOut)
-    setBurst(0)
-  }
-
-  const stopSpinThenPop = async () => {
-    if (!live.current.spinning) return
-    live.current.spinning = false
-    if (raf.current != null) cancelAnimationFrame(raf.current)
-    raf.current = null
-    // Glide to upright so the slice ends where it belongs, then pop.
-    const from = live.current.rot
-    const to = Math.ceil((from + 90) / 360) * 360
-    await tween(from, to, 0.55, setR)
-    setR(0)
-    await pop()
-  }
-
-  // Opening: sweep into shape.
   useEffect(() => {
-    if (reduce) return
-    ;(async () => {
-      await Promise.all([
-        tween(0, MARK_SWEEP, 1.05, setS),
-        tween(-140, 0, 1.15, (v) => {
-          if (!live.current.spinning) setR(v)
-        }),
-        tween(0.82, 1, 1.1, setScale),
-      ])
-      live.current.drawn = true
+    popRef.current = onPop
+  })
+  useEffect(() => {
+    busyRef.current = busy
+    wake.current()
+  }, [busy])
+
+  useEffect(() => {
+    if (reduce) {
+      setSweep(MARK_SWEEP)
+      setRot(0)
+      setScale(1)
+      return
+    }
+    let gone = false
+    let idle = false
+    let refreshing = false
+    let pulled = 0
+    const running = new Set<{ stop: () => void }>()
+    const timers = new Set<number>()
+    const move = (from: number, to: number, duration: number, onUpdate: (value: number) => void, ease: Parameters<typeof tween>[2]['ease'] = MARK_EASE.out) =>
+      new Promise<void>((resolve) => {
+        const control = tween(from, to, { duration, ease, onUpdate, onComplete: () => { running.delete(control); resolve() } })
+        running.add(control)
+      })
+    const wait = (seconds: number) =>
+      new Promise<void>((resolve) => {
+        const id = window.setTimeout(() => { timers.delete(id); resolve() }, seconds * 1000)
+        timers.add(id)
+      })
+    const working = () => busyRef.current || refreshing
+    const bump = (by: number) => (t: number) => setScale(1 + by * Math.sin(Math.PI * t))
+
+    const load = async () => {
+      let angle = 0
+      do {
+        const from = angle
+        angle += 45
+        await move(from, angle, MARK_MOTION.step, setRot, MARK_EASE.tick)
+        await wait(MARK_MOTION.rest)
+      } while (!gone && working())
+      if (gone) return
+      // Round to upright, so the slice ends where the logo has it.
+      const left = (360 - (angle % 360)) % 360
+      if (left) await move(angle, angle + left, 0.15 + left / 1200, setRot)
+      setRot(0)
+      await move(MARK_SWEEP, 360, MARK_MOTION.close, setSweep, MARK_EASE.inOut)
+      popRef.current?.()
+      void move(0, 1, 0.55, setBurst).then(() => setBurst(0))
+      await move(0, 1, MARK_MOTION.pop, bump(0.14), 'linear')
+      await wait(MARK_MOTION.hold)
+      await move(360, MARK_SWEEP, MARK_MOTION.open, setSweep, MARK_EASE.inOut)
+    }
+
+    void (async () => {
+      setScale(1)
+      setRot(0)
+      await move(0, MARK_SWEEP, MARK_MOTION.draw, setSweep)
+      await move(0, 1, MARK_MOTION.settle, bump(0.06), 'linear')
+      while (!gone) {
+        if (working()) {
+          if (pulled) {
+            // Let go of a pull: the slice opens again, then it ticks.
+            void move(1 + 0.06 * pulled, 1, 0.2, setScale)
+            await move(MARK_SWEEP + 45 * pulled, MARK_SWEEP, 0.2, setSweep)
+            pulled = 0
+          }
+          await load()
+        } else {
+          idle = true
+          await new Promise<void>((resolve) => { wake.current = resolve })
+          idle = false
+        }
+      }
     })()
-    return () => {
-      stopAll()
-      if (raf.current != null) cancelAnimationFrame(raf.current)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduce])
 
-  // Loading from the page itself.
-  useEffect(() => {
-    if (reduce) return
-    if (busy) startSpin()
-    else void stopSpinThenPop()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy, reduce])
-
-  // Pull to refresh.
-  useEffect(() => {
-    if (reduce) return
     const onPull = (event: Event) => {
-      const { progress, refreshing } = (event as CustomEvent<{ progress: number; refreshing: boolean }>).detail || { progress: 0, refreshing: false }
-      if (refreshing) {
-        live.current.pulling = false
-        setS(MARK_SWEEP + 30)
-        startSpin()
-        return
-      }
-      if (live.current.spinning) {
-        // Refresh finished.
-        void stopSpinThenPop()
-        return
-      }
-      if (progress > 0) {
-        live.current.pulling = true
-        stopAll()
-        setS(MARK_SWEEP + 45 * progress)
-        setScale(1 + 0.07 * progress)
-      } else if (live.current.pulling) {
-        // Let go before the threshold: open back up.
-        live.current.pulling = false
-        tween(live.current.sweep, MARK_SWEEP, 0.35, setS)
-        tween(1.07, 1, 0.35, setScale)
+      const { progress, refreshing: now } = (event as CustomEvent<{ progress: number; refreshing: boolean }>).detail || { progress: 0, refreshing: false }
+      refreshing = now
+      if (now) wake.current()
+      else if (idle && (progress > 0 || pulled > 0)) {
+        const before = pulled
+        pulled = Math.min(1, progress)
+        if (progress > 0) {
+          setSweep(MARK_SWEEP + 45 * pulled)
+          setScale(1 + 0.06 * pulled)
+        } else {
+          // Let go too early: open back up.
+          void move(MARK_SWEEP + 45 * before, MARK_SWEEP, 0.3, setSweep)
+          void move(1 + 0.06 * before, 1, 0.3, setScale)
+        }
       }
     }
     window.addEventListener(PULL_EVENT, onPull)
-    return () => window.removeEventListener(PULL_EVENT, onPull)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      gone = true
+      wake.current = () => {}
+      running.forEach((control) => control.stop())
+      timers.forEach((id) => window.clearTimeout(id))
+      window.removeEventListener(PULL_EVENT, onPull)
+    }
   }, [reduce])
 
   return (

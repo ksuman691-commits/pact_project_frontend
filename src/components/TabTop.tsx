@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import HeroMark from '@/components/brand/HeroMark'
+import { useAuthStore } from '@/store/auth'
 
 export type TabTone = 'dare' | 'navy' | 'circle'
 
@@ -26,7 +27,8 @@ const LINE: Record<TabTone, string> = { circle: 'var(--circles-line)', navy: 'va
  * and button. The name, one line of news and the page's main action, then one row that holds both
  * what the list shows (the tabs) and the search. The list starts right under it, so a
  * whole card fits between here and the bottom bar: --cp-card-max in globals.css counts on the 84.
- * The mark turns while the page loads.
+ * The mark ticks while the page's list loads for the first time (`busy`). Pass isLoading, not
+ * isFetching: a quiet refresh in the background shouldn't set the logo off.
  */
 export default function TabTop({ tone, title, line, busy = false, action, tabs, tools, label }: {
   tone: TabTone
@@ -40,6 +42,7 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
   /** What a screen reader calls the tab row. */
   label: string
 }) {
+  const isInitialized = useAuthStore((state) => state.isInitialized)
   // The pill is 36px; the tap area is the whole height of the band.
   const className = 'group flex h-full shrink-0 items-center pl-1'
   const inside = action && (
@@ -52,7 +55,7 @@ export default function TabTop({ tone, title, line, busy = false, action, tabs, 
     <header className="border-b border-[var(--edge)]">
       <div className="flex h-[46px] items-center gap-2.5 bg-white pl-3 pr-2.5">
         <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[var(--edge)] bg-white">
-          <HeroMark size={18} busy={busy} />
+          <HeroMark size={18} busy={busy || !isInitialized} />
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[17px] font-bold leading-[21px] tracking-[-0.01em]" style={{ color: 'var(--navy)' }}>{title}</h1>

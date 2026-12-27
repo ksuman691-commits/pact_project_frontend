@@ -1,9 +1,11 @@
 'use client'
 
+import { getInitials } from '@/components/Avatar'
+import { MarkTicker } from '@/components/brand/CircleMark'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowUpLeft, Check, Clock3, Loader2, Plus, Search, Sparkles, X } from 'lucide-react'
+import { ArrowUpLeft, Check, Clock3, Plus, Search, Sparkles, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import BodyPortal from '@/components/BodyPortal'
 import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
@@ -31,14 +33,14 @@ function Faces({ people, size = 24 }: { people: { user_id: number; name: string;
       {people.slice(0, 4).map((person, index) => (
         <span
           key={person.user_id}
-          className="flex items-center justify-center overflow-hidden rounded-full border-2 border-white font-extrabold text-white"
-          style={{ width: size, height: size, marginLeft: index === 0 ? 0 : -8, background: '#8C6F63', fontSize: Math.round(size * 0.42), zIndex: 5 - index }}
+          className="flex items-center justify-center overflow-hidden rounded-full border-2 border-white font-semibold text-[var(--navy)]"
+          style={{ width: size, height: size, marginLeft: index === 0 ? 0 : -8, background: 'var(--pacts-bg)', fontSize: Math.round(size * 0.42), zIndex: 5 - index }}
         >
           {person.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={person.avatar_url} alt="" className="size-full object-cover" />
           ) : (
-            String(person.name || '?').charAt(0).toUpperCase()
+            getInitials(person.name)
           )}
         </span>
       ))}
@@ -365,7 +367,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                   style={{ color: INK }}
                 />
                 {typingAhead && query.trim() ? (
-                  <Loader2 className="size-4 shrink-0 animate-spin" style={{ color: MUTED }} aria-label="Searching" />
+                  <MarkTicker size={16} label="Searching" />
                 ) : query ? (
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQuery(''); setDebounced(''); inputRef.current?.focus() }} aria-label="Clear search" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#F1F3F6]" style={{ color: MUTED }}>
                     <X className="size-3.5" strokeWidth={2.6} />

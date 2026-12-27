@@ -113,7 +113,7 @@ export default function CirclesTab() {
           tone="circle"
           title="Circles"
           label="Which circles to show"
-          busy={circlesQuery.isFetching}
+          busy={isLoading}
           action={circlesPaused ? undefined : { label: 'New circle', href: '/circles/create', icon: <Plus strokeWidth={3} aria-hidden="true" /> }}
           line={!circlesQuery.isSuccess || !allActivityKnown ? (circlesQuery.isError ? 'Couldn\'t load your circles' : 'Loading your circles…') : activeCircles > 0 ? <><b>{activeCircles} {activeCircles === 1 ? 'circle is' : 'circles are'} moving</b> this week</> : circles.length > 0 ? 'Quiet week. Nudge your people.' : 'People who keep you honest'}
           tabs={tabs}

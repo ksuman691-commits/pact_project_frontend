@@ -33,7 +33,8 @@ interface AvatarProps {
   imgSizes?: string;
 }
 
-function getInitials(name?: string | null) {
+/** Two letters for someone without a photo: the same ones everywhere. */
+export function getInitials(name?: string | null) {
   const safeName = (name || 'User').trim();
   if (!safeName) return 'U';
 

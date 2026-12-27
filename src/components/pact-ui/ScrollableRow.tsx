@@ -13,7 +13,7 @@ export default function ScrollableRow({ children, className = '', ariaLabel }: S
     <div className={`relative min-w-0 ${className}`}>
       <div
         aria-label={ariaLabel}
-        className="scrollbar-hide flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1"
+        className="scrollbar-hide flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain scroll-px-1 px-1 pb-1"
       >
         {children}
       </div>

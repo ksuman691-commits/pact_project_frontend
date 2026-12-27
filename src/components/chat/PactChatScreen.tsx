@@ -1,5 +1,6 @@
 'use client'
 
+import ProfileLink from '@/components/ProfileLink'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useQueryClient } from '@tanstack/react-query'
@@ -202,7 +203,7 @@ export default function PactChatScreen({ pactId, room }: { pactId: number; room:
                   <div className={`flex max-w-[78%] flex-col ${m.is_mine ? 'items-end' : 'items-start'}`}>
                     {showName && (
                       <p className="mb-0.5 ml-2.5 flex items-center gap-1 text-[11.5px] font-extrabold text-[var(--navy)]">
-                        {m.user.name.split(' ')[0]}
+                        <ProfileLink username={m.user.username}>{m.user.name.split(' ')[0]}</ProfileLink>
                         {m.is_creator && room === 'watchers' && <span className="rounded bg-[#E9EEF8] px-1 text-[10.5px] text-[#243B70]">Creator</span>}
                       </p>
                     )}

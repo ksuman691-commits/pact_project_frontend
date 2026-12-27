@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { MARK_RED } from '@/lib/circleMark'
 
 const INK = '#20232B'
@@ -49,6 +49,12 @@ export default function CircleWatch({
     return () => window.clearInterval(timer)
   }, [state])
 
+  // The hand shows the real second, so watches side by side tick together.
+  const hand = useRef<SVGGElement>(null)
+  useEffect(() => {
+    if (hand.current) hand.current.style.animationDelay = `-${Date.now() % 60_000}ms`
+  }, [state])
+
   const left = endsAt != null ? endsAt - now : null
   const short = state === 'running' && left != null && left > 0 && left < 3 * HOUR
   const lastHour = short && left! < HOUR
@@ -88,7 +94,7 @@ export default function CircleWatch({
         {state === 'running' && !hasFace && (
           <>
             <path d="M50 50 L66 60" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-            <g className="cp-watch-sec">
+            <g ref={hand} className="cp-watch-sec">
               <line x1="50" y1="56" x2="50" y2="20" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
             </g>
             <circle cx="50" cy="50" r="3.4" fill={INK} />

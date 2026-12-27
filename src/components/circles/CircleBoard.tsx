@@ -1,5 +1,6 @@
 'use client'
 
+import ProfileLink from '@/components/ProfileLink'
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
@@ -65,9 +66,11 @@ function Row({ entry, period, reduce }: { entry: BoardEntry; period: BoardPeriod
       <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold tabular-nums ${entry.rank === 1 && entry.days_posted > 0 ? 'border border-[var(--edge-btn)] bg-[var(--dare)]' : entry.rank <= 3 ? '' : 'text-[var(--muted)]'}`}>
         {entry.rank}
       </span>
-      <Avatar name={entry.full_name || entry.username} avatarUrl={entry.avatar_url} size={36} />
+      <ProfileLink username={entry.username} name={entry.full_name || entry.username} className="shrink-0 rounded-full">
+        <Avatar name={entry.full_name || entry.username} avatarUrl={entry.avatar_url} size={36} />
+      </ProfileLink>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] font-bold">{entry.is_you ? 'You' : entry.full_name || entry.username}</div>
+        <ProfileLink username={entry.username} className="block truncate text-[13.5px] font-bold text-[var(--ink)]">{entry.is_you ? 'You' : entry.full_name || entry.username}</ProfileLink>
         {bars > 0 ? (
           <div className="mt-1.5 flex gap-[3px]" role="img" aria-label={detail}>
             {Array.from({ length: bars }).map((_, i) => (

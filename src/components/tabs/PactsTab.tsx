@@ -263,7 +263,7 @@ function PactsTabInner() {
           title="Pacts"
           label="Which pacts to show"
           line={heroLine}
-          busy={query.isFetching || statsQuery.isFetching}
+          busy={query.isLoading}
           action={{ label: 'New pact', href: '/pacts/create', icon: <Plus strokeWidth={3} aria-hidden="true" /> }}
           tabs={nothingYet ? undefined : tabs}
           tools={

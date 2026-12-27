@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { profileHref, useProfileTap } from '@/components/ProfileLink'
+import { useAuthStore } from '@/store/auth'
 import Avatar from '@/components/Avatar'
 
 interface UserAvatarLinkProps {
@@ -20,12 +22,6 @@ interface UserAvatarLinkProps {
   streak?: number
   /** Pulses the ring amber-red to signal an approaching deadline with no proof yet. */
   atRisk?: boolean
-  /**
-   * Set when this avatar sits inside another clickable element (a card,
-   * list row, etc.) so tapping the avatar opens the profile instead of
-   * whatever the surrounding element does.
-   */
-  stopPropagation?: boolean
 }
 
 export default function UserAvatarLink({
@@ -37,16 +33,17 @@ export default function UserAvatarLink({
   className = '',
   streak,
   atRisk = false,
-  stopPropagation = false,
 }: UserAvatarLinkProps) {
+  const myUsername = useAuthStore((state) => state.user?.username)
+  const tap = useProfileTap()
   const ring = typeof streak === 'number' ? { percent: Math.min(100, (streak / 30) * 100), atRisk } : undefined
-  const resolvedHref = href || (username ? `/profile/${username}` : '/profile')
+  const resolvedHref = href || (username ? profileHref(username, myUsername) : '/profile')
 
   return (
     <Link
       href={resolvedHref}
       aria-label={username ? `Open @${username}'s profile` : 'Open profile'}
-      onClick={stopPropagation ? (event) => event.stopPropagation() : undefined}
+      onClick={tap(resolvedHref)}
       className={`cp-hit relative inline-flex rounded-full transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--muted)] focus-visible:ring-offset-2 cursor-pointer ${className}`.trim()}
     >
       <Avatar name={name} avatarUrl={avatarUrl} size={size} ring={ring} />

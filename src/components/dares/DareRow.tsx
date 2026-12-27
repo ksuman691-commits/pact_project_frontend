@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Avatar from '@/components/Avatar';
+import ProfileLink from '@/components/ProfileLink';
 import { parseApiDate } from '@/lib/dareCountdown';
 import { STATE_LABEL, creatorFace, dareRole, dareState, firstName, recipientFace, rewardLine } from '@/lib/dareView';
 import { useAuthStore } from '@/store/auth';
@@ -31,24 +32,30 @@ export default function DareRow({ dare }: { dare: Dare }) {
   const when = shortDate(dare.completed_at || dare.created_at);
   const circle = daredCircle(dare);
   const who = openDare ? 'You dared everyone' : role === 'creator' ? (circle ? `${other} in ${circle}` : `You dared ${other}`) : role === 'doer' ? `${other} dared ${circle ?? 'you'}` : `${other}'s dare`;
+  // The person's name inside that sentence opens their profile.
+  const [before, after] = !openDare && who.includes(other) ? [who.slice(0, who.indexOf(other)), who.slice(who.indexOf(other) + other.length)] : [who, null];
   const money = rewardLine(dare, role);
   const photo = dare.proof_type !== 'video' && dare.proof_url && (state === 'completed' || state === 'awaiting_review') ? dare.proof_url : null;
   const done = state === 'completed';
   const status = openDare ? 'No takers' : dare.opted_out ? (role !== 'viewer' && money) || 'Opted out' : STATE_LABEL[state];
 
   return (
-    <Link
-      href={`/dares/${dare.id}`}
-      className="flex items-center gap-3 px-3.5 py-3 text-[var(--ink)] transition active:bg-[var(--card-muted)]"
-      aria-label={`${dare.title}. ${who}, ${when}. ${done ? (money ?? 'Done') : status}`}
-    >
-      <span className="shrink-0 overflow-hidden rounded-full">
+    <div className="relative flex items-center gap-3 px-3.5 py-3 text-[var(--ink)] transition active:bg-[var(--card-muted)]">
+      {/* The whole row opens the dare; the photo and the name on it open the person. */}
+      <ProfileLink username={openDare ? null : face.username} name={face.name} className="relative z-10 shrink-0 overflow-hidden rounded-full">
         <Avatar name={face.name} avatarUrl={face.avatarUrl} size={44} />
-      </span>
+      </ProfileLink>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-1 text-[13.5px] font-extrabold leading-tight tracking-[-0.005em]">{dare.title}</span>
+        <Link
+          href={`/dares/${dare.id}`}
+          className="text-[13.5px] font-extrabold leading-tight tracking-[-0.005em] text-[var(--ink)] after:absolute after:inset-0"
+          aria-label={`${dare.title}. ${who}, ${when}. ${done ? (money ?? 'Done') : status}`}
+        >
+          <span className="line-clamp-1">{dare.title}</span>
+        </Link>
         <span className="mt-0.5 block truncate text-[12.5px] text-[var(--muted)]">
-          {who} · {when}
+          {before}
+          {after != null && <><ProfileLink username={face.username} className="relative z-10 py-1 font-semibold">{other}</ProfileLink>{after}</>} · {when}
         </span>
         {/* A note sent with the proof reads as a quote, not a full-screen card. */}
         {dare.proof_caption && (
@@ -73,6 +80,6 @@ export default function DareRow({ dare }: { dare: Dare }) {
       >
         {done ? money ?? 'Done' : status}
       </span>
-    </Link>
+    </div>
   );
 }

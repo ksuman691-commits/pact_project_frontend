@@ -64,7 +64,7 @@ export default function ProfileHeader({
 
   const avatar = (
     <span className="block size-[88px] shrink-0 rounded-full" style={{ ...ringStyle, boxSizing: 'border-box' }}>
-      <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[24px] font-extrabold" style={{ background: '#8C6F63', color: '#FFFFFF' }}>
+      <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[24px] font-extrabold" style={{ background: 'var(--pacts-bg)', color: NAVY }}>
         <ProfilePhoto name={name} url={avatarUrl} />
       </span>
     </span>

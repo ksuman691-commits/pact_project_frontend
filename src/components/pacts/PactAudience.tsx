@@ -1,5 +1,7 @@
 'use client'
 
+import { getInitials } from '@/components/Avatar'
+import ProfileLink, { OverlayClose } from '@/components/ProfileLink'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Camera, Check, ChevronRight, Clock, Flag, Globe, Heart, Lock, UserPlus, Users, X } from 'lucide-react'
@@ -22,7 +24,7 @@ const CARD = '#FFFFFF'
 
 type PostedMoment = { id: number | string; userId?: number | string; day?: number | null; uploadedAt?: string | null; authorName?: string; username?: string; avatarUrl?: string }
 
-type Person = { id: string; name: string; /** The real name, for the initial even when name reads 'You'. */ fullName: string; avatarUrl: string | null; isYou: boolean; isCreator: boolean; moment: PostedMoment | null }
+type Person = { id: string; username?: string | null; name: string; /** The real name, for the initial even when name reads 'You'. */ fullName: string; avatarUrl: string | null; isYou: boolean; isCreator: boolean; moment: PostedMoment | null }
 
 export type AudienceKind = 'circle' | 'paid' | 'followers' | 'public'
 
@@ -59,21 +61,21 @@ export function buildPeople({ pact, participants, moments, currentDay, viewerId,
   const creatorId = pact?.creator_id != null ? String(pact.creator_id) : null
   const seen = new Set<string>()
   const people: Person[] = []
-  const add = (id: string, name: string, avatarUrl: string | null) => {
+  const add = (id: string, name: string, avatarUrl: string | null, username?: string | null) => {
     if (seen.has(id)) return
     seen.add(id)
     const isYou = viewerId != null && String(viewerId) === id
-    people.push({ id, name: isYou ? 'You' : name, fullName: name, avatarUrl, isYou, isCreator: id === creatorId, moment: today.get(id) ?? null })
+    people.push({ id, username, name: isYou ? 'You' : name, fullName: name, avatarUrl, isYou, isCreator: id === creatorId, moment: today.get(id) ?? null })
   }
   participants.forEach((person: any) => {
     const id = person?.id ?? person?.user_id
     if (id == null) return
-    add(String(id), String(person.full_name || person.name || person.username || 'Member'), person.avatar_url || person.avatar || null)
+    add(String(id), String(person.full_name || person.name || person.username || 'Member'), person.avatar_url || person.avatar || null, person.username)
   })
   // The creator always belongs here, even when the participants list is short.
-  if (creatorId && !seen.has(creatorId)) add(creatorId, creatorName, pact?.creator_avatar_url || null)
+  if (creatorId && !seen.has(creatorId)) add(creatorId, creatorName, pact?.creator_avatar_url || null, pact?.creator_username)
   // Anyone who posted today is in the pact, whatever the list says.
-  today.forEach((moment, id) => add(id, String(moment.authorName || moment.username || 'Member'), moment.avatarUrl || null))
+  today.forEach((moment, id) => add(id, String(moment.authorName || moment.username || 'Member'), moment.avatarUrl || null, moment.username))
   return people.sort((a, b) => Number(Boolean(b.moment)) - Number(Boolean(a.moment)) || Number(b.isYou) - Number(a.isYou))
 }
 
@@ -83,13 +85,13 @@ function PersonFace({ person, size, ring }: { person: Pick<Person, 'name' | 'ava
   return (
     <span
       className="flex shrink-0 items-center justify-center overflow-hidden rounded-full font-extrabold"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: showPhoto ? '#E3E6EB' : '#8C6F63', color: '#FFFFFF', ...ring }}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36), background: showPhoto ? '#E3E6EB' : 'var(--pacts-bg)', color: 'var(--navy)', ...ring }}
     >
       {showPhoto ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={person.avatarUrl!} alt="" onError={() => setBroken(true)} className="size-full object-cover" />
       ) : (
-        String(person.fullName || person.name || '?').charAt(0).toUpperCase()
+        getInitials(person.fullName || person.name)
       )}
     </span>
   )
@@ -375,15 +377,16 @@ export function PactAudienceSheet({
   const nonePosted = posted.length === 0
 
   const tile = 'flex min-h-[92px] flex-col justify-between rounded-[18px] px-3 py-2.5'
-  const tileStyle = { background: 'rgba(255,255,255,0.1)', border: '0.5px solid rgba(255,255,255,0.18)' } as React.CSSProperties
+  const tileStyle = { background: '#FFFFFF', border: '0.5px solid var(--hairline)' } as React.CSSProperties
 
   return (
     <BodyPortal>
+      <OverlayClose.Provider value={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Who can see this pact" className="fixed inset-0 z-[90] flex items-end justify-center">
         <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0" style={{ background: 'rgba(15,16,20,0.55)' }} />
         <div className="cp-sheet-rise relative max-h-[92vh] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-t-[28px] pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ background: '#FFFFFF', color: INK }}>
           <div className="relative">
-            <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full text-white" style={{ background: 'rgba(255,255,255,0.14)' }}>
+            <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full text-[var(--ink)]" style={{ background: '#FFFFFF', border: '0.5px solid var(--hairline)' }}>
               <X className="size-[22px]" strokeWidth={2.2} />
             </button>
             <PageHero
@@ -396,17 +399,17 @@ export function PactAudienceSheet({
               <div className={`grid gap-2 ${starts ? 'grid-cols-2' : 'grid-cols-3'}`}>
                 {!starts && (
                 <div className={tile} style={tileStyle}>
-                  <span className="flex size-7 items-center justify-center rounded-full" style={{ background: ended ? 'rgba(255,255,255,0.2)' : allPosted ? '#243B70' : nonePosted ? 'rgba(255,255,255,0.2)' : '#243B70' }} aria-hidden="true">
+                  <span className="flex size-7 items-center justify-center rounded-full" style={{ background: ended || nonePosted ? '#5F6572' : '#243B70' }} aria-hidden="true">
                     {allPosted ? <Check className="size-4 text-white" strokeWidth={3} /> : <Camera className="size-[15px] text-white" strokeWidth={2.4} />}
                   </span>
                   <span>
-                    <span className="block text-[19px] font-extrabold leading-none tabular-nums">{posted.length}<span className="text-[12.5px] font-bold text-white/70"> of {people.length}</span></span>
-                    <span className="mt-1 block text-[11.5px] font-bold text-white/80">{ended ? 'Posted last day' : weekly ? 'Posted this week' : `Posted · Day ${currentDay}`}</span>
+                    <span className="block text-[19px] font-extrabold leading-none tabular-nums">{posted.length}<span className="text-[12.5px] font-bold text-[var(--muted)]"> of {people.length}</span></span>
+                    <span className="mt-1 block text-[12px] font-semibold text-[var(--muted)]">{ended ? 'Posted last day' : weekly ? 'Posted this week' : `Posted · Day ${currentDay}`}</span>
                   </span>
                 </div>
                 )}
                 <div className={tile} style={tileStyle}>
-                  <span className="flex size-7 items-center justify-center rounded-full bg-white text-[var(--navy)]" aria-hidden="true">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-[var(--pacts-bg)] text-[var(--navy)]" aria-hidden="true">
                     {locked ? <Lock className="size-[15px]" strokeWidth={2.4} /> : inCircle && visibility !== 'public' && visibility !== 'private' ? <Users className="size-[15px]" strokeWidth={2.4} /> : visibility === 'private' ? <Heart className="size-[15px]" strokeWidth={2.4} /> : <Globe className="size-[15px]" strokeWidth={2.4} />}
                   </span>
                   <span>
@@ -415,16 +418,16 @@ export function PactAudienceSheet({
                     ) : (
                       <span className="block text-[13.5px] font-extrabold leading-tight">{locked ? 'Private' : visibility === 'public' ? 'Everyone' : visibility === 'private' ? 'Followers' : 'Circle'}</span>
                     )}
-                    <span className="mt-1 block text-[11.5px] font-bold text-white/80">Can watch</span>
+                    <span className="mt-1 block text-[12px] font-semibold text-[var(--muted)]">Can watch</span>
                   </span>
                 </div>
                 <div className={tile} style={tileStyle}>
-                  <span className="flex size-7 items-center justify-center rounded-full bg-white text-[var(--navy)]" aria-hidden="true">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-[var(--pacts-bg)] text-[var(--navy)]" aria-hidden="true">
                     <Users className="size-[15px]" strokeWidth={2.4} />
                   </span>
                   <span>
                     <span className="block text-[19px] font-extrabold leading-none tabular-nums">{people.length}</span>
-                    <span className="mt-1 block text-[11.5px] font-bold text-white/80">In the pact</span>
+                    <span className="mt-1 block text-[12px] font-semibold text-[var(--muted)]">In the pact</span>
                   </span>
                 </div>
               </div>
@@ -444,9 +447,9 @@ export function PactAudienceSheet({
                 <div key={person.id} className={`flex items-center gap-3 ${lead ? 'px-3.5 py-3' : 'px-5 py-2'}`}>
                   <span className="relative inline-flex shrink-0" style={{ width: 46, height: 46 }}>
                     <span className="absolute inset-0 rounded-full" style={{ border: ended || starts || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #243B70' : '2px dashed #A9B8DB' }} aria-hidden="true" />
-                    <span className="absolute" style={{ inset: 5 }}>
+                    <ProfileLink username={person.username} name={person.fullName} className="absolute" style={{ inset: 5 }}>
                       <PersonFace person={person} size={36} />
-                    </span>
+                    </ProfileLink>
                     {lead && (
                       <span className="absolute -bottom-0.5 -right-0.5 flex size-[20px] items-center justify-center rounded-full border-2" style={{ background: NAVY, borderColor: '#EEF1FA' }} aria-hidden="true">
                         <Flag className="size-2.5 text-white" strokeWidth={3} />
@@ -455,7 +458,7 @@ export function PactAudienceSheet({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate text-[13.5px] font-extrabold">{person.name}</span>
+                      <ProfileLink username={person.username} className="truncate text-[13.5px] font-extrabold text-[var(--ink)]">{person.name}</ProfileLink>
                       {lead && (
                         <span className="shrink-0 rounded-full px-2 py-[3px] text-[12.5px] font-bold" style={{ background: NAVY, color: '#FFFFFF' }}>
                           Started it
@@ -599,6 +602,7 @@ export function PactAudienceSheet({
           )}
         </div>
       </div>
+      </OverlayClose.Provider>
     </BodyPortal>
   )
 }

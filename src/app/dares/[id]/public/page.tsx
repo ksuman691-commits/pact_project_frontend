@@ -1,5 +1,6 @@
 'use client';
 
+import { getInitials } from '@/components/Avatar'
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import ProofMedia from '@/components/dares/ProofMedia';
@@ -151,7 +152,7 @@ function CreatorRow({ share }: { share: DarePublicShare }) {
         {share.creator_avatar_url ? (
           <Image src={share.creator_avatar_url} alt="" fill sizes="40px" className="object-cover" crossOrigin="anonymous" />
         ) : (
-          name.charAt(0).toUpperCase()
+          getInitials(name)
         )}
       </div>
       <div className="min-w-0">

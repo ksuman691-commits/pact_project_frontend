@@ -1,8 +1,10 @@
 'use client';
 
+import ProfileLink from '@/components/ProfileLink';
+import { MarkTicker } from '@/components/brand/CircleMark';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Camera, Heart, Loader, RotateCw, Trash2, X } from 'lucide-react';
+import { AlertCircle, Camera, Heart, RotateCw, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/auth';
 import { usePactComments } from '@/hooks/useFeedQueries';
@@ -157,7 +159,7 @@ function CommentRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-1.5">
-          <span className="text-[12.5px] font-extrabold" style={{ color: INK }}>{name}</span>
+          <ProfileLink username={comment.username} className="cp-hit relative text-[12.5px] font-extrabold" style={{ color: INK }}>{name}</ProfileLink>
           {comment.is_creator && (
             <span className="rounded-[6px] px-1.5 py-px text-[10.5px] font-extrabold tracking-[0.04em]" style={{ background: '#E9EEF8', color: NAVY }}>CREATOR</span>
           )}
@@ -204,7 +206,7 @@ function CommentRow({
           {likedBy && (
             <span className="flex items-center gap-1.5 text-[12.5px]" style={{ color: MUTED }}>
               <UserAvatarLink name={nameOf(likedBy)} avatarUrl={likedBy.avatar_url} username={likedBy.username} size={16} />
-              {firstName(nameOf(likedBy))} liked this
+              <span><ProfileLink username={likedBy.username} className="font-bold">{firstName(nameOf(likedBy))}</ProfileLink> liked this</span>
             </span>
           )}
         </div>
@@ -681,7 +683,7 @@ export default function CommentSection({
             className="flex min-h-10 min-w-11 items-center justify-center text-[13.5px] font-extrabold disabled:opacity-35"
             style={{ color: NAVY }}
           >
-            {posting ? <Loader className="size-4 animate-spin" /> : 'Post'}
+            {posting ? <MarkTicker size={16} /> : 'Post'}
           </button>
         </form>
       </div>
