@@ -424,7 +424,7 @@ export default function StoryViewer({ open, onClose, groups, startGroup = 0 }: S
         {story && story.username && !isOwn ? (
           <div className="flex min-w-0 items-center gap-2">
             <Link href={`/profile/${encodeURIComponent(story.username)}`} onClick={goTo(`/profile/${encodeURIComponent(story.username)}`)} className="flex min-w-0 items-center gap-2.5">
-              <RingFace name={story.name} imageUrl={story.avatar_url} size={32} />
+              <RingFace name={story.name} imageUrl={story.avatar_url} size={32} onFire={story.on_fire} />
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-bold text-white">{story.name || 'Member'}</span>
                 {postedAgo(story.created_at) && <span className="block text-[12px] text-white/80">{postedAgo(story.created_at)}</span>}
@@ -448,7 +448,7 @@ export default function StoryViewer({ open, onClose, groups, startGroup = 0 }: S
           </div>
         ) : story ? (
           <div className="flex min-w-0 items-center gap-2.5">
-            <RingFace name={story.name} imageUrl={story.avatar_url} size={32} />
+            <RingFace name={story.name} imageUrl={story.avatar_url} size={32} onFire={story.on_fire} />
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-bold text-white">{story.name || 'Member'}</span>
               {postedAgo(story.created_at) && <span className="block text-[12px] text-white/80">{postedAgo(story.created_at)}</span>}
@@ -670,7 +670,7 @@ export default function StoryViewer({ open, onClose, groups, startGroup = 0 }: S
                     {/* A viewer opens their profile, like every other list of people. */}
                     {v.username ? (
                       <Link href={`/profile/${encodeURIComponent(v.username)}`} onClick={goTo(`/profile/${encodeURIComponent(v.username)}`)} className="flex min-w-0 flex-1 items-center gap-3">
-                        <RingFace name={v.name} imageUrl={v.avatar_url} size={40} />
+                        <RingFace name={v.name} imageUrl={v.avatar_url} size={40} onFire={v.on_fire} />
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-[13.5px] font-semibold">{v.name || v.username}</div>
                           <div className="truncate text-[12.5px] text-[var(--muted)]">@{v.username}</div>
@@ -678,7 +678,7 @@ export default function StoryViewer({ open, onClose, groups, startGroup = 0 }: S
                       </Link>
                     ) : (
                       <>
-                        <RingFace name={v.name} imageUrl={v.avatar_url} size={40} />
+                        <RingFace name={v.name} imageUrl={v.avatar_url} size={40} onFire={v.on_fire} />
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-[13.5px] font-semibold">{v.name || 'Member'}</div>
                         </div>

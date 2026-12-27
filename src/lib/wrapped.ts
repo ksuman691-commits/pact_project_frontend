@@ -27,6 +27,7 @@ export interface WrappedPerson {
   name: string
   username: string | null
   avatar_url: string | null
+  on_fire?: boolean | null
   days: number
   pact_title: string
 }

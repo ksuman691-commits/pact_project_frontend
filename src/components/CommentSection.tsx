@@ -29,6 +29,7 @@ export interface PactComment {
   username?: string;
   full_name?: string | null;
   avatar_url?: string | null;
+  on_fire?: boolean | null;
   text: string;
   created_at?: string;
   parent_id?: number | null;
@@ -50,7 +51,7 @@ export interface PactComment {
   reportable_watcher?: boolean;
   watcher_report_count?: number;
   can_report_again_at?: string | null;
-  liked_by_preview?: { user_id: number; username: string; full_name?: string | null; avatar_url?: string | null } | null;
+  liked_by_preview?: { user_id: number; username: string; full_name?: string | null; avatar_url?: string | null; on_fire?: boolean | null } | null;
 }
 
 /** The photo or video whose comments are open. */
@@ -155,7 +156,7 @@ function CommentRow({
       style={{ background: highlighted ? '#E9EEF8' : 'transparent' }}
     >
       <div className="shrink-0 pt-0.5">
-        <UserAvatarLink name={nameOf(comment)} avatarUrl={comment.avatar_url} username={comment.username} size={small ? 24 : 32} />
+        <UserAvatarLink name={nameOf(comment)} avatarUrl={comment.avatar_url} onFire={comment.on_fire} username={comment.username} size={small ? 24 : 32} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-1.5">
@@ -205,7 +206,7 @@ function CommentRow({
           )}
           {likedBy && (
             <span className="flex items-center gap-1.5 text-[12.5px]" style={{ color: MUTED }}>
-              <UserAvatarLink name={nameOf(likedBy)} avatarUrl={likedBy.avatar_url} username={likedBy.username} size={16} />
+              <UserAvatarLink name={nameOf(likedBy)} avatarUrl={likedBy.avatar_url} onFire={likedBy.on_fire} username={likedBy.username} size={16} />
               <span><ProfileLink username={likedBy.username} className="font-bold">{firstName(nameOf(likedBy))}</ProfileLink> liked this</span>
             </span>
           )}
@@ -663,7 +664,7 @@ export default function CommentSection({
           </div>
         )}
         <form onSubmit={submit} className="flex items-center gap-2.5 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2">
-          <UserAvatarLink name={user?.full_name || user?.username} avatarUrl={user?.avatar_url} size={30} />
+          <UserAvatarLink name={user?.full_name || user?.username} avatarUrl={user?.avatar_url} onFire={user?.on_fire} size={30} />
           <input
             ref={inputRef}
             type="text"

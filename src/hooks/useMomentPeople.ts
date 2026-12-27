@@ -12,6 +12,7 @@ export interface MomentPerson {
   userId: number
   name: string | null
   avatarUrl: string | null
+  onFire?: boolean | null
   username: string | null
   /** Oldest first, so a person's moments play in the order they were posted. */
   stories: PactStory[]
@@ -96,6 +97,7 @@ export function useMomentPeople(circles: CircleLike[], viewerId?: number | null)
         userId: story.user_id,
         name: story.name,
         avatarUrl: story.avatar_url,
+        onFire: story.on_fire,
         username: story.username ?? null,
         stories: [],
         hasUnseen: false,

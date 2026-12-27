@@ -10,8 +10,8 @@ export type DiscoverCircle = {
   member_count: number;
   is_official: boolean;
   is_member: boolean;
-  members_preview: { user_id: number; name: string; avatar_url?: string | null }[];
-  people_you_know: { user_id: number; name: string; username?: string | null; avatar_url?: string | null }[];
+  members_preview: { user_id: number; name: string; avatar_url?: string | null; on_fire?: boolean | null }[];
+  people_you_know: { user_id: number; name: string; username?: string | null; avatar_url?: string | null; on_fire?: boolean | null }[];
   people_you_know_count: number;
   active_this_week: number;
   live_pact_count?: number | null;
@@ -70,6 +70,7 @@ const mapUser = (raw: any) => ({
   is_active: raw?.is_active ?? true,
   created_at: raw?.created_at ?? new Date().toISOString(),
   avatar_url: raw?.avatar_url ?? null,
+  on_fire: raw?.on_fire === true,
   bio: raw?.bio ?? null,
   is_staff: raw?.is_staff ?? false,
   date_of_birth: raw?.date_of_birth ?? null,
@@ -669,7 +670,7 @@ export type ChatMessage = {
   id: number
   room: ChatRoom
   kind: 'text' | 'question' | 'moment'
-  user: { id: number | null; name: string; username: string | null; avatar_url: string | null }
+  user: { id: number | null; name: string; username: string | null; avatar_url: string | null; on_fire?: boolean | null }
   is_mine: boolean
   is_creator: boolean
   body: string
@@ -713,7 +714,7 @@ export type ChatSummary = {
   duration_days: number | null
   start_date: string | null
 }
-export type ChatPerson = { id: number; name: string; username: string | null; avatar_url: string | null; is_creator: boolean; removed: boolean; in_pact: boolean }
+export type ChatPerson = { id: number; name: string; username: string | null; avatar_url: string | null; on_fire?: boolean | null; is_creator: boolean; removed: boolean; in_pact: boolean }
 
 export const chatService = {
   get: async (pactId: number, room: ChatRoom, beforeId?: number) =>
@@ -738,7 +739,7 @@ export const chatService = {
 export const blockService = {
   block: (userId: number) => api.post(`/api/users/${userId}/block`),
   unblock: (userId: number) => api.delete(`/api/users/${userId}/block`),
-  list: async () => ((await api.get('/api/me/blocks')).data?.blocked || []) as { id: number; name: string; username: string | null; avatar_url: string | null; blocked_at: string }[],
+  list: async () => ((await api.get('/api/me/blocks')).data?.blocked || []) as { id: number; name: string; username: string | null; avatar_url: string | null; on_fire?: boolean | null; blocked_at: string }[],
 }
 
 // Cheers (photo-only encouragement posts from non-creator members)
@@ -795,7 +796,7 @@ export const shortsService = {
 
 // User Services
 export type SearchKind = 'all' | 'people' | 'pacts' | 'circles'
-export interface SearchPerson { id: number; username: string; full_name: string | null; avatar_url: string | null }
+export interface SearchPerson { id: number; username: string; full_name: string | null; avatar_url: string | null; on_fire?: boolean | null }
 export interface SearchPact {
   id: number
   title: string

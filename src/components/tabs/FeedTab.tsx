@@ -145,6 +145,7 @@ export default function FeedTab() {
         <WelcomeHeader
           userName={user?.full_name || user?.username || ''}
           avatarUrl={user?.avatar_url || null}
+          onFire={user?.on_fire}
           notificationCount={unreadCount}
           onNotificationsClick={handleNotificationsClick}
           streak={currentStreak}

@@ -3,6 +3,7 @@
 import { isFinishedPact } from '@/lib/pactOutcome'
 import EmptyTicket from '@/components/ui/EmptyTicket'
 import Panel from '@/components/ui/Panel'
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 import { isActive as isDareActive } from '@/lib/dareView'
 import Link from 'next/link'
 import TabTop, { TabLabel, TabSteps, type TabOption } from '@/components/TabTop'
@@ -355,13 +356,16 @@ function PactsTabInner() {
                   {visibleRequests.map((r) => (
                     <div key={requestId(r)} className="flex items-center gap-3 px-4 py-3">
                       <Link href={`/pacts/${r.pact_id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[12.5px] font-extrabold text-white">
-                          {r.creator?.avatar_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={r.creator.avatar_url} alt="" className="size-full object-cover" />
-                          ) : (
-                            (r.creator?.full_name || r.creator?.username || '?').slice(0, 1).toUpperCase()
-                          )}
+                        <span className="relative flex shrink-0">
+                          <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--navy)] text-[12.5px] font-extrabold text-white">
+                            {r.creator?.avatar_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={r.creator.avatar_url} alt="" className="size-full object-cover" />
+                            ) : (
+                              (r.creator?.full_name || r.creator?.username || '?').slice(0, 1).toUpperCase()
+                            )}
+                          </span>
+                          {r.creator?.on_fire && <AvatarFlame size={40} />}
                         </span>
                         <span className="min-w-0">
                           <span className="block truncate text-[13px] font-extrabold">{r.pact_title}</span>

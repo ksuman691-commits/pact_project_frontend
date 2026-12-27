@@ -211,6 +211,7 @@ export default function PublicProfilePage() {
           name={name}
           username={profileUser.username}
           avatarUrl={profileUser.avatar_url}
+          onFire={profileUser.on_fire}
           bio={profileUser.bio}
           followers={followers.length}
           following={following.length}

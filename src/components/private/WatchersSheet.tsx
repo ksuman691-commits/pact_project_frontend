@@ -1,5 +1,6 @@
 'use client'
 
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 import { getInitials } from '@/components/Avatar'
 import { useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
@@ -20,13 +21,16 @@ const LINE = '#CDD1D8'
 function Face({ row }: { row: AccessRow }) {
   const name = row.user.full_name || row.user.username
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold" style={{ background: 'var(--pacts-bg)', color: 'var(--navy)' }}>
-      {row.user.avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={row.user.avatar_url} alt="" className="size-full object-cover" />
-      ) : (
-        getInitials(name)
-      )}
+    <span className="relative flex shrink-0">
+      <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-[13px] font-extrabold" style={{ background: 'var(--pacts-bg)', color: 'var(--navy)' }}>
+        {row.user.avatar_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={row.user.avatar_url} alt="" className="size-full object-cover" />
+        ) : (
+          getInitials(name)
+        )}
+      </span>
+      {row.user.on_fire && <AvatarFlame size={40} />}
     </span>
   )
 }

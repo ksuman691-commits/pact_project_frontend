@@ -4,6 +4,7 @@ export interface PublicProfile {
   username: string
   full_name: string | null
   avatar_url: string | null
+  on_fire?: boolean | null
   bio: string | null
   joined_at: string | null
   cp_score: { score: number | null; band: string | null; is_new: boolean }

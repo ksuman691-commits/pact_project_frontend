@@ -10,7 +10,7 @@ import MomentQuestionCard from '@/components/MomentQuestionCard';
 const INK = '#20232B';
 const MUTED = '#5B5E6B';
 
-type Person = { user_id: number; username: string; full_name?: string | null; avatar_url?: string | null };
+type Person = { user_id: number; username: string; full_name?: string | null; avatar_url?: string | null; on_fire?: boolean | null };
 export type CardTopComment = Person & {
   id: number;
   /** The photo it was written under. */

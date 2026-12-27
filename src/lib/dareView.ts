@@ -153,6 +153,7 @@ export interface DareFace {
   name: string
   username?: string | null
   avatarUrl?: string | null
+  onFire?: boolean | null
 }
 
 const display = (person: { full_name?: string | null; username?: string | null } | null | undefined, fallback: string) =>
@@ -163,13 +164,14 @@ export function creatorFace(dare: Dare): DareFace {
     name: display({ full_name: dare.creator_full_name, username: dare.creator_username }, 'Someone'),
     username: dare.creator_username,
     avatarUrl: dare.creator_avatar_url,
+    onFire: dare.creator_on_fire,
   }
 }
 
 export function recipientFace(dare: Dare): DareFace | null {
   const person: DarePerson | null | undefined = dare.recipient
   if (!person) return null
-  return { name: display(person, 'Someone'), username: person.username, avatarUrl: person.avatar_url }
+  return { name: display(person, 'Someone'), username: person.username, avatarUrl: person.avatar_url, onFire: person.on_fire }
 }
 
 export const firstName = (name: string) => name.replace(/^@/, '').trim().split(/\s+/)[0] || name

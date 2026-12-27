@@ -189,8 +189,8 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
                 onClick={() => closeThenNavigate(() => setListOpen(false), () => router.push(`/dares/${d.id}`))}
                 className="flex min-h-[54px] w-full items-center gap-3 px-4 py-2 text-left active:bg-[var(--card-muted)]"
               >
-                <span className="inline-flex size-9 shrink-0 overflow-hidden rounded-full">
-                  <Avatar name={face?.name ?? 'Someone'} avatarUrl={face?.avatarUrl} size={36} />
+                <span className="inline-flex size-9 shrink-0 rounded-full">
+                  <Avatar name={face?.name ?? 'Someone'} avatarUrl={face?.avatarUrl} onFire={face?.onFire} size={36} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-bold leading-snug">{face?.name ?? 'Someone'}</span>

@@ -11,6 +11,7 @@ interface Person {
   username: string
   full_name?: string | null
   avatar_url?: string | null
+  on_fire?: boolean | null
 }
 
 /** Followers / following. */
@@ -30,7 +31,7 @@ export default function PeopleSheet({ open, title, people, emptyText, onClose }:
               onClick={() => closeThenNavigate(onClose, () => router.push(`/profile/${encodeURIComponent(person.username)}`))}
               className="flex min-h-[62px] w-full items-center gap-3 px-3.5 py-2 text-left active:bg-[var(--card-muted)]"
             >
-              <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} size={42} />
+              <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} onFire={person.on_fire} size={42} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-bold leading-snug">{person.full_name || person.username}</span>
                 <span className="block truncate text-[12.5px] text-[var(--muted)]">@{person.username}</span>

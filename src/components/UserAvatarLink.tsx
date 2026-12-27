@@ -22,6 +22,8 @@ interface UserAvatarLinkProps {
   streak?: number
   /** Pulses the ring amber-red to signal an approaching deadline with no proof yet. */
   atRisk?: boolean
+  /** The little flame (see Avatar). */
+  onFire?: boolean | null
 }
 
 export default function UserAvatarLink({
@@ -33,6 +35,7 @@ export default function UserAvatarLink({
   className = '',
   streak,
   atRisk = false,
+  onFire,
 }: UserAvatarLinkProps) {
   const myUsername = useAuthStore((state) => state.user?.username)
   const tap = useProfileTap()
@@ -46,7 +49,7 @@ export default function UserAvatarLink({
       onClick={tap(resolvedHref)}
       className={`cp-hit relative inline-flex rounded-full transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--muted)] focus-visible:ring-offset-2 cursor-pointer ${className}`.trim()}
     >
-      <Avatar name={name} avatarUrl={avatarUrl} size={size} ring={ring} />
+      <Avatar name={name} avatarUrl={avatarUrl} size={size} ring={ring} onFire={onFire} />
     </Link>
   )
 }

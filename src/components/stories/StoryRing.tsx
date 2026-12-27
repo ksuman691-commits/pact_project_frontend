@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 import { monogram } from '@/lib/stories'
 
 /**
@@ -15,9 +16,9 @@ export function ringStateFrom(hasUnseen: boolean | null | undefined, count: numb
   return 'none'
 }
 
-export function RingFace({ name, imageUrl, size }: { name?: string | null; imageUrl?: string | null; size: number }) {
+export function RingFace({ name, imageUrl, size, onFire }: { name?: string | null; imageUrl?: string | null; size: number; onFire?: boolean | null }) {
   const [failed, setFailed] = useState(false)
-  return (
+  const face = (
     <span
       className="flex items-center justify-center overflow-hidden rounded-full font-bold"
       style={{ width: size, height: size, background: 'var(--card)', color: 'var(--navy)', fontSize: Math.round(size * 0.32), letterSpacing: '-0.02em' }}
@@ -28,6 +29,13 @@ export function RingFace({ name, imageUrl, size }: { name?: string | null; image
       ) : (
         monogram(name)
       )}
+    </span>
+  )
+  if (!onFire) return face
+  return (
+    <span className="relative flex shrink-0">
+      {face}
+      <AvatarFlame size={size} />
     </span>
   )
 }

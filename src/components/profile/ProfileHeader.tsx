@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import PhotoViewer from '@/components/profile/PhotoViewer'
 import ProfilePhoto from '@/components/profile/ProfilePhoto'
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 
 const INK = '#20232B'
 const MUTED = '#5F6572'
@@ -15,6 +16,7 @@ export interface ProfileHeaderProps {
   name: string
   username?: string | null
   avatarUrl?: string | null
+  onFire?: boolean | null
   bio?: string | null
   followers?: number
   following?: number
@@ -44,6 +46,7 @@ export default function ProfileHeader({
   name,
   username,
   avatarUrl,
+  onFire,
   bio,
   followers = 0,
   following = 0,
@@ -63,10 +66,11 @@ export default function ProfileHeader({
   const ringStyle = hasMoment ? { border: `3px solid ${NAVY}`, padding: 3 } : { border: '3px solid transparent', padding: 3 }
 
   const avatar = (
-    <span className="block size-[88px] shrink-0 rounded-full" style={{ ...ringStyle, boxSizing: 'border-box' }}>
+    <span className="relative block size-[88px] shrink-0 rounded-full" style={{ ...ringStyle, boxSizing: 'border-box' }}>
       <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full text-[24px] font-extrabold" style={{ background: 'var(--pacts-bg)', color: NAVY }}>
         <ProfilePhoto name={name} url={avatarUrl} />
       </span>
+      {onFire && <AvatarFlame size={82} />}
     </span>
   )
 

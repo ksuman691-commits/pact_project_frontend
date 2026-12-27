@@ -12,6 +12,7 @@ type Invitee = {
   full_name?: string | null;
   username?: string | null;
   avatar_url?: string | null;
+  on_fire?: boolean | null;
 };
 
 /**
@@ -64,11 +65,12 @@ function AddSomeoneSearch({ excludeIds, onAdd }: { excludeIds: number[]; onAdd: 
                       full_name: person.full_name,
                       username: person.username,
                       avatar_url: person.avatar_url,
+                      on_fire: person.on_fire,
                     })
                   }
                   className="flex items-center gap-3 rounded-2xl bg-[var(--pact-surface-2)] p-2.5 text-left transition hover:opacity-90"
                 >
-                  <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} size={36} />
+                  <Avatar name={person.full_name || person.username} avatarUrl={person.avatar_url} onFire={person.on_fire} size={36} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[var(--pact-text)]">{person.full_name || person.username}</p>
                     <p className="truncate text-xs text-[var(--pact-text-faint)]">@{person.username}</p>
@@ -134,7 +136,7 @@ export default function InviteConfirmation({
           <div className="divide-y divide-[var(--pact-hairline)]">
             {localInvitees.map((invitee) => (
               <div key={invitee.user_id} className="flex items-center gap-3 px-2 py-3">
-                <Avatar name={invitee.full_name || invitee.username || 'Member'} avatarUrl={invitee.avatar_url} size={44} />
+                <Avatar name={invitee.full_name || invitee.username || 'Member'} avatarUrl={invitee.avatar_url} onFire={invitee.on_fire} size={44} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-[var(--pact-text)]">{invitee.full_name || invitee.username || 'Circle member'}</p>
                   {invitee.username && invitee.full_name && <p className="truncate text-xs text-[var(--pact-text-faint)]">@{invitee.username}</p>}

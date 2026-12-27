@@ -186,7 +186,7 @@ function DaresTabInner() {
       title: d.title,
       sub: `${d.is_open ? 'You dared everyone' : role === 'creator' ? (daredCircle(d) ? `You dared ${daredCircle(d)} · ${name}` : `You dared ${name}`) : role === 'doer' ? `${name} dared ${daredCircle(d) ?? 'you'}` : `${name}'s dare`} · ${STATE_LABEL[dareState(d)]}`,
       href: `/dares/${d.id}`,
-      lead: <Avatar name={face.name} avatarUrl={face.avatarUrl} size={46} />,
+      lead: <Avatar name={face.name} avatarUrl={face.avatarUrl} onFire={face.onFire} size={46} />,
       words: [d.creator_full_name, d.creator_username, d.circle_name, ...(d.recipients || []).map((r) => `${r.full_name || ''} ${r.username || ''}`)].filter(Boolean).join(' '),
     };
   };

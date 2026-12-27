@@ -2,6 +2,7 @@
 
 import { getInitials } from '@/components/Avatar'
 import ProfileLink, { OverlayClose } from '@/components/ProfileLink'
+import { AvatarFlame } from '@/components/fire/LivingFlame'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Camera, Check, ChevronRight, Clock, Flag, Globe, Heart, Lock, UserPlus, Users, X } from 'lucide-react'
@@ -22,9 +23,9 @@ const NAVY = '#243B70'
 const LINE = '#CDD1D8'
 const CARD = '#FFFFFF'
 
-type PostedMoment = { id: number | string; userId?: number | string; day?: number | null; uploadedAt?: string | null; authorName?: string; username?: string; avatarUrl?: string }
+type PostedMoment = { id: number | string; userId?: number | string; day?: number | null; uploadedAt?: string | null; authorName?: string; username?: string; avatarUrl?: string; onFire?: boolean | null }
 
-type Person = { id: string; username?: string | null; name: string; /** The real name, for the initial even when name reads 'You'. */ fullName: string; avatarUrl: string | null; isYou: boolean; isCreator: boolean; moment: PostedMoment | null }
+type Person = { id: string; username?: string | null; name: string; /** The real name, for the initial even when name reads 'You'. */ fullName: string; avatarUrl: string | null; onFire?: boolean | null; isYou: boolean; isCreator: boolean; moment: PostedMoment | null }
 
 export type AudienceKind = 'circle' | 'paid' | 'followers' | 'public'
 
@@ -61,21 +62,21 @@ export function buildPeople({ pact, participants, moments, currentDay, viewerId,
   const creatorId = pact?.creator_id != null ? String(pact.creator_id) : null
   const seen = new Set<string>()
   const people: Person[] = []
-  const add = (id: string, name: string, avatarUrl: string | null, username?: string | null) => {
+  const add = (id: string, name: string, avatarUrl: string | null, username?: string | null, onFire?: boolean | null) => {
     if (seen.has(id)) return
     seen.add(id)
     const isYou = viewerId != null && String(viewerId) === id
-    people.push({ id, username, name: isYou ? 'You' : name, fullName: name, avatarUrl, isYou, isCreator: id === creatorId, moment: today.get(id) ?? null })
+    people.push({ id, username, name: isYou ? 'You' : name, fullName: name, avatarUrl, onFire, isYou, isCreator: id === creatorId, moment: today.get(id) ?? null })
   }
   participants.forEach((person: any) => {
     const id = person?.id ?? person?.user_id
     if (id == null) return
-    add(String(id), String(person.full_name || person.name || person.username || 'Member'), person.avatar_url || person.avatar || null, person.username)
+    add(String(id), String(person.full_name || person.name || person.username || 'Member'), person.avatar_url || person.avatar || null, person.username, person.on_fire)
   })
   // The creator always belongs here, even when the participants list is short.
-  if (creatorId && !seen.has(creatorId)) add(creatorId, creatorName, pact?.creator_avatar_url || null, pact?.creator_username)
+  if (creatorId && !seen.has(creatorId)) add(creatorId, creatorName, pact?.creator_avatar_url || null, pact?.creator_username, pact?.creator_on_fire)
   // Anyone who posted today is in the pact, whatever the list says.
-  today.forEach((moment, id) => add(id, String(moment.authorName || moment.username || 'Member'), moment.avatarUrl || null, moment.username))
+  today.forEach((moment, id) => add(id, String(moment.authorName || moment.username || 'Member'), moment.avatarUrl || null, moment.username, moment.onFire))
   return people.sort((a, b) => Number(Boolean(b.moment)) - Number(Boolean(a.moment)) || Number(b.isYou) - Number(a.isYou))
 }
 
@@ -450,6 +451,7 @@ export function PactAudienceSheet({
                     <ProfileLink username={person.username} name={person.fullName} className="absolute" style={{ inset: 5 }}>
                       <PersonFace person={person} size={36} />
                     </ProfileLink>
+                    {person.onFire && <AvatarFlame size={46} corner={lead ? 'top' : 'bottom'} />}
                     {lead && (
                       <span className="absolute -bottom-0.5 -right-0.5 flex size-[20px] items-center justify-center rounded-full border-2" style={{ background: NAVY, borderColor: '#EEF1FA' }} aria-hidden="true">
                         <Flag className="size-2.5 text-white" strokeWidth={3} />

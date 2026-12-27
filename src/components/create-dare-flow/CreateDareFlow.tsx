@@ -35,7 +35,7 @@ function StepRouter({ onExit }: { onExit: () => void }) {
   // From a profile only the id is known at first.
   const presetId = draft.recipientPreset ? draft.recipients[0]?.id ?? 0 : 0;
   const preset = useUser(presetId);
-  const presetUser = preset.data?.data as { full_name?: string; username?: string; avatar_url?: string | null } | undefined;
+  const presetUser = preset.data?.data as { full_name?: string; username?: string; avatar_url?: string | null; on_fire?: boolean | null } | undefined;
   const people = !presetId ? draft.recipients : presetUser ? [{ ...presetUser, id: presetId }] : preset.isError ? draft.recipients : null;
   // On the What step the card is what you write on, so it takes the whole top. The page ends above
   // the keyboard there, which keeps the writing and Next in view.

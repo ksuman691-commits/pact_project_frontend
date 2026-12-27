@@ -12,6 +12,7 @@ import GlobalSearchSheet from '@/components/search/GlobalSearchSheet'
 interface WelcomeHeaderProps {
   userName?: string
   avatarUrl?: string | null
+  onFire?: boolean | null
   notificationCount?: number
   onNotificationsClick?: () => void
   onSearch?: () => void
@@ -37,6 +38,7 @@ const iconButton =
 export default function WelcomeHeader({
   userName = 'User',
   avatarUrl = null,
+  onFire = false,
   notificationCount = 0,
   onNotificationsClick,
   onSearch,
@@ -76,7 +78,7 @@ export default function WelcomeHeader({
 
           <NotificationsButton count={notificationCount} onClick={onNotificationsClick} />
 
-          <UserAvatarLink name={userName} avatarUrl={avatarUrl} href="/profile" size={38} className="ml-0.5 flex-shrink-0" streak={streak} atRisk={atRisk} />
+          <UserAvatarLink name={userName} avatarUrl={avatarUrl} onFire={onFire} href="/profile" size={38} className="ml-0.5 flex-shrink-0" streak={streak} atRisk={atRisk} />
         </div>
       </header>
       <GlobalSearchSheet isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
