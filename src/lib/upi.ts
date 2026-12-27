@@ -1,5 +1,7 @@
 /** Helpers for UPI tips. CirclePact never handles the money: we only build the
- * standard upi://pay link that GPay, PhonePe, Paytm and BHIM all understand. */
+ * standard upi://pay text that GPay, PhonePe, Paytm and BHIM all understand, for QR codes.
+ * Don't put it behind a button: UPI apps refuse a payment to a person that starts from a link
+ * ("You've exceeded the bank limit"). People pay with components/tips/PayByHand. */
 
 export const UPI_ID_PATTERN = /^[A-Za-z0-9.\-_]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}$/
 
@@ -102,3 +104,15 @@ export function isLikelyMobile() {
   if (typeof navigator === 'undefined') return false
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 }
+
+export function isIphone() {
+  if (typeof navigator === 'undefined') return false
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent)
+}
+
+/** Opens the app and nothing more. Never add a payee or an amount: a payment to a person that starts from a link is refused. */
+export const IPHONE_UPI_APPS = [
+  { name: 'Google Pay', open: 'gpay://' },
+  { name: 'PhonePe', open: 'phonepe://' },
+  { name: 'Paytm', open: 'paytmmp://' },
+] as const
