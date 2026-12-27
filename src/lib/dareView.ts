@@ -40,6 +40,21 @@ export const STATE_LABEL: Record<DareState, string> = {
   open: 'Open to everyone',
 }
 
+/** What breaking a promise on a dare takes off the CP Score. Same numbers as backend services/dare_promises.py. */
+export const UNPAID_POINTS = 5
+export const OPT_OUT_POINTS = 2
+
+/** The creator opted out of a dare with a reward, and it still hasn't been paid. They can pay it any time. */
+export function optedOutUnpaid(dare: Dare): boolean {
+  return Boolean(dare.opted_out && dare.reward_amount) && dare.reward?.status !== 'received'
+}
+
+/** "Wed 30 Dec": the last day to pay without it touching the CP Score. Null when there's no such day, or it has passed. */
+export function payBy(dare: Dare, now = Date.now()): string | null {
+  const at = parseApiDate(dare.reward_due_at)
+  return at && at.getTime() > now ? at.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : null
+}
+
 /** A reward was promised for a finished dare and hasn't been confirmed as received. */
 export function rewardOwed(dare: Dare): boolean {
   return dareState(dare) === 'completed' && Boolean(dare.reward_amount) && dare.reward?.status !== 'received'
@@ -67,7 +82,7 @@ export type DareNext =
   | 'post_proof' // person dared: on the clock
   | 'review' // creator: proof is in
   | 'pay' // creator: done, reward to send
-  | 'add_upi' // person dared: done, needs a UPI ID to be paid
+  | 'add_upi' // person dared: proof is in, needs a UPI ID to be paid
   | 'confirm_reward' // person dared: creator says they paid
   | 'claim' // an open dare, or the dare of the day
   | 'see_mine' // an open dare you already took: your own dare has the clock
@@ -81,6 +96,10 @@ export function nextStep(dare: Dare, role: DareRole): DareNext {
   if (role === 'doer') {
     if (state === 'awaiting_response') return 'respond'
     if (state === 'in_progress') return 'post_proof'
+    // Before it's marked done, so the sender can pay in the same tap.
+    if (state === 'awaiting_review' && dare.reward_amount && dare.payee_upi_ready === false) return 'add_upi'
+    // They opted out and then paid after all.
+    if (dare.opted_out && dare.reward?.status === 'sent') return 'confirm_reward'
     if (rewardOwed(dare)) {
       if (dare.reward?.status === 'sent') return 'confirm_reward'
       if (dare.payee_upi_ready === false) return 'add_upi'
@@ -103,6 +122,7 @@ export function rewardLine(dare: Dare, role: DareRole): string | null {
   const amount = Number(dare.reward_amount ?? 0)
   if (!amount || role === 'viewer') return null
   const status = dare.reward?.status
+  if (dare.opted_out && status !== 'received' && status !== 'sent') return `₹${amount} not paid`
   if (role === 'doer') return status === 'received' ? `You earned ₹${amount}` : status === 'sent' ? `₹${amount} sent to you` : `₹${amount} on its way`
   return status === 'received' || status === 'sent' ? `You paid ₹${amount}` : `₹${amount} to pay`
 }
@@ -116,7 +136,7 @@ export function takenLine(dare: Dare): string {
 /** Still going: on a clock, waiting on someone, or money still to settle. */
 export function isActive(dare: Dare): boolean {
   const state = dareState(dare)
-  return state === 'awaiting_response' || state === 'in_progress' || state === 'awaiting_review' || state === 'open' || rewardOwed(dare)
+  return state === 'awaiting_response' || state === 'in_progress' || state === 'awaiting_review' || state === 'open' || rewardOwed(dare) || (optedOutUnpaid(dare) && dare.reward?.status === 'sent')
 }
 
 /** The deadline that matters right now, if any. */

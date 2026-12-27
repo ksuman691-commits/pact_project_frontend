@@ -81,7 +81,8 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
 
   const open = () => (one ? router.push(`/dares/${dares[0].id}`) : setListOpen(true));
   // Proof that's in, or a finished dare, is theirs: calling it off only reaches people still answering or doing it.
-  const stoppable = [...waiting, ...doing];
+  // Nor someone sending new proof: walking away from them is opting out, on their own dare's page.
+  const stoppable = [...waiting, ...doing.filter((d) => !d.asked_again)];
   const callOff = doing.length > 0;
   // One tap cheers on everyone who's doing it.
   const cheerable = doing.filter((d) => canCheer(d, 'creator'));

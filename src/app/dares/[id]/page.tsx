@@ -32,7 +32,7 @@ export default function DareDetailPage() {
   const userId = user?.id != null ? Number(user.id) : null;
   React.useEffect(() => {
     if (!dare || userId == null || !dare.accepted_at || dare.is_official || dare.is_open) return;
-    if (dareRole(dare, userId) !== 'creator' || dareState(dare) !== 'in_progress') return;
+    if (dareRole(dare, userId) !== 'creator' || dareState(dare) !== 'in_progress' || dare.asked_again) return;
     if (firstLookAtYes(userId, dare.id)) announceDareOn({ dare, side: 'creator' });
   }, [dare, userId]);
 
