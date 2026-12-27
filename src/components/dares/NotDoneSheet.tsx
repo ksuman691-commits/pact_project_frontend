@@ -18,6 +18,7 @@ export default function NotDoneSheet({
   doerName,
   reward,
   canPay,
+  secondLook,
   askedAgain,
   startAt = 'pick',
   open,
@@ -29,6 +30,8 @@ export default function NotDoneSheet({
   reward: number | null
   /** They have a UPI ID, so paying can happen now. */
   canPay: boolean
+  /** They were marked not done and asked for a second look: this answer stands. */
+  secondLook: boolean
   /** They were already asked for new proof once. */
   askedAgain: boolean
   startAt?: View
@@ -60,7 +63,7 @@ export default function NotDoneSheet({
     <Sheet open={open} onClose={onClose} label="Not done or opt out" locked={busy}>
       {view === 'pick' && (
         <>
-          <SheetTitle>What happened?</SheetTitle>
+          <SheetTitle>{secondLook ? 'After a second look' : 'What happened?'}</SheetTitle>
           <SheetGroup>
             {!askedAgain && (
               <SettingsButton
@@ -71,17 +74,17 @@ export default function NotDoneSheet({
                 disabled={busy}
               />
             )}
-            <SettingsButton icon={<X aria-hidden="true" />} title="Not done" sub={reward ? `${doerName} didn't do it. You don't pay ₹${reward}.` : `${doerName} didn't do it.`} onClick={() => setView('not-done')} disabled={busy} arrow />
+            <SettingsButton icon={<X aria-hidden="true" />} title={secondLook ? 'Still not done' : 'Not done'} sub={reward ? `${doerName} didn't do it. You don't pay ₹${reward}.` : `${doerName} didn't do it.`} onClick={() => setView('not-done')} disabled={busy} arrow />
             <SettingsButton icon={<LogOut aria-hidden="true" />} title="Opt out" sub={`You're backing out. Takes ${points} points off your CP Score.`} onClick={() => setView('opt-out')} disabled={busy} arrow />
           </SheetGroup>
         </>
       )}
       {view === 'not-done' && (
         <>
-          <SheetTitle sub={`${doerName} will be told, and this can't be changed.${reward ? ' No reward is paid.' : ''}`}>Mark as not done?</SheetTitle>
+          <SheetTitle sub={secondLook ? `${doerName} will be told. This answer stands, and they can't ask again.${reward ? ` You don't pay ₹${reward}.` : ''}` : `${doerName} will be told, and can ask you once to look again.${reward ? ` You don't pay ₹${reward}.` : ''}`}>{secondLook ? 'Keep it as not done?' : 'Mark as not done?'}</SheetTitle>
           <div className="flex flex-col gap-2">
             <SheetButton tone="danger" onClick={() => void run(review.mutateAsync({ dareId, done: false }))} disabled={busy}>
-              Not done
+              {secondLook ? 'Still not done' : 'Not done'}
             </SheetButton>
             <SheetButton tone="quiet" onClick={() => setView('pick')} disabled={busy}>Back</SheetButton>
           </div>

@@ -63,6 +63,7 @@ export default function DareRow({ dare }: { dare: Dare }) {
             “{dare.proof_caption}”
           </span>
         )}
+        {dare.can_ask_second_look && <span className="mt-0.5 block text-[12.5px] font-semibold text-[var(--navy)]">Did it? Ask for a second look</span>}
       </span>
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element

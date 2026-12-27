@@ -322,6 +322,19 @@ export function useAskForNewProof() {
   });
 }
 
+/** "I did do it": it goes back to the sender for a second look. */
+export function useAskForSecondLook() {
+  const refresh = useRefreshDare();
+  return useMutation({
+    mutationFn: ({ dareId, note }: { dareId: number; note?: string }) => dareService.secondLook(dareId, note),
+    onSuccess: (_, { dareId }) => {
+      toast.success('Sent. They have been asked to look again');
+      return refresh(dareId);
+    },
+    onError: (error: any) => toast.error(toErrorMessage(error, "Couldn't send that. Try again.")),
+  });
+}
+
 /** Back out after the proof is in. The CP Score changes with it, so that is read again too. */
 export function useOptOutOfDare() {
   const refresh = useRefreshDare();

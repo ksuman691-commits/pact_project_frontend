@@ -5,7 +5,7 @@ import { parseApiDate } from '@/lib/dareCountdown'
 
 /** done: it happened. now: the one thing everyone is waiting for. next: still to come. stopped: it ended here. */
 export type StepStatus = 'done' | 'now' | 'next' | 'stopped'
-export type StepIcon = 'send' | 'yes' | 'proof' | 'review' | 'pay' | 'open'
+export type StepIcon = 'send' | 'yes' | 'proof' | 'review' | 'pay' | 'open' | 'again'
 
 export interface DareStep {
   key: StepIcon
@@ -93,8 +93,14 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
     const asked = dare.ask?.status === 'pending' ? `${doer} asked for ₹${dare.ask.amount}` : null
     steps.push({ key: 'yes', status: 'now', title: dare.is_official ? 'You join in' : say(doer, 'answer', 'answers'), detail: [by(dare.respond_by), asked].filter(Boolean).join(' · '), left })
   }
+  // "I did do it": they were marked not done once and asked for a second look.
+  const again: DareStep | null =
+    dare.second_look_at && dare.proof_submitted_at && role !== 'viewer'
+      ? { key: 'again', status: 'done', title: `${doer} asked for a second look`, detail: stepTime(dare.second_look_at) }
+      : null
   if (state === 'cancelled') {
     if (dare.proof_submitted_at) steps.push({ key: 'proof', status: 'done', title: `${doer} posted ${sent}`, detail: stepTime(dare.proof_submitted_at) })
+    if (again) steps.push(again)
     steps.push({ key: 'review', status: 'stopped', title: `${sender} ${dare.opted_out ? 'opted out' : 'called it off'}`, detail: `Never counts against ${them}` })
     const promised = Number(dare.reward_amount ?? 0)
     if (dare.opted_out && promised && role !== 'viewer') {
@@ -123,8 +129,9 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
 
   const amount = Number(dare.reward_amount ?? 0)
   // 4. The check
+  if (again) steps.push(again)
   if (state === 'not_completed') {
-    steps.push({ key: 'review', status: 'stopped', title: say(sender, 'marked it not done', 'marked it not done') })
+    steps.push({ key: 'review', status: 'stopped', title: `${sender} ${again ? 'kept it as not done' : 'marked it not done'}`, detail: stepTime(dare.not_done_at) })
     return steps
   }
   if (state === 'completed') {
