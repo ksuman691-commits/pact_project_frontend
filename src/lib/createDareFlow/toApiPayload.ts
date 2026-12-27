@@ -15,7 +15,8 @@ export function dareDraftToApiPayload(draft: DareDraft, recipientId: number) {
     description: draft.description.trim(),
     respond_by: new Date(respondAt).toISOString(),
     complete_by: new Date(respondAt + draft.completeByHours * 60 * 60 * 1000).toISOString(),
-    verification_method: draft.verificationMethod,
+    // The server needs one, but nobody picks it any more: 'photo' means a photo or a video (proofAsk in dareView).
+    verification_method: 'photo',
     audience: 'individual',
     recipient_user_ids: [recipientId],
   };

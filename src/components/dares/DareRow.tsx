@@ -5,6 +5,7 @@ import Avatar from '@/components/Avatar';
 import { parseApiDate } from '@/lib/dareCountdown';
 import { STATE_LABEL, creatorFace, dareRole, dareState, firstName, recipientFace, rewardLine } from '@/lib/dareView';
 import { useAuthStore } from '@/store/auth';
+import { daredCircle } from '@/lib/circleDares';
 import type { Dare } from '@/types';
 
 function shortDate(raw?: string | null): string {
@@ -28,7 +29,8 @@ export default function DareRow({ dare }: { dare: Dare }) {
   const face = openDare ? creator : role === 'creator' ? recipient ?? { name: 'Someone' } : creator;
   const other = firstName(face.name);
   const when = shortDate(dare.completed_at || dare.created_at);
-  const who = openDare ? 'You dared everyone' : role === 'creator' ? `You dared ${other}` : role === 'doer' ? `${other} dared you` : `${other}'s dare`;
+  const circle = daredCircle(dare);
+  const who = openDare ? 'You dared everyone' : role === 'creator' ? (circle ? `${other} in ${circle}` : `You dared ${other}`) : role === 'doer' ? `${other} dared ${circle ?? 'you'}` : `${other}'s dare`;
   const money = rewardLine(dare, role);
   const photo = dare.proof_type !== 'video' && dare.proof_url && (state === 'completed' || state === 'awaiting_review') ? dare.proof_url : null;
   const done = state === 'completed';

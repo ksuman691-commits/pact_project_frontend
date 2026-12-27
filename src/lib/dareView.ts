@@ -45,6 +45,22 @@ export function rewardOwed(dare: Dare): boolean {
   return dareState(dare) === 'completed' && Boolean(dare.reward_amount) && dare.reward?.status !== 'received'
 }
 
+/**
+ * What the proof has to be: a video, a photo, or either (null). The sender stopped choosing on
+ * 27 Dec 2026, so a person's dare takes either, unless it was sent earlier asking for a video.
+ * Staff still choose for the dare of the day.
+ */
+export function proofAsk(dare: Dare): 'photo' | 'video' | null {
+  if (dare.verification_method === 'video') return 'video'
+  return dare.is_official && dare.verification_method === 'photo' ? 'photo' : null
+}
+
+/** "a photo", "a video", "a photo or video", for the middle of a sentence. */
+export function proofWords(dare: Dare): string {
+  const ask = proofAsk(dare)
+  return ask ? `a ${ask}` : 'a photo or video'
+}
+
 export type DareNext =
   | 'respond' // person dared: accept or decline (or ask for more)
   | 'answer_ask' // creator: they asked for more

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Camera, Check, Globe, IndianRupee, Send, ThumbsUp, Video, X, Zap } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import CircleMark from '@/components/brand/CircleMark'
-import { creatorFace, dareState, firstName, isActive, recipientFace, type DareFace, type DareRole } from '@/lib/dareView'
+import { creatorFace, dareState, firstName, isActive, proofAsk, recipientFace, type DareFace, type DareRole } from '@/lib/dareView'
 import { dareSteps, type DareStep } from '@/lib/dareSteps'
 import Ticket from '@/components/ui/Ticket'
 import type { Dare } from '@/types'
@@ -60,7 +60,7 @@ export default function DareStoryCard({ dare, role }: { dare: Dare; role: DareRo
       >
       <ol className="px-4 pb-4 pt-5">
         {steps.map((step, i) => (
-          <StepRow key={step.key} step={step} next={steps[i + 1]} video={dare.verification_method === 'video'} />
+          <StepRow key={step.key} step={step} next={steps[i + 1]} video={(dare.proof_type ?? proofAsk(dare)) === 'video'} />
         ))}
       </ol>
     </Ticket>

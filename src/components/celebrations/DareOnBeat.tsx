@@ -11,7 +11,7 @@ import { useBackToClose } from '@/hooks/useBackToClose'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
 import { parseApiDate } from '@/lib/dareCountdown'
 import type { DareOnSide } from '@/lib/dareOn'
-import { clockLeft, creatorFace, firstName, recipientFace, timeLeft } from '@/lib/dareView'
+import { clockLeft, creatorFace, firstName, proofWords, recipientFace, timeLeft } from '@/lib/dareView'
 import { EASE, SPRING, haptic } from '@/lib/motion'
 import { shareUrl } from '@/lib/siteUrl'
 import type { Dare } from '@/types'
@@ -33,7 +33,6 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
   const left = timeLeft(dare.complete_by)
   const share = clockLeft(dare)
   const reward = dare.reward_amount
-  const video = dare.verification_method === 'video'
 
   useEffect(() => {
     if (reduce) return
@@ -131,8 +130,8 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
           <p className="mt-1.5 line-clamp-3 text-[19px] font-bold leading-[1.15] tracking-[-0.01em]">{dare.title}</p>
           <p className="mt-2 text-[12.5px] leading-[1.4]" style={{ color: '#C9C8CF' }}>
             {sender
-              ? `We'll tell you when the ${video ? 'video' : 'photo'} is in.${reward ? ` You pay ₹${reward} once you mark it done.` : ''}`
-              : `Post a ${video ? 'video' : 'photo'} before time runs out.${reward ? ` ₹${reward} is yours when ${other} marks it done.` : ''}`}
+              ? `We'll tell you when the proof is in.${reward ? ` You pay ₹${reward} once you mark it done.` : ''}`
+              : `Post ${proofWords(dare)} before time runs out.${reward ? ` ₹${reward} is yours when ${other} marks it done.` : ''}`}
           </p>
         </motion.section>
       </div>

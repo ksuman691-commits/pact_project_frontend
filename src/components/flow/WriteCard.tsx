@@ -54,7 +54,7 @@ export function WriteBox({ tone, value, onChange, max, placeholder, label, typin
 
 export function pillClass(tone: CardTone, on: boolean): string {
   const base = 'h-11 min-w-0 rounded-full text-[13px] font-bold active:scale-[0.97] max-[359px]:text-[12.5px]'
-  if (tone === 'ink') return `${base} ${on ? 'bg-[var(--dare)] text-[var(--ink)]' : 'bg-[#34353C] text-white'}`
+  if (tone === 'ink') return `${base} ${on ? 'bg-[var(--dare)] text-[var(--ink)]' : 'bg-[#3B5189] text-white'}`
   return `${base} ${on ? 'bg-[var(--navy)] text-white' : 'bg-[#E9EEF8] text-[var(--ink)]'}`
 }
 

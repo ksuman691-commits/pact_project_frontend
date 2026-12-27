@@ -75,6 +75,8 @@ interface StoryCaptureSheetProps {
   liveOnly?: boolean
   /** Fix the camera to photo or video and hide the switch (a dare asks for one kind). */
   lockMode?: Mode
+  /** Which one to open on for someone who has never picked, when both are allowed. */
+  firstMode?: Mode
   /** Replaces the pact blurb on the start screen. */
   introText?: string
   /** The day note's placeholder, by where the pact is ("Why are you starting?"). Shows the note box when set. */
@@ -102,7 +104,7 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, firstMode = 'video', introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
@@ -138,7 +140,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     setLookToast({ name: CAMERA_FILTERS.find((f) => f.id === id)?.name ?? '', key: Date.now() })
   }
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
-  const [mode, setModeState] = useState<Mode>(lockMode ?? 'video')
+  const [mode, setModeState] = useState<Mode>(lockMode ?? firstMode)
   const setMode = (next: Mode) => {
     setModeState(next)
     try {
@@ -195,9 +197,10 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   useEffect(() => {
     setInPageSupported(canRecordInPage())
     try {
-      if (!lockMode && localStorage.getItem(MODE_KEY) === 'photo') setModeState('photo')
+      const last = localStorage.getItem(MODE_KEY)
+      if (!lockMode && (last === 'photo' || last === 'video')) setModeState(last)
     } catch {
-      // Private mode: start on video.
+      // Private mode: start on firstMode.
     }
   }, [lockMode])
 

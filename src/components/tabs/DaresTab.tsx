@@ -7,6 +7,7 @@ import { useTabSearchParams } from '@/components/tabs/tabPanel';
 import { ChevronLeft, Zap, WifiOff } from 'lucide-react';
 import TabTop, { TabLabel, TabSteps, type TabOption } from '@/components/TabTop';
 import DareCard from '@/components/DareCard';
+import CircleDareCard from '@/components/dares/CircleDareCard';
 import DareRow from '@/components/dares/DareRow';
 import OpenDareRow from '@/components/dares/OpenDareRow';
 import CreateDareModal from '@/components/CreateDareModal';
@@ -15,6 +16,7 @@ import { usePaused } from '@/lib/appStatus';
 import { useDareFeed, useMyDares, useOpenDares } from '@/hooks/useDareQueries';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { STATE_LABEL, activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, timeLeft, type DareFace } from '@/lib/dareView';
+import { daredCircle, gatherCircleDares } from '@/lib/circleDares';
 import type { Dare } from '@/types';
 import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch';
 import Avatar from '@/components/Avatar';
@@ -69,6 +71,14 @@ function DaresTabInner() {
   const all: Dare[] = useMemo(() => mine.data?.pages?.flatMap((page: any) => page.data) || [], [mine.data]);
   const discover: Dare[] = useMemo(() => feed.data?.pages?.flatMap((page: any) => page.data) || [], [feed.data]);
 
+  // A circle dare is one copy per person, and a page can end in the middle of them: get the rest.
+  const last = all[all.length - 1];
+  const cutOff = Boolean(last && user?.id != null && last.creator_id === user.id && daredCircle(last) && isActive(last));
+  const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = mine;
+  useEffect(() => {
+    if (cutOff && hasNextPage && !isFetching && !isFetchNextPageError) void fetchNextPage();
+  }, [cutOff, hasNextPage, isFetching, isFetchNextPageError, fetchNextPage]);
+
   const openDares: Dare[] = useMemo(() => openQuery.data?.pages?.flatMap((page: any) => page.data) || [], [openQuery.data]);
 
   const lists = useMemo(() => {
@@ -79,7 +89,7 @@ function DaresTabInner() {
     let won = 0;
     let paid = 0;
     let soonest: number | null = null;
-    const waitingOn: DareFace[] = [];
+    const waitingOn: (DareFace & { circle?: boolean })[] = [];
     for (const dare of all) {
       // An open dare that's over and that people took lives on as each of their dares.
       if (dare.is_open && !isActive(dare) && (dare.recipient_count ?? 0) > 0) continue;
@@ -97,7 +107,8 @@ function DaresTabInner() {
           const at = dl ? new Date(/[Zz]|[+-]\d{2}:?\d{2}$/.test(dl.target) ? dl.target : `${dl.target}Z`).getTime() : NaN;
           if (!Number.isNaN(at) && (soonest == null || at < soonest)) soonest = at;
         } else {
-          const face = role === 'creator' ? recipientFace(dare) : creatorFace(dare);
+          const circle = role === 'creator' ? daredCircle(dare) : null;
+          const face = circle ? { name: circle, circle: true } : role === 'creator' ? recipientFace(dare) : creatorFace(dare);
           if (face && !waitingOn.some((f) => f.name === face.name)) waitingOn.push(face);
         }
       } else {
@@ -130,7 +141,9 @@ function DaresTabInner() {
     move.sort((a, b) => endsAt(a) - endsAt(b));
     // In play: newest on top, so one you just sent is right there.
     play.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-    return { move, play, history, doneByYou, won, paid, soonest: soonest as number | null, waitingOn };
+    // A dare sent to a circle is one dare in play, not one for each person in it.
+    const playing = gatherCircleDares(play, all, user?.id);
+    return { move, play, playing, history, doneByYou, won, paid, soonest: soonest as number | null, waitingOn };
   }, [all, user?.id]);
 
   // Opens on what needs you; with nothing there, on what's in play. Decided once, so answering your
@@ -163,7 +176,7 @@ function DaresTabInner() {
     return {
       id: d.id,
       title: d.title,
-      sub: `${d.is_open ? 'You dared everyone' : role === 'creator' ? `You dared ${name}` : role === 'doer' ? `${name} dared you` : `${name}'s dare`} · ${STATE_LABEL[dareState(d)]}`,
+      sub: `${d.is_open ? 'You dared everyone' : role === 'creator' ? (daredCircle(d) ? `You dared ${daredCircle(d)} · ${name}` : `You dared ${name}`) : role === 'doer' ? `${name} dared ${daredCircle(d) ?? 'you'}` : `${name}'s dare`} · ${STATE_LABEL[dareState(d)]}`,
       href: `/dares/${d.id}`,
       lead: <Avatar name={face.name} avatarUrl={face.avatarUrl} size={46} />,
       words: [d.creator_full_name, d.creator_username, d.circle_name, ...(d.recipients || []).map((r) => `${r.full_name || ''} ${r.username || ''}`)].filter(Boolean).join(' '),
@@ -173,7 +186,7 @@ function DaresTabInner() {
   const count = (n: number) => (mine.isSuccess ? n : null);
   const tabs: TabOption[] = [
     { key: 'move', label: 'Your move', count: count(lists.move.length), alert: lists.move.length > 0, hint: 'Dares waiting on you to answer, post proof or review', selected: view === 'move' || view === 'all', onSelect: () => setView('move') },
-    { key: 'play', label: 'In play', count: count(lists.play.length), hint: 'Running dares waiting on someone else', selected: view === 'play', onSelect: () => setView('play') },
+    { key: 'play', label: 'In play', count: count(lists.playing.length), hint: 'Running dares waiting on someone else', selected: view === 'play', onSelect: () => setView('play') },
     { key: 'done', label: 'Done', count: count(lists.doneByYou), hint: `Dares you did, and dares you sent and marked done${lists.won > 0 ? `. ₹${lists.won} earned` : ''}${lists.paid > 0 ? `. ₹${lists.paid} paid` : ''}`, selected: view === 'done', onSelect: () => setView('done') },
   ];
 
@@ -188,7 +201,7 @@ function DaresTabInner() {
         : lists.move.length > 0
           ? <><b>{lists.move.length} {lists.move.length === 1 ? 'needs' : 'need'} you.</b> {nextLeft ? `${nextLeft} left` : 'The clock is running'}</>
           : lists.play.length > 0
-            ? <><b>{lists.play.length} in play</b>{faces.length ? ` with ${firstName(faces[0].name)}${faces.length > 1 ? ` +${faces.length - 1}` : ''}` : ''}</>
+            ? <><b>{lists.playing.length} in play</b>{faces.length ? ` with ${faces[0].circle ? faces[0].name : firstName(faces[0].name)}${faces.length > 1 ? ` +${faces.length - 1}` : ''}` : ''}</>
             : lists.doneByYou > 0
               ? <><b>{lists.doneByYou} done.</b> Who&apos;s next?</>
               : 'Dare one person to do one thing';
@@ -303,9 +316,9 @@ function DaresTabInner() {
                 ))}
             </>
           ) : (
-            shown.map((dare, index) => (
-              <div key={dare.id} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
-                <DareCard dare={dare} slim />
+            (view === 'play' ? lists.playing : shown.map((dare) => ({ key: String(dare.id), dare, circle: undefined }))).map((item, index) => (
+              <div key={item.key} className="pact-list-item" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
+                {item.circle !== undefined ? <CircleDareCard circle={item.circle} dares={item.dares} /> : <DareCard dare={item.dare} slim />}
               </div>
             ))
           )}

@@ -1,5 +1,6 @@
 import type { Dare } from '@/types'
-import { activeDeadline, creatorFace, dareState, firstName, recipientFace, timeLeft, type DareRole } from '@/lib/dareView'
+import { activeDeadline, creatorFace, dareState, firstName, proofWords, recipientFace, timeLeft, type DareRole } from '@/lib/dareView'
+import { daredCircle } from '@/lib/circleDares'
 import { parseApiDate } from '@/lib/dareCountdown'
 
 /** done: it happened. now: the one thing everyone is waiting for. next: still to come. stopped: it ended here. */
@@ -51,7 +52,9 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
   const doer = role === 'doer' || dare.is_official ? 'You' : firstName(doerFace?.name ?? 'They')
   const them = doer === 'You' ? 'you' : doer
   const say = (who: string, you: string, they: string) => `${who} ${who === 'You' ? you : they}`
-  const proof = dare.verification_method === 'video' ? 'a video' : dare.verification_method === 'photo' ? 'a photo' : 'proof'
+  const proof = proofWords(dare)
+  // Once it's in, what they actually sent.
+  const sent = dare.proof_type === 'video' ? 'a video' : dare.proof_type === 'photo' ? 'a photo' : 'proof'
   const deadline = activeDeadline(dare)
   const left = deadline ? timeLeft(deadline.target) : null
   const steps: DareStep[] = []
@@ -72,7 +75,8 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
     return steps
   }
 
-  steps.push({ key: 'send', status: 'done', title: dare.is_official ? 'CirclePact set the dare' : `${sender} sent the dare`, detail: stepTime(dare.starts_at ?? dare.created_at) })
+  const circle = role === 'viewer' ? null : daredCircle(dare)
+  steps.push({ key: 'send', status: 'done', title: dare.is_official ? 'CirclePact set the dare' : circle ? `${sender} dared ${circle}` : `${sender} sent the dare`, detail: stepTime(dare.starts_at ?? dare.created_at) })
 
   // 2. The yes
   if (state === 'declined') {
@@ -90,14 +94,14 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
     steps.push({ key: 'yes', status: 'now', title: dare.is_official ? 'You join in' : say(doer, 'answer', 'answers'), detail: [by(dare.respond_by), asked].filter(Boolean).join(' · '), left })
   }
   if (state === 'cancelled') {
-    if (dare.proof_submitted_at) steps.push({ key: 'proof', status: 'done', title: `${doer} posted ${proof}`, detail: stepTime(dare.proof_submitted_at) })
+    if (dare.proof_submitted_at) steps.push({ key: 'proof', status: 'done', title: `${doer} posted ${sent}`, detail: stepTime(dare.proof_submitted_at) })
     steps.push({ key: 'review', status: 'stopped', title: `${sender} called it off`, detail: `Never counts against ${them}` })
     return steps
   }
 
   // 3. The proof
   if (dare.proof_submitted_at) {
-    steps.push({ key: 'proof', status: 'done', title: `${doer} posted ${proof}`, detail: stepTime(dare.proof_submitted_at) })
+    steps.push({ key: 'proof', status: 'done', title: `${doer} posted ${sent}`, detail: stepTime(dare.proof_submitted_at) })
   } else if (state === 'in_progress') {
     steps.push({ key: 'proof', status: 'now', title: say(doer, `post ${proof}`, `posts ${proof}`), detail: by(dare.complete_by), left })
   } else if (state === 'not_completed') {

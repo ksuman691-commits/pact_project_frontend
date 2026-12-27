@@ -92,16 +92,6 @@ export default function DareWriteCard({ typing, withPeople }: { /** The keyboard
           <div className="flex flex-col gap-2">
             <RuleRow tone="ink" name={draft.open ? 'Open for' : 'Say yes in'} value={draft.respondByHours} options={[1, 6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))} onChange={(h) => updateDraft({ respondByHours: h })} />
             <RuleRow tone="ink" name="Do it in" value={draft.completeByHours} options={[24, 48].map((h) => ({ value: h, label: `${h}h` }))} onChange={(h) => updateDraft({ completeByHours: h })} />
-            <RuleRow
-              tone="ink"
-              name="Prove it by"
-              value={draft.verificationMethod}
-              options={[
-                { value: 'photo' as const, label: 'Photo' },
-                { value: 'video' as const, label: 'Video' },
-              ]}
-              onChange={(m) => updateDraft({ verificationMethod: m })}
-            />
           </div>
         </>
       )}

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Camera, Clock, Video, Zap } from 'lucide-react';
+import { Clock, Zap } from 'lucide-react';
 import Avatar from '@/components/Avatar';
 import { useAuthStore } from '@/store/auth';
 import type { DareDraft } from '@/types/createDareFlow';
@@ -54,10 +54,6 @@ export default function DarePreviewTile({ draft, named = true, onEdit }: { draft
         </span>
         <span key={`c${draft.completeByHours}`} className={`${chip} cp-pop-in`} style={{ background: 'rgba(255,255,255,0.1)' }}>
           {draft.completeByHours}h to do it
-        </span>
-        <span key={draft.verificationMethod} className={`${chip} cp-pop-in`} style={{ background: 'rgba(255,255,255,0.1)' }}>
-          {draft.verificationMethod === 'video' ? <Video className="size-3" strokeWidth={2.6} aria-hidden="true" /> : <Camera className="size-3" strokeWidth={2.6} aria-hidden="true" />}
-          {draft.verificationMethod === 'video' ? 'Video' : 'Photo'} proof
         </span>
       </div>
       {onEdit && (
