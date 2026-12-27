@@ -13,6 +13,7 @@ import { useResolveTip, useTipInbox } from '@/hooks/useTips'
 import { useAuthStore } from '@/store/auth'
 import { resolveWatcher, type AccessRow, type CircleJoinAsk } from '@/lib/api/access'
 import type { TipRecord } from '@/lib/api/tips'
+import { showUpiRef } from '@/lib/upi'
 import { circleJoinRequestService } from '@/services/api'
 import { MARK_RED } from '@/lib/circleMark'
 
@@ -190,6 +191,7 @@ export function RequestsList() {
                 below={
                   <>
                     {row.note && <p className="mt-2 break-words rounded-[14px] bg-[var(--card-muted)] px-3 py-2 text-[13px] leading-snug">{row.note}</p>}
+                    {row.tip?.upi_ref && <p className="mt-2 text-[12.5px] text-[var(--muted)]">UPI reference <b className="font-bold tabular-nums text-[var(--ink)]">{showUpiRef(row.tip.upi_ref)}</b></p>}
                     {/* Money: the two answers are spelled out. */}
                     {paid && (
                       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -225,6 +227,7 @@ export function RequestsList() {
               title={`${first(tip.tipper)} sent ${tip.amount ? `₹${tip.amount}` : 'a tip'}`}
               sub={`Look for ${tip.code} in your UPI app`}
               href="/profile/tips/inbox"
+              below={tip.upi_ref ? <p className="mt-2 text-[12.5px] text-[var(--muted)]">UPI reference <b className="font-bold tabular-nums text-[var(--ink)]">{showUpiRef(tip.upi_ref)}</b></p> : undefined}
               action={
                 <button type="button" disabled={busy === `t${tip.id}`} onClick={() => void actTip(tip)} aria-label={`Got ${first(tip.tipper)}'s tip`} className="h-11 shrink-0 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] disabled:opacity-50">
                   Got it

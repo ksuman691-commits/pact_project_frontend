@@ -35,6 +35,7 @@ import {
   firstName,
   nextStep,
   optedOutUnpaid,
+  paidUnconfirmed,
   payBy,
   proofAsk,
   recipientFace,
@@ -50,6 +51,7 @@ import {
 import { daredCircle } from '@/lib/circleDares';
 import { ago } from '@/lib/dareTime';
 import { shareUrl } from '@/lib/siteUrl';
+import { showUpiRef } from '@/lib/upi';
 
 interface DareCardProps {
   /** On the Dares page: a short card with the watch at the side. */
@@ -460,10 +462,13 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         )}
       </>
     );
-  } else if (next === 'confirm_reward') {
+  } else if (next === 'confirm_reward' || (role === 'doer' && paidUnconfirmed(dare))) {
+    // After a week it stops being your move, but the answer still counts.
     bar = (
       <div className="w-full">
-        <p className="mb-2 text-[12.5px] text-[var(--muted)]">{otherName} says they paid ₹{dare.reward_amount}. Did it arrive?</p>
+        <p className="mb-2 text-[12.5px] text-[var(--muted)]">{otherName} says they paid ₹{dare.reward_amount}. Did it arrive?
+          {dare.reward?.upi_ref && <span className="mt-0.5 block">UPI reference <b className="font-semibold tabular-nums text-[var(--ink)]">{showUpiRef(dare.reward.upi_ref)}</b></span>}
+        </p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className={secondary} disabled={rewardStep.isPending} onClick={() => rewardStep.mutate({ dareId: dare.id, step: 'not-received' })}>
             Not yet
@@ -687,6 +692,7 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
       const when = shortDate(dare.completed_at);
       if (role === 'viewer') return `Completed${when ? ` · ${when}` : ''}`;
       if (rewardOwed(dare)) {
+        if (paidUnconfirmed(dare) && role === 'creator') return `You said you paid. ${other} hasn't confirmed it arrived.`;
         if (dare.reward?.status === 'sent') return role === 'creator' ? `Waiting for ${other} to confirm ₹${dare.reward_amount} arrived` : `Completed${when ? ` · ${when}` : ''}`;
         if (role === 'doer') return `Completed. ${other} will pay you ₹${dare.reward_amount} over UPI.`;
         return `Completed${when ? ` · ${when}` : ''}`;
@@ -702,7 +708,7 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
       return 'Nobody answered in time';
     case 'cancelled':
       if (dare.opted_out) {
-        if (role !== 'doer') return dare.reward?.status === 'sent' ? `Waiting for ${other} to confirm ₹${dare.reward_amount} arrived` : dare.reward?.status === 'received' ? 'You opted out, then paid' : 'You opted out';
+        if (role !== 'doer') return paidUnconfirmed(dare) ? `You said you paid. ${other} hasn't confirmed it arrived.` : dare.reward?.status === 'sent' ? `Waiting for ${other} to confirm ₹${dare.reward_amount} arrived` : dare.reward?.status === 'received' ? 'You opted out, then paid' : 'You opted out';
         return dare.reward?.status === 'received' ? `${other} opted out, then paid you ₹${dare.reward_amount}` : `${other} opted out. It doesn't count against you.`;
       }
       return role === 'doer' ? `${other} called it off. It doesn't count against you.` : 'Cancelled';

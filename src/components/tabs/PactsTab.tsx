@@ -332,7 +332,7 @@ function PactsTabInner() {
                         <span className="block truncate text-[13px] font-extrabold">{r.pact_title}</span>
                         <span className="block truncate text-[12.5px] text-[var(--muted)]">
                           {r.status === 'pending'
-                            ? `Waiting for ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`
+                            ? `${r.unconfirmed ? 'Paid, not confirmed by' : 'Waiting for'} ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`
                             : `Not approved by ${r.creator?.full_name || `@${r.creator?.username ?? 'the creator'}`}`}
                         </span>
                       </span>

@@ -52,6 +52,10 @@ export interface TipRecord {
   created_at: string
   claimed_at: string | null
   resolved_at: string | null
+  /** The UPI reference number the tipper added, if they did. */
+  upi_ref?: string | null
+  /** They said they paid a week ago and there's been no answer. */
+  unconfirmed?: boolean
 }
 
 export async function startTip(body: { creator_id: number; pact_id?: number | null; amount?: number | null }): Promise<TipRecord> {
@@ -59,8 +63,8 @@ export async function startTip(body: { creator_id: number; pact_id?: number | nu
   return response.data
 }
 
-export async function claimTip(tipId: number, amount?: number | null): Promise<TipRecord> {
-  const response = await api.post(`/api/tips/${tipId}/claim`, { amount: amount ?? null })
+export async function claimTip(tipId: number, amount?: number | null, upiRef?: string): Promise<TipRecord> {
+  const response = await api.post(`/api/tips/${tipId}/claim`, { amount: amount ?? null, upi_ref: upiRef || null })
   return response.data
 }
 
@@ -69,7 +73,7 @@ export async function resolveTip(tipId: number, action: 'confirm' | 'reject'): P
   return response.data
 }
 
-export async function getTipInbox(): Promise<{ waiting: TipRecord[]; resolved: TipRecord[]; confirmed_total: number }> {
+export async function getTipInbox(): Promise<{ waiting: TipRecord[]; unconfirmed?: TipRecord[]; resolved: TipRecord[]; confirmed_total: number }> {
   const response = await api.get('/api/tips/inbox')
   return response.data
 }

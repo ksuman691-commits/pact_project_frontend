@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
 import { useResolveWatcher, useSetPactPrivate, useUpdateWatchSettings, useWatchers } from '@/hooks/usePactAccess'
 import type { AccessRow } from '@/lib/api/access'
+import { showUpiRef } from '@/lib/upi'
 
 const INK = '#20232B'
 const MUTED = '#5F6572'
@@ -35,9 +36,12 @@ function TipLine({ row }: { row: AccessRow }) {
   if (!row.tip) return null
   const confirmed = row.tip.status === 'confirmed'
   return (
-    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-bold" style={{ background: confirmed ? '#E3F1E8' : '#E9EEF8', color: confirmed ? '#2E7D4F' : NAVY }}>
-      ₹{row.tip.amount ?? ''} tip · {row.tip.code} · {confirmed ? 'received' : 'check your UPI'}
-    </span>
+    <>
+      <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-bold" style={{ background: confirmed ? '#E3F1E8' : '#E9EEF8', color: confirmed ? '#2E7D4F' : NAVY }}>
+        ₹{row.tip.amount ?? ''} tip · {row.tip.code} · {confirmed ? 'received' : 'check your UPI'}
+      </span>
+      {row.tip.upi_ref && !confirmed && <span className="mt-1 block text-[12.5px] tabular-nums" style={{ color: MUTED }}>UPI reference {showUpiRef(row.tip.upi_ref)}</span>}
+    </>
   )
 }
 

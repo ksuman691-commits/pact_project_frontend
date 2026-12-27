@@ -60,9 +60,14 @@ export function rewardOwed(dare: Dare): boolean {
   return dareState(dare) === 'completed' && Boolean(dare.reward_amount) && dare.reward?.status !== 'received'
 }
 
+/** The sender said they paid a week ago and nobody has said whether it arrived. Nobody is asked any more, but it can still be answered. */
+export function paidUnconfirmed(dare: Dare): boolean {
+  return dare.reward?.status === 'sent' && Boolean(dare.reward.unconfirmed)
+}
+
 /** You owe a reward and they have no UPI ID yet: you can remind them, or say you paid another way. */
 export function waitingForUpi(dare: Dare, role: DareRole): boolean {
-  return role === 'creator' && rewardOwed(dare) && !dare.payee_upi_ready && dare.reward?.status !== 'sent';
+  return role === 'creator' && rewardOwed(dare) && !dare.payee_upi_ready && dare.reward?.status !== 'sent'
 }
 
 /**
@@ -106,9 +111,9 @@ export function nextStep(dare: Dare, role: DareRole): DareNext {
     if (state === 'awaiting_review' && dare.reward_amount && dare.payee_upi_ready === false) return 'add_upi'
     if (state === 'not_completed' && dare.can_ask_second_look) return 'second_look'
     // They opted out and then paid after all.
-    if (dare.opted_out && dare.reward?.status === 'sent') return 'confirm_reward'
+    if (dare.opted_out && dare.reward?.status === 'sent') return paidUnconfirmed(dare) ? null : 'confirm_reward'
     if (rewardOwed(dare)) {
-      if (dare.reward?.status === 'sent') return 'confirm_reward'
+      if (dare.reward?.status === 'sent') return paidUnconfirmed(dare) ? null : 'confirm_reward'
       if (dare.payee_upi_ready === false) return 'add_upi'
     }
     return null
@@ -129,6 +134,7 @@ export function rewardLine(dare: Dare, role: DareRole): string | null {
   const amount = Number(dare.reward_amount ?? 0)
   if (!amount || role === 'viewer') return null
   const status = dare.reward?.status
+  if (paidUnconfirmed(dare)) return 'Paid, not confirmed'
   if (dare.opted_out && status !== 'received' && status !== 'sent') return `₹${amount} not paid`
   if (role === 'doer') return status === 'received' ? `You earned ₹${amount}` : status === 'sent' ? `₹${amount} sent to you` : `₹${amount} on its way`
   return status === 'received' || status === 'sent' ? `You paid ₹${amount}` : `₹${amount} to pay`
@@ -143,7 +149,7 @@ export function takenLine(dare: Dare): string {
 /** Still going: on a clock, waiting on someone, or money still to settle. */
 export function isActive(dare: Dare): boolean {
   const state = dareState(dare)
-  return state === 'awaiting_response' || state === 'in_progress' || state === 'awaiting_review' || state === 'open' || rewardOwed(dare) || (optedOutUnpaid(dare) && dare.reward?.status === 'sent')
+  return state === 'awaiting_response' || state === 'in_progress' || state === 'awaiting_review' || state === 'open' || rewardOwed(dare) || (optedOutUnpaid(dare) && dare.reward?.status === 'sent' && !paidUnconfirmed(dare))
 }
 
 /** The deadline that matters right now, if any. */

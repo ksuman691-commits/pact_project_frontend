@@ -1,5 +1,5 @@
 import type { Dare } from '@/types'
-import { activeDeadline, creatorFace, dareState, firstName, payBy, proofWords, recipientFace, timeLeft, waitingForUpi, type DareRole } from '@/lib/dareView'
+import { activeDeadline, creatorFace, dareState, firstName, paidUnconfirmed, payBy, proofWords, recipientFace, timeLeft, waitingForUpi, type DareRole } from '@/lib/dareView'
 import { daredCircle } from '@/lib/circleDares'
 import { parseApiDate } from '@/lib/dareCountdown'
 
@@ -42,6 +42,14 @@ function windowLength(dare: Dare): string | null {
   if (hours <= 0) return null
   return hours > 24 && hours % 24 === 0 ? `${hours / 24} days` : `${hours} ${hours === 1 ? 'hour' : 'hours'}`
 }
+
+/** A week after "I've paid", with no answer. */
+const unanswered = (doer: string, amount: number): DareStep => ({
+  key: 'pay',
+  status: 'stopped',
+  title: `₹${amount} paid, not confirmed`,
+  detail: doer === 'You' ? "You haven't said if it arrived" : `${doer} hasn't said if it arrived`,
+})
 
 /** A dare from start to finish, in the viewer's own words, so what happens next is never a guess. */
 export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
@@ -106,6 +114,7 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
     if (dare.opted_out && promised && role !== 'viewer') {
       const paid = dare.reward?.status
       if (paid === 'received') steps.push({ key: 'pay', status: 'done', title: `${sender} paid ${them} ₹${promised} after all`, detail: stepTime(dare.reward?.resolved_at) })
+      else if (paidUnconfirmed(dare)) steps.push(unanswered(doer, promised))
       else if (paid === 'sent') steps.push({ key: 'pay', status: 'now', title: say(doer, `check ₹${promised} arrived`, `checks ₹${promised} arrived`), detail: 'Marked as sent' })
       else steps.push({ key: 'pay', status: 'stopped', title: `₹${promised} wasn't paid` })
     }
@@ -146,6 +155,7 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
     const status = dare.reward?.status
     if (state !== 'completed') steps.push({ key: 'pay', status: 'next', title: `${say(sender, 'pay', 'pays')} ${them} ${money}`, detail: `Over UPI, straight to ${them}` })
     else if (status === 'received') steps.push({ key: 'pay', status: 'done', title: `${sender} paid ${them} ${money}`, detail: stepTime(dare.reward?.resolved_at ?? dare.reward?.sent_at) })
+    else if (paidUnconfirmed(dare)) steps.push(unanswered(doer, amount))
     else if (status === 'sent') steps.push({ key: 'pay', status: 'now', title: say(doer, `check ${money} arrived`, `checks ${money} arrived`), detail: 'Marked as sent' })
     else steps.push({ key: 'pay', status: 'now', title: `${say(sender, 'pay', 'pays')} ${them} ${money}`, detail: status === 'not_received' ? `${doer === 'You' ? "You haven't" : `${doer} hasn't`} received it yet` : waitingForUpi(dare, role) ? `${doer} hasn't added a UPI ID yet` : role === 'creator' && payBy(dare) ? `By ${payBy(dare)}, to keep your CP Score` : `Over UPI, straight to ${them}` })
   }

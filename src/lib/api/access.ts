@@ -13,7 +13,7 @@ export interface AccessRow {
   user: AccessPerson
   status: 'pending' | 'approved' | 'denied' | 'revoked'
   note: string | null
-  tip: { id: number; code: string; amount: number | null; status: string } | null
+  tip: { id: number; code: string; amount: number | null; status: string; upi_ref?: string | null } | null
   pact_id: number
   pact_title?: string | null
   created_at: string
@@ -78,6 +78,8 @@ export interface WatchRequest {
   creator: AccessPerson | null
   created_at: string
   resolved_at: string | null
+  /** You said you paid a week ago and the creator never answered. */
+  unconfirmed?: boolean
 }
 
 /** Pacts the viewer paid to watch (running and ended) plus asks still open or turned down. */

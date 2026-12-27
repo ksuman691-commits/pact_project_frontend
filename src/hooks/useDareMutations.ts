@@ -353,7 +353,7 @@ export function useOptOutOfDare() {
 export function useDareRewardStep() {
   const refresh = useRefreshDare();
   return useMutation({
-    mutationFn: ({ dareId, step }: { dareId: number; step: 'sent' | 'received' | 'not-received' }) => dareService.rewardStep(dareId, step),
+    mutationFn: ({ dareId, step, upiRef }: { dareId: number; step: 'sent' | 'received' | 'not-received'; upiRef?: string }) => dareService.rewardStep(dareId, step, upiRef),
     onSuccess: (_, { dareId, step }) => {
       toast.success(step === 'sent' ? "We've told them to check" : step === 'received' ? 'Marked received' : "We've let them know");
       return refresh(dareId);

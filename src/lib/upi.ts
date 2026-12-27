@@ -18,6 +18,14 @@ export function buildUpiUri({ upiId, payeeName, note, amount }: { upiId: string;
   return `upi://pay?${parts.join('&')}`
 }
 
+/** The bank's own number for a UPI payment (UTR, "UPI transaction ID"). */
+export const UPI_REF_DIGITS = 12
+export const upiRefDigits = (value: string) => value.replace(/\D/g, '')
+/** Left out, or all of it. */
+export const upiRefOk = (value: string) => [0, UPI_REF_DIGITS].includes(upiRefDigits(value).length)
+/** "4123 5678 9012": easier to compare with the one in the UPI app. */
+export const showUpiRef = (ref: string) => ref.replace(/(\d{4})(?=\d)/g, '$1 ')
+
 /** "su••••@okaxis": enough to recognise it, not enough to use. A UPI ID is often a phone number. */
 export function maskUpiId(upiId: string) {
   const [name, bank] = upiId.split('@')
