@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import FitMedia from '@/components/media/FitMedia';
+import ProofMedia from '@/components/dares/ProofMedia';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { CheckCheck, Zap } from 'lucide-react';
@@ -99,7 +99,8 @@ function TopBar() {
 }
 
 function ProofHero({ share }: { share: DarePublicShare }) {
-  const hasPhoto = Boolean(share.proof_url) && share.proof_type !== 'video';
+  const video = share.proof_type === 'video';
+  const photos = share.proof_media.filter((m) => m.type === 'photo').map((m) => m.url);
   return (
     <header className="pb-6">
       <p className="text-xs font-bold text-[var(--pact-violet)]">Dare completed</p>
@@ -108,11 +109,12 @@ function ProofHero({ share }: { share: DarePublicShare }) {
         <p className="mt-2 text-pretty text-sm leading-relaxed text-[var(--pact-text-muted)]">{share.description}</p>
       )}
 
-      {hasPhoto ? (
-        <div className="relative mt-5 aspect-[4/5] w-full overflow-hidden rounded-[28px] sm:aspect-[16/9]">
-          <FitMedia src={share.proof_url as string} alt={`Proof for ${share.title}`} />
+      {share.proof_url ? (
+        // The whole proof, edge to edge on a phone, in its own shape.
+        <div className="relative -mx-5 mt-5 sm:mx-0">
+          <ProofMedia urls={video || photos.length === 0 ? [share.proof_url] : photos} video={video} title={share.title} />
           <span
-            className="absolute left-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
+            className="absolute left-3 top-3 z-[1] flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
             style={{ background: 'var(--pact-mint)' }}
           >
             <CheckCheck className="h-2.5 w-2.5" />

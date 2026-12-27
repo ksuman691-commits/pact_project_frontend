@@ -6,6 +6,7 @@ import { dareService, mapDare } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { toErrorMessage } from '@/lib/errorMessages';
 import { announceDareOn } from '@/lib/dareOn';
+import type { DareCheerLine } from '@/lib/dareCheers';
 import { useMissingDobRedirect } from '@/hooks/useMissingDobRedirect';
 import toast from 'react-hot-toast';
 
@@ -273,6 +274,22 @@ export function useReviewDare() {
     onError: (error: any, _vars, context) => {
       context?.rollback();
       toast.error(toErrorMessage(error, "Couldn't save that. Try again."));
+    },
+  });
+}
+
+/** Cheer on the person doing your dare. The cards show it straight from the server's answer. */
+export function useCheerDare() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ dareId, line }: { dareId: number; line: DareCheerLine }) => dareService.cheer(dareId, line),
+    onSuccess: ({ data: fresh }, { dareId }) => {
+      if (fresh?.id === dareId) patchDareEverywhere(queryClient, dareId, () => fresh as Dare);
+    },
+    onError: (error: any, { dareId }) => {
+      toast.error(toErrorMessage(error, "Couldn't send that. Try again."));
+      // They may have just posted proof, or it was sent from another phone: show what's true now.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dares.detail(dareId) });
     },
   });
 }

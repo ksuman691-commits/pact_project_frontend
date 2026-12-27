@@ -87,6 +87,12 @@ interface StoryCaptureSheetProps {
   starts?: string | null
   /** Posting several pacts in a row: the one after this. Once posted, the sheet moves on by itself. */
   nextTitle?: string | null
+  /**
+   * Dare proof: the photo or video is sent and shown exactly as shot. The camera shows its whole
+   * picture (not cropped to the screen), the review has nothing behind it, and a photo from the
+   * library goes up as the file it is.
+   */
+  asShot?: boolean
 }
 
 type Step = 'idle' | 'live' | 'preview'
@@ -104,7 +110,7 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, firstMode = 'video', introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, firstMode = 'video', introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null, asShot = false }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
@@ -259,10 +265,10 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const acceptPhoto = async (file: Blob & { name?: string }) => {
     setNotice(null)
     setChecking(true)
-    const ready = await preparePhoto(file)
+    const ready = await preparePhoto(file, asShot)
     setChecking(false)
     if (!ready) {
-      setNotice("That photo couldn't be used. Try another one under 10 MB.")
+      setNotice("That photo couldn't be used. Try another one under " + (asShot ? '30 MB.' : '10 MB.'))
       return
     }
     // Live-only capture hands the shot straight back; the caller has its own review.
@@ -458,7 +464,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       pipeline.canvasRef.current.toBlob(handPhoto, 'image/jpeg', 0.92)
       return
     }
-    const scale = Math.min(1, 2048 / Math.max(video.videoWidth, video.videoHeight))
+    const scale = asShot ? 1 : Math.min(1, 2048 / Math.max(video.videoWidth, video.videoHeight))
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(video.videoWidth * scale)
     canvas.height = Math.round(video.videoHeight * scale)
@@ -618,10 +624,10 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           ref={liveVideoRef}
           muted
           playsInline
-          className={`absolute inset-0 h-full w-full object-cover ${facing === 'user' ? '-scale-x-100' : ''}`}
+          className={`absolute inset-0 h-full w-full ${asShot ? 'object-contain' : 'object-cover'} ${facing === 'user' ? '-scale-x-100' : ''}`}
         />
         {/* The drawn camera (look + effect) sits over the raw video once it's running. */}
-        <canvas ref={pipeline.canvasRef} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: pipeline.ready ? 1 : 0 }} aria-hidden="true" />
+        <canvas ref={pipeline.canvasRef} className={`absolute inset-0 h-full w-full ${asShot ? 'object-contain' : 'object-cover'}`} style={{ opacity: pipeline.ready ? 1 : 0 }} aria-hidden="true" />
         {lookToast && (
           <div key={lookToast.key} className="cp-look-toast pointer-events-none absolute inset-x-0 top-[38%] text-center text-[28px] font-bold tracking-[-0.015em]" style={{ textShadow: '0 2px 14px rgba(0,0,0,0.45)' }} aria-live="polite">
             {lookToast.name}
@@ -760,15 +766,16 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
         {photo ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={clip.url} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-3xl saturate-150" />
+            {!asShot && <img src={clip.url} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-3xl saturate-150" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={clip.url} alt="Your photo" className="absolute inset-0 size-full object-contain" />
           </>
         ) : (
-          <video src={clip.url} autoPlay loop muted playsInline className="absolute inset-0 size-full object-cover" />
+          <video src={clip.url} autoPlay loop muted playsInline className={`absolute inset-0 size-full ${asShot ? 'object-contain' : 'object-cover'}`} />
         )}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/70 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
+        {/* Dare proof is reviewed as it is: only enough shade for the buttons to read. */}
+        <div className={`pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent ${asShot ? 'h-24' : 'h-40'}`} />
+        <div className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent ${asShot ? 'h-28' : 'h-[45%] via-black/45'}`} />
 
         <header className="absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-4" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
           <button type="button" onClick={closeSheet} disabled={busy} aria-label="Close" className="flex size-11 shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40" style={glass}>

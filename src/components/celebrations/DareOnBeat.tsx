@@ -13,8 +13,12 @@ import { parseApiDate } from '@/lib/dareCountdown'
 import type { DareOnSide } from '@/lib/dareOn'
 import { clockLeft, creatorFace, firstName, proofWords, recipientFace, timeLeft } from '@/lib/dareView'
 import { EASE, SPRING, haptic } from '@/lib/motion'
-import { shareUrl } from '@/lib/siteUrl'
+import { DARE_CHEERS, type DareCheerLine } from '@/lib/dareCheers'
+import { useCheerDare } from '@/hooks/useDareMutations'
 import type { Dare } from '@/types'
+
+const MAIN = 'flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.97]'
+const QUIET = 'h-11 px-4 text-[13.5px] font-bold underline underline-offset-4 disabled:opacity-50'
 
 /**
  * Someone said yes to a dare. A full yellow screen, like "Dare sent.": the face of whoever
@@ -47,18 +51,23 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
     }
   }, [reduce])
 
-  const cheer = async () => {
-    const text = `You said yes! "${dare.title}"${left ? `, ${left} to go` : ''}. Can't wait to see it.`
-    const url = shareUrl(`/dares/${dare.id}`)
-    try {
-      if (navigator.share) {
-        await navigator.share({ text, url })
-        return
-      }
-    } catch (err: any) {
-      if (err?.name === 'AbortError') return
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener')
+  // "Cheer Suman on" opens the lines in place; a tap on one sends it straight to them.
+  const cheer = useCheerDare()
+  const [picking, setPicking] = useState(false)
+  const [sent, setSent] = useState<string | null>(dare.cheer?.text ?? null)
+  const send = (line: DareCheerLine, text: string) => {
+    if (cheer.isPending) return
+    cheer.mutate(
+      { dareId: dare.id, line },
+      {
+        onSuccess: () => {
+          setSent(text)
+          setPicking(false)
+          haptic(20)
+          if (!reduce) fireConfetti('small', { dare: true, y: 0.8 })
+        },
+      },
+    )
   }
 
   const rise = (delay: number) => ({
@@ -137,17 +146,59 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
       </div>
 
       <motion.div {...rise(1.15)} className="flex flex-col items-center gap-1">
-        <button
-          type="button"
-          onClick={sender ? () => void cheer() : onGo}
-          className="flex h-[54px] w-full max-w-[420px] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.97]"
-        >
-          {sender ? <Send className="size-4" strokeWidth={2.4} aria-hidden="true" /> : <Zap className="size-4 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
-          {sender ? `Cheer ${other} on` : "Let's do it"}
-        </button>
-        <button type="button" onClick={sender ? onGo : onClose} className="h-11 px-4 text-[13.5px] font-bold underline underline-offset-4">
-          {sender ? 'See the dare' : 'Later'}
-        </button>
+        {!sender ? (
+          <>
+            <button type="button" onClick={onGo} className={MAIN}>
+              <Zap className="size-4 text-[var(--dare)]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+              Let&apos;s do it
+            </button>
+            <button type="button" onClick={onClose} className={QUIET}>
+              Later
+            </button>
+          </>
+        ) : sent ? (
+          <>
+            <p role="status" className="mb-2 flex max-w-[420px] items-start gap-1.5 text-[14px] font-semibold leading-[1.35]">
+              <Check className="mt-0.5 size-4 shrink-0 text-[var(--navy)]" strokeWidth={3} aria-hidden="true" />
+              <span>Sent to {other}: “{sent}”</span>
+            </p>
+            <button type="button" onClick={onGo} className={MAIN}>
+              See the dare
+            </button>
+            <button type="button" onClick={onClose} className={QUIET}>
+              Done
+            </button>
+          </>
+        ) : picking ? (
+          <>
+            <div role="group" aria-label={`Pick a cheer for ${other}`} className="grid w-full max-w-[420px] grid-cols-2 gap-2">
+              {DARE_CHEERS.map(({ line, text }) => (
+                <button
+                  key={line}
+                  type="button"
+                  disabled={cheer.isPending}
+                  onClick={() => send(line, text)}
+                  className={`flex min-h-[54px] items-center justify-center rounded-[18px] border border-[var(--navy)] px-3 text-[13.5px] font-bold leading-[1.2] transition active:scale-[0.97] ${cheer.isPending && cheer.variables?.line === line ? 'bg-[var(--navy)] text-white' : 'bg-white text-[var(--navy)] disabled:opacity-50'}`}
+                >
+                  {cheer.isPending && cheer.variables?.line === line ? 'Sending…' : text}
+                </button>
+              ))}
+            </div>
+            <button type="button" disabled={cheer.isPending} onClick={() => setPicking(false)} className={QUIET}>
+              Not now
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={() => setPicking(true)} className={MAIN}>
+              <Send className="size-4" strokeWidth={2.4} aria-hidden="true" />
+              Cheer {other} on
+            </button>
+            <button type="button" onClick={onGo} className={QUIET}>
+              See the dare
+            </button>
+          </>
+        )}
       </motion.div>
     </motion.div>
   )

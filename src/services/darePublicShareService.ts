@@ -9,6 +9,8 @@ export type DarePublicShare = {
   creator_full_name: string | null;
   creator_avatar_url: string | null;
   proof_url: string | null;
+  /** Every photo sent together, or the one video. */
+  proof_media: { url: string; type: string }[];
   proof_type: 'photo' | 'video' | 'checklist';
   caption: string | null;
   completed_at: string;
@@ -41,6 +43,7 @@ export const darePublicShareService = {
         creator_full_name: raw.creator_full_name ?? null,
         creator_avatar_url: raw.creator_avatar_url ?? null,
         proof_url: raw.proof_url ?? null,
+        proof_media: Array.isArray(raw.proof_media) ? raw.proof_media.filter((m: any) => m?.url) : [],
         proof_type: (raw.proof_type as DarePublicShare['proof_type']) ?? 'photo',
         caption: raw.caption ?? null,
         completed_at: String(raw.completed_at ?? ''),

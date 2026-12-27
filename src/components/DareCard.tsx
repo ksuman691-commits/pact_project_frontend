@@ -2,14 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, Check, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, Trash2, X, Zap } from 'lucide-react';
+import { Camera, Check, Flag, IndianRupee, Link2, LogOut, MoreHorizontal, Send, Trash2, X, Zap } from 'lucide-react';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportDareSheet from '@/components/dares/ReportDareSheet';
 import toast from 'react-hot-toast';
 import type { Dare, DareState } from '@/types';
 import Avatar from '@/components/Avatar';
-import FitMedia from '@/components/media/FitMedia';
+import CheerSheet from '@/components/dares/CheerSheet';
+import ProofMedia from '@/components/dares/ProofMedia';
 import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
 import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
@@ -104,6 +105,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const [confirmDeleteProof, setConfirmDeleteProof] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [cheerOpen, setCheerOpen] = useState(false);
 
   const accept = useAcceptDare();
   const decline = useDeclineDare();
@@ -192,6 +194,9 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   const saidYes = state === 'in_progress' && !openDare && involved;
   const statusWord = openDare && state !== 'open' ? 'Closed' : saidYes ? (role === 'creator' ? `${otherName}’s in` : 'You’re in') : STATE_LABEL[state];
   const detail = variant === 'detail';
+  // The sender can cheer them on once, while they're doing it.
+  const cheer = involved && state === 'in_progress' ? dare.cheer ?? null : null;
+  const canCheer = saidYes && role === 'creator' && !dare.is_official && !dare.cheer;
   // The clock stands beside the title while time runs and there is no proof to show.
   const showWatch = !inactive && !showMedia && (Boolean(ringTime) || state === 'completed');
 
@@ -414,6 +419,16 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         </button>
       </>
     );
+  } else if (canCheer) {
+    bar = (
+      <>
+        <p className={note}>{quietLine(dare, state, role, otherName, left)}</p>
+        <button type="button" className={`${secondary} shrink-0`} onClick={() => setCheerOpen(true)}>
+          <Send className="size-4" strokeWidth={2.2} aria-hidden="true" />
+          Cheer
+        </button>
+      </>
+    );
   } else if (openDare) {
     bar = <p className={note}>{takenLine(dare)}{state === 'open' && (dare.recipient_count ?? 0) > 0 ? '. Each one is on your Dares page.' : ''}</p>;
   } else {
@@ -434,18 +449,17 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
       >
         {identity}
         {showMedia && (
-          // On the Dares page the whole card shows at a glance: the rows keep their height, the proof takes the rest.
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--ink)]" style={slim ? { maxHeight: 'calc(var(--cp-card-max) - 168px)', minHeight: '56vw' } : undefined}>
-            {isVideo ? (
-              <FitMedia src={dare.proof_url as string} video room={PROOF_ROOM} uprightFills={slim} />
-            ) : photos.length > 1 ? (
-              <ProofPhotos urls={photos} title={dare.title} onFail={() => setMediaFailed(true)} />
-            ) : (
-              <FitMedia src={dare.proof_url as string} alt={`Proof for ${dare.title}`} room={PROOF_ROOM} onError={() => setMediaFailed(true)} />
-            )}
-          </div>
+          // The whole proof, edge to edge, in its own shape: nothing cut off, nothing behind it.
+          <ProofMedia urls={photos.length > 0 && !isVideo ? photos : [dare.proof_url as string]} video={isVideo} title={dare.title} onFail={() => setMediaFailed(true)} />
         )}
         {caption}
+
+        {cheer && (
+          <p className="mx-3.5 mt-2.5 rounded-[14px] bg-[var(--dare)] px-3 py-2 text-[13px] leading-[1.4] text-[var(--ink)]">
+            <span className="text-[var(--muted)]">{role === 'creator' ? `You cheered ${otherName} on:` : `${otherName} is cheering you on:`}</span>{' '}
+            <span className="font-semibold">{cheer.text}</span>
+          </p>
+        )}
 
         {variant === 'detail' && (dare.description || dare.proof_caption) && (
           <div className="space-y-2 px-4 pt-3 text-[13px] leading-[1.45] text-[var(--ink)]">
@@ -474,6 +488,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
           <DareProofUploadModal isOpen={proofOpen} onClose={() => setProofOpen(false)} dareId={dare.id} dareTitle={dare.title} toName={creator.name} method={proofAsk(dare)} />
         </div>
       )}
+      {canCheer && <CheerSheet open={cheerOpen} onClose={() => setCheerOpen(false)} dareId={dare.id} title={dare.title} name={otherName} />}
       {role === 'creator' && (
         <DareRewardPaySheet dareId={dare.id} payeeName={recipient ? firstName(recipient.name) : 'them'} open={payOpen} onClose={() => setPayOpen(false)} />
       )}
@@ -587,31 +602,4 @@ function quietLine(dare: Dare, state: DareState, role: DareRole, other: string, 
     default:
       return STATE_LABEL[state];
   }
-}
-
-/** Who sent it is written across the top of the proof: a tall one shown whole starts under that. */
-const PROOF_ROOM = { top: 60 };
-
-/** Several proof photos: swipe through them, with "2 / 4" in the corner. */
-function ProofPhotos({ urls, title, onFail }: { urls: string[]; title: string; onFail: () => void }) {
-  const [index, setIndex] = useState(0);
-  return (
-    <>
-      <div
-        className="scrollbar-hide absolute inset-0 flex snap-x snap-mandatory overflow-x-auto"
-        style={{ overscrollBehaviorX: 'contain' }}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
-        }}
-      >
-        {urls.map((url, i) => (
-          <FitMedia key={url} src={url} alt={`Proof ${i + 1} of ${urls.length} for ${title}`} room={PROOF_ROOM} onError={i === 0 ? onFail : undefined} className="relative h-full w-full shrink-0 snap-center" />
-        ))}
-      </div>
-      <span className="pointer-events-none absolute right-3 top-[60px] z-[1] rounded-full bg-black/55 px-2 py-0.5 text-[11.5px] font-bold text-white tabular-nums">
-        {index + 1} / {urls.length}
-      </span>
-    </>
-  );
 }
