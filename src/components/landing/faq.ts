@@ -42,7 +42,7 @@ export const APP_FAQ: FaqItem[] = [
   },
   {
     q: 'Do I need to download an app?',
-    a: 'No. CirclePact works in your phone’s browser. You can add it to your Home Screen so it opens like an app and can send you reminders.',
+    a: 'No. CirclePact works in your phone’s browser. You can add it to your Home Screen so it opens like an app and can send you reminders. On Android you can also download the app from circlepact.com/android.',
   },
   {
     q: 'Can I delete my account?',

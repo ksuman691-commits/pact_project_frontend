@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Camera, ChevronDown, EyeOff, Lock, ShieldCheck, Target, Trash2, UserCheck, Users } from 'lucide-react';
+import { Camera, ChevronDown, Download, EyeOff, Lock, ShieldCheck, Target, Trash2, UserCheck, Users } from 'lucide-react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
 import HeroPreview from '@/components/landing/HeroPreview';
@@ -75,7 +75,12 @@ export default function Landing({ circles = [] }: { circles?: OpenCircle[] }) {
                 Free · 18+ · <a href="#questions" className="underline decoration-[var(--hairline)] underline-offset-2 hover:text-[var(--ink)]">How money works</a>
               </span>
             </div>
-            <ul className="mx-auto mt-7 flex max-w-md flex-wrap justify-center gap-x-5 gap-y-2 text-[12.5px] font-semibold md:mx-0 md:justify-start" style={{ color: INK }}>
+            <p className="mt-4 text-[13px]">
+              <Link href="/android" className="inline-flex items-center gap-1.5 py-1 font-bold underline decoration-[var(--hairline)] underline-offset-4 hover:decoration-current" style={{ color: NAVY }}>
+                <Download aria-hidden className="size-4" /> Download for Android
+              </Link>
+            </p>
+            <ul className="mx-auto mt-5 flex max-w-md flex-wrap justify-center gap-x-5 gap-y-2 text-[12.5px] font-semibold md:mx-0 md:justify-start" style={{ color: INK }}>
               <li className="flex items-center gap-1.5"><UserCheck aria-hidden className="size-4" style={{ color: NAVY }} /> You choose who sees it</li>
               <li className="flex items-center gap-1.5"><EyeOff aria-hidden className="size-4" style={{ color: NAVY }} /> No AI training by default</li>
               <li className="flex items-center gap-1.5"><Camera aria-hidden className="size-4" style={{ color: NAVY }} /> Works on any phone</li>

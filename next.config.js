@@ -42,6 +42,15 @@ const nextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       // The GIF set never changes under the same name (src/lib/gifs.ts), so phones keep it.
+      // The Android app: phones need the type to offer Install, and always the newest file.
+      {
+        source: '/downloads/CirclePact.apk',
+        headers: [
+          { key: 'Content-Type', value: 'application/vnd.android.package-archive' },
+          { key: 'Content-Disposition', value: 'attachment; filename="CirclePact.apk"' },
+          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+        ],
+      },
       { source: '/gifs/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },

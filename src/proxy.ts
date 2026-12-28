@@ -37,5 +37,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: never static files, images or Next's own assets.
-  matcher: ['/((?!_next/|api/|favicon|icons/|brand/|manifest.json|sw.js|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml|js|css|woff2?)$).*)'],
+  matcher: ['/((?!_next/|api/|favicon|icons/|brand/|manifest.json|sw.js|.*\\.(?:png|jpg|jpeg|svg|webp|ico|txt|xml|js|css|woff2?|apk)$).*)'],
 };
