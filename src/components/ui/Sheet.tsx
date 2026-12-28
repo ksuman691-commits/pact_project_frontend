@@ -31,6 +31,8 @@ interface SheetProps {
   footer?: ReactNode
   /** While something is being saved: the sheet can't be dismissed. */
   locked?: boolean
+  /** For writing: as tall as the space above the keyboard, however little is in it. */
+  tall?: boolean
   /** "top" goes over full-screen viewers, and over another sheet. */
   layer?: 'normal' | 'top'
 }
@@ -50,7 +52,7 @@ export default function Sheet({ open, ...props }: SheetProps) {
   )
 }
 
-function Panel({ onClose, label, children, footer, layer = 'normal' }: Omit<SheetProps, 'open' | 'locked'>) {
+function Panel({ onClose, label, children, footer, tall = false, layer = 'normal' }: Omit<SheetProps, 'open' | 'locked'>) {
   const still = useReduceMotion()
   const drag = useDragControls()
   const panel = useRef<HTMLDivElement>(null)
@@ -127,7 +129,7 @@ function Panel({ onClose, label, children, footer, layer = 'normal' }: Omit<Shee
         aria-label={label}
         tabIndex={-1}
         className="relative flex w-full max-w-md flex-col rounded-t-[28px] bg-[var(--card)] text-[var(--ink)] !outline-none"
-        style={{ marginBottom: inset, maxHeight: height ? height - 12 : '88dvh', transitionProperty: 'none' }}
+        style={{ marginBottom: inset, maxHeight: height ? height - 12 : '88dvh', ...(tall ? { height: height ? height - 12 : 'min(88dvh, 540px)' } : null), transitionProperty: 'none' }}
         initial={still ? false : { y: '100%' }}
         animate={{ y: 0 }}
         transition={{ type: 'spring', stiffness: 420, damping: 40 }}

@@ -1,15 +1,22 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { Camera, Globe, Images, Lock, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Avatar from '@/components/Avatar'
+import CircleMark from '@/components/brand/CircleMark'
 import MomentGif from '@/components/MomentGif'
-import Sheet, { SheetButton, SheetTitle, sheetInput } from '@/components/ui/Sheet'
+import Sheet from '@/components/ui/Sheet'
+import { MARK_RED, MARK_START, piePath } from '@/lib/circleMark'
 import { GIFS, GIF_CREDIT } from '@/lib/gifs'
 import { pactTextService, TEXT_MAX, useRefreshTexts } from '@/lib/api/pactTexts'
+import { useAuthStore } from '@/store/auth'
 
 /** Words that weren't posted, per pact: kept until the app is closed, so leaving the sheet by accident loses nothing. */
 const drafts = new Map<number, { text: string; gif: string | null }>()
+
+/** The words went up with a photo instead. */
+export const forgetDraft = (pactId: number) => void drafts.delete(pactId)
 
 /** What the server said, in words for the person: a plain message, one with a code, or a list of wrong fields. */
 function reasonOf(error: any): string {
@@ -19,17 +26,29 @@ function reasonOf(error: any): string {
   return "Couldn't post that. Your words are still here, so try again."
 }
 
-/** Post words on a pact without a photo. It says up front that the photo is still needed. */
-export default function TextPostSheet({ pactId, pactTitle, audience, needed, onClose, onCamera }: {
+export interface Words {
+  text: string
+  gif: string | null
+}
+
+/**
+ * Writing on a pact, like writing a short public post: the mark in the corner, your face, and a
+ * blank page. A photo or video can still be added; the words then go along as its note.
+ */
+export default function TextPostSheet({ pactId, pactTitle, when, audience, needed, onClose, onCamera, onFile }: {
   pactId: number
   pactTitle?: string
+  /** "Day 5" or "Week 1": the day these words land on. */
+  when?: string | null
   /** "Everyone can see it." */
   audience?: string | null
   /** "Day 5" or "week 1" while its photo is still missing. */
   needed?: string | null
   onClose: () => void
-  /** Back to the camera. */
-  onCamera?: () => void
+  /** To the camera, taking the words along. */
+  onCamera?: (words: Words) => void
+  /** A photo or video from the gallery, with the words as its note. */
+  onFile?: (file: File, words: Words) => void
 }) {
   const [text, setText] = useState(() => drafts.get(pactId)?.text ?? '')
   const [gif, setGif] = useState<string | null>(() => drafts.get(pactId)?.gif ?? null)
@@ -37,20 +56,32 @@ export default function TextPostSheet({ pactId, pactTitle, audience, needed, onC
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const refresh = useRefreshTexts()
+  const { user } = useAuthStore()
   const box = useRef<HTMLTextAreaElement>(null)
+  const page = useRef<HTMLDivElement>(null)
+  const file = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (text.trim() || gif) drafts.set(pactId, { text, gif })
     else drafts.delete(pactId)
   }, [pactId, text, gif])
-  // Grows with the words, up to about eight lines.
+  // Grows with the words; the page around it scrolls, not the box.
   useEffect(() => {
     const el = box.current
     if (!el) return
+    const scroller = page.current?.parentElement
+    const at = scroller?.scrollTop ?? 0
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight + 2, 224)}px`
+    el.style.height = `${el.scrollHeight}px`
+    if (scroller) scroller.scrollTop = at
   }, [text])
+  // Back to a draft: carry on where it stopped.
+  useEffect(() => {
+    const el = box.current
+    el?.setSelectionRange(el.value.length, el.value.length)
+  }, [])
 
   const left = TEXT_MAX - text.length
+  const words = () => ({ text: text.trim(), gif })
   const post = async () => {
     if (!text.trim() || busy) return
     setBusy(true)
@@ -67,76 +98,132 @@ export default function TextPostSheet({ pactId, pactTitle, audience, needed, onC
     }
   }
 
+  const who = audience?.replace(/ can see it\.$/, '')
+  const WhoIcon = who === 'Everyone' ? Globe : who === 'Your followers' ? Users : Lock
+  const tool = 'flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--navy)] transition active:bg-[#E9EEF8] disabled:opacity-45'
+
   return (
     <Sheet
       open
+      tall
       onClose={onClose}
       label="Post a text"
       locked={busy}
       footer={
-        <SheetButton onClick={() => void post()} disabled={busy || !text.trim()}>
-          {busy ? 'Posting…' : 'Post'}
-        </SheetButton>
+        <div className="-mx-2 -mt-1.5 -mb-1">
+          {gifsOpen && (
+            <div role="group" aria-label="Pick a GIF" className="px-2 pb-1 pt-1.5">
+              <div className="grid max-h-[196px] grid-cols-5 gap-1 overflow-y-auto overscroll-contain">
+                {GIFS.map((item) => (
+                  <button key={item.name} type="button" aria-label={item.label} aria-pressed={gif === item.name} onClick={() => { setGif(item.name); setGifsOpen(false); box.current?.focus() }} className={`flex aspect-square items-center justify-center rounded-[14px] transition active:scale-90 ${gif === item.name ? 'bg-[#E9EEF8]' : ''}`}>
+                    <MomentGif name={item.name} size={46} />
+                  </button>
+                ))}
+              </div>
+              <p className="pt-1.5 text-center text-[11.5px] font-semibold text-[var(--muted)]">{GIF_CREDIT}</p>
+            </div>
+          )}
+          <div className="flex items-center">
+            {onFile && (
+              <button type="button" onClick={() => file.current?.click()} disabled={busy} aria-label="Add a photo or video" className={tool}>
+                <Images className="size-[22px]" strokeWidth={2} aria-hidden="true" />
+              </button>
+            )}
+            {onCamera && (
+              <button type="button" onClick={() => onCamera(words())} disabled={busy} aria-label="Take a photo or video" className={tool}>
+                <Camera className="size-[22px]" strokeWidth={2} aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              // The keyboard makes room for the pictures.
+              onClick={() => { if (!gifsOpen) box.current?.blur(); setGifsOpen(!gifsOpen) }}
+              disabled={busy}
+              aria-label="Add a GIF"
+              aria-expanded={gifsOpen}
+              className={tool}
+            >
+              <span aria-hidden="true" className={`flex h-[21px] items-center rounded-[6px] border-2 border-[var(--navy)] px-1 text-[11px] font-extrabold leading-none ${gifsOpen ? 'bg-[var(--navy)] text-white' : ''}`}>GIF</span>
+            </button>
+            {/* The mark fills as you write; the number joins it near the end. */}
+            <span className="ml-auto flex items-center gap-2 pr-2 text-[13px] font-bold tabular-nums" style={{ color: left <= 0 ? '#B42318' : 'var(--muted)' }}>
+              {left <= 40 && <span aria-hidden="true">{left}</span>}
+              {text.length > 0 && (
+                <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="50" fill="#E3E6EB" />
+                  <path d={piePath(50, 50, 50, Math.min(1, text.length / TEXT_MAX) * 360, MARK_START)} fill={MARK_RED} />
+                </svg>
+              )}
+            </span>
+            <span className="sr-only" aria-live="polite">{left <= 20 ? `${left} characters left` : ''}</span>
+          </div>
+          <input
+            ref={file}
+            type="file"
+            accept="image/*,video/*"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => {
+              const added = event.target.files?.[0]
+              event.target.value = ''
+              if (added) onFile?.(added, words())
+            }}
+          />
+        </div>
       }
     >
-      <SheetTitle
-        sub={pactTitle}
-        right={onCamera && <button type="button" onClick={onCamera} disabled={busy} className="-my-2.5 h-11 shrink-0 px-1 text-[13.5px] font-bold text-[var(--navy)]">Camera</button>}
-      >
-        Post a text
-      </SheetTitle>
-      <div>
-        <textarea
-          ref={box}
-          aria-label="Your words"
-          value={text}
-          onChange={(event) => { setText(event.target.value.slice(0, TEXT_MAX)); setProblem(null) }}
-          maxLength={TEXT_MAX}
-          rows={4}
-          autoFocus
-          disabled={busy}
-          placeholder="How is it going?"
-          className={`${sheetInput} block min-h-[112px] resize-none py-3 leading-[1.4]`}
-        />
-        <div className="mt-2 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setGifsOpen((open) => !open)}
-            aria-expanded={gifsOpen}
-            className={`h-11 shrink-0 rounded-full px-4 text-[13px] font-extrabold ${gifsOpen ? 'bg-[var(--navy)] text-white' : 'bg-[#E9EEF8] text-[var(--navy)]'}`}
-          >
-            GIF
-          </button>
-          {gif && (
-            <span className="relative flex items-center">
-              <MomentGif name={gif} size={44} lazy={false} />
-              <button type="button" onClick={() => setGif(null)} aria-label="Remove GIF" className="flex size-11 items-center justify-center text-[var(--muted)]">
-                <X className="size-4" strokeWidth={2.6} aria-hidden="true" />
-              </button>
-            </span>
-          )}
-          <span className="ml-auto text-[12.5px] font-semibold tabular-nums text-[var(--muted)]">
-            {text.length}/{TEXT_MAX}
-          </span>
-          <span className="sr-only" aria-live="polite">{left <= 20 ? `${left} characters left` : ''}</span>
-        </div>
-      </div>
-      {gifsOpen && (
-        <div role="group" aria-label="Pick a GIF">
-          <div className="grid max-h-[208px] grid-cols-5 gap-1 overflow-y-auto overscroll-contain">
-            {GIFS.map((item) => (
-              <button key={item.name} type="button" aria-label={item.label} aria-pressed={gif === item.name} onClick={() => { setGif(item.name); setGifsOpen(false) }} className={`flex aspect-square items-center justify-center rounded-[14px] transition active:scale-90 ${gif === item.name ? 'bg-[#E9EEF8]' : ''}`}>
-                <MomentGif name={item.name} size={46} />
-              </button>
-            ))}
+      <div ref={page} className="flex flex-1 flex-col">
+        <header className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-[var(--card)] px-4 pb-2.5">
+          <CircleMark size={32} animation="draw" title="CirclePact" />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-[15px] font-extrabold leading-[1.25] tracking-[-0.01em]">{pactTitle || 'Your pact'}</h2>
+            {(when || who) && (
+              <p className="mt-px flex items-start gap-1 text-[12.5px] font-semibold leading-[1.3] text-[var(--muted)]">
+                {who && <WhoIcon className="mt-[2px] size-3 shrink-0" strokeWidth={2.4} aria-hidden="true" />}
+                <span className="line-clamp-2">
+                  {[who, when].filter(Boolean).join(' · ')}
+                  {who && <span className="sr-only"> can see it</span>}
+                </span>
+              </p>
+            )}
           </div>
-          <p className="pt-1.5 text-center text-[11.5px] font-semibold text-[var(--muted)]">{GIF_CREDIT}</p>
+          <button type="button" onClick={() => void post()} disabled={busy || !text.trim()} className="h-10 shrink-0 rounded-full bg-[var(--navy)] px-5 text-[14px] font-bold text-white transition active:scale-[0.96] disabled:opacity-40">
+            {busy ? 'Posting…' : 'Post'}
+          </button>
+        </header>
+
+        {/* The whole page is the place to write, not only the line with the words. */}
+        <div className="flex flex-1 cursor-text gap-3 pt-2" onClick={(event) => { if (!(event.target as HTMLElement).closest('button, textarea')) box.current?.focus() }}>
+          <Avatar name={user?.full_name || user?.username || 'You'} avatarUrl={user?.avatar_url || null} size={40} className="shrink-0" />
+          <div className="min-w-0 flex-1 pb-3">
+            <textarea
+              ref={box}
+              aria-label="Your words"
+              value={text}
+              onChange={(event) => { setText(event.target.value.slice(0, TEXT_MAX)); setProblem(null) }}
+              onFocus={() => setGifsOpen(false)}
+              maxLength={TEXT_MAX}
+              rows={1}
+              autoFocus
+              disabled={busy}
+              placeholder="How’s it going?"
+              className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pt-[6px] text-[20px] leading-[1.35] tracking-[-0.005em] text-[var(--ink)] !shadow-none !outline-none placeholder:text-[#7A7C83] disabled:opacity-60"
+            />
+            {gif && (
+              <span className="relative mt-3 inline-flex rounded-[20px] bg-[#F3F5F9] p-3">
+                <MomentGif name={gif} size={88} lazy={false} />
+                <button type="button" onClick={() => setGif(null)} aria-label="Remove GIF" className="absolute -right-3 -top-3 flex size-11 items-center justify-center">
+                  <span className="flex size-6 items-center justify-center rounded-full bg-[var(--ink)] text-white"><X className="size-3.5" strokeWidth={2.8} aria-hidden="true" /></span>
+                </button>
+              </span>
+            )}
+          </div>
         </div>
-      )}
-      {problem && <p role="alert" className="rounded-[16px] px-4 py-3 text-[13px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{problem}</p>}
-      <p className="px-1 text-[13px] leading-snug text-[var(--muted)]">
-        {[audience, needed ? `A photo or video is still needed for ${needed.replace(' ', '\u00a0')}.` : "It doesn't count as your photo."].filter(Boolean).join(' ')}
-      </p>
+
+        {problem && <p role="alert" className="mb-1 rounded-[16px] px-4 py-3 text-[13px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{problem}</p>}
+        {needed && <p className="text-[12.5px] font-semibold leading-snug text-[var(--muted)]">{needed.charAt(0).toUpperCase() + needed.slice(1)} still needs a photo or video. Add one below and your words go with it.</p>}
+      </div>
     </Sheet>
   )
 }

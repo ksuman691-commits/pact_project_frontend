@@ -16,6 +16,16 @@ let pendingTimer: number | null = null
 let ownPops = 0
 let watching = false
 
+// The browser takes a moment to go back. An overlay opening in between has to wait for it: a step
+// added too early is jumped over, and closing that overlay later left the page altogether.
+let goingBack = false
+const waiting: (() => void)[] = []
+
+function arrived() {
+  goingBack = false
+  waiting.splice(0).forEach((add) => add())
+}
+
 // Open overlays, oldest first. Back closes only the one on top: a question over a sheet goes
 // back to the sheet, instead of both closing at once.
 const open: symbol[] = []
@@ -24,6 +34,7 @@ function watchOwnPops() {
   if (watching) return
   watching = true
   window.addEventListener('popstate', () => {
+    if (goingBack) arrived()
     if (ownPops > 0) window.setTimeout(() => (ownPops = Math.max(0, ownPops - 1)), 0)
   })
 }
@@ -36,7 +47,10 @@ function schedulePop() {
     pendingTimer = null
     if (steps > 0 && window.history.state?.__overlay) {
       ownPops += 1
+      goingBack = true
       window.history.go(-steps)
+      // If the browser never says it went back, don't keep anyone waiting.
+      window.setTimeout(() => goingBack && arrived(), 700)
     }
   }, 0)
 }
@@ -87,12 +101,17 @@ export function useBackToClose(isOpen: boolean, onClose: () => void) {
     watchOwnPops()
     const me = Symbol('overlay')
     open.push(me)
-    let owned = true
-    if (pendingSteps > 0 && window.history.state?.__overlay) {
-      pendingSteps -= 1
-    } else {
-      window.history.pushState({ ...(window.history.state || {}), __overlay: true }, '')
+    let owned = false
+    const addStep = () => {
+      owned = true
+      if (pendingSteps > 0 && window.history.state?.__overlay) {
+        pendingSteps -= 1
+      } else {
+        window.history.pushState({ ...(window.history.state || {}), __overlay: true }, '')
+      }
     }
+    if (goingBack) waiting.push(addStep)
+    else addStep()
 
     const onPop = () => {
       // Our own clean-up step, not the person pressing Back.
@@ -105,6 +124,7 @@ export function useBackToClose(isOpen: boolean, onClose: () => void) {
     return () => {
       window.removeEventListener('popstate', onPop)
       open.splice(open.indexOf(me), 1)
+      if (waiting.includes(addStep)) waiting.splice(waiting.indexOf(addStep), 1)
       if (!owned || !window.history.state?.__overlay) return
       pendingSteps += 1
       schedulePop()

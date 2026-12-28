@@ -18,7 +18,7 @@ import { useAuthStore } from '@/store/auth'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { usePactStoriesToday, usePostStory } from '@/hooks/useStories'
 import AskCirclePanel from './AskCirclePanel'
-import TextPostSheet from './TextPostSheet'
+import TextPostSheet, { forgetDraft, type Words } from './TextPostSheet'
 import type { PostStart } from '@/components/pacts/PostChoices'
 import {
   isImageFile,
@@ -46,6 +46,7 @@ interface Clip {
 
 type Mode = 'photo' | 'video'
 const MODE_KEY = 'cp-camera-mode'
+const NOTE_MAX = 120
 
 function isPhotoClip(clip: { contentType: string }) {
   return clip.contentType.startsWith('image/')
@@ -127,7 +128,19 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     setWasOpen(isOpen)
     if (isOpen && start?.kind === 'text') setStep('text')
   }
-  const picked = start?.kind === 'gallery' ? start.file : null
+  // From the Post button, or added while writing.
+  const [added, setAdded] = useState<File | null>(null)
+  const picked = added ?? (start?.kind === 'gallery' ? start.file : null)
+  // Words written first go along as the photo's note, whatever their length.
+  const [carried, setCarried] = useState(false)
+  const [noteMax, setNoteMax] = useState(NOTE_MAX)
+  const carry = (words: Words) => {
+    if (!notePrompt || (!words.text && !words.gif)) return
+    setNote(words.text)
+    setNoteMax(Math.max(NOTE_MAX, words.text.length))
+    setGif(words.gif)
+    setCarried(true)
+  }
   // The one-line day note (saved as the moment's caption).
   const [note, setNote] = useState('')
   const [gif, setGif] = useState<string | null>(null)
@@ -252,6 +265,9 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     setBlocked(null)
     setStep('idle')
     setNote('')
+    setNoteMax(NOTE_MAX)
+    setCarried(false)
+    setAdded(null)
     setGif(null)
     setGifsOpen(false)
     setMetric('')
@@ -264,6 +280,11 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     const timer = window.setTimeout(closeSheet, 1800)
     return () => window.clearTimeout(timer)
   }, [phase, nextTitle, closeSheet])
+
+  // The words went up with the photo, so they aren't waiting as a draft any more.
+  useEffect(() => {
+    if (phase === 'done' && carried) forgetDraft(pactId)
+  }, [phase, carried, pactId])
 
   useEffect(() => () => stopStream(), [stopStream])
 
@@ -580,8 +601,12 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
         duration={trimSource.duration}
         onCancel={() => {
           setTrimSource(null)
-          // Picked on the Post button: there's no camera behind this to go back to.
-          if (picked && !clip) closeSheet()
+          if (!picked || clip) return
+          // Added while writing: back to the words. Picked on the Post button: there's nothing behind this.
+          if (added) {
+            setAdded(null)
+            setStep('text')
+          } else closeSheet()
         }}
         onDone={(clip) => {
           setTrimSource(null)
@@ -597,10 +622,19 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       <TextPostSheet
         pactId={pactId}
         pactTitle={pactTitle}
+        when={starts ? 'Day 0' : day ? slot(day, Boolean(todayPact?.weekly)) : null}
         audience={textAudience}
         needed={!starts && day && !todayPact?.posted_today ? (todayPact?.weekly ? slot(day, true).toLowerCase() : `Day ${day}`) : null}
         onClose={closeSheet}
-        onCamera={() => {
+        onFile={(file, words) => {
+          carry(words)
+          setNotice(null)
+          setAdded(file)
+          setStep('idle')
+        }}
+        onCamera={(words) => {
+          carry(words)
+          setAdded(null)
           setStep('idle')
           if (inPageSupported) void openLiveCamera()
         }}
@@ -947,8 +981,8 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                     <span className="sr-only">Day note (optional)</span>
                     <input
                       value={note}
-                      onChange={(e) => setNote(e.target.value.slice(0, 120))}
-                      maxLength={120}
+                      onChange={(e) => setNote(e.target.value.slice(0, noteMax))}
+                      maxLength={noteMax}
                       placeholder={notePrompt}
                       enterKeyHint="done"
                       className="h-12 w-full rounded-full px-4 text-[16px] font-semibold text-white outline-none placeholder:text-white/70 focus:ring-2 focus:ring-white/70"
