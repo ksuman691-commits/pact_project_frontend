@@ -25,7 +25,6 @@ import { useFeaturedDare } from '@/hooks/useFeaturedDare'
 import { usePendingDareCount } from '@/hooks/usePendingDareCount'
 import toast from 'react-hot-toast'
 import WrappedBanner from '@/components/wrapped/WrappedBanner'
-import StoryRecapCard from '@/components/story/StoryRecapCard'
 
 export default function FeedTab() {
   const router = useRouter()
@@ -154,7 +153,7 @@ export default function FeedTab() {
           onCreateDare={user ? () => setDareModalOpen(true) : undefined}
         />
 
-        {/* Header (with + Pact and Dare) -> Moments -> Today -> story card -> feed. The "For you" chips are gone and
+        {/* Header (with + Pact and Dare) -> Moments -> Today -> feed. The "For you" chips are gone and
             the camera lives in the bottom nav. Moments hide themselves when
             nobody else has posted today. */}
         {isInitialized && user && (
@@ -175,7 +174,6 @@ export default function FeedTab() {
               peers={momentPeople.people}
               streak={currentStreak}
               circles={STORIES_ENABLED ? circles : []}
-              between={<StoryRecapCard />}
             />
           </div>
         )}
