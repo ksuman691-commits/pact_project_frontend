@@ -320,10 +320,10 @@ export default function PactGallery({
                         return next;
                       });
                     }}
-                    className="flex h-full w-full flex-col items-center justify-center gap-1 bg-white/5 text-xs font-medium text-white/60"
+                    className="flex h-full w-full flex-col items-center justify-center gap-1 bg-[#ECEEF2] text-[13px] font-semibold text-[var(--ink)]"
                   >
                     <span>Photo failed to load</span>
-                    <span className="text-white/40">Tap to retry</span>
+                    <span className="font-medium text-[var(--muted)]">Tap to retry</span>
                   </button>
                 ) : (
                   <TilePhoto
