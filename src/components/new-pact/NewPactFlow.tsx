@@ -771,23 +771,23 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               >
               {locked && (
                 <div>
-                  <PriceChooser dark price={watchPrice} onPrice={setWatchPrice} />
+                  <PriceChooser price={watchPrice} onPrice={setWatchPrice} />
                   {watchPrice != null && (
-                    <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[12.5px] leading-snug" style={{ background: 'rgba(255,255,255,0.12)', color: '#EEF2FC' }}>
-                      20 people at ₹{watchPrice} is <b className="text-white">₹{(20 * watchPrice).toLocaleString('en-IN')}</b> for one pact.
+                    <div className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[12.5px] leading-snug" style={{ background: '#FFFFFF', color: MUTED }}>
+                      20 people at ₹{watchPrice} is <b style={{ color: INK }}>₹{(20 * watchPrice).toLocaleString('en-IN')}</b> for one pact.
                     </div>
                   )}
                   {tips.data && !tips.data.enabled ? (
-                    <Link href="/profile/tips" className="mt-3 flex min-h-11 items-center rounded-[14px] px-3.5 text-[12.5px] font-bold" style={{ border: '0.5px dashed #FFFFFF', color: '#FFFFFF' }}>
+                    <Link href="/profile/tips" className="mt-3 flex min-h-11 items-center rounded-[14px] px-3.5 text-[12.5px] font-bold" style={{ background: '#FFFFFF', border: `0.5px dashed ${NAVY}`, color: NAVY }}>
                       Add your UPI first, so people can pay you
                     </Link>
                   ) : tips.data?.upi_id ? (
-                    <div className="mt-3 flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5" style={{ border: '0.5px solid rgba(255,255,255,0.22)' }}>
+                    <div className="mt-3 flex items-center gap-2.5 rounded-[14px] px-3.5 py-2.5" style={{ background: '#FFFFFF' }}>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[12px]" style={{ color: '#BFC2CB' }}>Paid straight to your UPI</span>
+                        <span className="block text-[12px]" style={{ color: MUTED }}>Paid straight to your UPI</span>
                         <span className="mt-px block truncate text-[13px] font-bold">{tips.data.upi_id}</span>
                       </span>
-                      <Link href="/profile/tips" className="flex h-[34px] items-center rounded-full px-3 text-[12.5px] font-bold" style={{ background: 'rgba(255,255,255,0.14)' }}>Edit</Link>
+                      <Link href="/profile/tips" className="flex h-[34px] items-center rounded-full px-3 text-[12.5px] font-bold" style={{ background: '#ECEEF2', color: INK }}>Edit</Link>
                     </div>
                   ) : null}
                 </div>

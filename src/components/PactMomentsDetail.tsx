@@ -1313,18 +1313,18 @@ export default function PactMomentsDetail({
           )}
 
           {!hasMoments && !isEnded && !isParticipant && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-white">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-[var(--ink)]">
               {needsCircleJoin ? (
                 <>
-                  <div className="text-[17px] font-extrabold tracking-[-0.3px] text-white">Moments stay in the circle</div>
-                  <div className="mt-1 max-w-[280px] text-[13px] font-semibold text-white/80">
+                  <div className="text-[17px] font-extrabold tracking-[-0.3px]">Moments stay in the circle</div>
+                  <div className="mt-1 max-w-[280px] text-[13px] font-semibold text-[var(--muted)]">
                     This pact is part of {circleName}. Join the circle to see its moments.
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="text-[17px] font-extrabold tracking-[-0.3px] text-white">{slot(1, weeklyPact)} is coming</div>
-                  <div className="mt-1 max-w-[260px] text-[13px] font-semibold text-white/80">
+                  <div className="text-[17px] font-extrabold tracking-[-0.3px]">{slot(1, weeklyPact)} is coming</div>
+                  <div className="mt-1 max-w-[260px] text-[13px] font-semibold text-[var(--muted)]">
                     {String(pact?.creator_full_name || pact?.creator_username || 'They').split(' ')[0]} hasn&apos;t posted yet. Check back soon.
                   </div>
                 </>
@@ -1333,7 +1333,7 @@ export default function PactMomentsDetail({
           )}
 
           {!hasMoments && isEnded && !presentationEnded && (
-            <div className="absolute inset-0 flex items-center justify-center px-5 text-center text-white">
+            <div className="absolute inset-0 flex items-center justify-center px-5 text-center text-[var(--ink)]">
               <p className="text-[15px] font-semibold">No moments yet</p>
             </div>
           )}
