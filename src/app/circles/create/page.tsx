@@ -8,6 +8,7 @@ import NewCircleFlow from '@/components/new-circle/NewCircleFlow';
 import { loginHrefForHere } from '@/lib/authNext';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import LogoSpinner from '@/components/LogoSpinner';
+import { circleIdeaById } from '@/lib/circleIdeas';
 
 function CreateCirclePageContent() {
   const router = useRouter();
@@ -32,6 +33,8 @@ function CreateCirclePageContent() {
   const { user, isInitialized } = useRequireAuth();
   const [matchInvitees, setMatchInvitees] = useState<any[]>([]);
   const [inviteesReady, setInviteesReady] = useState(false);
+  // Picked in Find your people (lib/circleIdeas.ts). An unknown or past one opens a blank form.
+  const idea = circleIdeaById(searchParams.get('idea'));
   const needsConfirmation = searchParams.get('confirmInvites') === '1';
 
   useEffect(() => {
@@ -86,6 +89,7 @@ function CreateCirclePageContent() {
       onExit={exitFlow}
       initialInviteUserIds={inviteUserIds}
       initialCategory={category}
+      initialIdea={idea}
       initialPactId={pactId != null && Number.isFinite(pactId) ? pactId : null}
     />
   );
