@@ -10,6 +10,7 @@ import DetailPageHeader from '@/components/DetailPageHeader';
 import PactMomentsDetail from '@/components/PactMomentsDetail';
 import TakenDownPact from '@/components/pacts/TakenDownPact';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet';
+import type { PostStart } from '@/components/pacts/PostChoices';
 import { textAudience } from '@/lib/api/pactTexts';
 import CommentsBottomSheet from '@/components/CommentsBottomSheet';
 import type { CommentPhoto } from '@/components/CommentSection';
@@ -47,7 +48,7 @@ export default function PactDetailPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
-  const [storyCaptureOpen, setStoryCaptureOpen] = useState(false);
+  const [postStart, setPostStart] = useState<PostStart | null>(null);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentsDay, setCommentsDay] = useState<number | null>(null);
   const [commentsPhoto, setCommentsPhoto] = useState<CommentPhoto | null>(null);
@@ -188,7 +189,7 @@ export default function PactDetailPage() {
 
   const handleJoinAndAddMoment = async () => {
     if (await joinPact()) {
-      setStoryCaptureOpen(true);
+      setPostStart({ kind: 'camera' });
     }
   };
 
@@ -331,15 +332,16 @@ export default function PactDetailPage() {
         onJoin={() => void handleJoinAndAddMoment()}
         onStartOwnVersion={handleStartOwnVersion}
         onInvite={() => void handleInvite()}
-        onAddMoment={() => setStoryCaptureOpen(true)}
+        onAddMoment={setPostStart}
         // Go again starts a fresh pact through the normal flow, carrying over only the name.
         onRestart={() => router.push(`/pacts/create?note=${encodeURIComponent(pact.title || '')}`)}
         onShareRecap={() => void handleShareRecap()}
         onComment={(aboveViewer = false, day = null, photo = null) => { setCommentsAboveViewer(aboveViewer); setCommentsDay(day); setCommentsPhoto(photo); setCommentsOpen(true) }}
       />
       <StoryCaptureSheet
-        isOpen={storyCaptureOpen && !isEnded}
-        onClose={() => setStoryCaptureOpen(false)}
+        isOpen={postStart != null && !isEnded}
+        start={postStart}
+        onClose={() => setPostStart(null)}
         pactId={pact.id}
         pactTitle={pact.title}
         canJoin={Boolean(pact.can_join)}

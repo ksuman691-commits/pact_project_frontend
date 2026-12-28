@@ -1,6 +1,7 @@
 'use client'
 
 import { getInitials } from '@/components/Avatar'
+import PostChoices, { type PostStart } from './PostChoices'
 import ProfileLink, { OverlayClose } from '@/components/ProfileLink'
 import { AvatarFlame } from '@/components/fire/LivingFlame'
 import { useMemo, useState } from 'react'
@@ -321,7 +322,7 @@ export function PactAudienceSheet({
   starts?: string | null
   pendingAsks: number
   onWatch: (momentId: number | string) => void
-  onPost: () => void
+  onPost: (start: PostStart) => void
   onInvite: () => void
   onPrivacy: () => void
   showTurnOnTips?: boolean
@@ -441,11 +442,12 @@ export function PactAudienceSheet({
             // follows under a labelled divider, so it's clear who set the pact up.
             const starter = people.find((person) => person.isCreator) ?? null
             const joiners = people.filter((person) => person !== starter)
+            const postLabel = weekly && !starts ? `Post ${slot(currentDay, true).toLowerCase()}` : `Post Day ${starts ? 0 : currentDay}`
             const row = (person: Person, lead = false) => {
               const at = timeOf(person.moment?.uploadedAt)
               const didPost = Boolean(person.moment)
               return (
-                <div key={person.id} className={`flex items-center gap-3 ${lead ? 'px-3.5 py-3' : 'px-5 py-2'}`}>
+                <div key={person.id} data-post-row={lead ? 14 : 20} className={`flex items-center gap-3 ${lead ? 'px-3.5 py-3' : 'px-5 py-2'}`}>
                   <span className="relative inline-flex shrink-0" style={{ width: 46, height: 46 }}>
                     <span className="absolute inset-0 rounded-full" style={{ border: ended || starts || !canViewMoments ? `2px solid ${LINE}` : didPost ? '3px solid #243B70' : '2px dashed #A9B8DB' }} aria-hidden="true" />
                     <ProfileLink username={person.username} name={person.fullName} className="absolute" style={{ inset: 5 }}>
@@ -487,9 +489,9 @@ export function PactAudienceSheet({
                     </button>
                   )}
                   {person.isYou && !didPost && isParticipant && !ended && (
-                    <button type="button" onClick={onPost} className="h-11 shrink-0 rounded-full px-4 text-[12.5px] font-extrabold" style={{ background: NAVY, color: '#FFFFFF' }}>
-                      {weekly && !starts ? `Post ${slot(currentDay, true).toLowerCase()}` : `Post Day ${starts ? 0 : currentDay}`}
-                    </button>
+                    <PostChoices label={postLabel} onPale={lead} height={48} onPick={onPost} wrapClassName="shrink-0" className="h-11 rounded-full bg-[var(--navy)] px-4 text-[12.5px] font-extrabold text-white">
+                      {postLabel}
+                    </PostChoices>
                   )}
                 </div>
               )

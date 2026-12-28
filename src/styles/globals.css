@@ -1228,3 +1228,8 @@ svg.lucide[stroke-width="0"] { stroke-width: 0; }
   .cp-carve, .cp-carve * { animation: none; }
   .cp-heart-drain, .cp-carve-light, .cp-carve-flash, .cp-carve-orbit, .cp-carve-sparkle { display: none; }
 }
+
+/* The Post button that widens into Camera, Text and Gallery (pacts/PostChoices). */
+@media (prefers-reduced-motion: reduce) {
+  .cp-post-choices, .cp-post-choices * { transition: none !important; }
+}

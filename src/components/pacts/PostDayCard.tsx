@@ -5,6 +5,7 @@ import { lastDayOn } from '@/lib/pactEnded'
 import { canStillMiss, unitWord, type FinishRule } from '@/lib/finishRule'
 import { timeLeft } from '@/lib/timeLeft'
 import { slot } from '@/lib/pactWhen'
+import PostChoices, { type PostStart } from './PostChoices'
 
 /** Minutes left in today, in the pact's own time zone (a day closes at its midnight). */
 function minutesLeftToday(timeZone?: string | null): number | null {
@@ -48,7 +49,7 @@ type Props = {
   timeZone?: string | null
   /** Nobody else is in it yet. */
   alone: boolean
-  onPost: () => void
+  onPost: (start: PostStart) => void
   /** "tomorrow" or "1 Jan" while the pact hasn't started. */
   starts?: string | null
 }
@@ -77,6 +78,8 @@ export default function PostDayCard({ day, totalDays, rule, endDate, timeZone, a
     lastDay ? { value: lastDay, label: 'last day', color: 'var(--ink)' } : null,
   ].filter(Boolean) as { value: string; label: string; color: string }[]
 
+  const postLabel = weekly && !starts ? `Post ${slot(day, true).toLowerCase()}` : `Post Day ${starts ? 0 : day}`
+
   return (
     <div className="flex flex-col items-center rounded-[26px] bg-[var(--pacts-bg)] px-5 pb-5 pt-[30px] text-center text-[var(--ink)]">
       {today && <p className="text-[13.5px] font-semibold text-[var(--muted)]">{today}</p>}
@@ -90,9 +93,9 @@ export default function PostDayCard({ day, totalDays, rule, endDate, timeZone, a
           </div>
         ))}
       </dl>
-      <button type="button" onClick={onPost} className="relative z-[4] h-[52px] w-full rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.98]">
-        {weekly && !starts ? `Post ${slot(day, true).toLowerCase()}` : `Post Day ${starts ? 0 : day}`}
-      </button>
+      <PostChoices label={postLabel} onPale onPick={onPost} wrapClassName="z-[4] w-full" className="h-[52px] w-full rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-white transition active:scale-[0.98]">
+        {postLabel}
+      </PostChoices>
     </div>
   )
 }

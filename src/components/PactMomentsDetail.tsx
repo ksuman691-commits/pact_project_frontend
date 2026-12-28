@@ -12,7 +12,7 @@ import { cleanTitle } from '@/lib/titleCase'
 import Panel from '@/components/ui/Panel'
 import { daysLeftInWeek, rhythmFinish } from '@/lib/pactRhythm'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, Camera, Check, ChevronLeft, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, Plus, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import LockedMedia from '@/components/private/LockedMedia'
 import WatchersSheet from '@/components/private/WatchersSheet'
@@ -25,6 +25,7 @@ import { useSmartBack } from '@/hooks/useSmartBack'
 import { pactLocalToday, resolvePactCompletionViewState } from '@/lib/pactCompletionState'
 import { PactAudienceLine, PactAudienceSheet, PactPeopleLine, useAudience } from '@/components/pacts/PactAudience'
 import PostDayCard from '@/components/pacts/PostDayCard'
+import PostChoices, { type PostStart } from '@/components/pacts/PostChoices'
 import PactWeekStrip from '@/components/pacts/PactWeekStrip'
 import PactOwnerMenu from '@/components/pacts/PactOwnerMenu'
 import MomentViewer from '@/components/MomentViewer'
@@ -70,7 +71,7 @@ type Props = {
   progress: { completed: number; total: number; missed: number } | null
   isEnded: boolean
   onInvite: () => void
-  onAddMoment: () => void
+  onAddMoment: (start: PostStart) => void
   onRestart: () => void
   onShareRecap: () => void
   /** day: the day on screen, so a new comment belongs to it and its comments come first. */
@@ -1392,10 +1393,11 @@ export default function PactMomentsDetail({
   const photo: { id: number; kind?: 'text'; count: number; label: string } | null = immersive && shownText ? textTarget(shownText) : immersive && typeof current?.id === 'number' ? { id: current.id, count: Number(current.commentCount ?? 0), label: `${mineOnScreen ? 'Your' : `${String(current.authorName || current.username || 'Someone').split(/\s+/)[0]}'s`} ${current.type === 'video' ? 'video' : 'photo'}${current.day != null ? ` · ${slot(current.day, weeklyPact)}` : ''}` } : null
   const commentsShown = photo ? photo.count : pactComments
   const openComments = (aboveViewer = false, all = false) => onComment(aboveViewer, starts ? 0 : Math.min(shownDay, currentDay), photo ? { ...photo, all } : null)
+  const postLabel = weeklyPact && !starts ? `Post week ${pactWeek(currentDay) + 1}` : `Post Day ${starts ? 0 : currentDay}`
   const actionsEl = (
     <>
         {!presentationEnded && !lockedForMe && (hasMoments || isParticipant) && (
-          <div className="-mx-1 -mt-1 flex shrink-0 items-center gap-1">
+          <div data-post-row="4" className="-mx-1 -mt-1 flex shrink-0 items-center gap-1">
             <LikeButton variant="row" pactId={Number(pact.id)} count={Number(pact?.like_count ?? 0)} liked={Boolean(pact?.is_liked_by_me)} />
             <button type="button" onClick={() => openComments()} aria-label={`Comments, ${commentsShown}`} className="flex h-11 items-center gap-1.5 px-2 text-[13px] font-extrabold text-[var(--ink)] transition active:scale-95">
               <MessageCircle className="h-[23px] w-[23px]" strokeWidth={2} />
@@ -1415,15 +1417,15 @@ export default function PactMomentsDetail({
               )}
               {isParticipant && !isEnded && hasMoments && (
                 postedToday || postedThisWeek ? (
-                  <button type="button" onClick={onAddMoment} aria-label="Add another moment" className="flex h-11 items-center gap-1.5 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95">
-                    <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                  <PostChoices label="Add another moment" tone="pale" onPick={onAddMoment} className="flex h-11 items-center gap-1.5 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95">
+                    <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
                     Add
-                  </button>
+                  </PostChoices>
                 ) : (
-                  <button type="button" onClick={onAddMoment} className="flex h-11 items-center gap-[7px] whitespace-nowrap rounded-full bg-[var(--navy)] px-[18px] text-[13.5px] font-bold text-white transition active:scale-95">
-                    <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                    {weeklyPact && !starts ? `Post week ${pactWeek(currentDay) + 1}` : `Post Day ${starts ? 0 : currentDay}`}
-                  </button>
+                  <PostChoices label={postLabel} onPick={onAddMoment} className="flex h-11 items-center gap-[7px] whitespace-nowrap rounded-full bg-[var(--navy)] px-[18px] text-[13.5px] font-bold text-white transition active:scale-95">
+                    <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                    {postLabel}
+                  </PostChoices>
                 )
               )}
             </div>
@@ -1687,7 +1689,7 @@ export default function PactMomentsDetail({
           const index = displayMoments.findIndex((moment) => moment.id === target.id)
           if (index >= 0) setActiveIndex(index)
         }}
-        onPost={() => { setAudienceOpen(false); onAddMoment() }}
+        onPost={(start) => { setAudienceOpen(false); onAddMoment(start) }}
         onInvite={() => { setAudienceOpen(false); onInvite() }}
         onPrivacy={() => {
           setAudienceOpen(false)

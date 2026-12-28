@@ -21,6 +21,8 @@ import FeedPactCard from '@/components/FeedPactCard'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import { startsWhen } from '@/lib/startsWhen';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
+import type { PostStart } from '@/components/pacts/PostChoices'
+import { textAudience } from '@/lib/api/pactTexts'
 import CircleCover from '@/components/circles/CircleCover'
 import CirclePhotoScreen, { type CirclePhotoKind } from '@/components/circles/CirclePhotoScreen'
 import OrbitRing from '@/components/circles/OrbitRing'
@@ -61,6 +63,7 @@ export default function CircleDetailPage() {
   // today" read endpoint yet to hydrate this from).
   const [nudgedIds, setNudgedIds] = useState<Set<number>>(new Set())
   const [capturePact, setCapturePact] = useState<any | null>(null)
+  const [postStart, setPostStart] = useState<PostStart | null>(null)
   // Ended pacts fold away under the live ones.
   const [showEnded, setShowEnded] = useState(false)
   // Grid layout (mockup): a handful of members shown up front with a "See
@@ -212,7 +215,7 @@ export default function CircleDetailPage() {
     const mine = Boolean(pact.is_joined_by_me || pact.creator_id === user.id)
     return (
       <div key={pact.id} className="-mx-4">
-        <FeedPactCard pact={pact} fit onAddMoment={mine ? () => setCapturePact(pact) : undefined} />
+        <FeedPactCard pact={pact} fit onAddMoment={mine ? (start) => { setPostStart(start); setCapturePact(pact) } : undefined} />
       </div>
     )
   }
@@ -468,6 +471,8 @@ export default function CircleDetailPage() {
         isOpen
         onClose={() => setCapturePact(null)}
         pactId={Number(capturePact.id)}
+        start={postStart}
+        textAudience={textAudience(capturePact)}
         pactTitle={capturePact.title}
         notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} starts={startsWhen(capturePact)}
         canJoin={Boolean(capturePact.can_join)}
