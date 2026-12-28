@@ -1,8 +1,18 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.vercel.pact_project_frontend.twa",
-    "sha256_cert_fingerprints": ["3A:B1:E7:C6:54:08:03:36:94:24:E9:57:EA:2D:F8:07:64:82:95:2D:FC:06:6D:9D:A0:1E:2B:68:CF:E1:53:07"]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.circlepact.app",
+      "sha256_cert_fingerprints": ["81:89:A6:BB:9C:68:5B:C4:B7:16:F3:71:F9:D6:0C:75:20:F3:7B:0D:92:F4:1C:ED:52:58:23:E7:1C:91:B9:B7"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.pact_project_frontend.twa",
+      "sha256_cert_fingerprints": ["3A:B1:E7:C6:54:08:03:36:94:24:E9:57:EA:2D:F8:07:64:82:95:2D:FC:06:6D:9D:A0:1E:2B:68:CF:E1:53:07"]
+    }
   }
-}]
+]

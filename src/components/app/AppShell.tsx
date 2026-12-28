@@ -9,7 +9,7 @@ const Top = dynamic(() => import('./AppTopParts'));
 const Hosts = dynamic(() => import('./AppHostParts'));
 
 /** Pages people read before they have an account. */
-const READING = new Set(['/', '/about', '/terms', '/privacy']);
+const READING = new Set(['/', '/about', '/android', '/terms', '/privacy']);
 
 /**
  * What the app needs on this page. The app's own parts (tabs, chat, celebrations, camera

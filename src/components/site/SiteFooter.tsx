@@ -29,6 +29,7 @@ export default function SiteFooter() {
             <li><Link href="/#how-it-works" className={link}>How it works</Link></li>
             <li><Link href="/#privacy" className={link}>Privacy and safety</Link></li>
             <li><Link href="/#questions" className={link}>Questions</Link></li>
+            <li><Link href="/android" className={link}>Android app</Link></li>
             <li><Link href="/auth/register" className={link}>Create an account</Link></li>
           </ul>
         </nav>

@@ -81,6 +81,7 @@ export default function BottomNav() {
     pathname === '/terms' ||
     pathname === '/privacy' ||
     pathname === '/about' ||
+    pathname === '/android' ||
     pathname?.startsWith('/pacts/create') ||
     pathname?.startsWith('/circles/create') ||
     // The circle wall is a public, unauthenticated share surface (linked from
