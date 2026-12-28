@@ -18,10 +18,11 @@ function Line({ name, username, children }: { name: string; username?: string | 
   )
 }
 
-/** Under the photo on the pact page: what its poster wrote and the latest comments on that photo. It follows the swipe. */
+/** Under the photo (or text post) on the pact page: what its poster wrote and the latest comments on that photo. It follows the swipe. */
 export default function PhotoTalk({
   pactId,
   momentId,
+  text = false,
   poster,
   posterUsername,
   note,
@@ -33,6 +34,8 @@ export default function PhotoTalk({
 }: {
   pactId: number
   momentId: number
+  /** momentId is a text post, not a photo. */
+  text?: boolean
   poster: string
   posterUsername?: string | null
   note: string | null
@@ -46,8 +49,8 @@ export default function PhotoTalk({
   onOpen: (all?: boolean) => void
 }) {
   const { data } = useQuery({
-    queryKey: [...queryKeys.pacts.comments(pactId), 'photo', momentId],
-    queryFn: () => socialService.getComments(pactId, 0, 3, 'newest', null, momentId).then((response) => response.data as PactComment[]),
+    queryKey: [...queryKeys.pacts.comments(pactId), text ? 'text' : 'photo', momentId],
+    queryFn: () => socialService.getComments(pactId, 0, 3, 'newest', null, text ? null : momentId, text ? momentId : null).then((response) => response.data as PactComment[]),
     staleTime: 30_000,
   })
   // The note has its own line; under it the two newest comments, in the order they were said.
@@ -88,7 +91,7 @@ export default function PhotoTalk({
           </div>
         )}
         <button type="button" onClick={() => onOpen()} className="h-11 w-full truncate rounded-full border border-[var(--hairline)] bg-[var(--card)] px-4 text-left text-[13px] text-[var(--muted)]">
-          Comment on this {video ? 'video' : 'photo'}
+          Comment on this {text ? 'post' : video ? 'video' : 'photo'}
         </button>
       </div>
     </Panel>

@@ -200,7 +200,7 @@ export interface ChatReportItem {
 }
 
 export interface ContentItem {
-  kind: 'pact' | 'moment';
+  kind: 'pact' | 'moment' | 'text';
   id: number;
   pact_id: number;
   title: string;

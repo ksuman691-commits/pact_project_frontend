@@ -45,6 +45,8 @@ export interface PactComment {
   proof_id?: number | null;
   /** The photo or video it was written under; null when it's about the whole pact. */
   moment_id?: number | null;
+  /** The text post it was written under. */
+  text_id?: number | null;
   /** The GIF they added with it (lib/gifs.ts). */
   gif?: string | null;
   /** Creator only: this commenter paid to watch, so they can be reported. */
@@ -54,8 +56,8 @@ export interface PactComment {
   liked_by_preview?: { user_id: number; username: string; full_name?: string | null; avatar_url?: string | null; on_fire?: boolean | null } | null;
 }
 
-/** The photo or video whose comments are open. */
-export type CommentPhoto = { id: number; /** Its comments, note and replies included. */ count: number; /** "Aniket's photo · Day 0" */ label: string; /** Start on every comment on the pact. */ all?: boolean };
+/** The photo, video or text post whose comments are open. */
+export type CommentPhoto = { id: number; /** A text post; otherwise a photo or video. */ kind?: 'text'; /** Its comments, note and replies included. */ count: number; /** "Aniket's photo · Day 0" */ label: string; /** Start on every comment on the pact. */ all?: boolean };
 
 type Sort = 'top' | 'newest';
 type ReplyTarget = { id: number; name: string; text: string };
@@ -311,7 +313,8 @@ interface CommentSectionProps {
   /** The day on screen on the pact page: new comments belong to it and its comments come first. */
   day?: number | null;
   photo?: CommentPhoto | null;
-  onPhotoCountChange?: (momentId: number, count: number) => void;
+  /** The new count for what's open (the photo or the text post). */
+  onPhotoCountChange?: (id: number, count: number) => void;
 }
 
 export default function CommentSection({
@@ -344,7 +347,8 @@ export default function CommentSection({
   const latestDay = day ?? dayList.find((d) => d.day_number)?.day_number ?? null;
   // The photo on screen, or everything said on the pact.
   const [onlyPhoto, setOnlyPhoto] = useState(photo != null && !photo.all && focusCommentId == null);
-  const query = usePactComments(pactId, sort, true, null, onlyPhoto ? photo?.id : null);
+  const onText = photo?.kind === 'text';
+  const query = usePactComments(pactId, sort, true, null, onlyPhoto && !onText ? photo?.id : null, onlyPhoto && onText ? photo?.id : null);
   const startCount = useRef(initialCount);
   const net = useRef(0);
   const photoStart = useRef(photo?.count ?? 0);
@@ -371,10 +375,10 @@ export default function CommentSection({
   const total = query.data?.pages?.[0]?.pagination?.total ?? comments.length;
 
   const report = useCallback(
-    (delta: number, momentId: number | null | undefined) => {
+    (delta: number, comment: Pick<PactComment, 'moment_id' | 'text_id'>) => {
       net.current += delta;
       onCountChange?.(Math.max(0, startCount.current + net.current));
-      if (photo && momentId === photo.id) {
+      if (photo && (photo.kind === 'text' ? comment.text_id : comment.moment_id) === photo.id) {
         photoNet.current += delta;
         onPhotoCountChange?.(photo.id, Math.max(0, photoStart.current + photoNet.current));
       }
@@ -479,9 +483,9 @@ export default function CommentSection({
     if (replyTo && /^@\S+$/.test(body)) return;
     setPosting(true);
     try {
-      const response = await socialService.addComment(pactId, body, replyTo?.id ?? null, latestDay, photo?.id);
+      const response = await socialService.addComment(pactId, body, replyTo?.id ?? null, latestDay, onText ? null : photo?.id, onText ? photo?.id : null);
       const created = response.data as PactComment;
-      report(1, created.moment_id);
+      report(1, created);
       setText('');
       const parent = created.parent_id ?? null;
       setReplyTo(null);
@@ -489,7 +493,7 @@ export default function CommentSection({
         setExpanded((prev) => ({ ...prev, [parent]: true }));
       }
       // The photo's own count and preview sit under it on the pact page.
-      await queryClient.invalidateQueries({ queryKey: created.moment_id ? queryKeys.pacts.detail(pactId) : queryKeys.pacts.comments(pactId) });
+      await queryClient.invalidateQueries({ queryKey: created.moment_id || created.text_id ? queryKeys.pacts.detail(pactId) : queryKeys.pacts.comments(pactId) });
       setHighlightId(created.id);
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || "Couldn't post that. Try again.");
@@ -507,8 +511,8 @@ export default function CommentSection({
 
   const deleted = (comment: PactComment) => {
     // Taking a comment down takes its replies with it.
-    report(-(1 + Number(comment.reply_count ?? 0)), comment.moment_id);
-    if (comment.moment_id != null) void queryClient.invalidateQueries({ queryKey: queryKeys.pacts.detail(pactId) });
+    report(-(1 + Number(comment.reply_count ?? 0)), comment);
+    if (comment.moment_id != null || comment.text_id != null) void queryClient.invalidateQueries({ queryKey: queryKeys.pacts.detail(pactId) });
     // A note comes off its photo as well, so refresh wherever that photo shows.
     if (comment.proof_id != null) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.pacts.detail(pactId) });
@@ -522,7 +526,7 @@ export default function CommentSection({
       {photo && pactTotal > photoTotal && (
         <div className="flex shrink-0 gap-1.5 px-4 pt-2.5" role="group" aria-label="Which comments">
           {[
-            { on: onlyPhoto, label: `This photo · ${photoTotal}`, pick: true },
+            { on: onlyPhoto, label: `${onText ? 'This post' : 'This photo'} · ${photoTotal}`, pick: true },
             { on: !onlyPhoto, label: `Whole pact · ${pactTotal}`, pick: false },
           ].map((tab) => (
             <button
@@ -670,7 +674,7 @@ export default function CommentSection({
             type="text"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={replyTo ? 'Add a reply' : photo ? 'Comment on this photo' : 'Add a comment'}
+            placeholder={replyTo ? 'Add a reply' : onText ? 'Comment on this post' : photo ? 'Comment on this photo' : 'Add a comment'}
             aria-label={replyTo ? 'Add a reply' : 'Add a comment'}
             maxLength={1000}
             enterKeyHint="send"
