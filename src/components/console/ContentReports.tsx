@@ -47,14 +47,14 @@ function TakeDownDialog({ item, onClose, onDone }: { item: ContentItem; onClose:
   });
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const what = item.kind === 'pact' ? 'pact' : 'moment';
+  const what = item.kind === 'pact' ? 'pact' : item.kind === 'text' ? 'text post' : 'moment';
 
   const submit = async () => {
     if (!reason) return;
     setBusy(true);
     try {
       await consoleApi.takeDown(item.kind, item.id, reason, note);
-      toast.success(item.kind === 'pact' ? 'Pact taken down' : 'Moment taken down');
+      toast.success(`${what.charAt(0).toUpperCase()}${what.slice(1)} taken down`);
       onDone();
     } catch (error) {
       toast.error(errorText(error));
@@ -67,7 +67,7 @@ function TakeDownDialog({ item, onClose, onDone }: { item: ContentItem; onClose:
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(23,24,29,.45)] p-4" role="dialog" aria-modal="true" aria-labelledby="takedown-title">
       <div className="w-full max-w-[520px] rounded-[22px] bg-[var(--paper)] p-6 shadow-[0_20px_60px_rgba(0,0,0,.3)]">
         <h2 id="takedown-title" className="text-[19px] font-bold leading-tight tracking-[-0.015em]">
-          Take down {item.kind === 'pact' ? `“${item.title}”` : 'this moment'}
+          Take down {item.kind === 'pact' ? `“${item.title}”` : `this ${what}`}
         </h2>
         <p className="mt-1 text-[13px] leading-[1.45] text-[var(--muted)]">
           It disappears for everyone{item.kind === 'pact' ? ', including people watching' : ''}.{' '}
@@ -141,17 +141,17 @@ function Detail({ item, status, onDone }: { item: ContentItem; status: Status; o
   const facts =
     item.kind === 'pact'
       ? [item.where === 'everyone' ? 'Everyone' : item.where, item.duration_days ? `${item.duration_days} days` : null, `${item.moments ?? 0} moments`]
-      : [item.proof_type === 'video' ? 'Video' : 'Photo', item.posted_at ? `posted ${ago(item.posted_at)}` : null, item.where];
+      : [item.kind === 'text' ? null : item.proof_type === 'video' ? 'Video' : 'Photo', item.posted_at ? `posted ${ago(item.posted_at)}` : null, item.where];
 
   return (
     <aside className="w-full rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-[18px] lg:w-[340px] lg:shrink-0">
       <div className="rounded-[14px] bg-[var(--navy)] p-3.5 text-white">
         <span className="text-[12px] opacity-75">
-          {item.kind === 'pact' ? 'Pact' : 'Moment'}
+          {item.kind === 'pact' ? 'Pact' : item.kind === 'text' ? 'Text post' : 'Moment'}
           {item.owner_username ? ` by @${item.owner_username}` : ''}
         </span>
-        <div className="mt-1 text-[17px] font-bold leading-tight tracking-[-0.01em]">{item.title}</div>
-        {item.kind === 'moment' && item.pact_title && <div className="mt-0.5 text-[12.5px] opacity-80">In “{item.pact_title}”</div>}
+        <div className={`mt-1 whitespace-pre-wrap break-words font-bold ${item.kind === 'text' ? 'text-[14.5px] leading-snug' : 'text-[17px] leading-tight tracking-[-0.01em]'}`}>{item.title}</div>
+        {item.kind !== 'pact' && item.pact_title && <div className="mt-0.5 text-[12.5px] opacity-80">In “{item.pact_title}”</div>}
         <div className="mt-1 text-[12.5px] opacity-80">{facts.filter(Boolean).join(' · ')}</div>
       </div>
       {item.photos.length > 0 && (

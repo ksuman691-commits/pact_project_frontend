@@ -31,7 +31,7 @@ interface CommentsBottomSheetProps {
   day?: number | null;
   /** The photo on screen: the sheet opens on its comments. */
   photo?: CommentPhoto | null;
-  onPhotoCountChange?: (momentId: number, count: number) => void;
+  onPhotoCountChange?: (id: number, count: number) => void;
 }
 
 /**

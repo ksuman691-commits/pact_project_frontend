@@ -10,6 +10,7 @@ import DetailPageHeader from '@/components/DetailPageHeader';
 import PactMomentsDetail from '@/components/PactMomentsDetail';
 import TakenDownPact from '@/components/pacts/TakenDownPact';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet';
+import { textAudience } from '@/lib/api/pactTexts';
 import CommentsBottomSheet from '@/components/CommentsBottomSheet';
 import type { CommentPhoto } from '@/components/CommentSection';
 import { usePact, usePactProofs } from '@/hooks/usePacts';
@@ -346,6 +347,7 @@ export default function PactDetailPage() {
         notePrompt={dayNotePrompt}
         metricUnit={metricUnit(pact.title)}
         starts={startsWhen(pact)}
+        textAudience={textAudience(pact)}
       />
       <CommentsBottomSheet
         pactId={pact.id}

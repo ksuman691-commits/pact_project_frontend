@@ -5,15 +5,20 @@ import Image from 'next/image';
 import FitMedia from '@/components/media/FitMedia';
 import { useFit } from '@/components/media/fit';
 import MomentGif from '@/components/MomentGif';
+import { TextPostSlide } from '@/components/pacts/TextPost';
+import type { PactText } from '@/lib/api/pactTexts';
 import ProofCarousel from './ProofCarousel';
 
 /** The newest comment under one photo. */
 export type PhotoComment = { id: number; user_id: number; username: string; full_name?: string | null; text: string };
 
 interface Proof {
-  id: number;
+  /** "t12" for text post 12. */
+  id: number | string;
   url: string;
-  type: 'image' | 'video';
+  type: 'image' | 'video' | 'text';
+  /** The text post, when the slide is words instead of a photo. */
+  post?: PactText;
   description?: string;
   gif?: string | null;
   /** Comments on this photo; null when the server doesn't say. */
@@ -27,9 +32,10 @@ interface Proof {
 }
 
 export interface GalleryTile {
-  id: number;
+  id: number | string;
   url: string;
-  type: 'image' | 'video';
+  type: 'image' | 'video' | 'text';
+  post?: PactText;
   description?: string;
   gif?: string | null;
   /** Comments on this photo; null when the server doesn't say. */
@@ -39,16 +45,33 @@ export interface GalleryTile {
   uploader?: string;
   uploaderName?: string;
   day?: number;
-  kind: 'proof';
+  kind: 'proof' | 'text';
 }
 
-/** Proofs as gallery tiles, most recent first. The feed card's hero and the full-screen carousel both use this. */
+/** Text posts as gallery items, to go in with the photos. */
+export function textItems(posts: PactText[]): Proof[] {
+  return posts.map((post) => ({
+    id: `t${post.id}`,
+    url: '',
+    type: 'text',
+    post,
+    commentCount: post.comment_count,
+    latestComment: post.latest_comment,
+    uploadedAt: post.created_at,
+    uploader: post.username,
+    uploaderName: post.full_name ?? undefined,
+    day: post.day_number ?? undefined,
+  }));
+}
+
+/** Proofs as gallery tiles, most recent first, except that a photo always leads: a newer text comes right after it. The feed card's hero and the full-screen carousel both use this. */
 export function buildGalleryTiles(proofs: Proof[]): GalleryTile[] {
-  return proofs
+  const tiles = proofs
     .map((proof): GalleryTile => ({
       id: proof.id,
       url: proof.url,
       type: proof.type,
+      post: proof.post,
       description: proof.description,
       gif: proof.gif,
       commentCount: proof.commentCount,
@@ -57,13 +80,16 @@ export function buildGalleryTiles(proofs: Proof[]): GalleryTile[] {
       uploader: proof.uploader,
       uploaderName: proof.uploaderName,
       day: proof.day,
-      kind: 'proof',
+      kind: proof.type === 'text' ? 'text' : 'proof',
     }))
     .sort((a, b) => {
       const aTime = a.uploadedAt ? new Date(a.uploadedAt).getTime() : 0;
       const bTime = b.uploadedAt ? new Date(b.uploadedAt).getTime() : 0;
       return bTime - aTime;
     });
+  const lead = tiles.findIndex((tile) => tile.type !== 'text');
+  if (lead > 0) tiles.unshift(...tiles.splice(lead, 1));
+  return tiles;
 }
 
 interface PactGalleryProps {
@@ -100,6 +126,8 @@ interface PactGalleryProps {
   fillHeight?: boolean;
   /** A normal upright phone video fills the slide however short it is (see fit.ts). */
   uprightFills?: boolean;
+  /** An "Every week" pact: a text post's menu says Week 2, not Day 9. */
+  weekly?: boolean;
   /**
    * Extra non-tile slide appended after the real photos/cheers — used by
    * FeedPactCard's "+ Add today" CTA when there's already at least one
@@ -173,6 +201,7 @@ export default function PactGallery({
   hideProofBadge = false,
   fillHeight = false,
   uprightFills = false,
+  weekly = false,
   trailingSlot,
 }: PactGalleryProps) {
   const [carouselOpen, setCarouselOpen] = useState(false);
@@ -308,7 +337,9 @@ export default function PactGallery({
                 interactive ? 'rounded-2xl' : ''
               }`}
             >
-              {tile.type === 'image' ? (
+              {tile.type === 'text' ? (
+                tile.post && <TextPostSlide post={tile.post} weekly={weekly} />
+              ) : tile.type === 'image' ? (
                 failedTileKeys.has(`${tile.kind}-${tile.id}`) ? (
                   <button
                     type="button"
@@ -388,7 +419,7 @@ export default function PactGallery({
       </div>
 
       {interactive && (
-        <ProofCarousel proofs={tiles} isOpen={carouselOpen} onClose={() => setCarouselOpen(false)} initialIndex={selectedIndex} />
+        <ProofCarousel proofs={tiles.filter((tile): tile is GalleryTile & { id: number; type: 'image' | 'video' } => tile.type !== 'text')} isOpen={carouselOpen} onClose={() => setCarouselOpen(false)} initialIndex={selectedIndex} />
       )}
     </>
   );

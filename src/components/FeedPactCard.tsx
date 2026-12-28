@@ -24,7 +24,9 @@ import Avatar from './Avatar';
 import LivingFlame, { AvatarFlame } from './fire/LivingFlame';
 import LikeHeart, { useHeartPlay } from './likes/LikeHeart';
 import ProfileLink from './ProfileLink';
-import PactGallery, { buildGalleryTiles } from './PactGallery';
+import PactGallery, { buildGalleryTiles, textItems } from './PactGallery';
+import TextPostCard from '@/components/pacts/TextPost';
+import { textAudience, textsOf } from '@/lib/api/pactTexts';
 import { useReportPact } from '@/hooks/usePactActions';
 import { useAuthStore } from '@/store/auth';
 import { useDeleteMoment, usePactStoriesToday } from '@/hooks/useStories';
@@ -417,12 +419,11 @@ export default function FeedPactCard({
     settlePendingMoments(Number(pact.id), serverProofs.map((proof: any) => Number(proof?.id)).filter((id: number) => id > 0));
   }, [pendingMoments, serverProofs, pact.id]);
   // One tile list for the hero and the carousel.
-  const tiles = useMemo(() => buildGalleryTiles(shownProofs), [shownProofs]);
+  // Texts join the photos as slides. While there's no photo they don't make a gallery: the newest one sits on the plain card.
+  const texts = useMemo(() => textsOf(pact), [pact]);
+  const galleryItems = useMemo(() => (shownProofs.length > 0 ? [...shownProofs, ...textItems(texts)] : shownProofs), [shownProofs, texts]);
+  const tiles = useMemo(() => buildGalleryTiles(galleryItems), [galleryItems]);
   const activeProof = tiles[activeProofIndex] ?? tiles[0] ?? null;
-  // Comments belong to the photo on screen, so the count and the lines under it follow the swipe.
-  // Null: no photo here, or a server that doesn't count per photo yet.
-  const photoCommentCount = activeProof && typeof activeProof.id === 'number' && typeof activeProof.commentCount === 'number' ? photoCounts[activeProof.id] ?? activeProof.commentCount : null;
-  const shownCommentCount = photoCommentCount ?? commentCount;
   const [commentsAll, setCommentsAll] = useState(false);
   const openComments = (all = false) => {
     setCommentsAll(all);
@@ -518,6 +519,15 @@ export default function FeedPactCard({
     tiles.length === 0 && Array.isArray(todayStories.data) && todayStories.data.length > 0
       ? todayStories.data[todayStories.data.length - 1]
       : null;
+  // Comments belong to the photo on screen, so the count and the lines under it follow the swipe.
+  // Null: no photo here, or a server that doesn't count per photo yet.
+  const lonePost = tiles.length === 0 && !momentStory ? texts[0] ?? null : null;
+  const activePost = activeProof?.post ?? lonePost;
+  // Texts have ids of their own, so they're kept under the negative one here.
+  const countKey = activePost ? -activePost.id : typeof activeProof?.id === 'number' ? activeProof.id : null;
+  const countSaid = activePost ? activePost.comment_count : activeProof?.commentCount;
+  const photoCommentCount = countKey != null && typeof countSaid === 'number' ? photoCounts[countKey] ?? countSaid : null;
+  const shownCommentCount = photoCommentCount ?? commentCount;
   // Set on pacts the viewer paid to watch (from /api/my-watching).
   const watch: { new_moments?: number; latest_moment_at?: string | null } | null =
     pact.watch && typeof pact.watch === 'object' ? pact.watch : pact.paid_watching ? {} : null;
@@ -585,7 +595,8 @@ export default function FeedPactCard({
     Boolean(postedTodayProp) ||
     // An "Every week" pact is done for the week after one post.
     (weekly && todayPacts.some((row) => row.id === pact.id && row.posted_today)) ||
-    tiles.some((tile) => tile.uploadedAt && new Date(tile.uploadedAt).toDateString() === todayKey && (!tile.uploader || tile.uploader === user?.username));
+    // Words don't count: only a photo or video does.
+    tiles.some((tile) => tile.type !== 'text' && tile.uploadedAt && new Date(tile.uploadedAt).toDateString() === todayKey && (!tile.uploader || tile.uploader === user?.username));
   // Your own live pact: your face sits in the CirclePact watch, filling with red as
   // today runs out (midnight in the pact's time zone), and closing in navy once you've posted.
   const todayRow = todayPacts.find((row) => row.id === pact.id);
@@ -807,11 +818,15 @@ export default function FeedPactCard({
   // A tap on the photo opens the pact on that same photo, not on whichever one the page picks.
   const openOnActivePhoto = () => {
     const momentId = activeProof && typeof activeProof.id === 'number' && activeProof.id > 0 ? activeProof.id : null;
+    const joiner = resolvedDetailHref.includes('?') ? '&' : '?';
+    if (activeProof?.post) {
+      router.push(`${resolvedDetailHref}${joiner}text=${activeProof.post.id}`);
+      return;
+    }
     if (momentId == null) {
       handleCardNavigate();
       return;
     }
-    const joiner = resolvedDetailHref.includes('?') ? '&' : '?';
     router.push(`${resolvedDetailHref}${joiner}moment=${momentId}`);
   };
 
@@ -952,6 +967,8 @@ export default function FeedPactCard({
     watch ? { text: 'Watching', tick: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
     !watch && privateTag ? { text: privateTag, lock: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
   ].filter(Boolean) as { text: string; tick?: boolean; lock?: boolean; style: React.CSSProperties }[];
+  // You wrote today (or this week) but haven't shown it: say so, or it looks done.
+  const photoStillNeeded = uploadAllowed && !starts && !postedToday && texts.some((post) => post.user_id === Number(user?.id) && post.day_number != null && post.day_number > 0 && slot(post.day_number, weekly) === slot(dayNo || 1, weekly));
   const noPhotoCaption = (
     <div className={`pointer-events-none text-[var(--ink)] ${fit ? 'px-3.5 pb-2 pt-2' : 'px-[18px] pb-2.5 pt-3'}`}>
       {pills.length > 0 && (
@@ -972,6 +989,7 @@ export default function FeedPactCard({
             <span className="shrink-0">{badgeText}</span>
             {finish && <span className="truncate text-[var(--muted)]">{finish.long}</span>}
           </div>
+          {photoStillNeeded && <p className="mt-1 text-[12.5px] font-medium text-[var(--muted)]">A photo is still needed for {weekly ? slot(dayNo || 1, true).toLowerCase() : `Day ${dayNo || 1}`}</p>}
           <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-[#E3E6EC]">
             <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#243B70' }} />
           </div>
@@ -1355,7 +1373,7 @@ export default function FeedPactCard({
               // Takes whatever height the card gives it; the slides fill that.
               <div className="absolute inset-0">
                 {tiles.length > 0 ? (
-                  <PactGallery proofs={shownProofs} interactive={false} fillHeight uprightFills dotsPosition="none" hideProofBadge onActiveIndexChange={setActiveProofIndex} />
+                  <PactGallery proofs={galleryItems} weekly={weekly} interactive={false} fillHeight uprightFills dotsPosition="none" hideProofBadge onActiveIndexChange={setActiveProofIndex} />
                 ) : (
                   <div className="cp-media-loading relative size-full bg-[var(--ink)]">
                     <FitMedia src={momentStory!.video_url} video={!isPhotoStory(momentStory!)} uprightFills={!isPhotoStory(momentStory!)} />
@@ -1364,7 +1382,8 @@ export default function FeedPactCard({
               </div>
             ) : tiles.length > 0 ? (
               <PactGallery
-                proofs={shownProofs}
+                proofs={galleryItems}
+                weekly={weekly}
                 interactive={false}
                 aspectClassName={edgeToEdge ? 'aspect-[4/5] cp-feed-photo' : 'aspect-[4/5]'}
                 dotsPosition="none"
@@ -1426,7 +1445,7 @@ export default function FeedPactCard({
                 creatorName={String(creatorAvatarName || creatorLabel || '')}
                 creatorId={pact.creator_id ?? null}
                 question={pact.moment_question ?? null}
-                photo={photoCommentCount != null ? { posterUsername: activeProof?.uploader, poster: slideWho || 'Someone', note: activeProof?.description || null, latest: activeProof?.latestComment ?? null, id: Number(activeProof?.id) } : null}
+                photo={photoCommentCount != null ? { posterUsername: activeProof?.uploader, poster: slideWho || 'Someone', note: activeProof?.description || null, latest: activeProof?.latestComment ?? null, id: Number(countKey) } : null}
                 topComment={pact.top_comment ?? null}
                 commentCount={shownCommentCount}
                 pactCommentCount={commentCount}
@@ -1452,6 +1471,12 @@ export default function FeedPactCard({
                   {identity(true)}
                   {kebab(true)}
                 </div>
+                {lonePost && (
+                  <div className={fit ? 'px-3 pt-2' : 'px-3.5 pt-3'}>
+                    <TextPostCard post={{ ...lonePost, comment_count: photoCommentCount ?? lonePost.comment_count }} weekly={weekly} showWriter={lonePost.user_id !== Number(pact.creator_id)} />
+                    {texts.length > 1 && <p className="px-1 pt-2 text-[12.5px] font-bold text-[var(--navy)]">{texts.length - 1} more {texts.length === 2 ? 'post' : 'posts'}</p>}
+                  </div>
+                )}
                 {noPhotoCaption}
               </div>
             )}
@@ -1475,7 +1500,7 @@ export default function FeedPactCard({
 
       {captureOpen && (
         <BodyPortal>
-          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} starts={starts} />
+          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} starts={starts} textAudience={textAudience(pact)} />
         </BodyPortal>
       )}
 
@@ -1486,8 +1511,16 @@ export default function FeedPactCard({
         isOpen={commentSheetOpen}
         onClose={() => setCommentSheetOpen(false)}
         onCountChange={setLiveCommentCount}
-        photo={photoCommentCount != null && activeProof ? { id: Number(activeProof.id), count: photoCommentCount, all: commentsAll, label: `${slideWho === 'You' ? 'Your' : `${slideWho || 'Someone'}'s`} ${activeProof.type === 'video' ? 'video' : 'photo'}${slideDay != null ? ` · ${slot(slideDay, weekly)}` : ''}` } : null}
-        onPhotoCountChange={(id, count) => setPhotoCounts((prev) => ({ ...prev, [id]: count }))}
+        photo={
+          photoCommentCount == null
+            ? null
+            : activePost
+              ? { id: activePost.id, kind: 'text', count: photoCommentCount, all: commentsAll, label: `${activePost.user_id === Number(user?.id) ? 'Your' : `${String(activePost.full_name || activePost.username).split(/\s+/)[0]}'s`} post${activePost.day_number != null ? ` · ${slot(activePost.day_number, weekly)}` : ''}` }
+              : activeProof
+                ? { id: Number(activeProof.id), count: photoCommentCount, all: commentsAll, label: `${slideWho === 'You' ? 'Your' : `${slideWho || 'Someone'}'s`} ${activeProof.type === 'video' ? 'video' : 'photo'}${slideDay != null ? ` · ${slot(slideDay, weekly)}` : ''}` }
+                : null
+        }
+        onPhotoCountChange={(id, count) => setPhotoCounts((prev) => ({ ...prev, [activePost ? -id : id]: count }))}
         question={pact.moment_question ?? null}
         askerName={isOwnPact ? 'You' : String(creatorAvatarName || creatorLabel || 'They').split(/\s+/)[0]}
         creatorId={pact.creator_id ?? null}

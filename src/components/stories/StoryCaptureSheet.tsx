@@ -18,6 +18,7 @@ import { useAuthStore } from '@/store/auth'
 import { useUserStats } from '@/hooks/useUserQueries'
 import { usePactStoriesToday, usePostStory } from '@/hooks/useStories'
 import AskCirclePanel from './AskCirclePanel'
+import TextPostSheet from './TextPostSheet'
 import {
   isImageFile,
   preparePhoto,
@@ -32,7 +33,7 @@ import { useBackToClose } from '@/hooks/useBackToClose'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { leftUntil } from '@/lib/timeLeft'
 import Sheet, { PactTicket, SheetButton, SheetGroup, SheetTiles, SheetTitle, type SheetTile } from '@/components/ui/Sheet'
-import { slotOf } from '@/lib/pactWhen'
+import { slot, slotOf } from '@/lib/pactWhen'
 
 interface Clip {
   blob: Blob
@@ -87,6 +88,8 @@ interface StoryCaptureSheetProps {
   starts?: string | null
   /** Posting several pacts in a row: the one after this. Once posted, the sheet moves on by itself. */
   nextTitle?: string | null
+  /** Who can read a text posted here (lib/api/pactTexts textAudience). */
+  textAudience?: string | null
   /**
    * Dare proof: the photo or video is sent and shown exactly as shot. The camera shows its whole
    * picture (not cropped to the screen), the review has nothing behind it, and a photo from the
@@ -95,7 +98,7 @@ interface StoryCaptureSheetProps {
   asShot?: boolean
 }
 
-type Step = 'idle' | 'live' | 'preview'
+type Step = 'idle' | 'live' | 'preview' | 'text'
 
 const RECORDER_TYPES = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm']
 const VIDEO_BITS_PER_SECOND = 2_500_000
@@ -110,7 +113,7 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, firstMode = 'video', introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null, asShot = false }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, firstMode = 'video', introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null, textAudience = null, asShot = false }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
@@ -523,6 +526,16 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     stopTimerRef.current = window.setTimeout(finishRecording, STORY_MAX_SECONDS * 1000)
   }
 
+  // Words instead of a photo: only on a pact that's being posted to (not dare proof, not a new pact's Day 1,
+  // and not while going through several pacts, where the point is each one's photo).
+  const canWrite = !onCaptured && !liveOnly && !lockMode && !nextTitle
+  const writeText = () => {
+    stopStream()
+    setNotice(null)
+    setCameraFail(null)
+    setStep('text')
+  }
+
   // Retake goes straight back to the camera, not to the intro screen.
   const retake = () => {
     replaceClip(null)
@@ -543,6 +556,23 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
         onDone={(clip) => {
           setTrimSource(null)
           void acceptBlob(clip.blob, clip.duration)
+        }}
+      />
+    )
+  }
+
+  if (step === 'text') {
+    const day = todayPact?.day
+    return (
+      <TextPostSheet
+        pactId={pactId}
+        pactTitle={pactTitle}
+        audience={textAudience}
+        needed={!starts && day && !todayPact?.posted_today ? (todayPact?.weekly ? slot(day, true).toLowerCase() : `Day ${day}`) : null}
+        onClose={closeSheet}
+        onCamera={() => {
+          setStep('idle')
+          if (inPageSupported) void openLiveCamera()
         }}
       />
     )
@@ -584,6 +614,11 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
               <button type="button" onClick={() => pickFrom(cameraInputRef)} className="h-12 rounded-full bg-white text-[13.5px] font-semibold text-[var(--ink)]">
                 Choose from gallery
               </button>
+              {canWrite && (
+                <button type="button" onClick={writeText} className="h-12 rounded-full bg-white text-[13.5px] font-semibold text-[var(--ink)]">
+                  Post a text
+                </button>
+              )}
               <button type="button" onClick={() => { setSlowOpen(false); void openLiveCamera() }} className="h-12 rounded-full text-[13.5px] font-semibold text-white" style={{ border: '0.5px solid rgba(255,255,255,0.4)' }}>
                 Try again
               </button>
@@ -729,7 +764,8 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
           <span className="size-[52px]" aria-hidden="true" />
           </div>
           {!recording && !lockMode && (
-            <div className="flex gap-1 rounded-full p-1" role="radiogroup" aria-label="Photo or video" style={{ background: 'rgba(0,0,0,0.35)' }}>
+            <div className="flex items-center gap-1 rounded-full p-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
+            <div className="flex gap-1" role="radiogroup" aria-label="Photo or video">
               {(['photo', 'video'] as Mode[]).map((option) => (
                 <button
                   key={option}
@@ -743,6 +779,12 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                   {option === 'photo' ? 'Photo' : 'Video'}
                 </button>
               ))}
+            </div>
+            {canWrite && (
+              <button type="button" onClick={writeText} aria-label="Post a text instead" className="h-9 rounded-full px-4 text-[12.5px] font-extrabold text-white">
+                Text
+              </button>
+            )}
             </div>
           )}
           {onSkip && !recording && (
@@ -969,6 +1011,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                 </button>
               )}
             </div>
+            {canWrite && <SheetButton tone="quiet" onClick={writeText} disabled={checking}>Post a text instead</SheetButton>}
             {onSkip && <SheetButton tone="quiet" onClick={onSkip}>Start without Day 1</SheetButton>}
           </>
         )}

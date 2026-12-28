@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import FitMedia from '@/components/media/FitMedia'
 
-export type PagerSlide = { key: string; day: number | null; momentId: number | string | null; url?: string; video?: boolean; alt?: string }
+export type PagerSlide = { key: string; day: number | null; momentId: number | string | null; url?: string; video?: boolean; alt?: string; /** A text post: words where a photo would be. */ textId?: number }
 
 /** The back button and menu sit over the top of the photo: a photo shown whole starts under them. */
 const ROOM = { top: 56, bottom: 10, left: 10, right: 10 }
@@ -13,7 +13,7 @@ const TALL = 0.66
 /**
  * The pact page's photos, one per swipe, in the order they were posted. It is the browser's own
  * scroll-snap (like the feed card's), so the picture follows the finger. Days with nothing posted
- * are slides too. Only the slide on screen and its neighbours load.
+ * and text posts are slides too. Only the slide on screen and its neighbours load.
  */
 export default function PhotoPager({
   slides,
@@ -26,7 +26,7 @@ export default function PhotoPager({
   slides: PagerSlide[]
   activeKey: string
   onChange: (slide: PagerSlide) => void
-  /** A day with nothing posted. */
+  /** A slide without a photo: a text post, or a day with nothing posted. */
   renderEmpty: (slide: PagerSlide) => React.ReactNode
   /** Drawn on a photo, and moves with it: the GIF. */
   renderOver: (slide: PagerSlide) => React.ReactNode
