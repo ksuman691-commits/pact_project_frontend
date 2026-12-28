@@ -27,6 +27,8 @@ import { pactAdvancedService, dareService, pactService } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import toast from 'react-hot-toast'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
+import type { PostStart } from '@/components/pacts/PostChoices'
+import { textAudience } from '@/lib/api/pactTexts'
 import FeedPactCard from '@/components/FeedPactCard'
 import { usePactsStoriesToday } from '@/hooks/useStories'
 import { isStoriesUnavailable, STORIES_ENABLED } from '@/lib/stories'
@@ -198,6 +200,7 @@ function PactsTabInner() {
   const storyQueries = usePactsStoriesToday(STORIES_ENABLED ? activeIds : [])
   const storiesUnavailable = storyQueries.length > 0 && storyQueries.every((q) => q.isError && isStoriesUnavailable(q.error))
   const [capturePact, setCapturePact] = useState<any | null>(null)
+  const [postStart, setPostStart] = useState<PostStart | null>(null)
 
   const joinCapturePact = async () => {
     if (!capturePact?.can_join) return false
@@ -366,7 +369,11 @@ function PactsTabInner() {
                     pact={pact}
                     fit
                     postedToday={postedToday}
-                    onAddMoment={() => (STORIES_ENABLED && !storiesUnavailable ? setCapturePact(pact) : router.push(`/pacts/${pact.id}`))}
+                    onAddMoment={(start) => {
+                      if (!STORIES_ENABLED || storiesUnavailable) return router.push(`/pacts/${pact.id}`)
+                      setPostStart(start)
+                      setCapturePact(pact)
+                    }}
                   />
                 </div>
               )
@@ -451,7 +458,7 @@ function PactsTabInner() {
         <Columns keys={nothingYet ? [filter] : tabs.map((tab) => tab.key as Filter)} current={filter} onChange={setFilter} render={column} />
       </div>
       {STORIES_ENABLED && capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} starts={startsWhen(capturePact)} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
+        <StoryCaptureSheet isOpen start={postStart} textAudience={textAudience(capturePact)} onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} starts={startsWhen(capturePact)} canJoin={Boolean(capturePact.can_join)} onJoin={joinCapturePact} />
       )}
       <CpScorePopover
         open={scoreOpen}

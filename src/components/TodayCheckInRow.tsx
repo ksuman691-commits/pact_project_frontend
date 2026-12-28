@@ -18,6 +18,7 @@ import { startsWhen } from '@/lib/startsWhen'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
 import { useNow } from '@/hooks/useNow'
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet'
+import PostChoices, { type PostStart } from '@/components/pacts/PostChoices'
 import type { MomentPerson } from '@/hooks/useMomentPeople'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
 import { cleanTitle } from '@/lib/titleCase'
@@ -84,7 +85,7 @@ function Flame() {
  * A check-in slide: the pact, the time left today, its place in today's list, and a small Check in.
  * A pact that hasn't started looks the same, but says when it starts and posts Day 0.
  */
-function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; place: string | null; onCapture: (pact: TodayPact) => void; onSeeAll: () => void }) {
+function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; place: string | null; onCapture: (pact: TodayPact, start?: PostStart) => void; onSeeAll: () => void }) {
   const w = useWindow(pact)
   const title = cleanTitle(pact.title)
   const dayLabel = dayLabelOf(pact)
@@ -94,6 +95,7 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
   const lastHours = !starts && w.lastHours
   return (
     <div
+      data-post-row="8"
       className="flex h-[60px] items-center gap-2.5 rounded-[24px] bg-[var(--pacts-bg)] pl-[18px] pr-2 text-[var(--ink)]"
       role="group"
       aria-label={starts ? `${title}, starts ${starts}` : `Check in: ${title}${w.left ? `, ${w.left} left ${w.when}` : ''}`}
@@ -120,20 +122,21 @@ function CheckInSlide({ pact, place, onCapture, onSeeAll }: { pact: TodayPact; p
           )}
         </div>
       </div>
-      <button
-        type="button"
-        onClick={() => onCapture(pact)}
-        aria-label={starts ? `${pact.posted_today ? 'Add another Day 0 moment to' : 'Post Day 0 to'} ${title}` : `Check in to ${title}`}
-        className="relative z-[4] flex h-11 shrink-0 items-center rounded-full bg-[var(--navy)] px-[18px] text-[13px] font-bold text-white transition active:scale-[0.96]"
+      <PostChoices
+        label={starts ? `${pact.posted_today ? 'Add another Day 0 moment to' : 'Post Day 0 to'} ${title}` : `Check in to ${title}`}
+        onPale
+        onPick={(start) => onCapture(pact, start)}
+        wrapClassName="z-[4] shrink-0"
+        className="flex h-11 items-center rounded-full bg-[var(--navy)] px-[18px] text-[13px] font-bold text-white transition active:scale-[0.96]"
       >
         {!starts ? 'Check in' : pact.posted_today ? 'Add' : 'Post Day 0'}
-      </button>
+      </PostChoices>
     </div>
   )
 }
 
 /** The folded bar's check-in: the time left on the pact that closes next (or "Day 0" before it starts), and the camera. */
-function FoldedCheckIn({ pact, onCapture }: { pact: TodayPact; onCapture: (pact: TodayPact) => void }) {
+function FoldedCheckIn({ pact, onCapture }: { pact: TodayPact; onCapture: (pact: TodayPact, start?: PostStart) => void }) {
   const w = useWindow(pact)
   const title = cleanTitle(pact.title)
   const starts = startsWhen(pact)
@@ -278,7 +281,7 @@ function TodayStrip({
   total: number
   streak: number
   suggestions: DiscoverCircle[]
-  onCapture: (pact: TodayPact) => void
+  onCapture: (pact: TodayPact, start?: PostStart) => void
   onSeeAll: () => void
   onAddMoment: () => void
 }) {
@@ -330,6 +333,7 @@ export default function TodayCheckInRow({
   const router = useRouter()
   const { pacts, upcoming, isLoading } = useTodayStatus()
   const [capturePact, setCapturePact] = useState<TodayPact | null>(null)
+  const [postStart, setPostStart] = useState<PostStart | null>(null)
   const [listOpen, setListOpen] = useState(false)
   // Whose moments are open: yours, or a person's id.
   const [viewing, setViewing] = useState<'me' | number | null>(null)
@@ -351,8 +355,9 @@ export default function TodayCheckInRow({
   const setup = useSetupSteps(pacts.length + upcoming.length)
   const showFirst = setup.steps.includes('first')
 
-  const capture = (pact: TodayPact) => {
+  const capture = (pact: TodayPact, start: PostStart | null = null) => {
     if (STORIES_ENABLED) {
+      setPostStart(start)
       setListOpen(false)
       setCapturePact(pact)
     } else {
@@ -442,7 +447,7 @@ export default function TodayCheckInRow({
 
       <WhichPactSheet open={listOpen} onClose={() => setListOpen(false)} onPick={capture} />
       {capturePact && (
-        <StoryCaptureSheet isOpen onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} starts={startsWhen(capturePact)} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
+        <StoryCaptureSheet isOpen start={postStart} onClose={() => setCapturePact(null)} pactId={Number(capturePact.id)} pactTitle={capturePact.title} starts={startsWhen(capturePact)} notePrompt={dayNotePromptFor(capturePact)} metricUnit={metricUnit(capturePact?.title)} />
       )}
       {/* Yours first, then everyone in the row, one after another from the face you tapped. */}
       <StoryViewer

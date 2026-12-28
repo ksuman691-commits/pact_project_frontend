@@ -19,6 +19,7 @@ import { useUserStats } from '@/hooks/useUserQueries'
 import { usePactStoriesToday, usePostStory } from '@/hooks/useStories'
 import AskCirclePanel from './AskCirclePanel'
 import TextPostSheet from './TextPostSheet'
+import type { PostStart } from '@/components/pacts/PostChoices'
 import {
   isImageFile,
   preparePhoto,
@@ -96,6 +97,8 @@ interface StoryCaptureSheetProps {
    * library goes up as the file it is.
    */
   asShot?: boolean
+  /** What was picked on the Post button (PostChoices). Without it, the camera. */
+  start?: PostStart | null
 }
 
 type Step = 'idle' | 'live' | 'preview' | 'text'
@@ -113,11 +116,18 @@ function canRecordInPage() {
   return typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
 }
 
-export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, firstMode = 'video', introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null, textAudience = null, asShot = false }: StoryCaptureSheetProps) {
+export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: rawTitle, canJoin = false, onJoin, initialClip = null, onCaptured, autoStart = true, onSkip, liveOnly = false, lockMode, firstMode = 'video', introText, notePrompt = null, metricUnit = null, starts = null, nextTitle = null, textAudience = null, asShot = false, start = null }: StoryCaptureSheetProps) {
   useBackToClose(isOpen, onClose)
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
   const [clip, setClip] = useState<Clip | null>(initialClip)
+  // Opened on words: straight there, with no camera screen in between.
+  const [wasOpen, setWasOpen] = useState(false)
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    if (isOpen && start?.kind === 'text') setStep('text')
+  }
+  const picked = start?.kind === 'gallery' ? start.file : null
   // The one-line day note (saved as the moment's caption).
   const [note, setNote] = useState('')
   const [gif, setGif] = useState<string | null>(null)
@@ -270,6 +280,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     setChecking(true)
     const ready = await preparePhoto(file, asShot)
     setChecking(false)
+    if (!openRef.current) return
     if (!ready) {
       setNotice("That photo couldn't be used. Try another one under " + (asShot ? '30 MB.' : '10 MB.'))
       return
@@ -302,6 +313,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
     setChecking(true)
     const measured = await readVideoDuration(blob)
     setChecking(false)
+    if (!openRef.current) return
     const duration = measured ?? knownDuration ?? null
     if (duration == null) {
       setNotice("Couldn't read how long that video is. Try another video or record a new one.")
@@ -406,12 +418,26 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       autoStarted.current = false
       return
     }
+    // Came here to write, or with a photo from the gallery: the camera stays off.
+    if (start && start.kind !== 'camera') autoStarted.current = true
     if (!autoStart || autoStarted.current || !inPageSupported || step !== 'idle') return
     autoStarted.current = true
     void openLiveCamera()
     // openLiveCamera is stable enough for a one-shot start; re-running it would reopen the camera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, autoStart, inPageSupported, step])
+  }, [isOpen, autoStart, inPageSupported, step, start])
+
+  // The photo or video picked on the Post button.
+  const readFile = useRef<File | null>(null)
+  useEffect(() => {
+    if (!isOpen) readFile.current = null
+    if (!isOpen || !picked || readFile.current === picked) return
+    readFile.current = picked
+    openRef.current = true
+    void acceptBlob(picked)
+    // One read per picked file; acceptBlob is new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, picked])
 
   // Allowed it in Settings and came back: open the camera without another tap.
   const reopenRef = useRef(openLiveCamera)
@@ -552,7 +578,11 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       <TrimSheet
         blob={trimSource.blob}
         duration={trimSource.duration}
-        onCancel={() => setTrimSource(null)}
+        onCancel={() => {
+          setTrimSource(null)
+          // Picked on the Post button: there's no camera behind this to go back to.
+          if (picked && !clip) closeSheet()
+        }}
         onDone={(clip) => {
           setTrimSource(null)
           void acceptBlob(clip.blob, clip.duration)
@@ -594,17 +624,17 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const opening = autoStart && step === 'idle' && !notice && !cameraFail && !comingSoon && inPageSupported !== false
   if (opening) {
     return (
-      <div role="dialog" aria-modal="true" aria-label="Opening camera" className="fixed inset-0 z-[80] flex flex-col bg-black text-white">
+      <div role="dialog" aria-modal="true" aria-label={picked ? 'Getting it ready' : 'Opening camera'} className="fixed inset-0 z-[80] flex flex-col bg-black text-white">
         <header className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-          <button type="button" onClick={closeSheet} aria-label="Close camera" className="flex h-11 w-11 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }}>
+          <button type="button" onClick={closeSheet} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }}>
             <X className="h-5 w-5" />
           </button>
         </header>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
           <p className="text-[13.5px] font-semibold" style={{ color: 'rgba(255,255,255,0.8)' }} aria-live="polite">
-            {slowOpen ? 'The camera is taking a while.' : 'Opening camera…'}
+            {picked ? 'Getting it ready…' : slowOpen ? 'The camera is taking a while.' : 'Opening camera…'}
           </p>
-          {slowOpen && (
+          {slowOpen && !picked && (
             <div className="flex w-full max-w-[260px] flex-col gap-2.5">
               {hasPhoneCamera() && (
                 <button type="button" onClick={() => pickFrom(lockMode === 'video' ? phoneVideoRef : phonePhotoRef)} className="h-12 rounded-full bg-white text-[13.5px] font-extrabold text-[var(--ink)]">
@@ -858,6 +888,8 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             </div>
           ) : (
             <div className="flex flex-col gap-3">
+              {picked && <input ref={cameraInputRef} type="file" accept="image/*,video/*" className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />}
+              {picked && notice && <p role="alert" className="rounded-[16px] px-4 py-3 text-[13px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>{notice}</p>}
               {permissionError ? (
                 <div role="alert" className="rounded-[16px] px-4 py-3 text-[13px] font-semibold" style={{ background: '#FDECEA', color: '#8A1C12' }}>
                   <p>Join this pact to post a moment.</p>
@@ -939,9 +971,9 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
                 <button type="button" onClick={closeSheet} className="h-14 w-full rounded-full bg-white text-[14.5px] font-extrabold text-[var(--ink)]">Close</button>
               ) : !permissionError && (
                 <div className="flex gap-3">
-                  <button type="button" onClick={retake} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[14.5px] font-bold text-white" style={glass}>
-                    <RotateCcw className="size-[18px]" aria-hidden="true" />
-                    Retake
+                  <button type="button" onClick={picked ? () => pickFrom(cameraInputRef) : retake} disabled={checking} className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[14.5px] font-bold text-white" style={glass}>
+                    {picked ? <Images className="size-[18px]" aria-hidden="true" /> : <RotateCcw className="size-[18px]" aria-hidden="true" />}
+                    {picked ? 'Change' : 'Retake'}
                   </button>
                   <button
                     type="button"

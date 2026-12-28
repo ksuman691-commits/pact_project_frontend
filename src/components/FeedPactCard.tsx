@@ -12,12 +12,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Share } from 'lucide-react';
+import { Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Plus, Share } from 'lucide-react';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportSheet from '@/components/ui/ReportSheet';
 import BodyPortal from './BodyPortal';
 import StoryCaptureSheet from './stories/StoryCaptureSheet';
+import PostChoices, { type PostStart } from './pacts/PostChoices';
 import CommentsBottomSheet from './CommentsBottomSheet';
 import CardConversation from './CardConversation';
 import Avatar from './Avatar';
@@ -66,7 +67,7 @@ interface FeedPactCardProps {
   dismissOnVote?: boolean;
   showVoteActions?: boolean;
   canUploadProof?: boolean;
-  onAddMoment?: () => void;
+  onAddMoment?: (start: PostStart) => void;
   /** Known from today's moments (e.g. the Pacts tab); otherwise guessed from the card's own moments. */
   postedToday?: boolean;
   onJoined?: () => void | Promise<void>;
@@ -456,7 +457,7 @@ export default function FeedPactCard({
   const pastEnd = Boolean(pact.end_date) && String(pact.end_date).slice(0, 10) <= new Date().toLocaleDateString('en-CA');
   const pactEnded = (Boolean(pact.status) && pact.status !== 'active') || pastEnd;
   const uploadAllowed = !pactEnded && (canUploadProof ?? Boolean(isCreator || isParticipant));
-  const [captureOpen, setCaptureOpen] = useState(false);
+  const [capture, setCapture] = useState<PostStart | null>(null);
   const joinAllowed = Boolean(pact.can_join) && !displayJoined;
   // Whether to render the button in its disabled "Joined" state instead of
   // hiding it — covers both "just joined this render" (displayJoined) and
@@ -618,10 +619,10 @@ export default function FeedPactCard({
           };
         })()
       : null;
-  const openCamera = () => {
+  const startPost = (start: PostStart) => {
     if (!uploadAllowed) return;
-    if (onAddMoment) onAddMoment();
-    else setCaptureOpen(true);
+    if (onAddMoment) onAddMoment(start);
+    else setCapture(start);
   };
   const showMomentum = showRing && hasPactMomentum(pact);
   // The Add moment pill replaces the old in-carousel "+ Add today" tile. With no
@@ -882,7 +883,7 @@ export default function FeedPactCard({
         <SheetTitle sub={badgeText}>{cleanTitle(pact.title)}</SheetTitle>
         {uploadAllowed && (
           <SheetGroup>
-            <SettingsButton icon={<Camera />} title={postedToday ? 'Add another moment' : postLabel} arrow onClick={() => { setMoreMenuOpen(false); openCamera(); }} />
+            <SettingsButton icon={<Camera />} title={postedToday ? 'Add another moment' : postLabel} arrow onClick={() => { setMoreMenuOpen(false); startPost({ kind: 'camera' }); }} />
           </SheetGroup>
         )}
         {((deletableMoment && pact.id != null) || canReport) && <SheetGroup>
@@ -1119,10 +1120,10 @@ export default function FeedPactCard({
         </span>
       )}
       {showPostButton ? (
-        <button type="button" onClick={openCamera} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14px] font-bold text-white transition active:scale-[0.98]">
-          <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
+        <PostChoices label={postLabel} onPick={startPost} wrapClassName="flex-1" className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14px] font-bold text-white transition active:scale-[0.98]">
+          <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />
           {postLabel}{!starts && todayWatch && !todayWatch.done ? ` · ${todayWatch.leftLabel} left` : ''}
-        </button>
+        </PostChoices>
       ) : showJoinCta && !showAddPill ? (
         <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[14px] font-bold transition active:scale-[0.98] ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
           {showJoinedState && <Check className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />}
@@ -1171,6 +1172,7 @@ export default function FeedPactCard({
   const pillSize = (usual: string) => (fit ? 'h-9 gap-1.5 px-3.5 text-[13px]' : `h-11 text-[13.5px] ${usual}`);
   const actionBar = () => (
     <div
+      data-post-row="10"
       className={`flex items-center pl-1.5 pr-2 ${fit ? '' : 'py-1'}`}
       onClick={(event) => event.stopPropagation()}
     >
@@ -1213,19 +1215,16 @@ export default function FeedPactCard({
         />
       )}
         {showAddPill && (
-          <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
-            {postedToday ? (
-              <span className={`flex items-center rounded-full bg-[#E9EEF8] font-bold text-[var(--pacts-ink)] transition group-active:scale-95 ${pillSize('gap-[7px] px-4')}`}>
-                <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
-                Add
-              </span>
-            ) : (
-              <span className={`flex items-center whitespace-nowrap rounded-full bg-[var(--navy)] font-bold text-white transition group-active:scale-95 ${pillSize('gap-[7px] px-[18px]')}`}>
-                <Camera className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
-                {postLabel}
-              </span>
-            )}
-          </button>
+          <PostChoices
+            label={postedToday ? 'Add another moment' : postLabel}
+            tone={postedToday ? 'pale' : 'navy'}
+            onPick={startPost}
+            className="group flex h-11 items-center"
+            pillClassName={`flex items-center whitespace-nowrap rounded-full font-bold transition group-active:scale-95 ${postedToday ? `bg-[#E9EEF8] text-[var(--pacts-ink)] ${pillSize('gap-[7px] px-4')}` : `bg-[var(--navy)] text-white ${pillSize('gap-[7px] px-[18px]')}`}`}
+          >
+            <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />
+            {postedToday ? 'Add' : postLabel}
+          </PostChoices>
         )}
         {!showAddPill && showJoinCta && (
           <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className="group flex h-11 items-center">
@@ -1258,7 +1257,7 @@ export default function FeedPactCard({
         : null;
   const fitRows = (
     <>
-      <div className="flex h-11 items-center pr-2.5">
+      <div data-post-row="10" className="flex h-11 items-center pr-2.5">
         <div className="shrink-0 [&>div]:pt-0">{actionBarSocial}</div>
         {/* With a tip button on a narrow phone there is no room for all the dots, and half of them says nothing. */}
         <div className={`pointer-events-none flex min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden ${isCreator ? '' : 'max-[389px]:invisible'}`} aria-hidden="true">
@@ -1281,12 +1280,16 @@ export default function FeedPactCard({
             />
           )}
           {pactEnded ? statusChip : showAddPill ? (
-            <button type="button" onClick={openCamera} aria-label={postedToday ? 'Add another moment' : postLabel} className="group flex h-11 items-center">
-              <span className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-bold transition group-active:scale-95 ${postedToday ? 'bg-[#E9EEF8] text-[var(--pacts-ink)]' : 'bg-[var(--navy)] text-white'}`}>
-                <Camera className="size-[17px]" strokeWidth={2.2} aria-hidden="true" />
-                {postedToday ? 'Add' : postLabel}
-              </span>
-            </button>
+            <PostChoices
+              label={postedToday ? 'Add another moment' : postLabel}
+              tone={postedToday ? 'pale' : 'navy'}
+              onPick={startPost}
+              className="group flex h-11 items-center"
+              pillClassName={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-bold transition group-active:scale-95 ${postedToday ? 'bg-[#E9EEF8] text-[var(--pacts-ink)]' : 'bg-[var(--navy)] text-white'}`}
+            >
+              <Plus className="size-[17px]" strokeWidth={2.4} aria-hidden="true" />
+              {postedToday ? 'Add' : postLabel}
+            </PostChoices>
           ) : showJoinCta ? (
             <button type="button" onClick={handleJoinPact} disabled={showJoinedState || isJoining} aria-label={showJoinedState ? 'Joined' : 'Join pact'} className="group flex h-11 items-center">
               <span className={`flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition group-active:scale-95 ${showJoinedState ? 'border border-[var(--hairline)] bg-[var(--card-muted)] text-[var(--muted)]' : 'bg-[var(--navy)] text-white'} ${isJoining ? 'opacity-70' : ''}`}>
@@ -1427,15 +1430,10 @@ export default function FeedPactCard({
                 </div>
               )}
               {pactEnded ? statusChip : showAddPill && postedToday ? (
-                <button
-                  type="button"
-                  onClick={(event) => { event.stopPropagation(); openCamera(); }}
-                  aria-label="Add another moment"
-                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95"
-                >
-                  <Camera className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                <PostChoices label="Add another moment" tone="pale" onPick={startPost} className="flex h-11 items-center gap-1.5 rounded-full bg-[#E9EEF8] px-4 text-[13px] font-bold text-[var(--pacts-ink)] transition active:scale-95">
+                  <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
                   Add
-                </button>
+                </PostChoices>
               ) : null}
             </div>
             {belowPhotoCaption}
@@ -1498,9 +1496,9 @@ export default function FeedPactCard({
       </motion.div>
 
 
-      {captureOpen && (
+      {capture && (
         <BodyPortal>
-          <StoryCaptureSheet isOpen onClose={() => setCaptureOpen(false)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} starts={starts} textAudience={textAudience(pact)} />
+          <StoryCaptureSheet isOpen start={capture} onClose={() => setCapture(null)} pactId={Number(pact.id)} pactTitle={pact.title} notePrompt={dayNotePromptFor(pact)} metricUnit={metricUnit(pact?.title)} starts={starts} textAudience={textAudience(pact)} />
         </BodyPortal>
       )}
 
