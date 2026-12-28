@@ -9,7 +9,11 @@ import { ArrowUpLeft, Check, Clock3, Plus, Search, Sparkles, X } from 'lucide-re
 import toast from 'react-hot-toast'
 import BodyPortal from '@/components/BodyPortal'
 import { closeThenNavigate, useBackToClose } from '@/hooks/useBackToClose'
-import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
+import CircleIdeas from '@/components/circles/CircleIdeas'
+import { useCircles } from '@/hooks/useCircles'
+import { discoverKey, useDiscoverCircles } from '@/hooks/useDiscoverCircles'
+import { usePaused } from '@/lib/appStatus'
+import { circleIdeas, matchCircleIdeas, sameCircleName, type CircleIdea } from '@/lib/circleIdeas'
 import { circleInitials } from '@/lib/circleInitials'
 import { circleService, type DiscoverCircle } from '@/services/api'
 
@@ -228,8 +232,9 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
   // went down, so a tap on a result landed on whatever slid under the finger.
   const [focused, setFocused] = useState(false)
   const [recent, setRecent] = useState<string[]>([])
-  const [joined, setJoined] = useState<Set<number>>(() => new Set())
+  const [joined, setJoined] = useState<DiscoverCircle[]>([])
   const [joining, setJoining] = useState<number | null>(null)
+  const [starting, setStarting] = useState<string | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(query), 250)
@@ -239,13 +244,25 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
   const discover = useDiscoverCircles(debounced, open)
   // The full list, for the search screen's "Run by CirclePact" before anything is typed.
   const everyone = useDiscoverCircles('', open)
-  const circles = discover.data || []
+  const term = debounced.trim()
+  const found = discover.data || []
+  // The server leaves out circles you're in, so one you just joined vanished on the next load and
+  // the sheet could say there were none. It stays here, first, with Open, until the sheet closes.
+  const justJoined = joined.filter((circle) => !found.some((other) => other.id === circle.id) && (!term || `${circle.name} ${circle.description}`.toLowerCase().includes(term.toLowerCase())))
+  const circles = [...justJoined, ...found]
   const official = circles.filter((circle) => circle.is_official)
   const others = circles.filter((circle) => !circle.is_official)
-  const term = debounced.trim()
   const searching = term.length > 0
   const searchMode = focused || query.trim().length > 0
   const typingAhead = query.trim() !== term || (searching && discover.isFetching)
+
+  // Ideas to start from, without the ones that already exist for this person: circles they're
+  // in, and open ones in the lists above (those have a Join button there).
+  const mine = useCircles(open)
+  const paused = usePaused('circles')
+  const taken = [...((mine.data || []) as { name: string }[]), ...(everyone.data || []), ...circles]
+  const ideas = paused || mine.isLoading || everyone.isLoading ? [] : circleIdeas().filter((idea) => !taken.some((circle) => sameCircleName(circle.name, idea.name)))
+  const ideasHere = searching ? (typingAhead ? [] : matchCircleIdeas(ideas, term)) : searchMode ? [] : ideas
 
   const enterSearch = () => {
     setRecent(readRecent())
@@ -273,13 +290,34 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
     closeThenNavigate(onClose, () => router.push(`/circles/${id}`))
   }
 
+  // A circle with one person in it isn't in the list yet, only in search. So look first: if
+  // someone already started this one, show it with its Join button instead of making a second.
+  const startIdea = async (idea: CircleIdea) => {
+    if (starting) return
+    setStarting(idea.id)
+    try {
+      const found = await queryClient.fetchQuery({ queryKey: discoverKey(idea.name), queryFn: () => circleService.discover(idea.name), staleTime: 0, retry: false })
+      if (found.some((circle) => sameCircleName(circle.name, idea.name))) {
+        setQuery(idea.name)
+        setDebounced(idea.name)
+        toast('This one is already open. Join it!')
+        return
+      }
+    } catch {
+      // Couldn't look. New circle looks again by itself.
+    } finally {
+      setStarting(null)
+    }
+    closeThenNavigate(onClose, () => router.push(`/circles/create?idea=${idea.id}`))
+  }
+
   const join = async (circle: DiscoverCircle) => {
     if (joining) return
     if (searching) setRecent(saveRecent(term))
     setJoining(circle.id)
     try {
       await circleService.join(circle.id)
-      setJoined((previous) => new Set(previous).add(circle.id))
+      setJoined((previous) => [...previous.filter((other) => other.id !== circle.id), { ...circle, member_count: circle.member_count + 1 }])
       toast.success(`You're in ${circle.name}!`)
       void queryClient.invalidateQueries({ queryKey: ['circles'] })
     } catch (error: any) {
@@ -298,7 +336,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
         <CircleRow
           key={circle.id}
           circle={circle}
-          joined={joined.has(circle.id) || circle.is_member}
+          joined={circle.is_member || joined.some((other) => other.id === circle.id)}
           joining={joining === circle.id}
           showBadge={!!highlight}
           term={highlight}
@@ -495,6 +533,8 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                 )}
               </div>
             )}
+
+            {!discover.isLoading && !discover.isError && <CircleIdeas className={circles.length === 0 ? 'mt-6' : ''} ideas={ideasHere} busyId={starting} onStart={(idea) => void startIdea(idea)} />}
 
             {/* "Don't see yours?" used to be a link card that closed the sheet in the same tap, so
                 the sheet's own Back cancelled the trip and you landed on Circles again. Now one

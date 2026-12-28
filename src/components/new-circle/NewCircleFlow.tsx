@@ -13,6 +13,9 @@ import Avatar from '@/components/Avatar'
 import OrbitRing, { type OrbitMember } from '@/components/circles/OrbitRing'
 import { circleAdvancedService, circleService } from '@/services/api'
 import { useFollowers, useFollowing } from '@/hooks/useFollows'
+import { useCircles } from '@/hooks/useCircles'
+import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
+import { circleIdeaByName, circleIdeas, sameCircleName, type CircleIdea } from '@/lib/circleIdeas'
 import { useAuthStore } from '@/store/auth'
 import { shareCircle, type ShareKind } from '@/lib/circleInvite'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
@@ -30,7 +33,8 @@ const SOFT = '#ECEEF2'
 
 type Step = 'name' | 'who' | 'live'
 
-const STARTERS = ['Morning Runners', 'Gym Buddies', 'Book Club', 'No Sugar Squad', 'Study Hall', 'Early Risers']
+/** How many ideas (lib/circleIdeas.ts) sit under an empty name. The rest are in Find your people. */
+const IDEAS_SHOWN = 6
 
 function pill(on: boolean): React.CSSProperties {
   return on ? { background: 'var(--navy)', color: '#FFFFFF', border: '0.5px solid var(--navy)' } : { background: CARD, color: INK, border: `0.5px solid ${LINE}` }
@@ -53,12 +57,15 @@ export default function NewCircleFlow({
   initialInviteUserIds = [],
   initialCategory = null,
   initialPactId = null,
+  initialIdea = null,
 }: {
   onExit: () => void
   initialInviteUserIds?: number[]
   /** From a goal match ("start a circle with them"): seeds what it's for and the first pact. */
   initialCategory?: string | null
   initialPactId?: number | null
+  /** Picked in Find your people: its name and purpose are filled in, and both can be changed. */
+  initialIdea?: CircleIdea | null
 }) {
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -81,8 +88,8 @@ export default function NewCircleFlow({
       stopConfetti()
     }
   }, [step])
-  const [name, setName] = useState('')
-  const [about, setAbout] = useState(initialCategory ? `Chasing ${initialCategory.replace(/_/g, ' ')} goals together` : '')
+  const [name, setName] = useState(initialIdea?.name ?? '')
+  const [about, setAbout] = useState(initialIdea ? initialIdea.about : initialCategory ? `Chasing ${initialCategory.replace(/_/g, ' ')} goals together` : '')
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null)
   const [isPrivate, setIsPrivate] = useState(false)
   const [invited, setInvited] = useState<number[]>(initialInviteUserIds)
@@ -94,8 +101,9 @@ export default function NewCircleFlow({
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (step === 'name') window.setTimeout(() => nameRef.current?.focus(), 250)
-  }, [step])
+    // An idea fills the name in, so the keyboard would only cover it.
+    if (step === 'name' && !initialIdea) window.setTimeout(() => nameRef.current?.focus(), 250)
+  }, [step, initialIdea])
 
   useEffect(() => () => {
     if (photo) URL.revokeObjectURL(photo.url)
@@ -105,6 +113,20 @@ export default function NewCircleFlow({
   const ready = cleanName.length >= 2
   const displayName = cleanName
   const notify = followerCount > 0 && tellFollowers
+
+  // Started from an idea: it brings its emoji, and if that circle is already open, say so.
+  const idea = circleIdeaByName(cleanName)
+  const lookup = useDiscoverCircles(idea?.name ?? '', idea !== null)
+  const alreadyOpen = idea ? lookup.data?.find((circle) => sameCircleName(circle.name, idea.name)) : undefined
+
+  const myCircles = (useCircles().data || []) as { name: string }[]
+  const ideas = circleIdeas().filter((option) => !myCircles.some((circle) => sameCircleName(circle.name, option.name))).slice(0, IDEAS_SHOWN)
+
+  const pickIdea = (next: CircleIdea) => {
+    setName(next.name)
+    // Fill in the purpose too, but never over something they wrote.
+    if (!about.trim() || circleIdeas().some((other) => other.about === about)) setAbout(next.about)
+  }
 
   const people = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -146,7 +168,7 @@ export default function NewCircleFlow({
         name: displayName,
         description: about.trim(),
         visibility: isPrivate ? 'private' : 'public',
-        icon_emoji: null,
+        icon_emoji: idea?.emoji ?? null,
         notify_followers: notify,
       })
       circleId = Number(response?.data?.id)
@@ -276,13 +298,25 @@ export default function NewCircleFlow({
               />
             </label>
 
-            {!ready && (
+            {alreadyOpen && (
+              <div className="mt-5 flex items-center gap-3 rounded-[18px] bg-[var(--circles)] py-2.5 pl-4 pr-2.5" role="status">
+                <p className="min-w-0 flex-1 text-[13px] leading-snug">
+                  <b>Already open.</b> {alreadyOpen.member_count} {alreadyOpen.member_count === 1 ? 'person' : 'people'} in it.
+                </p>
+                <button type="button" onClick={() => router.push(`/circles/${alreadyOpen.id}`)} className="h-10 shrink-0 rounded-full bg-white px-4 text-[13px] font-bold text-[var(--navy)]">
+                  See it
+                </button>
+              </div>
+            )}
+
+            {!ready && ideas.length > 0 && (
               <>
                 <div className="mb-2 mt-5 text-[13px] font-bold">Or start from one of these</div>
                 <div className="flex flex-wrap gap-2">
-                  {STARTERS.map((starter) => (
-                    <button key={starter} type="button" onClick={() => setName(starter)} className="h-10 rounded-full px-3.5 text-[13px] font-bold transition active:scale-95" style={pill(displayName === starter)}>
-                      {starter}
+                  {ideas.map((option) => (
+                    <button key={option.id} type="button" onClick={() => pickIdea(option)} className="h-10 rounded-full px-3.5 text-[13px] font-bold transition active:scale-95" style={pill(false)}>
+                      <span aria-hidden="true">{option.emoji} </span>
+                      {option.name}
                     </button>
                   ))}
                 </div>
