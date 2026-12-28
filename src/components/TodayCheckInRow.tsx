@@ -308,7 +308,7 @@ function TodayStrip({
 /**
  * Home's Today (16 Dec 2026, 1c, https://claude.ai/artifact/N6URxVHQcBqTvVAaipAD2q#artboard-Main3):
  * the Moments row of faces first, then the navy card for the pact that closes next
- * (with "1 of N" inside it), then `between` (the story card). It also owns the bar the
+ * (with "1 of N" inside it). It also owns the bar the
  * top folds into on scroll (HomeFoldedBar), which offers the same check-in.
  */
 export default function TodayCheckInRow({
@@ -319,7 +319,6 @@ export default function TodayCheckInRow({
   peers = [],
   streak = 0,
   circles = [],
-  between,
 }: {
   onCreatePact?: () => void
   /** These three are for the bar Home's top folds into. */
@@ -330,8 +329,6 @@ export default function TodayCheckInRow({
   streak?: number
   /** The viewer's circles, for the Moments row. */
   circles?: MomentsCircle[]
-  /** Shown between the card and the Moments row (the story card). */
-  between?: ReactNode
 }) {
   const router = useRouter()
   const { pacts, upcoming, isLoading } = useTodayStatus()
@@ -443,8 +440,6 @@ export default function TodayCheckInRow({
           {setupRail}
         </>
       )}
-
-      {between}
 
       <HomeFoldedBar onCreatePact={onCreatePact} onCreateDare={onCreateDare} notificationCount={notificationCount} onNotificationsClick={onNotificationsClick}>
         {waiting.length > 0 || early.length > 0 ? <FoldedCheckIn pact={waiting[0] ?? early[0]} onCapture={capture} /> : pacts.length > 0 ? <FoldedDone count={pacts.length} onAdd={addMoment} /> : null}
