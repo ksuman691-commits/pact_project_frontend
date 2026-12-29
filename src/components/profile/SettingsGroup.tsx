@@ -54,7 +54,11 @@ export function SettingsInfo(props: RowProps) {
   return <div className={ROW}><RowBody {...props} /></div>
 }
 
+/** A full https:// address opens outside the app. */
 export function SettingsLink({ href, ...row }: RowProps & { href: string }) {
+  if (href.startsWith('https://')) {
+    return <a href={href} target="_blank" rel="noopener noreferrer" className={`${ROW} active:bg-[var(--card-muted)]`}><RowBody {...row} arrow /></a>
+  }
   return <Link href={href} className={`${ROW} active:bg-[var(--card-muted)]`}><RowBody {...row} arrow /></Link>
 }
 
