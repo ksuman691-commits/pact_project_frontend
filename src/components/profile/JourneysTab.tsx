@@ -47,7 +47,9 @@ export function useJourneys(username?: string | null) {
   })
 }
 
-const CELL: Record<string, string> = { p: '#243B70', r: '#A9B8DB', m: '#E3E6EB', '-': '#ECEEF2' }
+/** Posted, rest, missed. Any other day had no pact on it (before joining, or between pacts): an empty outline, never a miss. */
+const CELL: Record<string, string> = { p: '#243B70', r: '#A9B8DB', m: '#D3D8E1' }
+const cellStyle = (c: string) => (CELL[c] ? { background: CELL[c] } : { boxShadow: 'inset 0 0 0 1px #ECEEF2' })
 
 function shortDate(iso: string) {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00`)
@@ -76,7 +78,7 @@ function Calendar({ days, start }: { days: string; start: string }) {
           // content-start: a week that isn't over keeps its squares small instead of filling the height.
           <div key={w} className="grid content-start gap-[3px]">
             {week.map((c, i) => (
-              <i key={i} className="block aspect-square rounded-[3px]" style={{ background: CELL[c] ?? CELL['-'] }} />
+              <i key={i} className="block aspect-square rounded-[3px]" style={cellStyle(c)} />
             ))}
           </div>
         ))}
@@ -101,7 +103,7 @@ function Dots({ dots }: { dots: string }) {
         <i
           key={i}
           className="block rounded-full"
-          style={{ width: size, height: size, background: c === 'p' ? '#243B70' : c === 'r' ? '#A9B8DB' : 'transparent', boxShadow: c === 'm' ? 'inset 0 0 0 0.75px #9CA2AD' : undefined }}
+          style={{ width: size, height: size, ...cellStyle(c) }}
         />
       ))}
     </span>
@@ -131,6 +133,7 @@ export default function JourneysTab({ username, signedIn = true }: { username: s
           <span className="flex items-center gap-1"><i className="block size-2.5 rounded-[3px]" style={{ background: CELL.p }} />Posted</span>
           <span className="flex items-center gap-1"><i className="block size-2.5 rounded-[3px]" style={{ background: CELL.r }} />Rest</span>
           <span className="flex items-center gap-1"><i className="block size-2.5 rounded-[3px]" style={{ background: CELL.m }} />Missed</span>
+          {data.calendar.includes('-') && <span className="flex items-center gap-1"><i className="block size-2.5 rounded-[3px]" style={{ boxShadow: 'inset 0 0 0 1px #C9CED8' }} />No pact</span>}
         </div>
       </section>
 

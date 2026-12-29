@@ -27,7 +27,7 @@ export interface PactText {
 export const TEXT_MAX = 300
 
 export const pactTextService = {
-  list: async (pactId: number) => (await api.get(`/api/pacts/${pactId}/texts`)).data as PactText[],
+  list: async (pactId: number) => (await api.get(`/api/pacts/${pactId}/texts`, { params: { limit: 200 } })).data as PactText[],
   create: async (pactId: number, text: string, gif: string | null) => (await api.post(`/api/pacts/${pactId}/texts`, { text, gif })).data as PactText,
   remove: async (pactId: number, textId: number) => (await api.delete(`/api/pacts/${pactId}/texts/${textId}`)).data,
   report: async (pactId: number, textId: number, reason: MomentReportReason, note?: string) =>
