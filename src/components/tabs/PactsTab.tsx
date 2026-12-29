@@ -300,7 +300,7 @@ function PactsTabInner() {
         <div className="p-3">
           {pacts.length === 0 && watchingAll.length === 0 ? (
             <EmptyTicket tone="pact" animateKey={filter} title={TAGLINE} body="A pact is one thing you'll do for a set number of days, with a photo each day to show for it.">
-              <Link href="/pacts/create" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
+              <Link href="/pacts/create?first=1" className="flex h-12 items-center gap-2 rounded-full bg-[var(--navy)] px-6 text-[13.5px] font-extrabold text-white">
                 <Plus className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
                 Make your first pact
               </Link>

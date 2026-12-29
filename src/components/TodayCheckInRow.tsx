@@ -4,6 +4,9 @@ import CircleMark from '@/components/brand/CircleMark'
 import CircleWatch from '@/components/brand/CircleWatch'
 import HomeFoldedBar from '@/components/home/HomeFoldedBar'
 import SetupSlide, { useSetupSteps } from '@/components/home/SetupSlide'
+import WelcomeCard from '@/components/home/WelcomeCard'
+import { useWelcome } from '@/lib/welcome'
+import { useAuthStore } from '@/store/auth'
 import { MomentsRow, useTodayMoments, type MomentsCircle } from '@/components/home/TodayMoments'
 import StoryViewer from '@/components/stories/StoryViewer'
 import WhichPactSheet from '@/components/pacts/WhichPactSheet'
@@ -354,6 +357,10 @@ export default function TodayCheckInRow({
   // Setup steps (first pact, photo, circle) sit under the card.
   const setup = useSetupSteps(pacts.length + upcoming.length)
   const showFirst = setup.steps.includes('first')
+  // Just signed up and no pact yet: the welcome offers the first pact, so the setup steps don't.
+  const user = useAuthStore((state) => state.user)
+  const welcome = useWelcome(user?.id) && !isLoading && pacts.length + upcoming.length === 0
+  const setupSteps = welcome ? setup.steps.filter((step) => step !== 'first') : setup.steps
 
   const capture = (pact: TodayPact, start: PostStart | null = null) => {
     if (STORIES_ENABLED) {
@@ -373,17 +380,17 @@ export default function TodayCheckInRow({
   }
 
   const setupRail =
-    setup.steps.length === 0 ? null : (
-      <ul className="scrollbar-hide -mx-4 flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4" style={{ gap: 8 }} aria-label="Get set up">
-        {setup.steps.map((step, i) => (
+    setupSteps.length === 0 ? null : (
+      // A fresh row once the welcome goes: "Start your first pact" comes in at the front, and the browser would keep it scrolled past.
+      <ul key={welcome ? 'welcome' : 'all'} className="scrollbar-hide -mx-4 flex snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4" style={{ gap: 8 }} aria-label="Get set up">
+        {setupSteps.map((step, i) => (
           <SetupSlide
             key={step}
             step={step}
             position={i + 1}
-            count={setup.steps.length}
-            fullWidth={setup.steps.length === 1}
+            count={setupSteps.length}
+            fullWidth={setupSteps.length === 1}
             width={`calc(100% - ${32 + 8}px)`}
-            onCreatePact={onCreatePact}
             onSnooze={setup.snooze}
           />
         ))}
@@ -396,12 +403,13 @@ export default function TodayCheckInRow({
 
   return (
     <section aria-label="Today" className="mb-1 flex flex-col gap-2">
+      {welcome && <WelcomeCard firstName={String(user?.full_name || user?.username || '').trim().split(/\s+/)[0]} />}
       {momentsRow}
       {isLoading ? (
         <>
           <div className="pact-shimmer h-[60px] rounded-[24px]" aria-hidden="true" />
         </>
-      ) : pacts.length === 0 && early.length === 0 && !showFirst ? (
+      ) : pacts.length === 0 && early.length === 0 && !showFirst && !welcome ? (
         <>
           <div className="flex items-center gap-2 px-0.5">
             <h2 className="text-[15px] font-extrabold tracking-[-0.005em] text-[var(--ink)]">Today</h2>
