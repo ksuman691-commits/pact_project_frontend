@@ -98,7 +98,7 @@ function pill(on: boolean): React.CSSProperties {
  * New pact in three steps, Who → What → Start, then the camera. Only who and what are asked;
  * the rest has good defaults or is optional, together on the last step.
  */
-export default function NewPactFlow({ onExit, initialCircleId = null, initialText = '', sprint = false, first = false, withUserId = null }: { onExit: () => void; initialCircleId?: number | null; initialText?: string | null; /** From a quiet circle's "Start a 7-day sprint": 7 days, and the circle's members are told. */ sprint?: boolean; /** Right after sign-up: suggests 7 days and says it's their first. */ first?: boolean; /** "Start a pact with [Name]": shown on the card, and the live screen's invite goes to them. */ withUserId?: number | null }) {
+export default function NewPactFlow({ onExit, initialCircleId = null, initialText = '', sprint = false, first = false, withUserId = null }: { onExit: () => void; initialCircleId?: number | null; initialText?: string | null; /** From a quiet circle's "Start a 7-day sprint": 7 days, and the circle's members are told. */ sprint?: boolean; /** Someone's first pact: suggests 7 days and says it's their first. */ first?: boolean; /** "Start a pact with [Name]": shown on the card, and the live screen's invite goes to them. */ withUserId?: number | null }) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const createPact = useCreatePact()
@@ -360,7 +360,11 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     ])
     if (first) {
       // Their answer to "What do you want to show up for?" shapes their suggestions. Private.
-      void suggestionService.saveProfile({ show_up_goal: cleanText.slice(0, 160), personalised_suggestions: true }).catch(() => undefined)
+      // Never over an answer they already gave, and their Personalised suggestions choice stays as it is.
+      void suggestionService
+        .getProfile()
+        .then((profile) => (profile.show_up_goal ? undefined : suggestionService.saveProfile({ show_up_goal: cleanText.slice(0, 160), personalised_suggestions: profile.personalised_suggestions })))
+        .catch(() => undefined)
     }
     try {
       window.localStorage.setItem(LAST_AUDIENCE_KEY, JSON.stringify({ audience, circleId: audience === 'circle' ? circleId : null }))
@@ -498,7 +502,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               typing={inset > 0}
               withPeople={showPeople}
               audience={audienceMissing ? null : audienceLabel}
-              hint={first ? 'Your first pact. Start small: 7 days is plenty. You can close this and look around first.' : null}
+              hint={first ? 'Your first pact. Start small: 7 days is plenty.' : null}
               rules={{ frequency, onFrequency: pickFrequency, days, onDays: pickDays, deadline, start, today, tomorrow: addDays(today, 1), nextMonday, maxStart: addDays(today, 90), onStart: setStartDate }}
               occasion={occasion ? { topic: occasion.topic, title: occasion.title, when: startsLater ? `starts ${startLabel}` : 'starts today' } : null}
               topics={topics}

@@ -7,6 +7,7 @@ import AuthShell, { authPrimaryButtonClass } from '@/components/AuthShell';
 import { clearToken } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
 import { readNext } from '@/lib/authNext';
+import { welcomeNewPerson } from '@/lib/welcome';
 
 const MIN_AGE = 18;
 
@@ -46,7 +47,7 @@ export default function VerifyAgePage() {
       return;
     }
     if (user.date_of_birth) {
-      router.replace('/feed');
+      router.replace(readNext('/feed'));
     }
   }, [isInitialized, user, router, removed]);
 
@@ -70,9 +71,12 @@ export default function VerifyAgePage() {
     setIsSubmitting(true);
     try {
       await completeAgeVerification(dateOfBirth);
-      toast.success('Welcome to CirclePact!');
-      // Back to the invite they opened; otherwise straight into a first pact (they can skip it).
-      router.replace(readNext('') || '/pacts/create?first=1');
+      // Home welcomes them and explains a pact (owner, 29 Dec: look around first, no pact asked for
+      // straight away). With an invite, back to what they opened; Home's welcome waits for later.
+      if (user?.id != null) welcomeNewPerson(user.id);
+      const invited = readNext('');
+      if (invited) toast.success('Welcome to CirclePact!');
+      router.replace(invited || '/feed');
     } catch (err: any) {
       // The client-side check above already caught this in the normal
       // case — this only fires if the backend's own calculation disagrees

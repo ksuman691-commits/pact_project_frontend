@@ -75,7 +75,6 @@ export default function SetupSlide({
   count,
   fullWidth,
   width,
-  onCreatePact,
   onSnooze,
 }: {
   step: SetupStep
@@ -83,7 +82,6 @@ export default function SetupSlide({
   count: number
   fullWidth: boolean
   width: string
-  onCreatePact?: () => void
   onSnooze: (step: SetupStep) => void
 }) {
   const router = useRouter()
@@ -95,7 +93,7 @@ export default function SetupSlide({
   const blue = step === 'first'
 
   const act = () => {
-    if (step === 'first') onCreatePact ? onCreatePact() : router.push('/pacts/create')
+    if (step === 'first') router.push('/pacts/create?first=1')
     else if (step === 'photo') fileRef.current?.click()
     else router.push('/circles')
   }

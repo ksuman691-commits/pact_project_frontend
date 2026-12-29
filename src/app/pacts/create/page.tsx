@@ -4,15 +4,12 @@ import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import NewPactFlow from '@/components/new-pact/NewPactFlow';
 import { useSmartBack } from '@/hooks/useSmartBack';
-import { useRouter } from 'next/navigation';
 
 function CreatePactPageContent() {
   const smartBack = useSmartBack('/pacts');
-  const router = useRouter();
   const searchParams = useSearchParams();
-  // A brand-new person after sign-up: closing goes to Home, not back through the sign-up screens.
+  // From "Start my first pact": the promise comes first, then who sees it, and 7 days is suggested.
   const firstRun = searchParams.get('first') === '1';
-  const exitFlow = firstRun ? () => router.replace('/feed') : smartBack;
   const circleIdParam = searchParams.get('circleId');
   const initialCircleId = circleIdParam ? Number(circleIdParam) : null;
   // Carries over free text from the Dare flow's "switch to a Pact" nudge.
@@ -24,7 +21,7 @@ function CreatePactPageContent() {
 
   return (
     <NewPactFlow
-      onExit={exitFlow}
+      onExit={smartBack}
       initialCircleId={Number.isFinite(initialCircleId) ? initialCircleId : null}
       initialText={initialDescription}
       sprint={searchParams.get('sprint') === '1'}
