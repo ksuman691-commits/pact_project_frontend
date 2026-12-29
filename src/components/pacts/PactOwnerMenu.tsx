@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, CalendarPlus, Hash, Lock, LogOut, MoreHorizontal, Pencil, Share, Trash2, Users, X } from 'lucide-react'
+import { CalendarClock, CalendarPlus, Download, Hash, Lock, LogOut, MoreHorizontal, Pencil, Share, Trash2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmModal from '@/components/ConfirmModal'
 import { SettingsButton, SettingsInfo, SettingsSwitch } from '@/components/profile/SettingsGroup'
@@ -48,7 +48,7 @@ function serverReason(error: any, fallback: string): string {
  * Paid pacts (people paid to watch) keep what people paid for: title typo fixes only, no extending,
  * no deleting. The server has the final say and its message is shown as-is.
  */
-export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, onShare }: { pact: PactLike; role?: 'creator' | 'member'; /** White glass button for use over a photo. */ onDark?: boolean; onShare?: () => void }) {
+export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, onShare, onVideo }: { pact: PactLike; role?: 'creator' | 'member'; /** White glass button for use over a photo. */ onDark?: boolean; onShare?: () => void; /** Save as video, when there is something to make one from. */ onVideo?: () => void }) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [sheet, setSheet] = useState<SheetName>(null)
@@ -178,6 +178,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
             {role === 'creator' && (
               <SheetGroup>
                 <SettingsButton icon={<Hash />} title="Topics" sub={topicList.length ? topicList.map((t) => `#${t}`).join(' ') : undefined} value={topicList.length ? undefined : 'Add'} arrow onClick={() => setSheet('topics')} />
+                {onVideo && <SettingsButton icon={<Download />} title="Save as video" arrow onClick={() => closeThenNavigate(() => setSheet(null), onVideo)} />}
                 {running && (
                   <SettingsSwitch
                     icon={<Users />}

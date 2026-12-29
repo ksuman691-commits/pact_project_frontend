@@ -12,7 +12,7 @@ import { cleanTitle } from '@/lib/titleCase'
 import Panel from '@/components/ui/Panel'
 import { daysLeftInWeek, rhythmFinish } from '@/lib/pactRhythm'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, Plus, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, Plus, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import LockedMedia from '@/components/private/LockedMedia'
 import WatchersSheet from '@/components/private/WatchersSheet'
@@ -39,6 +39,8 @@ import PactDaysSheet from '@/components/pacts/PactDaysSheet'
 import DayNoteSheet from '@/components/pacts/DayNoteSheet'
 import DayShareSheet from '@/components/pacts/DayShareSheet'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
+import StoryVideoSheet from '@/components/story/StoryVideoSheet'
+import type { StoryInput } from '@/lib/storyBeats'
 import BodyPortal from '@/components/BodyPortal'
 import { feelingLabel, formatMetric } from '@/lib/pactStory'
 import { startsWhen } from '@/lib/startsWhen'
@@ -134,6 +136,7 @@ function EndedResult({
   moments,
   mine,
   onPhotos,
+  onVideo,
 }: {
   kept: boolean
   endedText: string
@@ -147,6 +150,8 @@ function EndedResult({
   /** Your own result, on a pact you joined. */
   mine: FinishRule | null
   onPhotos: (() => void) | null
+  /** The creator's own posts as a video, to keep or share. */
+  onVideo: (() => void) | null
 }) {
   const thumbs = moments.filter((m) => m.url).slice(-3)
   // A week per row up to 4 weeks; longer pacts use smaller dots so the photos bar still fits.
@@ -226,6 +231,12 @@ function EndedResult({
             </span>
           </span>
           <ChevronRight className="mr-1 size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
+      {onVideo && (
+        <button type="button" onClick={onVideo} className="relative mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-[18px] bg-white text-[13.5px] font-extrabold text-[var(--ink)] transition active:scale-[0.99]" style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}>
+          <Download className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
+          Save as video
         </button>
       )}
     </div>
@@ -753,6 +764,47 @@ export default function PactMomentsDetail({
   const lockedForMe = Boolean(pact?.media_locked) && pact?.can_view_media === false
   // A finished pact's photos open full screen, from the first one or from the day tapped.
   const hasPhotos = orderedMoments.some((m) => m.url) && !lockedForMe && pact?.can_view_moments !== false
+  // Save as video: the creator's own posts, once the pact has ended or from Day 8. There is no story
+  // to play in the app any more (owner, 29 Dec 2026); the video is only made to keep or share.
+  const [videoOpen, setVideoOpen] = useState(false)
+  const canSaveVideo = isCreatorView && hasPhotos && story.length > 1 && (visualDayEnded || currentDay >= 8) && orderedMoments.some((m) => m.url && String(m.userId) === String(pactCreatorId))
+  const { done: ruleDone, needed: ruleNeeded, total: ruleTotal, unit: ruleUnit } = rule
+  const videoInput: StoryInput | null = useMemo(() => {
+    if (!canSaveVideo) return null
+    const creator = pactCreatorId != null ? String(pactCreatorId) : null
+    const notes = new Map<number, string>()
+    ;(dayNotes.data ?? []).forEach((n) => {
+      if (creator == null || String(n.user_id) === creator) notes.set(n.day_number, n.text)
+    })
+    const fmt = (iso?: string | null) => {
+      if (!iso) return ''
+      const d = new Date(`${iso.slice(0, 10)}T00:00:00`)
+      return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+    }
+    const first = story[0]?.date
+    const last = story[story.length - 1]?.date
+    return {
+      title: cleanTitle(pact?.title || ''),
+      why: pact?.description || null,
+      name: creatorName.split(' ')[0],
+      dates: first && last ? `${fmt(first)} – ${fmt(last)}` : '',
+      story,
+      chapters: chapterList,
+      moments: orderedMoments.filter((m) => creator == null || String(m.userId) === creator),
+      notes,
+      ended: presentationEnded,
+      kept: completionLooksSuccessful,
+      counted: Math.min(ruleTotal, ruleDone),
+      needed: Number(pact?.days_required ?? 0) ? ruleNeeded : null,
+      countUnit: ruleUnit,
+      countTotal: ruleTotal,
+      people: (participants || [])
+        .filter((p: any) => creator == null || String(p?.id ?? p?.user_id) !== creator)
+        .map((p: any) => ({ name: String(p?.full_name || p?.username || p?.user?.full_name || p?.user?.username || 'Someone'), avatarUrl: p?.avatar_url ?? p?.user?.avatar_url ?? null })),
+      comments: Number(pact?.comment_count ?? 0),
+      unit,
+    }
+  }, [unit, canSaveVideo, pactCreatorId, dayNotes.data, story, chapterList, orderedMoments, presentationEnded, completionLooksSuccessful, ruleDone, ruleNeeded, ruleTotal, ruleUnit, pact?.title, pact?.description, pact?.days_required, pact?.comment_count, creatorName, participants])
   // On a pact you joined, the result above is its creator's: yours is said under it.
   const myResult = presentationEnded && isParticipant && !isCreatorView && pact?.my_finish_total != null ? finishRule(pact, { mine: true }) : null
   // "6 of 23 days to finish", or "6 of 23 days posted" once the days left can't cover it.
@@ -1012,7 +1064,7 @@ export default function PactMomentsDetail({
             pact?.id != null && (
               <span className="ml-auto flex items-center gap-1.5">
                 <PactChatButton pactId={Number(pact.id)} onDark />
-                {(isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark onShare={() => void sharePact()} />}
+                {(isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark onShare={() => void sharePact()} onVideo={canSaveVideo ? () => setVideoOpen(true) : undefined} />}
               </span>
             )
           )}
@@ -1089,7 +1141,7 @@ export default function PactMomentsDetail({
             )}
             <span className="ml-auto flex shrink-0 items-center">
               {pact?.id != null && <PactChatButton pactId={Number(pact.id)} />}
-              {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} />}
+              {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} onVideo={canSaveVideo ? () => setVideoOpen(true) : undefined} />}
             </span>
           </div>
           <h1 className="mt-0.5 line-clamp-2 font-sans text-[16px] font-extrabold leading-[1.15] tracking-[-0.0125em] text-[var(--ink)]">
@@ -1274,6 +1326,7 @@ export default function PactMomentsDetail({
                 moments={moments}
                 mine={myResult}
                 onPhotos={hasPhotos ? openPhotos : null}
+                onVideo={canSaveVideo ? () => setVideoOpen(true) : null}
               />
             )
           ) : (
@@ -1430,7 +1483,7 @@ export default function PactMomentsDetail({
               <TipButton creatorId={creatorId} creatorName={creatorName} creatorAvatarUrl={pact?.creator_avatar_url} context={pact?.title} pactId={Number(pact?.id)} tipsEnabled={typeof pact?.creator_tips_enabled === 'boolean' ? pact.creator_tips_enabled : undefined} locked={Boolean(pact?.media_locked)} variant="soft" />
             )}
             {pact?.id != null && <PactChatButton pactId={Number(pact.id)} />}
-            {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} />}
+            {pact?.id != null && (isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onShare={() => void sharePact()} onVideo={canSaveVideo ? () => setVideoOpen(true) : undefined} />}
           </span>
         </div>
         <h1 className="mt-0.5 line-clamp-3 break-words text-[24px] font-extrabold leading-[1.1] tracking-[-0.0175em]">{cleanTitle(pact?.title)}</h1>
@@ -1681,6 +1734,17 @@ export default function PactMomentsDetail({
             {slot(scrub.day, weeklyPact)}
             {!weeklyPact && story[scrub.day - 1]?.date ? ` · ${dayDate(story[scrub.day - 1].date)}` : ''}
           </div>
+        </BodyPortal>
+      )}
+      {videoInput && (
+        <BodyPortal>
+          <StoryVideoSheet
+            open={videoOpen}
+            onClose={() => setVideoOpen(false)}
+            input={videoInput}
+            link={shareUrl(`/pacts/${pact.id}`)}
+            privatePact={pact?.visibility !== 'public' || Boolean(pact?.media_locked)}
+          />
         </BodyPortal>
       )}
       <DayShareSheet open={shareOpen} onClose={() => setShareOpen(false)} link={dayLink} dayCard={dayCard} thenNow={thenNow} onSharePact={() => void sharePact()} />
