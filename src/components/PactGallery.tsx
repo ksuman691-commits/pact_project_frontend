@@ -64,9 +64,9 @@ export function textItems(posts: PactText[]): Proof[] {
   }));
 }
 
-/** Proofs as gallery tiles, most recent first, except that a photo always leads: a newer text comes right after it. The feed card's hero and the full-screen carousel both use this. */
+/** Photos, videos and texts as gallery tiles, most recent first: whatever was posted last is what the card shows (owner, 29 Dec). The feed card's hero and the full-screen carousel both use this. */
 export function buildGalleryTiles(proofs: Proof[]): GalleryTile[] {
-  const tiles = proofs
+  return proofs
     .map((proof): GalleryTile => ({
       id: proof.id,
       url: proof.url,
@@ -87,9 +87,6 @@ export function buildGalleryTiles(proofs: Proof[]): GalleryTile[] {
       const bTime = b.uploadedAt ? new Date(b.uploadedAt).getTime() : 0;
       return bTime - aTime;
     });
-  const lead = tiles.findIndex((tile) => tile.type !== 'text');
-  if (lead > 0) tiles.unshift(...tiles.splice(lead, 1));
-  return tiles;
 }
 
 interface PactGalleryProps {

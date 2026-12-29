@@ -6,11 +6,14 @@ import { lockScroll } from '@/lib/scrollLock'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Flag, MessageCircle, Play, Send, Trash2, Volume2, VolumeX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Flag, MessageCircle, Play, Send, MoreHorizontal, Pencil, Trash2, Volume2, VolumeX } from 'lucide-react'
 import toast from 'react-hot-toast'
 import FitMedia from '@/components/media/FitMedia'
 import { HIDE_AT_MOST_FULL, useFit } from '@/components/media/fit'
 import DeleteMomentSheet from '@/components/stories/DeleteMomentSheet'
+import EditNoteSheet, { type NoteTarget } from '@/components/stories/EditNoteSheet'
+import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet'
+import { SettingsButton } from '@/components/profile/SettingsGroup'
 import ReportMomentSheet from '@/components/stories/ReportMomentSheet'
 import { useDeleteMoment } from '@/hooks/useStories'
 import { useAuthStore } from '@/store/auth'
@@ -168,6 +171,8 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
   const [failed, setFailed] = useState<Set<string>>(() => new Set())
   // Photos taller than wide fill the screen; wide ones fit inside it.
   const [deleteTarget, setDeleteTarget] = useState<ViewerMoment | null>(null)
+  const [menuTarget, setMenuTarget] = useState<ViewerMoment | null>(null)
+  const [editTarget, setEditTarget] = useState<NoteTarget | null>(null)
   const [reportTarget, setReportTarget] = useState<ViewerMoment | null>(null)
   // Tap the photo: everything on it hides, so you see the whole picture.
   const [chromeHidden, setChromeHidden] = useState(false)
@@ -322,8 +327,8 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                   </span>
                 )}
                 {typeof moment.id === 'number' && mine && (
-                  <button type="button" aria-label={`Delete day ${moment.day ?? i + 1} moment`} onClick={() => setDeleteTarget(moment)} className="flex size-11 shrink-0 items-center justify-center rounded-full">
-                    <Trash2 className="size-5" />
+                  <button type="button" aria-label={`More about your ${slot(moment.day ?? i + 1, weekly)} moment`} aria-haspopup="dialog" onClick={() => setMenuTarget(moment)} className="flex size-11 shrink-0 items-center justify-center rounded-full">
+                    <MoreHorizontal className="size-6" />
                   </button>
                 )}
                 {typeof moment.id === 'number' && !mine && me?.id != null && (
@@ -376,6 +381,22 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
       {reportTarget && typeof reportTarget.id === 'number' && (
         <ReportMomentSheet pactId={pactId} proofId={reportTarget.id} onClose={() => setReportTarget(null)} />
       )}
+      <Sheet open={menuTarget != null} onClose={() => setMenuTarget(null)} label="Your moment" layer="top">
+        <SheetTitle sub={menuTarget?.day != null ? slot(menuTarget.day, weekly) : undefined}>Your moment</SheetTitle>
+        <SheetGroup>
+          <SettingsButton
+            icon={<Pencil />}
+            title={menuTarget?.description ? 'Edit the note' : 'Add a note'}
+            arrow
+            onClick={() => {
+              if (menuTarget) setEditTarget({ proofId: Number(menuTarget.id), note: menuTarget.description ?? '', gif: menuTarget.gif ?? null, day: menuTarget.day })
+              setMenuTarget(null)
+            }}
+          />
+          <SettingsButton icon={<Trash2 />} title="Delete this moment" danger onClick={() => { setDeleteTarget(menuTarget); setMenuTarget(null) }} />
+        </SheetGroup>
+      </Sheet>
+      {editTarget && <EditNoteSheet pactId={pactId} target={editTarget} weekly={weekly} layer="top" onClose={() => setEditTarget(null)} />}
       <DeleteMomentSheet
         open={deleteTarget != null}
         day={deleteTarget?.day ?? null}

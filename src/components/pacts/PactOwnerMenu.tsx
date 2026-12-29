@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { CalendarClock, CalendarPlus, Download, Hash, Lock, LogOut, MoreHorizontal, Pencil, Share, Trash2, Users, X } from 'lucide-react'
@@ -48,7 +48,7 @@ function serverReason(error: any, fallback: string): string {
  * Paid pacts (people paid to watch) keep what people paid for: title typo fixes only, no extending,
  * no deleting. The server has the final say and its message is shown as-is.
  */
-export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, onShare, onVideo }: { pact: PactLike; role?: 'creator' | 'member'; /** White glass button for use over a photo. */ onDark?: boolean; onShare?: () => void; /** Save as video, when there is something to make one from. */ onVideo?: () => void }) {
+export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, onShare, onVideo, post }: { pact: PactLike; role?: 'creator' | 'member'; /** White glass button for use over a photo. */ onDark?: boolean; onShare?: () => void; /** Save as video, when there is something to make one from. */ onVideo?: () => void; /** Rows about the photo or text on screen: edit it, and so on. */ post?: ((close: () => void) => ReactNode) | null }) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [sheet, setSheet] = useState<SheetName>(null)
@@ -160,7 +160,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
         onClick={() => setSheet('menu')}
         aria-label="Pact options"
         className={`ml-auto flex size-11 shrink-0 items-center justify-center rounded-full ${onDark ? 'text-white' : 'text-[var(--ink)]'}`}
-        style={onDark ? { background: 'rgba(0,0,0,0.32)', backdropFilter: 'blur(8px)' } : undefined}
+        style={onDark ? { background: 'var(--cp-glass, rgba(0,0,0,0.32))', backdropFilter: 'blur(8px)' } : undefined}
       >
         <MoreHorizontal className="size-5" strokeWidth={2} aria-hidden="true" />
       </button>
@@ -175,6 +175,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
           <>
             <SheetTitle sub={day ?? undefined}>{pact.title || 'This pact'}</SheetTitle>
             {tiles.length > 0 && <SheetTiles tiles={tiles} />}
+            {post && <SheetGroup>{post(() => setSheet(null))}</SheetGroup>}
             {role === 'creator' && (
               <SheetGroup>
                 <SettingsButton icon={<Hash />} title="Topics" sub={topicList.length ? topicList.map((t) => `#${t}`).join(' ') : undefined} value={topicList.length ? undefined : 'Add'} arrow onClick={() => setSheet('topics')} />

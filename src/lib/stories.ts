@@ -243,6 +243,18 @@ export function postedAgo(iso?: string | null): string | null {
   return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 
+/** "10:12 pm" today, then "Yesterday", then "3 Jan". */
+export function postedAt(raw?: string | null): string | null {
+  if (!raw) return null
+  const date = new Date(raw)
+  if (Number.isNaN(date.getTime())) return null
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const dayDiff = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86400000)
+  if (dayDiff === 0) return date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase()
+  if (dayDiff === 1) return 'Yesterday'
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 export function monogram(name?: string | null) {
   const words = (name || '').trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return '?'

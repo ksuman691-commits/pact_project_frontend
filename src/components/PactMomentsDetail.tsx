@@ -12,7 +12,7 @@ import { cleanTitle } from '@/lib/titleCase'
 import Panel from '@/components/ui/Panel'
 import { daysLeftInWeek, rhythmFinish } from '@/lib/pactRhythm'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, Plus, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Pencil, Play, Plus, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import LockedMedia from '@/components/private/LockedMedia'
 import WatchersSheet from '@/components/private/WatchersSheet'
@@ -28,7 +28,9 @@ import PostDayCard from '@/components/pacts/PostDayCard'
 import PostChoices, { type PostStart } from '@/components/pacts/PostChoices'
 import PactWeekStrip from '@/components/pacts/PactWeekStrip'
 import PactOwnerMenu from '@/components/pacts/PactOwnerMenu'
+import { SettingsButton } from '@/components/profile/SettingsGroup'
 import MomentViewer from '@/components/MomentViewer'
+import EditNoteSheet, { type NoteTarget } from '@/components/stories/EditNoteSheet'
 import { MarkProgress } from '@/components/brand/CircleMark'
 import type { ViewerMoment } from '@/components/MomentViewer'
 import type { PactDayStripEntry } from '@/types'
@@ -44,7 +46,7 @@ import type { StoryInput } from '@/lib/storyBeats'
 import BodyPortal from '@/components/BodyPortal'
 import { feelingLabel, formatMetric } from '@/lib/pactStory'
 import { startsWhen } from '@/lib/startsWhen'
-import TextPostCard, { TextPostSlide } from '@/components/pacts/TextPost'
+import TextPostCard, { TextPostSlide, useTextPostActions } from '@/components/pacts/TextPost'
 import { textsOf, usePactTexts, writerFirstName, type PactText } from '@/lib/api/pactTexts'
 import PhotoPager, { type PagerSlide } from '@/components/pacts/PhotoPager'
 import PhotoTalk from '@/components/pacts/PhotoTalk'
@@ -390,7 +392,9 @@ export default function PactMomentsDetail({
   // (missed, rest, still to come): every day opens. Before that, the page opens on a moment.
   const pickedEmptyDay = selectedDay != null && !recapMode && !dayMoment
   // A day without a photo shows the first thing someone wrote on it, if they did.
-  const shownText = recapMode ? undefined : pickedText ?? (pickedEmptyDay ? [...texts].reverse().find((post) => sameSlot(post.day_number, effectiveDay)) : undefined)
+  // Nothing picked yet: the page opens on whatever was posted last, so a text newer than every photo leads, like on the card.
+  const newestText = selectedDay == null && selectedMomentId == null && !presentationEnded && texts[0] && moments.every((m) => (Date.parse(m.uploadedAt || '') || 0) <= Date.parse(texts[0].created_at)) ? texts[0] : undefined
+  const shownText = recapMode ? undefined : pickedText ?? newestText ?? (pickedEmptyDay ? [...texts].reverse().find((post) => sameSlot(post.day_number, effectiveDay)) : undefined)
   const current: Moment | undefined = pickedEmptyDay || shownText
     ? undefined
     : (selectedDay != null && !recapMode
@@ -417,6 +421,7 @@ export default function PactMomentsDetail({
   // The picture on screen is a tall one (a phone video, a screenshot).
   const [tall, setTall] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
+  const [editingNote, setEditingNote] = useState<NoteTarget | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   // Press and hold the strip, then slide: the picture follows the day under your finger.
   const [scrub, setScrub] = useState<{ day: number; x: number; top: number } | null>(null)
@@ -907,13 +912,31 @@ export default function PactMomentsDetail({
     if (index >= 0) setActiveIndex(index)
   }
   const glassChip = 'flex h-7 items-center gap-1.5 rounded-full pl-2 pr-2.5 text-[12px] font-extrabold text-white'
-  const glass = { background: 'rgba(0,0,0,0.32)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' } as React.CSSProperties
+  const glass = { background: 'var(--cp-glass, rgba(0,0,0,0.32))', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' } as React.CSSProperties
+  // One set of three dots: the pact's menu also holds what can be done with the photo or text on screen.
+  const hasOwnerMenu = pact?.id != null && !(presentationEnded && watchingRecap) && (isCreatorView || isParticipant)
+  const textActions = useTextPostActions(immersive ? shownText ?? null : null, weeklyPact)
+  const postRows = textActions.rows ?? (mineOnScreen && typeof current?.id === 'number'
+    ? (close: () => void) => (
+        <SettingsButton
+          icon={<Pencil />}
+          title={current.description ? 'Edit the note' : 'Add a note'}
+          sub={current.type === 'video' ? 'On this video' : 'On this photo'}
+          arrow
+          onClick={() => {
+            close()
+            setEditingNote({ proofId: Number(current.id), note: current.description ?? '', gif: current.gif ?? null, day: current.day })
+          }}
+        />
+      )
+    : null)
   const heroEl = immersive ? (
     <section
       aria-label={`${cleanTitle(pact?.title)}: moments`}
       className="relative !mb-0 w-full shrink-0 select-none overflow-hidden rounded-b-[30px] bg-black transition-[height] duration-300 ease-out text-white [--cp-r:30px] [--cp-inline-z:15]"
+      // The buttons over a text's white page are darker, so they still read.
       // A tall photo or video gets nearly the whole screen, so it's shown at full width. Otherwise about two thirds: the photo leads, and what it's about sits right under it.
-      style={{ height: tall ? 'max(400px, calc(100dvh - 124px))' : 'min(calc(100dvh - 72px), max(400px, 66dvh))', WebkitTouchCallout: 'none' }}
+      style={{ height: tall ? 'max(400px, calc(100dvh - 124px))' : 'min(calc(100dvh - 72px), max(400px, 66dvh))', WebkitTouchCallout: 'none', ...(shownText ? { ['--cp-glass' as string]: 'rgba(23,24,29,0.62)' } : null) }}
       onClick={(event) => {
         // A tap on the photo (not on its buttons, not the end of a swipe) opens it full screen.
         if ((event.target as HTMLElement).closest('button, a, input, textarea, [role="menu"], [role="dialog"]')) return
@@ -961,7 +984,7 @@ export default function PactMomentsDetail({
         onTall={setTall}
         renderEmpty={(slide) => {
           const post = slide.textId != null ? texts.find((item) => item.id === slide.textId) : null
-          if (post) return <TextPostSlide post={post} weekly={weeklyPact} page />
+          if (post) return <TextPostSlide post={post} weekly={weeklyPact} page menu={!hasOwnerMenu} />
           const d = slide.day ?? shownDay
           const entry = story[d - 1]
           const notes = (dayNotes.data ?? []).filter((n) => sameSlot(n.day_number, d))
@@ -1036,7 +1059,7 @@ export default function PactMomentsDetail({
         </div>
       )}
 
-      <div className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent transition-opacity duration-200 ${chromeHidden ? 'opacity-0' : ''}`} />
+      <div className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent transition-opacity duration-200 ${chromeHidden || shownText ? 'opacity-0' : ''}`} />
 
       {/* Top: back, one small chip (audience and day), menu. Nothing else covers the photo. */}
       <div className={`absolute inset-x-0 top-0 z-20 px-2 transition-opacity duration-200 ${chromeHidden ? 'pointer-events-none opacity-0' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
@@ -1064,7 +1087,7 @@ export default function PactMomentsDetail({
             pact?.id != null && (
               <span className="ml-auto flex items-center gap-1.5">
                 <PactChatButton pactId={Number(pact.id)} onDark />
-                {(isCreatorView || isParticipant) && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark onShare={() => void sharePact()} onVideo={canSaveVideo ? () => setVideoOpen(true) : undefined} />}
+                {hasOwnerMenu && <PactOwnerMenu pact={pact} role={isCreatorView ? 'creator' : 'member'} onDark onShare={() => void sharePact()} onVideo={canSaveVideo ? () => setVideoOpen(true) : undefined} post={postRows} />}
               </span>
             )
           )}
@@ -1777,6 +1800,8 @@ export default function PactMomentsDetail({
         @keyframes pact-day-flash { 0% { opacity: 0; transform: scale(.92) } 18% { opacity: 1; transform: none } 70% { opacity: 1 } 100% { opacity: 0 } }
         @media (prefers-reduced-motion: reduce) { .pact-day-flash { animation-duration: 1ms; opacity: 0 } }
       `}</style>
+      {textActions.sheets}
+      {editingNote && <EditNoteSheet pactId={Number(pact.id)} target={editingNote} weekly={weeklyPact} onClose={() => setEditingNote(null)} />}
       {viewerOpen && current && (
         <MomentViewer
           moments={orderedMoments}
