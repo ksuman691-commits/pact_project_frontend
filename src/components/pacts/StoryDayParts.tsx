@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarDays, Coffee, Moon, Pencil, Play, RotateCcw, Sparkles } from 'lucide-react'
+import { CalendarDays, Coffee, Moon, Pencil, RotateCcw, Sparkles } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import { FEELINGS, chapterLine, dayDate, formatMetric, type Chapter, type DayState, type StoryDay } from '@/lib/pactStory'
 import { slot, slotOf } from '@/lib/pactWhen'
@@ -212,7 +212,6 @@ export function JumpChips({
   bestDay,
   onJump,
   onAllDays,
-  onStory,
   weekly = false,
 }: {
   /** An "Every week" pact: `current` and the rest are matched by week. */
@@ -223,8 +222,6 @@ export function JumpChips({
   bestDay: number | null
   onJump: (day: number) => void
   onAllDays?: () => void
-  /** "Story so far": plays the pact as a story (Phase 3). */
-  onStory?: () => void
 }) {
   const same = (a: number, b: number) => (weekly ? pactWeek(a) === pactWeek(b) && a > 0 && b > 0 : a === b)
   const nextComeback = comebacks.find((d) => d > current) ?? comebacks[0]
@@ -237,15 +234,9 @@ export function JumpChips({
   ]
   const shown = chips.filter((chip) => chip.day != null)
   // Nowhere else to jump to: no row at all.
-  if (!onStory && !onAllDays && shown.every((chip) => same(chip.day as number, current))) return null
+  if (!onAllDays && shown.every((chip) => same(chip.day as number, current))) return null
   return (
     <div className="scrollbar-hide -mx-1 flex items-center gap-0.5 overflow-x-auto px-1">
-      {onStory && (
-        <button type="button" onClick={onStory} className="mr-1 flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold" style={{ background: 'var(--navy)', color: '#fff' }}>
-          <Play className="size-3 fill-current" aria-hidden="true" />
-          Story so far
-        </button>
-      )}
       {shown.map((chip) => (
           <button
             key={chip.label}

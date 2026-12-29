@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Save the story as a video (Phase 3): 15 or 30 seconds, switches for notes, missed
+ * Save a pact as a video: 15 or 30 seconds, switches for notes, missed
  * days and how it felt. Made on the phone (canvas + MediaRecorder), then shared to an
  * Instagram Story or Reel, a WhatsApp status, or saved. Phones that can't record get
  * a set of pictures instead. No music.
@@ -104,7 +104,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
     const blobs = await storyPictures(timeline, assets)
     setProgress(null)
     if (!blobs.length) {
-      toast.error("Couldn't make your story here. Try again on your phone.")
+      toast.error("Couldn't make your video here. Try again on your phone.")
       return
     }
     toast("This phone can't make videos here, so we made pictures.")
@@ -148,7 +148,7 @@ export default function StoryVideoSheet({ open, onClose, input, link, privatePac
         aria-label="Save as video"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">{made ? 'Your story' : 'Save as video'}</h2>
+          <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-[var(--ink)]">{made ? 'Your video' : 'Save as video'}</h2>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="flex size-9 items-center justify-center rounded-full bg-[var(--paper)] text-[var(--ink)]">
             <X className="size-4" />
           </button>

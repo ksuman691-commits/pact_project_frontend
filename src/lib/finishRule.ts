@@ -32,17 +32,20 @@ const postedWeeks = (pact: any): Set<number> =>
  */
 export function finishRule(pact: any, { mine = false, fallbackPosted = 0 }: { mine?: boolean; fallbackPosted?: number } = {}): FinishRule {
   const useMine = mine && pact?.my_days_completed != null
+  const mineTotal = useMine && Number(pact?.my_finish_total) > 0 ? Number(pact.my_finish_total) : null
   // Someone who joined late needs 75% of the days they were in, which only the server knows.
   const neededOf = (total: number) => Number((useMine ? pact?.my_finish_needed : null) ?? Math.ceil(0.75 * total))
   if (isWeeklyPact(pact)) {
-    const total = Math.ceil(pactDays(pact) / 7)
+    const total = mineTotal ?? Math.ceil(pactDays(pact) / 7)
     const sent = useMine ? pact?.my_finish_done : pact?.finish_unit === 'week' ? pact?.finish_done : null
     // An older server doesn't count weeks: work them out from the creator's days.
     return { unit: 'week', total, needed: neededOf(total), done: Number(sent ?? postedWeeks(pact).size) }
   }
-  const total = pactDays(pact)
+  const total = mineTotal ?? pactDays(pact)
   const rests = useMine ? pact?.my_rest_days : pact?.rest_days
   const posted = Number((useMine ? pact.my_days_completed : pact?.days_completed) ?? fallbackPosted)
+  // Your own days from joining on, worked out by the server; an older one sends only the parts.
+  if (mineTotal != null && pact?.my_finish_done != null) return { unit: 'day', total, needed: neededOf(total), done: Number(pact.my_finish_done) }
   return { unit: 'day', total, needed: neededOf(total), done: posted + (Array.isArray(rests) ? rests.length : 0) }
 }
 
