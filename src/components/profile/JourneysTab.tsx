@@ -73,7 +73,8 @@ function Calendar({ days, start }: { days: string; start: string }) {
     <div>
       <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }} aria-hidden="true">
         {weeks.map((week, w) => (
-          <div key={w} className="grid gap-[3px]">
+          // content-start: a week that isn't over keeps its squares small instead of filling the height.
+          <div key={w} className="grid content-start gap-[3px]">
             {week.map((c, i) => (
               <i key={i} className="block aspect-square rounded-[3px]" style={{ background: CELL[c] ?? CELL['-'] }} />
             ))}
