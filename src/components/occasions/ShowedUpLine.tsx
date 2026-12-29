@@ -6,7 +6,7 @@ import { retryTransient } from '@/lib/transient'
 
 /**
  * "4 of 6 showed up on Day 12" on an Everyone pact people are doing together,
- * with one small bar per day (the last 14). Counts only, never names.
+ * with one small bar per day, or week (the last 14). Counts only, never names.
  */
 export default function ShowedUpLine({ pactId, enabled }: { pactId: number; enabled: boolean }) {
   const { data } = useQuery({
@@ -18,15 +18,20 @@ export default function ShowedUpLine({ pactId, enabled }: { pactId: number; enab
   })
   if (!data || data.people < 2 || data.day < 1) return null
 
-  // Before anyone posts today, yesterday's count says more than "0 of 6".
-  const showYesterday = data.today === 0 && data.day > 1
-  const day = showYesterday ? data.day - 1 : data.day
-  const count = showYesterday ? data.days[data.day - 2] ?? 0 : data.today
-  const recent = data.days.slice(-14)
+  // One count per day, or per week on an "Every week" pact.
+  const weekly = data.weekly === true && !!data.weeks?.length
+  const counts = weekly ? (data.weeks as number[]) : data.days
+  const now = counts.length
+  // Before anyone posts today (or this week), the last one's count says more than "0 of 6".
+  const showYesterday = (counts[now - 1] ?? 0) === 0 && now > 1
+  const at = showYesterday ? now - 1 : now
+  const count = counts[at - 1] ?? 0
+  const line = `${count} of ${data.people} showed up ${weekly ? `in Week ${at}` : `on Day ${at}`}`
+  const recent = counts.slice(-14)
   const max = Math.max(data.people, 1)
 
   return (
-    <div className="mt-1.5 flex items-center gap-2.5" aria-label={`${count} of ${data.people} showed up on Day ${day}`}>
+    <div className="mt-1.5 flex items-center gap-2.5" aria-label={line}>
       <span className="flex h-5 items-end gap-[2px]" aria-hidden="true">
         {recent.map((n, i) => (
           <i
@@ -37,7 +42,7 @@ export default function ShowedUpLine({ pactId, enabled }: { pactId: number; enab
         ))}
       </span>
       <span className="text-[12.5px] font-bold text-[var(--ink)]">
-        {count} of {data.people} showed up on Day {day}
+        {line}
       </span>
     </div>
   )

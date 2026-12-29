@@ -17,7 +17,7 @@ import { usePaused } from '@/lib/appStatus';
 import { useHydrated } from '@/hooks/useHydrated';
 import { useDareFeed, useMyDares, useOpenDares } from '@/hooks/useDareQueries';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
-import { STATE_LABEL, activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, nextStep, recipientFace, rewardOwed, timeLeft, type DareFace } from '@/lib/dareView';
+import { STATE_LABEL, activeDeadline, creatorFace, dareRole, dareState, firstName, isActive, needsYou, recipientFace, rewardOwed, timeLeft, type DareFace } from '@/lib/dareView';
 import { daredCircle, gatherCircleDares } from '@/lib/circleDares';
 import type { Dare } from '@/types';
 import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch';
@@ -100,7 +100,7 @@ function DaresTabInner() {
       // An open dare that's over and that people took lives on as each of their dares.
       if (dare.is_open && !isActive(dare) && (dare.recipient_count ?? 0) > 0) continue;
       const role = dareRole(dare, user?.id);
-      const mineToAct = nextStep(dare, role) !== null;
+      const mineToAct = needsYou(dare, user?.id);
       // A finished dare with nothing left for you to do (a reward on its way to you, say)
       // belongs with the finished ones, not in play with no button on it.
       // But money you still owe never drops out of sight: it stays in play until they can be paid.

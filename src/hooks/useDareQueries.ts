@@ -1,5 +1,6 @@
 'use client';
 
+import { isTransientError } from '@/lib/transient';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { dareService } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
@@ -76,8 +77,8 @@ export function useDareDetail(dareId: number | null | undefined, options?: { ena
     // app, always asks again instead of showing what was cached minutes ago.
     staleTime: 0,
     refetchOnWindowFocus: 'always',
-    // A dare you can't see answers 404; asking again won't change that.
-    retry: (count, error: any) => ![403, 404].includes(error?.response?.status) && count < 2,
+    // A dare you can't see answers 404; asking again won't change that. No answer at all: keep trying for about half a minute.
+    retry: (count, error: any) => ![403, 404].includes(error?.response?.status) && count < (isTransientError(error) ? 6 : 2),
   });
 }
 

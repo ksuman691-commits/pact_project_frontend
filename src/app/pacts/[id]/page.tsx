@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { WifiOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import EmptyTicket from '@/components/ui/EmptyTicket';
+import CouldntReach, { StillConnecting } from '@/components/ui/CouldntReach';
 import DetailPageHeader from '@/components/DetailPageHeader';
 import PactMomentsDetail from '@/components/PactMomentsDetail';
 import TakenDownPact from '@/components/pacts/TakenDownPact';
@@ -264,34 +264,14 @@ export default function PactDetailPage() {
     return (
       <>
         <PactDetailSkeleton />
-        {failureCount >= 2 && (
-          // Still trying: most often the server is waking up, which takes up to a minute.
-          <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-1/2 z-30 flex justify-center px-6">
-            <span className="rounded-full bg-black/60 px-4 py-2 text-[12.5px] font-semibold text-white backdrop-blur">
-              Connecting… this can take up to a minute
-            </span>
-          </div>
-        )}
+        {failureCount >= 2 && <StillConnecting />}
       </>
     );
   }
 
   if (isError && isTransientError(pactError)) {
     // The server didn't answer (or is still starting): not the same as a missing pact.
-    return (
-      <>
-        <DetailPageHeader title="Couldn't load" backHref="/feed" maxWidthClassName="max-w-md" />
-        <div className="flex min-h-[calc(100dvh-60px)] items-center justify-center bg-[var(--paper)] px-4">
-          <div className="w-full max-w-sm">
-            <EmptyTicket tone="over" icon={<WifiOff className="size-8" strokeWidth={1.9} aria-hidden="true" />} title="Couldn't reach CirclePact" body="The server is taking too long to answer. Check your connection and try again.">
-              <button type="button" onClick={() => void refetchPact()} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[13.5px] font-extrabold text-white">
-                Try again
-              </button>
-            </EmptyTicket>
-          </div>
-        </div>
-      </>
-    );
+    return <CouldntReach backHref="/feed" onRetry={() => void refetchPact()} />;
   }
 
   if (isError || !pact) {

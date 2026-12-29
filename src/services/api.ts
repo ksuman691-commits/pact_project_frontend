@@ -631,6 +631,9 @@ export interface ShowedUp {
   total_days: number | null;
   people: number;
   today: number;
+  /** An "Every week" pact: people who posted in each week so far, Week 1 first. */
+  weekly?: boolean;
+  weeks?: number[];
   /** People who posted on each day so far, Day 1 first. */
   days: number[];
 }

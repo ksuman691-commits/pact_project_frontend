@@ -125,7 +125,8 @@ export default function CameraEffectsBar({
       </div>
       <div
         ref={rowRef}
-        className="flex w-full snap-x gap-1.5 overflow-x-auto px-[calc(50%-33px)] pb-1 scrollbar-hide"
+        // The top padding is room for the ring round the one that is on: a row that scrolls cuts off what sticks out.
+        className="-mt-2 flex w-full snap-x gap-1.5 overflow-x-auto px-[calc(50%-33px)] pb-1 pt-2 scrollbar-hide"
         role="radiogroup"
         aria-label={tab === 'looks' ? 'Look' : 'Face effect'}
       >

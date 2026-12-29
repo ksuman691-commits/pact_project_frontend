@@ -66,7 +66,7 @@ function RowAvatar({ row }: { row: NotificationRow }) {
   const first = row.actors[0];
   const second = row.actors[1];
   return (
-    <span className="relative size-11 shrink-0">
+    <span className="relative block size-11 shrink-0">
       {second ? (
         <>
           <span className="absolute left-0 top-0 rounded-full ring-2 ring-[var(--card)]">
@@ -302,7 +302,7 @@ export default function NotificationsPage() {
                                     {row.kind === 'other' ? (
                                       <>
                                         <b><NamedText text={row.source.title ?? ''} people={row.actors} className={NAME_TAP} /></b>
-                                        {row.source.description ? <span className="text-[var(--muted)]"> {row.source.description}</span> : null}
+                                        {row.source.description ? <span className="text-[var(--muted)]"> · {row.source.description}</span> : null}
                                       </>
                                     ) : (
                                       <>

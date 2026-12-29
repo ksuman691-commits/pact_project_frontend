@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import api, { type MomentReportReason } from '@/services/api'
+import api, { pactService, type MomentReportReason } from '@/services/api'
 import { queryKeys } from '@/lib/queryKeys'
 import type { PhotoComment } from '@/components/PactGallery'
 
@@ -65,6 +65,17 @@ export function textAudience(pact: any): string {
   if (pact?.visibility === 'public') return 'Everyone can see it.'
   if (pact?.visibility === 'private') return 'Your followers can see it.'
   return `Only ${pact?.circle_name || pact?.circle || 'the circle'} can see it.`
+}
+
+/** The same line where only the pact's id is at hand (Home, the camera button): looked up once the writing opens. */
+export function useTextAudience(pactId: number, known: string | null | undefined, open: boolean): string | null {
+  const { data } = useQuery({
+    queryKey: [...queryKeys.pacts.detail(pactId), 'audience'],
+    queryFn: async () => textAudience((await pactService.getById(pactId)).data),
+    enabled: open && !known && pactId > 0,
+    staleTime: 5 * 60_000,
+  })
+  return known ?? data ?? null
 }
 
 export const writerFirstName = (text: Pick<PactText, 'full_name' | 'username'>) => String(text.full_name || text.username || 'Someone').trim().split(/\s+/)[0]
