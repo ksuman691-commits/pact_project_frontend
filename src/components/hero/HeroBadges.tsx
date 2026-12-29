@@ -96,7 +96,7 @@ export function GaugeBadge({ value }: { value: number | null }) {
   )
 }
 
-/** CP Score metal: bronze below 50, silver 50–74, gold 75 and up. */
+/** Circle Score metal: bronze below 50, silver 50–74, gold 75 and up. */
 export type CpMetal = 'bronze' | 'silver' | 'gold'
 
 export function cpMetal(score: number | null | undefined): CpMetal {
@@ -123,7 +123,7 @@ function useNow() {
 }
 
 /**
- * The CP Score badge: a metal clock (bronze, silver or gold by score) whose
+ * The Circle Score badge: a metal clock (bronze, silver or gold by score) whose
  * hands show the current time. Something earned, and alive.
  */
 export function CpClockBadge({ value, size = 32 }: { value: number | null; size?: number }) {
@@ -134,7 +134,7 @@ export function CpClockBadge({ value, size = 32 }: { value: number | null; size?
   const min = now ? now.getMinutes() + sec / 60 : 10
   const hr = now ? (now.getHours() % 12) + min / 60 : 10
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label={`${metal.name} CP clock`} className="block shrink-0 overflow-visible">
+    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label={`${metal.name} Circle Score badge`} className="block shrink-0 overflow-visible">
       <defs>
         <linearGradient id={`m${gid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={metal.light} />

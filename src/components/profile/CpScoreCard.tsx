@@ -16,8 +16,8 @@ const ROW = 'mt-3 flex min-h-[62px] items-center gap-3 rounded-[16px] px-3 py-2.
 const ROW_STYLE = { background: CARD, border: `0.5px solid ${LINE}`, color: INK }
 
 /**
- * The CP Score on a profile, as one slim row (12 Dec 2026 redesign): a small ring, "CP Score ·
- * Starting" and one line. Public: everyone who visits sees it. Taps through to how it's worked out.
+ * The Circle Score on a profile, as one slim row (12 Dec 2026 redesign): a small ring, "Circle Score",
+ * then the band and one line under it. Public: everyone who visits sees it. Taps through to how it's worked out.
  */
 export default function CpScoreCard({ userId, username, isOwn = false }: { userId: number | null | undefined; username: string; isOwn?: boolean }) {
   const { data, isLoading, isError, refetch, isFetching } = useCpScore(userId)
@@ -28,7 +28,7 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
     return (
       <div className={ROW} style={ROW_STYLE}>
         <ScoreRing score={null} size={42} stroke={12} label="" />
-        <span className="min-w-0 flex-1 text-[13px] font-bold">Couldn&apos;t load {isOwn ? 'your' : 'this'} CP Score</span>
+        <span className="min-w-0 flex-1 text-[13px] font-bold">Couldn&apos;t load {isOwn ? 'your' : 'this'} Circle Score</span>
         <button type="button" onClick={() => void refetch()} disabled={isFetching} className="h-9 shrink-0 rounded-full px-4 text-[12.5px] font-bold text-white disabled:opacity-60" style={{ background: '#243B70' }}>
           {isFetching ? 'Loading…' : 'Try again'}
         </button>
@@ -38,7 +38,7 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
 
   if (isLoading || !data) {
     return (
-      <div className={ROW} style={ROW_STYLE} role="status" aria-label="Loading CP Score">
+      <div className={ROW} style={ROW_STYLE} role="status" aria-label="Loading Circle Score">
         <span className="pact-shimmer block size-[42px] shrink-0 rounded-full" />
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="pact-shimmer block h-4 w-36 rounded-full" />
@@ -54,7 +54,7 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
       <Link href={href} className={ROW} style={ROW_STYLE}>
         <ScoreRing score={null} size={42} stroke={12} label="" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-bold">CP Score · building, day {day} of {data.building_days ?? 7}</span>
+          <span className="block text-[13px] font-bold">Circle Score · building, day {day} of {data.building_days ?? 7}</span>
           <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>
             {isOwn ? 'Post on your pacts this week and it appears' : 'It appears after their first week'}
           </span>
@@ -66,11 +66,11 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
 
   const change = data.change_30d
   const row = (
-    <Link href={href} aria-label={`CP Score ${data.score} out of 100, ${data.band}. See how it's worked out`} className={isOwn ? 'flex min-w-0 flex-1 items-center gap-3' : ROW} style={isOwn ? undefined : ROW_STYLE}>
+    <Link href={href} aria-label={`Circle Score ${data.score} out of 100, ${data.band}. See how it's worked out`} className={isOwn ? 'flex min-w-0 flex-1 items-center gap-3' : ROW} style={isOwn ? undefined : ROW_STYLE}>
       <ScoreRing score={data.score} size={42} stroke={12} label="" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate text-[13px] font-bold">CP Score · {data.band}</span>
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <span className="whitespace-nowrap text-[13px] font-bold">Circle Score</span>
           {data.status === 'resting' && (
             <span className="shrink-0 rounded-full px-2 py-px text-[11.5px] font-bold" style={{ background: '#ECEEF2', color: MUTED }}>Resting</span>
           )}
@@ -82,6 +82,7 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
           )}
         </span>
         <span className="block truncate text-[12.5px]" style={{ color: MUTED }}>
+          {data.band ? `${data.band} · ` : ''}
           {data.is_new && data.new_day != null ? `Day ${Math.max(1, data.new_day)} of ${data.new_days ?? 14}` : data.summary}
         </span>
       </span>
@@ -102,16 +103,16 @@ export default function CpScoreCard({ userId, username, isOwn = false }: { userI
   )
 }
 
-/** Someone else's CP Score in one quiet line under their bio. Taps through to how it's worked out. */
+/** Someone else's Circle Score in one quiet line under their bio. Taps through to how it's worked out. */
 export function CpScoreLine({ userId, username, after }: { userId: number | null | undefined; username: string; after?: React.ReactNode }) {
   const { data } = useCpScore(userId)
   const strong = 'font-bold text-[var(--ink)]'
   const score =
     !data || data.status === 'unavailable' ? null : data.status === 'building' ? (
-      <>CP Score starts after their first week</>
+      <>Circle Score starts after their first week</>
     ) : (
       <>
-        CP Score <span className={`${strong} tabular-nums`}>{data.score}</span>
+        Circle Score <span className={`${strong} tabular-nums`}>{data.score}</span>
         {data.status === 'resting' ? ', resting' : ''}
       </>
     )

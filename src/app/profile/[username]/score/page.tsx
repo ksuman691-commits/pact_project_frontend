@@ -54,7 +54,7 @@ function Trend({ points }: { points: NonNullable<CpScore['trend']> }) {
 }
 
 /**
- * How a CP Score is worked out. Public, like the score: anyone can see the
+ * How a Circle Score is worked out. Public, like the score: anyone can see the
  * parts. Only the owner sees what moved it lately.
  */
 export default function CpScorePage() {
@@ -77,7 +77,7 @@ export default function CpScorePage() {
             <ChevronLeft className="size-6" />
           </button>
           <h1 className="text-[16px] font-extrabold tracking-[-0.01em]" style={{ color: INK }}>
-            {name} CP Score
+            {name} Circle Score
           </h1>
         </header>
 

@@ -23,10 +23,10 @@ const TILE: React.CSSProperties = { background: 'rgba(255,255,255,0.7)', boxShad
 
 function Tile({ icon, value, label, sub }: { icon: React.ReactNode; value: string; label: string; sub?: string }) {
   return (
-    <div className="flex min-h-[122px] flex-col rounded-[18px] p-3" style={TILE}>
+    <div className="flex min-h-[122px] flex-col rounded-[18px] px-2.5 py-3" style={TILE}>
       {icon}
       <span className="mt-3 text-[25px] font-bold leading-none tracking-[-0.02em] tabular-nums">{value}</span>
-      <span className="mt-1 truncate text-[12.5px] font-bold">{label}</span>
+      <span className="mt-1 truncate text-[11.5px] min-[360px]:text-[12.5px] font-bold">{label}</span>
       {sub && <span className="mt-0.5 truncate text-[11.5px] font-medium" style={{ color: 'var(--muted)' }}>{sub}</span>}
     </div>
   )
@@ -40,7 +40,7 @@ function joined(iso: string | null) {
 
 /**
  * The page someone gets when a person shares their profile: who they are, their
- * CP Score, streak and pacts kept, and the public pacts they're showing up for
+ * Circle Score, streak and pacts kept, and the public pacts they're showing up for
  * right now. Works signed out; the next step is following them on CirclePact.
  */
 export default function PublicProfilePage() {
@@ -159,7 +159,7 @@ export default function PublicProfilePage() {
                 <Tile
                   icon={<CpClockBadge value={p.cp_score.score} />}
                   value={p.cp_score.score != null ? String(Math.round(p.cp_score.score)) : '–'}
-                  label="CP Score"
+                  label="Circle Score"
                   sub={p.cp_score.band ?? undefined}
                 />
                 <Tile icon={<FlameBadge />} value={String(p.streak)} label="Day streak" sub={p.longest_streak > p.streak ? `Best ${p.longest_streak}` : undefined} />

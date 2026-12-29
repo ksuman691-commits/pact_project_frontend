@@ -32,7 +32,7 @@ export const onboardingSlides: OnboardingSlide[] = [
     icon: Users,
     emoji: '🤝',
     headline: 'Your circle keeps you honest.',
-    body: 'Friends see your days, cheer you on and nudge you when you slip. Your CP Score starts at 75 and moves with what you actually do.',
+    body: 'Friends see your days, cheer you on and nudge you when you slip. Your Circle Score starts at 75 and moves with what you actually do.',
     accent: 'var(--pact-mint)',
   },
 ];

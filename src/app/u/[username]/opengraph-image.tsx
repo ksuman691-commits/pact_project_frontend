@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
   const name = publicName(p)
   const bold = await loadBoldFont()
   const stats: [string, string][] = [
-    [p.cp_score.score != null ? String(Math.round(p.cp_score.score)) : '–', 'CP Score'],
+    [p.cp_score.score != null ? String(Math.round(p.cp_score.score)) : '–', 'Circle Score'],
     [String(p.pacts_kept), p.pacts_kept === 1 ? 'pact kept' : 'pacts kept'],
     [String(p.streak), 'day streak'],
   ]

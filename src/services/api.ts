@@ -1158,7 +1158,7 @@ export const dareService = {
     const response = await api.post(`/api/dares/${id}/second-look`, { note: note || undefined });
     return { ...response, data: mapDare(response.data) };
   },
-  /** Creator: back out after proof. Costs CP Score points. */
+  /** Creator: back out after proof. Costs Circle Score points. */
   optOut: async (id: number) => {
     const response = await api.post(`/api/dares/${id}/opt-out`);
     return { ...response, data: mapDare(response.data) };

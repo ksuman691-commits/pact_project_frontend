@@ -91,7 +91,7 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
   const posted = unit === 'week' ? `${days(counted, 'week')} posted` : `${days(data.daysPosted)} posted${data.restDays ? ` and ${days(data.restDays, 'rest day')}` : ''}`
   const line = data.kept
     ? `${posted}; you needed ${needed}. ${data.circleName ? `Everyone in ${data.circleName} saw you do it.` : 'Every one of them was you showing up.'}`
-    : `${posted}; ${needed} needed to finish. Those ${unit}s still count toward your CP Score. Go again while it's fresh.`
+    : `${posted}; ${needed} needed to finish. Those ${unit}s still count toward your Circle Score. Go again while it's fresh.`
 
   return (
     <div

@@ -356,7 +356,7 @@ export interface Dare {
   reward?: DareRewardState | null;
   /** The person dared has a UPI ID, so the creator can pay. */
   payee_upi_ready?: boolean | null;
-  /** Pay by then to keep your CP Score. */
+  /** Pay by then to keep your Circle Score. */
   reward_due_at?: string | null;
   /** The creator backed out after the proof was in; state is 'cancelled'. */
   opted_out?: boolean;

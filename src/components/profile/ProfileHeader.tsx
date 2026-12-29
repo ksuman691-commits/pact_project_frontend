@@ -22,7 +22,7 @@ export interface ProfileHeaderProps {
   following?: number
   /** Live pacts, shown first in the numbers row. */
   activeCount?: number
-  /** The CP Score card, between the name and the buttons. */
+  /** The Circle Score card, between the name and the buttons. */
   score?: ReactNode
   /** Navy ring around the photo when they posted a moment today. */
   hasMoment?: boolean
@@ -40,7 +40,7 @@ export interface ProfileHeaderProps {
 
 /**
  * The top of every profile, own or someone else's: photo, name, bio, the
- * follow counts, the CP Score card and the buttons. Nothing else.
+ * follow counts, the Circle Score card and the buttons. Nothing else.
  */
 export default function ProfileHeader({
   name,
