@@ -15,7 +15,7 @@ GitHub issue. We aim to acknowledge within 2 working days. Incidents follow
    locked/paid Pacts, moments (photos, videos, stories), DMs-like replies, email, date of birth, UPI IDs.
 2. **Accounts.** Sign-in, Google sign-in, password reset, sessions.
 3. **The integrity of the accountability record.** Nobody can mark a Pact or Dare done, change progress,
-   or move a CP Score except through the server's own rules.
+   or move a Circle Score except through the server's own rules.
 4. **Money flows** (tips, pay-to-watch, dare rewards) while they exist.
 
 ## Rules for code

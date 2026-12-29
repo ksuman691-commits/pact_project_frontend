@@ -45,7 +45,7 @@ We also use some data without asking, where the DPDP Act allows it (section 7 of
 - **Time zone:** so days, streaks and reminders follow your local day.
 
 **What you post and do (needed to run the features you use)**
-- **Pacts, moments (photos and videos) and when you posted them:** to show your progress to the audience you choose, and to work out streaks, leaderboards and your CP Score.
+- **Pacts, moments (photos and videos) and when you posted them:** to show your progress to the audience you choose, and to work out streaks, leaderboards and your Circle Score.
 - **Stories, comments, likes, cheers, nudges and dares:** to show them to the people they're for and notify them.
 - **Circles you make or join, and who you follow:** to run circles and your feed.
 - **Reports you make, and the IP address a report came from:** to review reports and stop abuse of reporting.
@@ -72,7 +72,7 @@ We also use some data without asking, where the DPDP Act allows it (section 7 of
 - Camera effects (like the streak crown or sunglasses) find where a face is in the camera view so the sticker can follow it. This happens only on your phone while the camera is open. Those face points are never stored or sent to us or anyone else, and they can't tell who someone is.
 
 ## 3. How we use your data
-- **To run CirclePact:** your account, pacts, moments, circles, streaks, leaderboards, CP Score, comments and notifications.
+- **To run CirclePact:** your account, pacts, moments, circles, streaks, leaderboards, Circle Score, comments and notifications.
 - **To keep people safe:** automatically checking **every photo and video** (moments, stories, cheers, dare proof, profile and circle photos and Wrapped cards) for sexual, violent or other unsafe content before anyone else can see it, in public, private and paid pacts alike; pausing uploads for 24 hours after repeated refusals; suspending an account at once if an upload looks like sexual content involving a child, until a person reviews it; reviewing reports; and stopping fake accounts, fake proof, spam and fraud. If you think one of these automatic decisions is wrong, ask us to look again (section 15).
 - **To check your age.**
 - **To keep CirclePact secure and working:** detecting and investigating security incidents, fixing problems and understanding how features are used.
@@ -100,7 +100,7 @@ If you switch on **Share my data with advertising partners** in **Edit profile â
 You can switch it off at any time. We'll stop sharing from then on and ask partners we've shared with to stop using and delete it. We can't take back data already shared.
 
 ## 6. Who can see what
-- **Everyone on CirclePact** can see your name, username, profile photo, bio, CP Score and streaks.
+- **Everyone on CirclePact** can see your name, username, profile photo, bio, Circle Score and streaks.
 - **Pacts and moments** are shown to the audience you pick for each pact: everyone, your followers, or a circle. Private moments are shown only to people who've been given access.
 - **Your UPI ID** is shown only to people who choose to tip you or buy access to your paid pact.
 - **Circle members** can see who's in the circle and who has shown up.

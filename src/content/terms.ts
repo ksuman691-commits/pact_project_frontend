@@ -28,7 +28,7 @@ The short version: be 18 or older, post only real moments that are yours, be dec
 ## 3. How CirclePact works
 - You make a **pact**: something you'll do every day for a set number of days. You post a **moment** (a photo or short video) as proof each day.
 - **Circles** are groups of people who see each other's pacts, cheer, comment and nudge.
-- Streaks, rest days, leaderboards and the **CP Score** are there to motivate you. They have no money value, they aren't a certificate of anything, and we may change how they're worked out at any time.
+- Streaks, rest days, leaderboards and the **Circle Score** are there to motivate you. They have no money value, they aren't a certificate of anything, and we may change how they're worked out at any time.
 - We may add, change, suspend or stop any part of CirclePact at any time, with or without notice. Features marked new, beta or test are provided for trying out and may not work as expected.
 
 ## 4. Your content

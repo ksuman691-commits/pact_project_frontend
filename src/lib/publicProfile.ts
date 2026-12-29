@@ -38,10 +38,10 @@ export async function fetchPublicProfile(username: string): Promise<PublicProfil
 /** "Suman K" or the username. */
 export const publicName = (p: Pick<PublicProfile, 'full_name' | 'username'>) => (p.full_name || '').trim() || p.username
 
-/** One line of real numbers for previews: "CP Score 82 · 3 pacts kept · 12-day streak". */
+/** One line of real numbers for previews: "Circle Score 82 · 3 pacts kept · 12-day streak". */
 export function publicSummary(p: PublicProfile): string {
   const parts = [
-    p.cp_score.score != null ? `CP Score ${Math.round(p.cp_score.score)}` : null,
+    p.cp_score.score != null ? `Circle Score ${Math.round(p.cp_score.score)}` : null,
     p.pacts_kept ? `${p.pacts_kept} ${p.pacts_kept === 1 ? 'pact' : 'pacts'} kept` : null,
     p.streak > 1 ? `${p.streak}-day streak` : null,
     p.running_count ? `${p.running_count} running` : null,

@@ -10,7 +10,7 @@ interface SeatProps {
   size?: number
   /** true = sent proof this week (blue + tick). false/undefined = plain seat. */
   lit?: boolean
-  /** The little flame: a live streak, or a CP Score that went up this week. */
+  /** The little flame: a live streak, or a Circle Score that went up this week. */
   onFire?: boolean | null
   className?: string
 }

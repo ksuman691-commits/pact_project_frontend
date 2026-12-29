@@ -11,7 +11,7 @@ type View = 'pick' | 'not-done' | 'opt-out'
 
 /**
  * Proof is in and it isn't a yes: ask for new proof (once), say it wasn't done, or opt out.
- * Opting out costs CP Score points, so it says how many first and offers paying instead.
+ * Opting out costs Circle Score points, so it says how many first and offers paying instead.
  */
 export default function NotDoneSheet({
   dareId,
@@ -75,7 +75,7 @@ export default function NotDoneSheet({
               />
             )}
             <SettingsButton icon={<X aria-hidden="true" />} title={secondLook ? 'Still not done' : 'Not done'} sub={reward ? `${doerName} didn't do it. You don't pay ₹${reward}.` : `${doerName} didn't do it.`} onClick={() => setView('not-done')} disabled={busy} arrow />
-            <SettingsButton icon={<LogOut aria-hidden="true" />} title="Opt out" sub={`You're backing out. Takes ${points} points off your CP Score.`} onClick={() => setView('opt-out')} disabled={busy} arrow />
+            <SettingsButton icon={<LogOut aria-hidden="true" />} title="Opt out" sub={`You're backing out. Takes ${points} points off your Circle Score.`} onClick={() => setView('opt-out')} disabled={busy} arrow />
           </SheetGroup>
         </>
       )}
@@ -95,8 +95,8 @@ export default function NotDoneSheet({
           <SheetTitle
             sub={
               reward
-                ? `It takes ${points} points off your CP Score for 90 days. ${doerName} sees that you opted out and ₹${reward} wasn't paid. It isn't a fail for them. If you pay later, the points come back.`
-                : `It takes ${points} points off your CP Score for 90 days. ${doerName} sees that you opted out. It isn't a fail for them.`
+                ? `It takes ${points} points off your Circle Score for 90 days. ${doerName} sees that you opted out and ₹${reward} wasn't paid. It isn't a fail for them. If you pay later, the points come back.`
+                : `It takes ${points} points off your Circle Score for 90 days. ${doerName} sees that you opted out. It isn't a fail for them.`
             }
           >
             Opt out of this dare?

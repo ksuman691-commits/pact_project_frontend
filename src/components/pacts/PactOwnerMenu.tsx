@@ -365,7 +365,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
         onClose={() => setConfirming(null)}
         onConfirm={() => void leave()}
         title="Leave this pact?"
-        description="It's free within 3 days of joining. After that, days you've missed stay on your CP Score, and leaving within a week of joining counts as quitting (−2)."
+        description="It's free within 3 days of joining. After that, days you've missed stay on your Circle Score, and leaving within a week of joining counts as quitting (−2)."
         confirmLabel="Leave pact"
         cancelLabel="Stay"
         destructive

@@ -119,7 +119,7 @@ function delta(n: number) {
 }
 
 /**
- * A quick look at your CP Score, opened from the Pacts tile: the score as a
+ * A quick look at your Circle Score, opened from the Pacts tile: the score as a
  * metal ring, how it moved, the 90-day line, and the breakdown on request.
  * Sits just under the tile it came from; the full page stays one tap away.
  */
@@ -217,7 +217,7 @@ export default function CpScorePopover({
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Your CP Score"
+            aria-label="Your Circle Score"
             className="absolute left-3 right-3 mx-auto max-w-[420px]"
             style={{ top: pos.top, transformOrigin: pos.arrowX > 0 ? `${pos.arrowX}px 0` : '50% 100%' }}
             initial={reduce ? false : { opacity: 0, y: -8, scale: 0.96 }}
@@ -238,7 +238,7 @@ export default function CpScorePopover({
               style={{ maxHeight: pos.maxH, background: '#FFFFFF', boxShadow: '0 20px 50px rgba(10,20,60,0.35)', color: INK }}
             >
               <div className="flex items-center gap-2">
-                <span className="text-[15px] font-extrabold tracking-[-0.01em]">Your CP Score</span>
+                <span className="text-[15px] font-extrabold tracking-[-0.01em]">Circle Score</span>
                 {score != null && (
                   <span className="rounded-full px-2.5 py-1 text-[12px] font-extrabold" style={{ background: metal.pillBg, color: metal.pillFg }}>
                     {metal.name}

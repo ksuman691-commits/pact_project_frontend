@@ -157,7 +157,7 @@ export function dareSteps(dare: Dare, role: DareRole): DareStep[] {
     else if (status === 'received') steps.push({ key: 'pay', status: 'done', title: `${sender} paid ${them} ${money}`, detail: stepTime(dare.reward?.resolved_at ?? dare.reward?.sent_at) })
     else if (paidUnconfirmed(dare)) steps.push(unanswered(doer, amount))
     else if (status === 'sent') steps.push({ key: 'pay', status: 'now', title: say(doer, `check ${money} arrived`, `checks ${money} arrived`), detail: 'Marked as sent' })
-    else steps.push({ key: 'pay', status: 'now', title: `${say(sender, 'pay', 'pays')} ${them} ${money}`, detail: status === 'not_received' ? `${doer === 'You' ? "You haven't" : `${doer} hasn't`} received it yet` : waitingForUpi(dare, role) ? `${doer} hasn't added a UPI ID yet` : role === 'creator' && payBy(dare) ? `By ${payBy(dare)}, to keep your CP Score` : `Over UPI, straight to ${them}` })
+    else steps.push({ key: 'pay', status: 'now', title: `${say(sender, 'pay', 'pays')} ${them} ${money}`, detail: status === 'not_received' ? `${doer === 'You' ? "You haven't" : `${doer} hasn't`} received it yet` : waitingForUpi(dare, role) ? `${doer} hasn't added a UPI ID yet` : role === 'creator' && payBy(dare) ? `By ${payBy(dare)}, to keep your Circle Score` : `Over UPI, straight to ${them}` })
   }
   return steps
 }

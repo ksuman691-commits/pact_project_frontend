@@ -197,7 +197,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
     });
   }
   // Once they've said yes the creator can still call it off; nobody is failed.
-  // Once proof was posted it's opting out instead, which costs CP Score points (the server enforces this too).
+  // Once proof was posted it's opting out instead, which costs Circle Score points (the server enforces this too).
   if (role === 'creator' && state === 'in_progress' && dare.asked_again) {
     menuItems.push({ label: 'Opt out', icon: <LogOut className="size-4" aria-hidden="true" />, onSelect: () => setNotDone('opt-out'), danger: true });
   } else if (role === 'creator' && state === 'in_progress') {
@@ -424,9 +424,9 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
           {dare.reward?.status === 'not_received'
             ? `${otherName} hasn't received it yet`
             : late
-              ? `Not paid yet. It's taking ${UNPAID_POINTS} points off your CP Score.`
+              ? `Not paid yet. It's taking ${UNPAID_POINTS} points off your Circle Score.`
               : by
-                ? `Pay by ${by} to keep your CP Score`
+                ? `Pay by ${by} to keep your Circle Score`
                 : `${otherName} did it. Time to pay.`}
         </p>
         <button type="button" className={`${primary} shrink-0`} onClick={() => setPayOpen(true)}>

@@ -40,7 +40,7 @@ export const STATE_LABEL: Record<DareState, string> = {
   open: 'Open to everyone',
 }
 
-/** What breaking a promise on a dare takes off the CP Score. Same numbers as backend services/dare_promises.py. */
+/** What breaking a promise on a dare takes off the Circle Score. Same numbers as backend services/dare_promises.py. */
 export const UNPAID_POINTS = 5
 export const OPT_OUT_POINTS = 2
 
@@ -49,7 +49,7 @@ export function optedOutUnpaid(dare: Dare): boolean {
   return Boolean(dare.opted_out && dare.reward_amount) && dare.reward?.status !== 'received'
 }
 
-/** "Wed 30 Dec": the last day to pay without it touching the CP Score. Null when there's no such day, or it has passed. */
+/** "Wed 30 Dec": the last day to pay without it touching the Circle Score. Null when there's no such day, or it has passed. */
 export function payBy(dare: Dare, now = Date.now()): string | null {
   const at = parseApiDate(dare.reward_due_at)
   return at && at.getTime() > now ? at.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : null

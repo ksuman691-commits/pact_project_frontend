@@ -1,7 +1,7 @@
 const TRACK = '#ECEEF2'
 const NAVY = '#243B70'
 
-/** The CP Score ring: a navy arc for the score out of 100, the number in the middle. */
+/** The Circle Score ring: a navy arc for the score out of 100, the number in the middle. */
 export default function ScoreRing({ score, size = 84, stroke = 10, label = 'of 100' }: { score: number | null; size?: number; stroke?: number; label?: string }) {
   const r = 52
   const c = 2 * Math.PI * r

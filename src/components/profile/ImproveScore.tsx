@@ -26,7 +26,7 @@ import { pushService } from '@/services/api'
 const HOUR_LABEL: Record<number, string> = { 9: '9 am', 13: '1 pm', 19: '7 pm' }
 
 /**
- * "Improve" under a CP Score: what to do today and this week to raise it, each with the points it's
+ * "Improve" under a Circle Score: what to do today and this week to raise it, each with the points it's
  * worth (the server works them out with the score's own formula: score_plan.py). One tap goes through
  * every pact still waiting today, camera after camera. A photo is always taken by the person: the
  * score is only worth something because it can't be posted for them.
@@ -89,7 +89,7 @@ export default function ImproveScore({ open, onClose, userId }: { open: boolean;
 
   return (
     <>
-      <Sheet open={open && !running} onClose={onClose} label="Improve your CP Score">
+      <Sheet open={open && !running} onClose={onClose} label="Improve your Circle Score">
         {open && !running && <Plan userId={userId} onClose={onClose} onPost={start} />}
       </Sheet>
       {capture &&
@@ -168,7 +168,7 @@ function Plan({ userId, onClose, onPost }: { userId: number | null | undefined; 
               : `You’re at ${plan.now}. Keep to this and you’ll hold it.`
         }
       >
-        Improve your CP Score
+        Improve your Circle Score
       </SheetTitle>
 
       {!isLoading && pacts.length > 0 && (

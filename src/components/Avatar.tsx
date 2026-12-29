@@ -30,7 +30,7 @@ interface AvatarProps {
    * an object to also draw a progress arc and/or the at-risk state.
    */
   ring?: boolean | AvatarRingConfig;
-  /** The little flame: on a live streak, or their CP Score went up this week. The API sends it as `on_fire`. */
+  /** The little flame: on a live streak, or their Circle Score went up this week. The API sends it as `on_fire`. */
   onFire?: boolean | null;
   /** Where the flame sits; 'top' when a badge already has the bottom right. */
   flameCorner?: 'bottom' | 'top';

@@ -245,7 +245,7 @@ function PactsTabInner() {
   const news = [
     streak ? <b key="streak">{streak} day streak</b> : null,
     scoreValue != null ? (
-      <button key="score" type="button" data-stat="score" onClick={() => setScoreOpen(true)} aria-label={`CP Score ${scoreValue}. Opens a quick look`} className="relative rounded-full bg-[var(--pacts-bg)] px-1.5 py-px font-semibold text-[var(--navy)] before:absolute before:-inset-x-2 before:-bottom-2 before:-top-1 before:content-['']">
+      <button key="score" type="button" data-stat="score" onClick={() => setScoreOpen(true)} aria-label={`Circle Score ${scoreValue}. Opens a quick look`} className="relative rounded-full bg-[var(--pacts-bg)] px-1.5 py-px font-semibold text-[var(--navy)] before:absolute before:-inset-x-2 before:-bottom-2 before:-top-1 before:content-['']">
         Score {scoreValue}
       </button>
     ) : null,

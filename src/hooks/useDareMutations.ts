@@ -335,7 +335,7 @@ export function useAskForSecondLook() {
   });
 }
 
-/** Back out after the proof is in. The CP Score changes with it, so that is read again too. */
+/** Back out after the proof is in. The Circle Score changes with it, so that is read again too. */
 export function useOptOutOfDare() {
   const refresh = useRefreshDare();
   const queryClient = useQueryClient();
