@@ -6,6 +6,7 @@ import { fetchOpenCircles } from '@/lib/openCircles'
 import { APP_FAQ, MONEY_FAQ } from '@/components/landing/faq'
 import { BRAND_NAME, DESCRIPTION, HOME_TITLE, PROMISE, pageSocial } from '@/lib/brand'
 import { SITE_URL } from '@/lib/siteUrl'
+import { COMPANY } from '@/content/company'
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -28,6 +29,8 @@ function structuredData() {
         name: BRAND_NAME,
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/icons/icon-512.png`,
+        // The official accounts, once their links are set.
+        ...(Object.values(COMPANY.social).some(Boolean) ? { sameAs: Object.values(COMPANY.social).filter(Boolean) } : {}),
       },
       {
         '@type': 'WebSite',

@@ -7,8 +7,10 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import api, { authService } from '@/services/api';
 import { useAuthStore } from '@/store/auth';
+import { COMPANY } from '@/content/company';
 import { useSmartBack } from '@/hooks/useSmartBack';
 import { useMyTipSettings } from '@/hooks/useTips';
+import CircleMark from '@/components/brand/CircleMark';
 import HeroMark from '@/components/brand/HeroMark';
 import DeleteAccount from '@/components/profile/DeleteAccount';
 import PhotoViewer from '@/components/profile/PhotoViewer';
@@ -201,6 +203,12 @@ export default function EditProfilePage() {
         </SettingsGroup>
 
         <PrivacyChoices />
+
+        {COMPANY.social.instagram && (
+          <SettingsGroup title="Follow CirclePact">
+            <SettingsLink href={COMPANY.social.instagram} icon={<CircleMark size={17} />} title="Instagram" sub="@circlepact" />
+          </SettingsGroup>
+        )}
 
         {/* Log out lives here since the profile's top bar was simplified (12 Dec 2026). */}
         <SettingsGroup>

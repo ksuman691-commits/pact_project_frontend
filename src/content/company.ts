@@ -13,9 +13,9 @@ export const COMPANY = {
   supportEmail: '',
   /** Data requests and privacy questions (DPDP). Shown on /about when set. */
   privacyEmail: '',
-  /** Full links, e.g. "https://instagram.com/circlepact". */
+  /** Shown in the footer, in Edit profile (Instagram) and to search engines. Full links, e.g. "https://instagram.com/circlepact". */
   social: {
-    instagram: '',
+    instagram: 'https://www.instagram.com/circlepact/',
     x: '',
     linkedin: '',
   },
