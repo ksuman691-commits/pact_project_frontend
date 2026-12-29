@@ -8,7 +8,7 @@ import toast from 'react-hot-toast'
 import { pactService } from '@/services/api'
 import { shareUrl } from '@/lib/siteUrl'
 import { PROMISE } from '@/lib/brand'
-import { isWeeklyPact, pactWeek, unitWord, type FinishRule } from '@/lib/finishRule'
+import { pactWindow, perOf, unitWord, type FinishRule } from '@/lib/finishRule'
 
 export type DayMark = 'posted' | 'rest' | 'missed'
 
@@ -203,8 +203,8 @@ export function buildPactCard(input: PactCardInput): Promise<Blob> {
 
   // The numbers.
   const stats: [number, string][] = [
-    input.rule.unit === 'week'
-      ? [input.rule.done, input.rule.done === 1 ? 'week posted' : 'weeks posted']
+    input.rule.unit !== 'day'
+      ? [input.rule.done, `${unitWord(input.rule.done, input.rule.unit)} posted`]
       : [input.daysPosted, input.daysPosted === 1 ? 'day posted' : 'days posted'],
     ...(input.restDays ? ([[input.restDays, input.restDays === 1 ? 'rest day' : 'rest days']] as [number, string][]) : []),
     [input.rule.needed, 'needed'],
@@ -249,9 +249,10 @@ export function dayMarks(pact: any): DayMark[] | null {
   if (!Array.isArray(pact?.moment_days) || !total) return null
   const posted = new Set<number>(pact.moment_days.map(Number))
   const rest = new Set<number>((Array.isArray(pact.rest_days) ? pact.rest_days : []).map(Number))
-  // "Every week": the other days of a week that has its moment weren't missed.
-  const weeks = isWeeklyPact(pact) ? new Set([...posted].map(pactWeek)) : null
-  return Array.from({ length: total }, (_, i) => (posted.has(i + 1) ? 'posted' : rest.has(i + 1) || weeks?.has(pactWeek(i + 1)) ? 'rest' : 'missed'))
+  // Weekly or monthly: the other days of a week or month that has its moment weren't missed.
+  const per = perOf(pact)
+  const kept = per ? new Set([...posted].map((day) => pactWindow(day, per))) : null
+  return Array.from({ length: total }, (_, i) => (posted.has(i + 1) ? 'posted' : rest.has(i + 1) || kept?.has(pactWindow(i + 1, per)) ? 'rest' : 'missed'))
 }
 
 /**

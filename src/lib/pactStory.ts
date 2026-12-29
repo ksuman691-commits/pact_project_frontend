@@ -1,3 +1,4 @@
+import { pactWindow, spanOf, withQuietDays, type Per } from '@/lib/finishRule'
 /**
  * The story of a pact, worked out on the phone from the days we already have
  * (claude/circlepact-storytelling-journey-plan.md, Phase 1): the state of every day,
@@ -27,7 +28,7 @@ export interface StoryDay {
   date: string
   state: DayState
   milestones: Milestone[]
-  /** First moment after one or more missed days (weeks on an "Every week" pact): how many were missed. */
+  /** First moment after one or more missed days (weeks or months on a weekly or monthly pact): how many were missed. */
   comebackAfter: number | null
 }
 
@@ -43,14 +44,14 @@ export interface Chapter {
 
 const STREAK_MARKS = [3, 7, 14, 21, 30, 50, 75, 100]
 
-/** weekly: an "Every week" pact, whose run counts weeks (entries come through withWeeklyRest). */
-export function storyDays(entries: StoryDayInput[], localToday: string, ended: boolean, weekly = false): StoryDay[] {
+/** per: a weekly or monthly pact, whose run counts weeks or months (entries come through withQuietDays). */
+export function storyDays(entries: StoryDayInput[], localToday: string, ended: boolean, per: Per = false): StoryDay[] {
   const total = entries.length
   const half = Math.ceil(total / 2)
   let run = 0
   let missedRun = 0
   let posted = 0
-  let lastWeek = -1
+  let lastWindow = -1
   return entries.map((entry) => {
     const isToday = !ended && entry.date === localToday
     const isPast = entry.date < localToday || ended
@@ -59,17 +60,17 @@ export function storyDays(entries: StoryDayInput[], localToday: string, ended: b
     let comebackAfter: number | null = null
     if (state === 'moment') {
       posted += 1
-      if (posted === 1) milestones.push({ kind: 'first', label: entry.day === 1 && !weekly ? 'Day 1' : 'First moment' })
+      if (posted === 1) milestones.push({ kind: 'first', label: entry.day === 1 && !per ? 'Day 1' : 'First moment' })
       if (missedRun > 0 && posted > 1) {
-        comebackAfter = weekly ? Math.ceil(missedRun / 7) : missedRun
-        milestones.push({ kind: 'comeback', label: `Came back after ${comebackAfter} ${weekly ? 'week' : 'day'}${comebackAfter === 1 ? '' : 's'}` })
+        comebackAfter = per ? Math.ceil(missedRun / spanOf(per)) : missedRun
+        milestones.push({ kind: 'comeback', label: `Came back after ${comebackAfter} ${per || 'day'}${comebackAfter === 1 ? '' : 's'}` })
       }
       missedRun = 0
-      const week = Math.floor((entry.day - 1) / 7)
-      const adds = !weekly || week !== lastWeek
-      lastWeek = week
+      const window = pactWindow(entry.day, per)
+      const adds = !per || window !== lastWindow
+      lastWindow = window
       if (adds) run += 1
-      if (adds && STREAK_MARKS.includes(run)) milestones.push({ kind: 'streak', label: `${run} ${weekly ? 'weeks' : 'days'} in a row` })
+      if (adds && STREAK_MARKS.includes(run)) milestones.push({ kind: 'streak', label: `${run} ${per || 'day'}s in a row` })
     } else if (state === 'rest') {
       // A rest day doesn't break a run, and doesn't add to it.
     } else if (state === 'missed') {
@@ -77,17 +78,17 @@ export function storyDays(entries: StoryDayInput[], localToday: string, ended: b
       if (posted > 0) missedRun += 1
     }
     if (entry.day === half && total >= 6) milestones.push({ kind: 'halfway', label: 'Halfway' })
-    if (entry.day === total && total > 1) milestones.push({ kind: 'last', label: weekly ? 'Last week' : 'Last day' })
+    if (entry.day === total && total > 1) milestones.push({ kind: 'last', label: per ? `Last ${per}` : 'Last day' })
     return { day: entry.day, date: entry.date, state, milestones, comebackAfter }
   })
 }
 
-/** Weeks for pacts up to 8 weeks, quarters for longer ones. */
-export function chapters(days: StoryDay[]): Chapter[] {
+/** Weeks for pacts up to 8 weeks, quarters for longer ones; a monthly pact's own months. */
+export function chapters(days: StoryDay[], per: Per = false): Chapter[] {
   const total = days.length
   if (total < 8) return []
-  const size = total <= 56 ? 7 : Math.ceil(total / 4)
-  const word = total <= 56 ? 'Week' : 'Quarter'
+  const size = per === 'month' ? spanOf(per) : total <= 56 ? 7 : Math.ceil(total / 4)
+  const word = per === 'month' ? 'Month' : total <= 56 ? 'Week' : 'Quarter'
   const out: Chapter[] = []
   for (let from = 1, n = 1; from <= total; from += size, n += 1) {
     const to = Math.min(total, from + size - 1)
@@ -104,10 +105,10 @@ export function chapters(days: StoryDay[]): Chapter[] {
   return out
 }
 
-export function chapterLine(c: Chapter, weekly = false): string {
+export function chapterLine(c: Chapter, per: Per = false): string {
   if (c.sofar === 0) return `${c.label} · to come`
   const length = c.to - c.from + 1
-  if (weekly) return `${c.label} · ${c.posted ? `${c.posted} posted` : c.sofar < length ? 'nothing yet' : 'missed'}`
+  if (per) return `${c.label} · ${c.posted ? `${c.posted} posted` : c.sofar < length ? 'nothing yet' : 'missed'}`
   return `${c.label} · ${c.posted} of ${c.sofar < length ? c.sofar : length} days${c.rests ? ` · ${c.rests} rest` : ''}`
 }
 

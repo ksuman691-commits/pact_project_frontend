@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import Sheet, { SheetButton, SheetTitle, sheetInput } from '@/components/ui/Sheet'
 import { dayNoteService } from '@/lib/api/dayNotes'
+import type { Per } from '@/lib/finishRule'
 import { slot } from '@/lib/pactWhen'
 
 /** A short note on a day with no moment. Never counts as a post. */
@@ -12,7 +13,7 @@ export default function DayNoteSheet({
   onClose,
   pactId,
   day,
-  weekly = false,
+  per = false,
   initial,
   onSaved,
 }: {
@@ -20,12 +21,12 @@ export default function DayNoteSheet({
   onClose: () => void
   pactId: number
   day: number
-  weekly?: boolean
+  per?: Per
   initial: string | null
   onSaved: () => void
 }) {
   const [text, setText] = useState(initial ?? '')
-  const name = weekly ? slot(day, true).toLowerCase() : `Day ${day}`
+  const name = per ? slot(day, per).toLowerCase() : `Day ${day}`
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (open) setText(initial ?? '')

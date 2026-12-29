@@ -6,7 +6,8 @@ import { STORIES_ENABLED, type PactStory } from '@/lib/stories'
 import { queryKeys } from '@/lib/queryKeys'
 import { circleService } from '@/services/api'
 import { useFollowingMoments, usePactsStoriesToday } from '@/hooks/useStories'
-import { countsWeeks } from '@/lib/pactWhen'
+import type { Per } from '@/lib/finishRule'
+import { perOf } from '@/lib/pactWhen'
 
 export interface MomentPerson {
   userId: number
@@ -66,7 +67,7 @@ export function useMomentPeople(circles: CircleLike[], viewerId?: number | null)
 
   // pact id -> circle and title, so each story can say which pact and circle it came from.
   const pactInfo = useMemo(() => {
-    const map = new Map<number, { circle: CircleLike; title: string | null; weekly: boolean }>()
+    const map = new Map<number, { circle: CircleLike; title: string | null; per: Per }>()
     pactQueries.forEach((query, i) => {
       const data: any = query.data
       const pacts: any[] = Array.isArray(data) ? data : data?.data ?? []
@@ -74,7 +75,7 @@ export function useMomentPeople(circles: CircleLike[], viewerId?: number | null)
         .filter((p) => !p.status || p.status === 'active')
         .forEach((p) => {
           const id = Number(p.id)
-          if (id && !map.has(id)) map.set(id, { circle: active[i], title: p.title ?? null, weekly: countsWeeks(p) })
+          if (id && !map.has(id)) map.set(id, { circle: active[i], title: p.title ?? null, per: perOf(p) })
         })
     })
     return map
@@ -126,7 +127,7 @@ export function useMomentPeople(circles: CircleLike[], viewerId?: number | null)
       if (!info) return
       for (const story of query.data ?? []) {
         if (viewerId != null && story.user_id === viewerId) {
-          mine.push({ ...story, pact_id: Number(pactIds[i]), pact_title: info.title, pact_weekly: info.weekly })
+          mine.push({ ...story, pact_id: Number(pactIds[i]), pact_title: info.title, pact_period: info.per || 'day' })
           continue
         }
         const person = personFor(story, {})
@@ -134,7 +135,7 @@ export function useMomentPeople(circles: CircleLike[], viewerId?: number | null)
           person.circleId = info.circle.id
           person.circleName = info.circle.name
         }
-        add(person, { ...story, pact_id: Number(pactIds[i]), pact_title: info.title, pact_weekly: info.weekly, pact_visibility: 'circle' })
+        add(person, { ...story, pact_id: Number(pactIds[i]), pact_title: info.title, pact_period: info.per || 'day', pact_visibility: 'circle' })
       }
     })
 

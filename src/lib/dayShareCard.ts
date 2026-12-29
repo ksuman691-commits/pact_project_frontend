@@ -7,6 +7,7 @@
 import toast from 'react-hot-toast'
 import { mark, roundRect } from '@/lib/pactShareCard'
 import type { DayState } from '@/lib/pactStory'
+import { pactWindow, type Per } from '@/lib/finishRule'
 import { slot, slotOf } from '@/lib/pactWhen'
 
 const W = 1080
@@ -84,8 +85,8 @@ export interface DayCardInput {
   photoUrl?: string | null
   day: number
   total: number
-  /** An "Every week" pact: the picture says the week, with one dot per week in `states`. */
-  weekly?: boolean
+  /** A weekly or monthly pact: the picture says that, with one dot per week or month in `states`. */
+  per?: Per
   title: string
   note?: string | null
   name: string
@@ -109,7 +110,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
   }
   // Day pill over the photo.
   ctx.font = `800 54px ${family}`
-  const pill = slotOf(input.day, input.total, Boolean(input.weekly))
+  const pill = slotOf(input.day, input.total, input.per ?? false)
   const pw = ctx.measureText(pill).width + 64
   roundRect(ctx, 80, 90, pw, 96, 48)
   ctx.fillStyle = 'rgba(0,0,0,0.45)'
@@ -148,7 +149,7 @@ export async function buildDayCard(input: DayCardInput): Promise<Blob> {
   }
 
   // One dot per day (or week), this one lit.
-  const lit = input.weekly && input.day > 0 ? Math.ceil(input.day / 7) : input.day
+  const lit = input.per && input.day > 0 ? pactWindow(input.day, input.per) + 1 : input.day
   const n = input.states.length
   const perRow = Math.min(n, 15)
   const gap = 14
@@ -187,7 +188,7 @@ export interface ThenNowInput {
   firstUrl: string
   nowUrl: string
   day: number
-  weekly?: boolean
+  per?: Per
   title: string
   name: string
 }
@@ -201,8 +202,8 @@ export async function buildThenNowCard(input: ThenNowInput): Promise<Blob> {
   const h = 760
   const top = 150
   ;[
-    [first, slot(1, Boolean(input.weekly)), top],
-    [now, slot(input.day, Boolean(input.weekly)), top + h + 20],
+    [first, slot(1, input.per ?? false), top],
+    [now, slot(input.day, input.per ?? false), top + h + 20],
   ].forEach(([img, label, y]) => {
     ctx.save()
     roundRect(ctx, 40, y as number, W - 80, h, 36)

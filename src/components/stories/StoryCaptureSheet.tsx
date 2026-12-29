@@ -35,7 +35,7 @@ import { useBackToClose } from '@/hooks/useBackToClose'
 import { useTodayStatus } from '@/hooks/useTodayStatus'
 import { leftUntil } from '@/lib/timeLeft'
 import Sheet, { PactTicket, SheetButton, SheetGroup, SheetTiles, SheetTitle, type SheetTile } from '@/components/ui/Sheet'
-import { slot, slotOf } from '@/lib/pactWhen'
+import { perOf, slot, slotOf } from '@/lib/pactWhen'
 
 interface Clip {
   blob: Blob
@@ -624,9 +624,9 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       <TextPostSheet
         pactId={pactId}
         pactTitle={pactTitle}
-        when={starts ? 'Day 0' : day ? slot(day, Boolean(todayPact?.weekly)) : null}
+        when={starts ? 'Day 0' : day ? slot(day, perOf(todayPact)) : null}
         audience={audience}
-        needed={!starts && day && !todayPact?.posted_today ? (todayPact?.weekly ? slot(day, true).toLowerCase() : `Day ${day}`) : null}
+        needed={!starts && day && !todayPact?.posted_today ? (perOf(todayPact) ? slot(day, perOf(todayPact)).toLowerCase() : `Day ${day}`) : null}
         onClose={closeSheet}
         onFile={(file, words) => {
           carry(words)
@@ -1046,7 +1046,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
       ...(phone && lockMode !== 'photo' ? [{ icon: <Video strokeWidth={2} />, label: 'Video', onClick: () => pickFrom(phoneVideoRef), disabled: checking }] : []),
       ...(!liveOnly ? [{ icon: <Images strokeWidth={2} />, label: 'Library', onClick: () => pickFrom(cameraInputRef), disabled: checking }] : []),
     ].map((tile, i) => ({ ...tile, solid: i === 0 }))
-    const day = todayPact?.day && todayPact.total_days ? slotOf(todayPact.day, todayPact.total_days, Boolean(todayPact.weekly)) : null
+    const day = todayPact?.day && todayPact.total_days ? slotOf(todayPact.day, todayPact.total_days, perOf(todayPact)) : null
     return (
       <Sheet open onClose={closeSheet} label={showSteps ? 'Turn on the camera' : 'Post a moment'}>
         <input ref={cameraInputRef} type="file" accept={libraryAccept(lockMode)} className="sr-only" onChange={onFilePicked} tabIndex={-1} aria-hidden="true" />

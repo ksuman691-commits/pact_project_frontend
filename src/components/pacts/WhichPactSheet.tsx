@@ -9,7 +9,7 @@ import { useMyPacts } from '@/hooks/useMyPacts'
 import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
 import { timeLeft } from '@/lib/timeLeft'
 import { startsWhen } from '@/lib/startsWhen'
-import { slotOf, slotShort } from '@/lib/pactWhen'
+import { perOf, slotOf, slotShort } from '@/lib/pactWhen'
 
 function clock(iso?: string | null) {
   const at = iso ? new Date(iso) : null
@@ -20,13 +20,14 @@ function subLine(pact: TodayPact) {
   const starts = startsWhen(pact)
   if (starts) return `Starts ${starts} · posts as Day 0`
   if (pact.posted_today) {
-    if (pact.weekly) return 'Posted this week'
+    const per = perOf(pact)
+    if (per) return `Posted this ${per}`
     const at = clock(pact.posted_at)
     return at ? `Posted at ${at}` : 'Posted today'
   }
   if (pact.nudged_by?.line) return pact.nudged_by.line
-  const day = pact.day && pact.total_days ? slotOf(pact.day, pact.total_days, Boolean(pact.weekly)) : null
-  return [day, pact.weekly ? 'Weekly' : null, pact.circle_name].filter(Boolean).join(' · ') || 'Waiting for today'
+  const day = pact.day && pact.total_days ? slotOf(pact.day, pact.total_days, perOf(pact)) : null
+  return [day, { week: 'Weekly', month: 'Monthly', day: null }[perOf(pact) || 'day'], pact.circle_name].filter(Boolean).join(' · ') || 'Waiting for today'
 }
 
 /**
@@ -70,7 +71,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
 
   return (
     <>
-      <SheetTitle sub={isLoading ? undefined : pacts.length === 0 ? "None has started yet, so it goes up as Day 0." : waiting.length ? `${waiting.length} left.${left ? ` ${waiting[0].weekly ? 'This week' : 'Today'} ends in ${left}.` : ''}` : `All ${pacts.length} posted today. You can add more.`}>{!isLoading && pacts.length === 0 ? 'Post a moment' : <>Post today&apos;s moment</>}</SheetTitle>
+      <SheetTitle sub={isLoading ? undefined : pacts.length === 0 ? "None has started yet, so it goes up as Day 0." : waiting.length ? `${waiting.length} left.${left ? ` ${perOf(waiting[0]) ? `This ${perOf(waiting[0])}` : 'Today'} ends in ${left}.` : ''}` : `All ${pacts.length} posted today. You can add more.`}>{!isLoading && pacts.length === 0 ? 'Post a moment' : <>Post today&apos;s moment</>}</SheetTitle>
       <ul className="divide-y divide-[#ECEEF2] overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-white" aria-busy={isLoading}>
         {isLoading
           ? [0, 1, 2].map((i) => (
@@ -85,7 +86,7 @@ function List({ onClose, onPick }: { onClose: () => void; onPick: (pact: TodayPa
                 <li key={pact.id}>
                   <button type="button" onClick={() => onPick(pact)} aria-label={`${pact.posted_today ? 'Add another moment to' : 'Post to'} ${pact.title}`} className="flex min-h-[66px] w-full items-center gap-3 px-2.5 py-2 text-left active:bg-[var(--card-muted)]">
                     <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#E9EEF8] text-[14.5px] font-extrabold tabular-nums text-[var(--pacts-ink)]">
-                      {pact.day ? slotShort(pact.day, Boolean(pact.weekly)) : startsWhen(pact) ? 'D0' : null}
+                      {pact.day ? slotShort(pact.day, perOf(pact)) : startsWhen(pact) ? 'D0' : null}
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={photo} alt="" className="absolute inset-0 size-full object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />

@@ -35,8 +35,8 @@ import ExtraRow from './ExtraRow'
 import PactWriteCard, { PACT_TEXT_MAX } from './PactWriteCard'
 import { pactInviteMessage } from '@/lib/inviteMessages'
 import { shareUrl } from '@/lib/siteUrl'
-import { rhythmOf } from '@/lib/pactRhythm'
-import { countsWeeks } from '@/lib/pactWhen'
+import { spanOf, type Per } from '@/lib/finishRule'
+import { apiFrequency, lengthOf, perOfFrequency, rhythmOf } from '@/lib/pactRhythm'
 
 const INK = '#20232B'
 const MUTED = '#5F6572'
@@ -66,6 +66,15 @@ const REMINDER_HOURS: { hour: 9 | 13 | 19; label: string }[] = [
   { hour: 13, label: '1 pm' },
   { hour: 19, label: '7 pm' },
 ]
+/** How long a pact runs until they pick or type a length: 30 days, 4 weeks, 3 months. */
+const USUAL_DAYS: Record<Frequency, number> = { 'Every day': 30, 'Every week': 28, 'Every month': 90 }
+
+/** A weekly pact runs in whole weeks and a monthly one in whole months, at least two of them. */
+function wholeLength(days: number, per: Per): number {
+  const span = spanOf(per)
+  return per ? Math.min(Math.floor(365 / span), Math.max(2, Math.round(days / span))) * span : days
+}
+
 const LAST_AUDIENCE_KEY = 'cp:new-pact-audience'
 
 function isoDate(d: Date): string {
@@ -79,9 +88,6 @@ function addDays(iso: string, n: number): string {
   return isoDate(d)
 }
 
-function lengthLabel(days: number, weekly: boolean) {
-  return weekly && days % 7 === 0 ? `${days / 7} ${days === 7 ? 'week' : 'weeks'}` : `${days} days`
-}
 function localToday(): string {
   const now = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -134,7 +140,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const [openExtra, setOpenExtra] = useState<'why' | 'topics' | 'reminder' | null>(null)
   const [clip, setClip] = useState<Clip | null>(null)
   const [text, setText] = useState(initialText || '')
-  const [pickedDays, setPickedDays] = useState<number | null>(sprint || first ? 7 : null)
+  // A length belongs to how often they post: 30 days, 4 weeks and 3 months are different answers.
+  const [pickedDays, setPickedDays] = useState<Partial<Record<Frequency, number>>>(sprint || first ? { 'Every day': 7 } : {})
   const [pickedFrequency, setPickedFrequency] = useState<Frequency | null>(null)
   // Nothing is pre-selected: unless opened from a circle, the creator chooses.
   // The last audience used is picked again (not for a first pact), so a regular can go straight on.
@@ -154,7 +161,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const [posting, setPosting] = useState<string | null>(null)
   const [locked, setLocked] = useState(false)
   const [watchPrice, setWatchPrice] = useState<number | null>(null)
-  const [created, setCreated] = useState<{ id: number; title: string; days: number } | null>(null)
+  const [created, setCreated] = useState<{ id: number; title: string; days: number; per: Per } | null>(null)
   // Up to 3 topics in the creator's own words; people find each other by topic (Everyone pacts only).
   const [topics, setTopics] = useState<string[]>([])
   const [topicDraft, setTopicDraft] = useState('')
@@ -232,7 +239,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   }
   const pickStarter = (o: OccasionStarter, example?: string) => {
     setOccasion(o)
-    if (o.pact_days) setPickedDays(o.pact_days)
+    if (o.pact_days) setPickedDays({ 'Every day': o.pact_days, 'Every week': wholeLength(o.pact_days, 'week') })
     if (example) setText(example.charAt(0).toLowerCase() + example.slice(1))
     else window.setTimeout(() => inputRef.current?.focus(), 50)
   }
@@ -248,20 +255,23 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     }
     setText(next)
   }
-  const pickDays = (n: number) => {
-    setPickedDays(n)
-    // A length typed in the sentence follows the chip, so the title can't say 60 on a 30-day pact.
-    setText((t) => withLength(t, n))
-  }
   const deadline = deadlineIn(text)
 
   const parsed = parseSentence(text)
   const frequency = pickedFrequency ?? parsed.frequency ?? 'Every day'
-  const days = pickedDays ?? parsed.days ?? (frequency === 'Every week' ? 28 : 30)
+  const per = perOfFrequency(frequency)
+  // Picked for this rhythm, else typed in the sentence (in whole weeks or months), else a good default.
+  const daysFor = (f: Frequency) => pickedDays[f] ?? (parsed.days ? wholeLength(parsed.days, perOfFrequency(f)) : USUAL_DAYS[f])
+  const days = daysFor(frequency)
+  const pickDays = (n: number) => {
+    setPickedDays((picked) => ({ ...picked, [frequency]: n }))
+    // A length typed in the sentence follows the chip, so the title can't say 60 on a 30-day pact.
+    setText((t) => withLength(t, n, per))
+  }
+  // The lengths on offer follow how often they post: days, weeks or months.
   const pickFrequency = (f: Frequency) => {
     setPickedFrequency(f)
-    // A weekly pact runs in whole weeks.
-    if (f === 'Every week' && days % 7 !== 0) pickDays(Math.max(14, Math.round(days / 7) * 7))
+    setText((t) => withLength(t, daysFor(f), perOfFrequency(f)))
   }
   const cleanText = text.trim()
   const ready = cleanText.length >= 4
@@ -311,7 +321,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       allow_joins: allowJoins,
       duration_days: days,
       verification_method: 'video',
-      proof_submission_frequency: frequency === 'Every week' ? 'weekly' : 'daily',
+      proof_submission_frequency: apiFrequency(frequency),
       is_milestone: false,
       sprint: sprint && (audience === 'circle' || inLaunchCircle),
       topics: [...new Set([...(occasion ? [occasion.topic] : []), ...topics, ...(cleanTopic(topicDraft) ? [cleanTopic(topicDraft) as string] : [])])].slice(0, 3),
@@ -371,7 +381,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     } catch {
       // Private mode: nothing to remember.
     }
-    setCreated({ id: pactId, title, days })
+    setCreated({ id: pactId, title, days, per })
     setPosting(null)
     setStep('live')
   }
@@ -387,7 +397,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const pactUrl = created ? shareUrl(`/pacts/${created.id}`) : ''
   const share = async (kind: 'native' | 'copy') => {
     if (!created) return
-    const message = pactInviteMessage({ title: created.title, mine: true, weekly: countsWeeks(created) })
+    const message = pactInviteMessage({ title: created.title, mine: true, per: created.per })
     if (kind === 'native' && navigator.share) {
       try {
         await navigator.share({ title: created.title, text: message, url: pactUrl })
@@ -451,7 +461,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       <div className="mb-3 mt-2 h-px" style={{ background: `repeating-linear-gradient(90deg, ${LINE} 0 6px, transparent 6px 12px)` }} />
       <div className="flex flex-wrap items-center gap-1.5">
         <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: NAVY }}>{rhythmOf(frequency)}</span>
-        <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: NAVY }}>{lengthLabel(days, frequency === 'Every week')}</span>
+        <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: NAVY }}>{lengthOf(days, per)}</span>
         {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: INK }}>Starts {startLabel}</span>}
         {[...new Set([...(occasion ? [occasion.topic] : []), ...topics])].slice(0, 3).map((t) => (
           <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1F3F6', color: NAVY }}>#{t}</span>
@@ -742,7 +752,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                 <ExtraRow
                   icon={<Bell className="size-5" />}
                   title="Remind me if I forget"
-                  sub={reminderNow && reminderNow !== 'off' ? `At ${REMINDER_HOURS.find((h) => h.hour === reminderNow)?.label}, only if you haven't posted` : 'Once a day, only if you haven\'t posted'}
+                  sub={reminderNow && reminderNow !== 'off' ? `At ${REMINDER_HOURS.find((h) => h.hour === reminderNow)?.label}, only if you haven't posted` : `${per ? `As the ${per} ends` : 'Once a day'}, only if you haven't posted`}
                   open={openExtra === 'reminder'}
                   onOpen={() => setOpenExtra(openExtra === 'reminder' ? null : 'reminder')}
                 >
@@ -863,10 +873,11 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         <PactLiveBeat
           title={created.title}
           days={created.days}
+          per={created.per}
           hasDay1={!!clip}
           subtitle={audience === 'circle' ? circle?.name ?? 'Your circle' : audience === 'followers' ? 'Your followers' : 'Everyone'}
           inviteLabel={withName ? `Tell ${withName}` : audience === 'circle' ? 'Tell your circle' : 'Share your pact'}
-          message={pactInviteMessage({ title: created.title, mine: true, weekly: countsWeeks(created) })}
+          message={pactInviteMessage({ title: created.title, mine: true, per: created.per })}
           onInvite={() => void share('native')}
           onCopy={() => void share('copy')}
           onOpen={openPact}

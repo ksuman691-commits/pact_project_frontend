@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Sheet, { SheetTitle } from '@/components/ui/Sheet'
 import { FEELINGS, formatMetric, type StoryDay } from '@/lib/pactStory'
-import { weekTiles } from '@/lib/pactWhen'
-import { pactWeek } from '@/lib/finishRule'
+import { pactWindow, type Per } from '@/lib/finishRule'
+import { slot, windowTiles } from '@/lib/pactWhen'
 
 type Tile = { day: number; thumbnail_url?: string | null; video_url?: string | null; type?: string | null }
 
@@ -26,7 +26,7 @@ export default function PactDaysSheet({
   unit = null,
   mine,
   name,
-  weekly = false,
+  per = false,
 }: {
   open: boolean
   onClose: () => void
@@ -41,8 +41,8 @@ export default function PactDaysSheet({
   /** The feelings are the viewer's own; otherwise they're `name`'s. */
   mine: boolean
   name: string
-  /** An "Every week" pact: one tile per week. */
-  weekly?: boolean
+  /** A weekly or monthly pact: one tile per week or month. */
+  per?: Per
 }) {
   const [showNext, setShowNext] = useState(false)
   const pickedRef = useRef<HTMLButtonElement>(null)
@@ -112,28 +112,28 @@ export default function PactDaysSheet({
     )
   }
 
-  if (weekly) {
-    const all = weekTiles(story)
+  if (per) {
+    const all = windowTiles(story, per)
     return (
-      <Sheet open={open} onClose={onClose} label="All weeks">
-        <SheetTitle sub={`${all.filter((w) => w.state === 'moment').length} of ${all.length} posted`}>All weeks</SheetTitle>
+      <Sheet open={open} onClose={onClose} label={`All ${per}s`}>
+        <SheetTitle sub={`${all.filter((w) => w.state === 'moment').length} of ${all.length} posted`}>All {per}s</SheetTitle>
         {metrics.filter((m) => m != null).length >= 2 && <MetricLine metrics={metrics} total={story.length} unit={unit} />}
         <div className="grid grid-cols-4 gap-2">
           {all.map((w) => {
             const tile = tiles[w.day - 1]
             const thumb = w.state === 'moment' && tile?.type !== 'video' ? tile?.thumbnail_url : null
-            const picked = pactWeek(selected) === w.week && selected > 0
+            const picked = pactWindow(selected, per) === w.at && selected > 0
             const look = w.state === 'moment' ? 'bg-[var(--navy)] text-white' : w.state === 'missed' ? 'bg-[#ECEEF2] text-[var(--muted)]' : w.state === 'today' ? 'border border-[var(--navy)] bg-white text-[var(--navy)]' : 'border border-dashed border-[#C3C8D0] text-[var(--muted)]'
             return (
               <button
-                key={w.week}
+                key={w.at}
                 ref={picked ? pickedRef : undefined}
                 type="button"
                 onClick={() => {
                   onPick(w.day)
                   onClose()
                 }}
-                aria-label={`Week ${w.week + 1}, ${w.state === 'today' ? 'this week' : STATE_LABEL[w.state]}`}
+                aria-label={`${slot(w.day, per)}, ${w.state === 'today' ? `this ${per}` : STATE_LABEL[w.state]}`}
                 aria-pressed={picked}
                 className={`relative flex h-[76px] items-end justify-center overflow-hidden rounded-[15px] pb-2 text-[12.5px] font-extrabold ${look}`}
                 style={picked ? { boxShadow: '0 0 0 2px var(--card), 0 0 0 4px var(--ink)' } : undefined}
@@ -142,7 +142,7 @@ export default function PactDaysSheet({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={thumb} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                 )}
-                <span className={`relative ${w.state === 'moment' ? '[text-shadow:0_1px_4px_rgba(0,0,0,0.75)]' : ''}`}>Week {w.week + 1}</span>
+                <span className={`relative ${w.state === 'moment' ? '[text-shadow:0_1px_4px_rgba(0,0,0,0.75)]' : ''}`}>{slot(w.day, per)}</span>
               </button>
             )
           })}

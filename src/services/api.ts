@@ -631,8 +631,9 @@ export interface ShowedUp {
   total_days: number | null;
   people: number;
   today: number;
-  /** An "Every week" pact: people who posted in each week so far, Week 1 first. */
+  /** Weekly and monthly pacts: `weeks` has people who posted in each week or month so far, the first one first. */
   weekly?: boolean;
+  period?: 'day' | 'week' | 'month';
   weeks?: number[];
   /** People who posted on each day so far, Day 1 first. */
   days: number[];
@@ -687,7 +688,7 @@ export type ChatMessage = {
   reactions: { emoji: string; count: number; mine: boolean }[]
 }
 export type ChatPage = {
-  pact: { id: number; title: string; creator_id: number; duration_days: number | null; weekly?: boolean; start_date: string | null; visibility: string; rooms: ChatRoom[] }
+  pact: { id: number; title: string; creator_id: number; duration_days: number | null; weekly?: boolean; period?: 'day' | 'week' | 'month'; start_date: string | null; visibility: string; rooms: ChatRoom[] }
   room: ChatRoom
   is_creator: boolean
   closed: boolean

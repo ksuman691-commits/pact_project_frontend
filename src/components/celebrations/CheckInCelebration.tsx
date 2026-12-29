@@ -89,8 +89,8 @@ export default function CheckInCelebration({ data, onClose }: { data: CheckInCel
       </div>
 
       <div className="mt-[18px] text-[28px] font-extrabold tracking-[-0.015em]" aria-live="polite">
-        {day && data.weekly ? (
-          slotOf(day, data.totalDays, true)
+        {day && data.per ? (
+          slotOf(day, data.totalDays, data.per)
         ) : day ? (
           <>
             Day {dayShown}

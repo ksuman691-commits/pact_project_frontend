@@ -10,6 +10,7 @@ import type { CelebrationItem, CheckInCelebrationData, CheckInExtras } from '@/l
 import { isUpcoming, type TodayPact } from '@/hooks/useTodayStatus'
 import CheckInCelebration from './CheckInCelebration'
 import MilestoneSheet from './MilestoneSheet'
+import { perOf } from '@/lib/pactWhen'
 
 /**
  * The one place celebrations are shown. Screens just post an event; this host
@@ -58,7 +59,7 @@ export default function CelebrationHost() {
         title: today.title,
         day: today.day ?? null,
         totalDays: today.total_days ?? null,
-        weekly: Boolean(today.weekly),
+        per: perOf(today),
         streak: null,
         circle: null,
       }

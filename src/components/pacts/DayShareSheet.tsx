@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import { SettingsButton } from '@/components/profile/SettingsGroup'
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet'
 import { buildDayCard, buildThenNowCard, sharePicture, type DayCardInput } from '@/lib/dayShareCard'
+import type { Per } from '@/lib/finishRule'
 import { slot, slotOf } from '@/lib/pactWhen'
 
 /** Share: this day as a picture, Day 1 vs today, or the pact. */
@@ -23,7 +24,7 @@ export default function DayShareSheet({
   /** Set when this day can be shared as a picture. */
   dayCard: DayCardInput | null
   /** Set from Day 7 when Day 1 and this day both have a photo. */
-  thenNow: { firstUrl: string; nowUrl: string; day: number; weekly?: boolean; title: string; name: string } | null
+  thenNow: { firstUrl: string; nowUrl: string; day: number; per?: Per; title: string; name: string } | null
   onSharePact: () => void
 }) {
   const [busy, setBusy] = useState<string | null>(null)
@@ -48,19 +49,19 @@ export default function DayShareSheet({
         {dayCard && (
           <SettingsButton
             icon={<ImageIcon />}
-            title={busy === 'day' ? 'Making the picture…' : `${slot(dayCard.day, Boolean(dayCard.weekly))} as a picture`}
+            title={busy === 'day' ? 'Making the picture…' : `${slot(dayCard.day, dayCard.per ?? false)} as a picture`}
             disabled={busy != null}
             arrow
-            onClick={() => void run('day', () => buildDayCard(dayCard), `circlepact-day-${dayCard.day}.png`, `${slotOf(dayCard.day, dayCard.total, Boolean(dayCard.weekly))}: ${dayCard.title}`)}
+            onClick={() => void run('day', () => buildDayCard(dayCard), `circlepact-day-${dayCard.day}.png`, `${slotOf(dayCard.day, dayCard.total, dayCard.per ?? false)}: ${dayCard.title}`)}
           />
         )}
         {thenNow && (
           <SettingsButton
             icon={<Columns2 />}
-            title={busy === 'then' ? 'Making the picture…' : `${slot(1, Boolean(thenNow.weekly))} next to ${slot(thenNow.day, Boolean(thenNow.weekly))}`}
+            title={busy === 'then' ? 'Making the picture…' : `${slot(1, thenNow.per ?? false)} next to ${slot(thenNow.day, thenNow.per ?? false)}`}
             disabled={busy != null}
             arrow
-            onClick={() => void run('then', () => buildThenNowCard(thenNow), `circlepact-day-1-vs-${thenNow.day}.png`, `${slot(1, Boolean(thenNow.weekly))} vs ${slot(thenNow.day, Boolean(thenNow.weekly))}: ${thenNow.title}`)}
+            onClick={() => void run('then', () => buildThenNowCard(thenNow), `circlepact-day-1-vs-${thenNow.day}.png`, `${slot(1, thenNow.per ?? false)} vs ${slot(thenNow.day, thenNow.per ?? false)}: ${thenNow.title}`)}
           />
         )}
         <SettingsButton

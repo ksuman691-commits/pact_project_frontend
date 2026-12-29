@@ -39,7 +39,7 @@ import PageSearch, { type PageSearchItem } from '@/components/search/PageSearch'
 import { SearchThumb } from '@/components/search/SearchParts'
 import { pactCover } from '@/lib/pactCover'
 import { cleanTitle } from '@/lib/titleCase'
-import { countsWeeks, slotOf, slotShort } from '@/lib/pactWhen';
+import { perOf, slotOf, slotShort } from '@/lib/pactWhen';
 
 
 // The tabs in the top. Active is what's running (and dares you sent that nobody has answered);
@@ -180,13 +180,13 @@ function PactsTabInner() {
     const day = Number(p.current_day ?? 0)
     const total = Number(p.duration_days || 0)
     const watching = watchingAll.includes(p)
-    const when = !live ? 'Ended' : day > 0 ? slotOf(day, total, countsWeeks(p)) : 'Starts soon'
+    const when = !live ? 'Ended' : day > 0 ? slotOf(day, total, perOf(p)) : 'Starts soon'
     return {
       id: `${watching ? 'w' : 'p'}${p.id}`,
       title: cleanTitle(p.title),
       sub: [when, watching ? 'Watching' : p.circle_name || p.circle].filter(Boolean).join(' · '),
       href: `/pacts/${p.id}`,
-      lead: <SearchThumb url={pactCover(p)} text={live && day > 0 ? slotShort(day, countsWeeks(p)) : cleanTitle(p.title).charAt(0).toUpperCase()} />,
+      lead: <SearchThumb url={pactCover(p)} text={live && day > 0 ? slotShort(day, perOf(p)) : cleanTitle(p.title).charAt(0).toUpperCase()} />,
       words: [p.creator_full_name, p.creator_username, p.circle_name, ...(Array.isArray(p.topics) ? p.topics : [])].filter(Boolean).join(' '),
     }
   }

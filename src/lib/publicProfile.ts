@@ -13,7 +13,7 @@ export interface PublicProfile {
   pacts_kept: number
   pacts_ended: number
   followers: number
-  running: { id: number; title: string; day: number; total_days: number | null; days_posted: number; weekly?: boolean; weeks_posted?: number }[]
+  running: { id: number; title: string; day: number; total_days: number | null; days_posted: number; weekly?: boolean; period?: 'day' | 'week' | 'month'; /** In that period: weeks or months. */ weeks_posted?: number }[]
   running_count: number
   /** Running followers-only pacts: a count only, to invite a follow. */
   followers_only_count?: number

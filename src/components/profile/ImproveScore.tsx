@@ -15,7 +15,7 @@ import { useTodayStatus, type TodayPact } from '@/hooks/useTodayStatus'
 import type { CpScoreStep } from '@/lib/api/cpScore'
 import { pactInviteMessage } from '@/lib/inviteMessages'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory'
-import { slotOf } from '@/lib/pactWhen'
+import { perOf, slotOf } from '@/lib/pactWhen'
 import { enablePushOnThisDevice, isSubscribedHere, MOMENT_POSTED_EVENT, notificationPermission, PushNotReadyError, pushSupport } from '@/lib/push'
 import { shareUrl } from '@/lib/siteUrl'
 import { STORIES_ENABLED } from '@/lib/stories'
@@ -123,7 +123,7 @@ function Plan({ userId, onClose, onPost }: { userId: number | null | undefined; 
     if (!step.pact_id) return go('/pacts/create')
     const pact = pacts.find((p) => p.id === step.pact_id)
     const url = shareUrl(`/pacts/${step.pact_id}`)
-    const message = pactInviteMessage({ title: titleCase(pact?.title), mine: true, day: pact?.day, totalDays: pact?.total_days, weekly: pact?.weekly })
+    const message = pactInviteMessage({ title: titleCase(pact?.title), mine: true, day: pact?.day, totalDays: pact?.total_days, per: perOf(pact) })
     try {
       if (navigator.share) return await navigator.share({ text: message, url })
     } catch (error: any) {
@@ -184,7 +184,7 @@ function Plan({ userId, onClose, onPost }: { userId: number | null | undefined; 
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-bold leading-snug">{titleCase(pact.title)}</span>
                   <span className="block truncate text-[12.5px] leading-snug text-[var(--muted)]">
-                    {[pact.day ? slotOf(pact.day, pact.total_days, Boolean(pact.weekly)) : null, leftUntil(pact.day_ends_at)].filter(Boolean).join(' · ')}
+                    {[pact.day ? slotOf(pact.day, pact.total_days, perOf(pact)) : null, leftUntil(pact.day_ends_at)].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <Camera className="size-5 shrink-0 text-[var(--navy)]" strokeWidth={2} aria-hidden="true" />

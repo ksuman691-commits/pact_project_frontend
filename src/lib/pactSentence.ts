@@ -1,10 +1,12 @@
+import type { Per } from '@/lib/finishRule'
+import { lengthOf } from '@/lib/pactRhythm'
 import { titleCase } from '@/lib/titleCase'
 
 /**
  * Reads a plain sentence ("run 5 km every morning for 30 days") into the
  * pieces a pact needs. Anything it can't find is left for the person to tap.
  */
-export type Frequency = 'Every day' | 'Every morning' | 'Every night' | 'Every week'
+export type Frequency = 'Every day' | 'Every week' | 'Every month'
 export type BackendCategory = 'fitness' | 'startup' | 'coding' | 'creator' | 'study' | 'habits' | 'social'
 
 export interface ParsedSentence {
@@ -35,9 +37,10 @@ export function parseSentence(text: string): ParsedSentence {
   if (days != null && (days < 1 || days > 365)) days = null
 
   let frequency: Frequency | null = null
-  if (/every\s*morning|each morning|mornings/.test(t)) frequency = 'Every morning'
-  else if (/every\s*(night|evening)|each night|nightly/.test(t)) frequency = 'Every night'
-  else if (/every\s*week|weekly|a week|per week/.test(t)) frequency = 'Every week'
+  // "Every morning" and "every night" are daily: the time of day stays in their own words.
+  if (/(every|each)\s*(morning|evening|night)|nightly|mornings/.test(t)) frequency = 'Every day'
+  else if (/every\s*week(end)?\b|weekly|a week|per week/.test(t)) frequency = 'Every week'
+  else if (/(every|each|per)\s*month\b|monthly|(?<!\b(?:in|for|within|over|under)\s)\ba month\b/.test(t)) frequency = 'Every month'
   else if (/every\s*day|daily|a day|each day|per day/.test(t)) frequency = 'Every day'
 
   const rule = CATEGORY_RULES.find(([pattern]) => pattern.test(t))
@@ -123,10 +126,11 @@ export function hashtagsIn(text: string): { tags: string[]; rest: string } {
   return { tags, rest: rest.replace(/\s+/g, ' ').trim() }
 }
 
-/** When a length chip is picked, a length typed in the sentence follows it, so the title never says 60 days on a 30-day pact. */
-export function withLength(text: string, days: number): string {
+/** When a length is picked, a length typed in the sentence follows it, so the title never says 60 days on a 30-day pact. */
+export function withLength(text: string, days: number, per: Per = false): string {
   const pattern = /\b(\d+)\s*(day|days|week|weeks|month|months)\b/i
   if (!pattern.test(text)) return text
-  const weeks = days % 7 === 0 && /\bweeks?\b/i.test(text)
-  return text.replace(pattern, weeks ? `${days / 7} ${days === 7 ? 'week' : 'weeks'}` : `${days} ${days === 1 ? 'day' : 'days'}`)
+  // In the pact's own unit; "2 weeks" typed on a daily pact stays in weeks when it can.
+  const unit = per || (days % 7 === 0 && /\bweeks?\b/i.test(text) ? 'week' : false)
+  return text.replace(pattern, lengthOf(days, unit))
 }

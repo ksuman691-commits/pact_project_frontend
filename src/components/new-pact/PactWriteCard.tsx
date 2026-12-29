@@ -5,7 +5,8 @@ import { CalendarDays, Plus, Shuffle, X } from 'lucide-react'
 import CircleMark from '@/components/brand/CircleMark'
 import { pillClass, RuleRow, TearLine, WriteBox } from '@/components/flow/WriteCard'
 import { IDEAS, type Frequency } from '@/lib/pactSentence'
-import { rhythmPlan } from '@/lib/pactRhythm'
+import { spanOf } from '@/lib/finishRule'
+import { lengthOf, perOfFrequency, rhythmPlan } from '@/lib/pactRhythm'
 import type { OccasionStarter } from '@/services/api'
 
 export const PACT_TEXT_MAX = 120
@@ -14,12 +15,15 @@ const QUICK_IDEAS = ['learn Tamil every day', 'no phone after 10 pm', 'run 5 km 
 const IDEA_FITS = ['[@media(max-height:660px)]:hidden', '[@media(max-height:690px)]:hidden', '[@media(max-height:760px)]:hidden']
 const EVERY: { value: Frequency; label: string; hint: string }[] = [
   { value: 'Every day', label: 'Daily', hint: 'Every day' },
-  { value: 'Every morning', label: 'Morning', hint: 'Every morning' },
-  { value: 'Every night', label: 'Night', hint: 'Every night' },
-  { value: 'Every week', label: 'Weekly', hint: 'Once a week' },
+  { value: 'Every week', label: 'Once a week', hint: 'Once a week' },
+  { value: 'Every month', label: 'Monthly', hint: 'Once a month' },
 ]
-const DAY_OPTIONS = [7, 14, 21, 30, 60]
-const WEEK_OPTIONS = [14, 28, 42, 56, 84]
+/** How long: the row counts in what the pact asks for, so it follows the choice above it. */
+const LENGTHS = {
+  day: { name: 'Days', options: [7, 14, 21, 30, 60], example: '45' },
+  week: { name: 'Weeks', options: [2, 4, 6, 8, 12], example: '10' },
+  month: { name: 'Months', options: [2, 3, 6, 9, 12], example: '4' },
+}
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 export interface PactRules {
@@ -71,12 +75,15 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
     if (typingDays) daysBox.current?.scrollIntoView({ block: 'nearest' })
   }, [typingDays])
   const written = Boolean(text.trim())
-  const weekly = rules.frequency === 'Every week'
+  const per = perOfFrequency(rules.frequency)
+  const span = spanOf(per)
+  const unit = per || 'day'
+  const longest = Math.floor(365 / span)
   const plan = rhythmPlan(rules.frequency, rules.days)
-  const base = weekly ? WEEK_OPTIONS : DAY_OPTIONS
+  const base = LENGTHS[unit].options.map((n) => n * span)
   // A length that isn't one of the five (typed, "Other", or a date) takes the last one's place.
   const lengths = base.includes(rules.days) ? base : [...base.slice(0, 4), rules.days].sort((a, b) => a - b)
-  const lengthLabel = (n: number) => (!weekly ? String(n) : n % 7 === 0 ? String(n / 7) : `${n}d`)
+  const lengthLabel = (n: number) => (n % span === 0 ? String(n / span) : `${n}d`)
   const picked = rules.start !== rules.today && rules.start !== rules.tomorrow && rules.start !== rules.nextMonday
   const dayName = (iso: string, long = false) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' })
   const startDay = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short' })
@@ -166,46 +173,46 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
             {!typing && <RuleRow tone="paper" fit name="Post" label="How often you post" value={rules.frequency} options={EVERY} onChange={rules.onFrequency} />}
             {other != null ? (
               <label ref={daysBox} className="flex scroll-my-24 items-center gap-2">
-                <span className="w-[52px] shrink-0 text-[13.5px] font-bold">Days</span>
+                <span className="w-[52px] shrink-0 text-[13.5px] font-bold">{LENGTHS[unit].name}</span>
                 <span className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4 shadow-[inset_0_0_0_2px_var(--navy)]">
                   <input
                     autoFocus
                     value={other}
                     inputMode="numeric"
                     enterKeyHint="done"
-                    aria-label="Number of days, up to 365"
+                    aria-label={`Number of ${unit}s, up to ${longest}`}
                     onChange={(e) => {
                       const v = e.target.value.replace(/\D/g, '').slice(0, 3)
                       setOther(v)
                       const n = Number(v)
-                      if (n >= 1 && n <= 365) rules.onDays(n)
+                      if (n >= 1 && n <= longest) rules.onDays(n * span)
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') e.currentTarget.blur()
                     }}
                     onBlur={() => setOther(null)}
-                    placeholder="45"
+                    placeholder={LENGTHS[unit].example}
                     className="min-w-0 flex-1 bg-transparent text-[16px] font-bold outline-none focus-visible:outline-none"
                   />
-                  <span className="shrink-0 text-[13px] font-bold text-[var(--muted)]">up to 365</span>
+                  <span className="shrink-0 text-[13px] font-bold text-[var(--muted)]">up to {longest}</span>
                 </span>
               </label>
             ) : (
               <RuleRow
                 tone="paper"
-                name={weekly ? 'Weeks' : 'Days'}
+                name={LENGTHS[unit].name}
                 label="For how long"
                 value={rules.days}
-                options={lengths.map((n) => ({ value: n, label: lengthLabel(n), hint: weekly && n % 7 === 0 ? `${n / 7} weeks` : `${n} days` }))}
+                options={lengths.map((n) => ({ value: n, label: lengthLabel(n), hint: lengthOf(n, per) }))}
                 onChange={rules.onDays}
                 extra={
-                  <button type="button" onClick={() => setOther('')} aria-label="Another number of days" className={`flex flex-1 items-center justify-center ${pillClass('paper', false)}`}>
+                  <button type="button" onClick={() => setOther('')} aria-label={`Another number of ${unit}s`} className={`flex flex-1 items-center justify-center ${pillClass('paper', false)}`}>
                     <Plus className="size-4" strokeWidth={2.6} aria-hidden="true" />
                   </button>
                 }
               />
             )}
-            {!typing && rules.deadline && !occasion && rules.deadline.days !== rules.days && (
+            {!typing && rules.deadline && !occasion && rules.deadline.days !== rules.days && rules.deadline.days > span && (
               <button type="button" onClick={() => rules.onDays(rules.deadline!.days)} className="min-h-11 self-start text-[13px] font-bold text-[var(--navy)] underline underline-offset-4">
                 Make it end on {rules.deadline.label} ({rules.deadline.days} days)
               </button>

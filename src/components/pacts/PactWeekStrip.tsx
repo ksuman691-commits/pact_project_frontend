@@ -1,7 +1,8 @@
 'use client'
 
 import type { StoryDay } from '@/lib/pactStory'
-import { slotOf, weekTiles } from '@/lib/pactWhen'
+import type { Per } from '@/lib/finishRule'
+import { slot, slotOf, windowTiles } from '@/lib/pactWhen'
 
 const weekday = (date: string) => {
   const d = new Date(`${date}T00:00:00`)
@@ -17,17 +18,17 @@ const SQUARE: Record<StoryDay['state'], string> = {
 }
 
 /** The seven days of the pact around today, as one button that opens all of them. */
-export default function PactWeekStrip({ story, today, weekly = false, onOpen }: { story: StoryDay[]; today: number; /** An "Every week" pact: weeks instead of days. */ weekly?: boolean; onOpen: () => void }) {
+export default function PactWeekStrip({ story, today, per = false, onOpen }: { story: StoryDay[]; today: number; /** Weeks or months instead of days. */ per?: Per; onOpen: () => void }) {
   if (story.length === 0) return null
-  if (weekly) {
-    const weeks = weekTiles(story)
+  if (per) {
+    const weeks = windowTiles(story, per)
     const at = Math.max(0, weeks.findIndex((w) => w.state === 'today'))
     const start = Math.max(0, Math.min(at - 1, weeks.length - 4))
     return (
-      <button type="button" onClick={onOpen} aria-label={`${slotOf(today, story.length, true)}. See all weeks`} className="grid w-full auto-cols-fr grid-flow-col gap-1.5">
+      <button type="button" onClick={onOpen} aria-label={`${slotOf(today, story.length, per)}. See all ${per}s`} className="grid w-full auto-cols-fr grid-flow-col gap-1.5">
         {weeks.slice(start, start + 4).map((w) => (
-          <span key={w.week} className={`flex min-w-0 flex-col items-center gap-[5px] text-[12.5px] font-semibold ${w.state === 'today' ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}>
-            <span className={`flex h-11 w-full items-center justify-center rounded-[13px] text-[13px] font-extrabold ${SQUARE[w.state]}`}>Week {w.week + 1}</span>
+          <span key={w.at} className={`flex min-w-0 flex-col items-center gap-[5px] text-[12.5px] font-semibold ${w.state === 'today' ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}>
+            <span className={`flex h-11 w-full items-center justify-center rounded-[13px] text-[13px] font-extrabold ${SQUARE[w.state]}`}>{slot(w.day, per)}</span>
             {w.state === 'today' ? 'Now' : w.state === 'missed' ? 'Missed' : ''}
           </span>
         ))}

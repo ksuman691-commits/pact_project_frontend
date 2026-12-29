@@ -1,3 +1,4 @@
+import { perOf, spanOf } from '@/lib/finishRule'
 import { shareOrigin } from '@/lib/siteUrl'
 /** "Add to calendar" for a pact: a repeating event for the days left, with a link back.
  * Writing to someone's calendar needs no permission (we never read it). */
@@ -12,6 +13,9 @@ export type CalendarPact = {
   proof_submission_frequency?: string | null
 }
 
+// A pact month is 30 days, so the event repeats every 30 days, not on the same date.
+const REPEAT = { day: 'DAILY', week: 'WEEKLY', month: 'DAILY;INTERVAL=30' }
+
 function pad(n: number) {
   return String(n).padStart(2, '0')
 }
@@ -23,7 +27,7 @@ function localDate(d: Date) {
 /** First calendar day and how many repeats are left (today onwards, or from the start date). */
 export function calendarPlan(pact: CalendarPact, time: string, now = new Date()) {
   const total = Number(pact.total_days ?? pact.duration_days ?? 0) || 1
-  const weekly = pact.proof_submission_frequency === 'weekly'
+  const per = perOf(pact)
   const day = Number(pact.current_day ?? 0)
   let first = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   let daysLeft = total
@@ -35,8 +39,8 @@ export function calendarPlan(pact: CalendarPact, time: string, now = new Date())
   }
   const [hh, mm] = time.split(':').map((v) => Number(v) || 0)
   first.setHours(hh, mm, 0, 0)
-  const count = weekly ? Math.max(Math.ceil(daysLeft / 7), 1) : daysLeft
-  return { first, count, rrule: `RRULE:FREQ=${weekly ? 'WEEKLY' : 'DAILY'};COUNT=${count}` }
+  const count = per ? Math.max(Math.ceil(daysLeft / spanOf(per)), 1) : daysLeft
+  return { first, count, rrule: `RRULE:FREQ=${REPEAT[per || 'day']};COUNT=${count}` }
 }
 
 function stamp(d: Date) {
