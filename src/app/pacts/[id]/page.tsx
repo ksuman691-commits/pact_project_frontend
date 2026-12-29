@@ -14,7 +14,7 @@ import type { PostStart } from '@/components/pacts/PostChoices';
 import { textAudience } from '@/lib/api/pactTexts';
 import CommentsBottomSheet from '@/components/CommentsBottomSheet';
 import type { CommentPhoto } from '@/components/CommentSection';
-import { usePact, usePactProofs } from '@/hooks/usePacts';
+import { usePact, usePactProofs, useEarlierPactProofs } from '@/hooks/usePacts';
 import { useAuthStore } from '@/store/auth';
 import { pactService } from '@/services/api';
 import { markWatchingSeen } from '@/lib/api/access';
@@ -78,6 +78,7 @@ export default function PactDetailPage() {
   const pactId = Number(params.id);
   const { data: pactData, isLoading, isError, error: pactError, failureCount, refetch: refetchPact } = usePact(pactId);
   const { data: momentsData, isError: momentsFailed } = usePactProofs(pactId, 50);
+  const { data: earlierMoments } = useEarlierPactProofs(pactId, 50, momentsData?.pagination?.total ?? 0);
 
   const pact = pactData?.data;
   // Until the pact's own list of moments arrives, start from the ones the feed already
@@ -92,7 +93,10 @@ export default function PactDetailPage() {
   const todayDay = pact?.current_day != null ? Number(pact.current_day) : startsWhen(pact) ? 0 : undefined;
   const moments = useMemo(
     () => {
-      const server = momentsData?.data || (Array.isArray(feedProofs) ? feedProofs : []);
+      const newest = momentsData?.data || (Array.isArray(feedProofs) ? feedProofs : []);
+      // Someone posting in between moves the pages along by one, so the two can overlap.
+      const newestIds = new Set(newest.map((moment: any) => moment.id));
+      const server = [...newest, ...(earlierMoments ?? []).filter((moment: any) => !newestIds.has(moment.id))];
       const serverIds = new Set(server.map((moment: any) => moment.id));
       const local = pendingMoments
         .filter((moment) => !serverIds.has(moment.id))
@@ -131,7 +135,7 @@ export default function PactDetailPage() {
         }))
         .sort((left: any, right: any) => new Date(right.uploadedAt || 0).getTime() - new Date(left.uploadedAt || 0).getTime());
     },
-    [momentsData?.data, feedProofs, pendingMoments, user?.id, user?.avatar_url, todayDay],
+    [momentsData?.data, earlierMoments, feedProofs, pendingMoments, user?.id, user?.avatar_url, todayDay],
   );
   // A paid watcher opening the pact clears its "new" count.
   const watchedByMe = pact?.media_access === 'approved';

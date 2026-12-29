@@ -26,3 +26,28 @@ export function usePactProofs(pactId: number, limit = 20) {
   });
 }
 
+/** The server's most per request, and a ceiling so one enormous pact can't stall a phone. */
+const PAGE = 100;
+const MOST = 1000;
+
+/**
+ * The moments before the newest `first` ones, for a long pact: someone who joins late sees it from
+ * Day 1, like everyone else. Loaded after the page has opened, so opening stays quick.
+ */
+export function useEarlierPactProofs(pactId: number, first: number, total: number) {
+  return useQuery({
+    queryKey: [...queryKeys.pacts.proofHistory(pactId), 'earlier'],
+    queryFn: async () => {
+      const earlier: any[] = [];
+      for (let skip = first; skip < Math.min(total, MOST); skip += PAGE) {
+        const page = await pactService.listProofs(pactId, PAGE, skip);
+        earlier.push(...page.data);
+        if (page.data.length < PAGE) break;
+      }
+      return earlier;
+    },
+    enabled: !!pactId && total > first,
+    staleTime: 1000 * 60 * 2,
+  });
+}
+
