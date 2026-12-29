@@ -529,7 +529,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
                   {
                     id: 'circle' as Audience,
                     name: 'A circle',
-                    desc: circles.length === 0 ? 'You have no circles yet. Make one.' : circle && audience === 'circle' ? String(circle.name || '') : `Choose one of your ${circles.length} ${circles.length === 1 ? 'circle' : 'circles'}.`,
+                    desc: circles.length === 0 ? 'You have no circles yet. Make one.' : circle && audience === 'circle' ? String(circle.name || '') : circles.length === 1 ? String(circles[0].name || 'Your circle') : `Choose one of your ${circles.length} circles.`,
                     icon: <Users className="size-5" />,
                   },
                   { id: 'followers' as Audience, name: 'My followers', desc: followerCount > 0 ? `${followerCount.toLocaleString('en-IN')} ${followerCount === 1 ? 'follower sees' : 'followers see'} it in their feed.` : 'Your profile and people who follow you.', icon: <Heart className="size-5" /> },

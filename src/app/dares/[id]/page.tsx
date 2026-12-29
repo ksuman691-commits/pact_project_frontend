@@ -1,5 +1,7 @@
 'use client';
 
+import CouldntReach, { StillConnecting } from '@/components/ui/CouldntReach';
+import { isTransientError } from '@/lib/transient';
 import React from 'react';
 import { useParams } from 'next/navigation';
 import { Globe, Share2 } from 'lucide-react';
@@ -50,9 +52,13 @@ export default function DareDetailPage() {
         <div className="mx-auto max-w-2xl px-[10px] py-4 sm:px-6">
           <div className="pact-shimmer aspect-[4/5] rounded-[22px]" />
         </div>
+        {dareQuery.failureCount >= 2 && <StillConnecting />}
       </main>
     );
   }
+
+  // The server didn't answer: that says nothing about the dare.
+  if (!dare && dareQuery.isError && isTransientError(dareQuery.error)) return <CouldntReach backHref="/dares" onRetry={() => void dareQuery.refetch()} />;
 
   if (!dare) {
     return (

@@ -95,7 +95,7 @@ export default function CirclePublicWallPage() {
               </p>
             </>
           ) : (
-            <NothingPublicYet isPrivate={circle.is_private} />
+            <NothingPublicYet isPrivate={circle.is_private} isMember={isMember} />
           )}
         </div>
       )}
@@ -121,14 +121,14 @@ function hasPublicContent(circle: CirclePublicWallSummary) {
 }
 
 /** One calm empty state instead of "No public proofs yet" plus a footer saying the same. */
-function NothingPublicYet({ isPrivate }: { isPrivate: boolean }) {
+function NothingPublicYet({ isPrivate, isMember }: { isPrivate: boolean; isMember: boolean }) {
   return (
     <div className="mt-8">
       <EmptyTicket
         tone="over"
         icon={<Lock className="size-8" strokeWidth={1.9} aria-hidden="true" />}
         title="Nothing shared publicly yet"
-        body={<>Check-ins stay inside the circle unless a member makes one public. {isPrivate ? 'Ask to join to see them.' : 'Join to see them and post your own.'}</>}
+        body={<>Check-ins stay inside the circle unless a member makes one public. {isMember ? 'Open the circle to see them.' : isPrivate ? 'Ask to join to see them.' : 'Join to see them and post your own.'}</>}
       />
     </div>
   );

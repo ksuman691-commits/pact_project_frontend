@@ -20,6 +20,7 @@ import { usePactStoriesToday, usePostStory } from '@/hooks/useStories'
 import AskCirclePanel from './AskCirclePanel'
 import TextPostSheet, { forgetDraft, type Words } from './TextPostSheet'
 import type { PostStart } from '@/components/pacts/PostChoices'
+import { useTextAudience } from '@/lib/api/pactTexts'
 import {
   isImageFile,
   preparePhoto,
@@ -122,6 +123,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
   const pactTitle = rawTitle ? cleanTitle(rawTitle) : rawTitle
   const [step, setStep] = useState<Step>(initialClip ? 'preview' : 'idle')
   const [clip, setClip] = useState<Clip | null>(initialClip)
+  const audience = useTextAudience(pactId, textAudience, isOpen && step === 'text')
   // Opened on words: straight there, with no camera screen in between.
   const [wasOpen, setWasOpen] = useState(false)
   if (isOpen !== wasOpen) {
@@ -623,7 +625,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
         pactId={pactId}
         pactTitle={pactTitle}
         when={starts ? 'Day 0' : day ? slot(day, Boolean(todayPact?.weekly)) : null}
-        audience={textAudience}
+        audience={audience}
         needed={!starts && day && !todayPact?.posted_today ? (todayPact?.weekly ? slot(day, true).toLowerCase() : `Day ${day}`) : null}
         onClose={closeSheet}
         onFile={(file, words) => {
@@ -749,7 +751,7 @@ export default function StoryCaptureSheet({ isOpen, onClose, pactId, pactTitle: 
             <LogoMark size={20} tone="cream" />
             {pactTitle && <div className="mt-1 max-w-full truncate text-[12.5px] font-semibold" style={{ color: 'rgba(255,255,255,0.92)' }}>{pactTitle}</div>}
             {streak > 0 && (
-              <div className="mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-extrabold" style={{ background: 'rgba(255,255,255,0.18)', color: '#FFFFFF' }}>
+              <div className="mt-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-extrabold" style={{ background: 'rgba(255,255,255,0.18)', color: '#FFFFFF' }}>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3 6-3 10a4 4 0 0 0 8 0c0-2-1-3-1-5 3 2 5 5 5 8a9 9 0 0 1-18 0c0-6 6-8 9-13z" /></svg>
                 {streak}-day streak, keep it going
               </div>

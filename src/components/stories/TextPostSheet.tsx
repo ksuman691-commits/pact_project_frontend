@@ -182,8 +182,10 @@ export default function TextPostSheet({ pactId, pactTitle, when, audience, neede
               <p className="mt-px flex items-start gap-1 text-[12.5px] font-semibold leading-[1.3] text-[var(--muted)]">
                 {who && <WhoIcon className="mt-[2px] size-3 shrink-0" strokeWidth={2.4} aria-hidden="true" />}
                 <span className="line-clamp-2">
-                  {[who, when].filter(Boolean).join(' · ')}
+                  {who}
                   {who && <span className="sr-only"> can see it</span>}
+                  {who && when ? ' · ' : ''}
+                  {when}
                 </span>
               </p>
             )}

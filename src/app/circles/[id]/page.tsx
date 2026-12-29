@@ -16,6 +16,10 @@ import { useSeedBackHistory } from '@/hooks/useSeedBackHistory'
 import { useSmartBack } from '@/hooks/useSmartBack'
 import ConfirmModal from '@/components/ConfirmModal'
 import LogoSpinner from '@/components/LogoSpinner'
+import DetailPageHeader from '@/components/DetailPageHeader'
+import CouldntReach, { StillConnecting } from '@/components/ui/CouldntReach'
+import EmptyTicket from '@/components/ui/EmptyTicket'
+import { isTransientError, untilServerAnswers } from '@/lib/transient'
 import CircleInviteSheet from '@/components/CircleInviteQR'
 import FeedPactCard from '@/components/FeedPactCard'
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
@@ -70,13 +74,63 @@ export default function CircleDetailPage() {
   // all" expand toggle, rather than the full roster always rendered flat.
   useSeedBackHistory('/circles')
   const smartBack = useSmartBack('/circles')
-  useEffect(() => { if (!isInitialized) return; if (!user) { router.push(loginHrefForHere()); return } (async () => { try { const c = await circleService.getById(circleId, inviteKey); setCircle(c.data); setIsMember(!!c.data?.is_member); setRequested(c.data?.my_join_request === 'pending'); setInvite(c.data?.my_invite ?? null); const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); setMembers(m.status === 'fulfilled' ? m.value.data || [] : []); setPacts(p.status === 'fulfilled' ? p.value.data || [] : []) } catch { toast.error('Failed to load circle'); router.push('/circles') } finally { setLoading(false) } })() }, [isInitialized, user, router, circleId, inviteKey])
-  if (!isInitialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--paper)]"><LogoSpinner size={32} color="var(--navy)" /></div>
+  // 'offline': the server never answered. 'missing': it did, and there's nothing here for you.
+  const [problem, setProblem] = useState<'offline' | 'missing' | null>(null)
+  const [connecting, setConnecting] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!isInitialized) return
+    if (!user) {
+      router.push(loginHrefForHere())
+      return
+    }
+    let gone = false
+    const load = async () => {
+      try {
+        // A bad signal or a waking server isn't an answer: keep asking for a while.
+        const c = await untilServerAnswers(
+          () => (gone ? Promise.reject({ code: 'ERR_CANCELED' }) : circleService.getById(circleId, inviteKey)),
+          () => !gone && setConnecting(true),
+          75_000,
+        )
+        const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)])
+        if (gone) return
+        setCircle(c.data)
+        setIsMember(!!c.data?.is_member)
+        setRequested(c.data?.my_join_request === 'pending')
+        setInvite(c.data?.my_invite ?? null)
+        setMembers(m.status === 'fulfilled' ? m.value.data || [] : [])
+        setPacts(p.status === 'fulfilled' ? p.value.data || [] : [])
+        setProblem(null)
+      } catch (error) {
+        if (!gone) setProblem(isTransientError(error) ? 'offline' : 'missing')
+      } finally {
+        if (!gone) {
+          setConnecting(false)
+          setLoading(false)
+        }
+      }
+    }
+    void load()
+    return () => {
+      gone = true
+    }
+  }, [isInitialized, user, router, circleId, inviteKey, attempt])
+  if (!isInitialized || loading) return <div className="flex min-h-screen items-center justify-center bg-[var(--paper)]"><LogoSpinner size={32} color="var(--navy)" />{connecting && <StillConnecting />}</div>
   if (!user) return null
-  // Real not-found state instead of a blank screen — reachable when the load
-  // effect's catch block hasn't redirected away yet (or a future change stops
-  // redirecting), matching the Pact detail page's "not found" pattern.
-  if (!circle) return <div className="flex min-h-screen items-center justify-center bg-[var(--paper)] px-5 text-center text-[var(--ink)]"><div><p className="font-serif text-lg">Circle not found</p><p className="mt-2 text-[12.5px] text-[var(--muted)]">This circle could not be loaded or is no longer available.</p><button type="button" onClick={() => router.push('/circles')} className="mt-4 h-11 rounded-full bg-[var(--navy)] px-6 text-[13px] font-semibold text-[var(--card)]">Back to circles</button></div></div>
+  if (!circle && problem === 'offline') return <CouldntReach backHref="/circles" onRetry={() => { setProblem(null); setLoading(true); setAttempt((n) => n + 1) }} />
+  if (!circle) return (
+    <>
+      <DetailPageHeader title="Circle not found" backHref="/circles" maxWidthClassName="max-w-md" />
+      <div className="flex min-h-[calc(100dvh-60px)] items-center justify-center bg-[var(--paper)] px-4">
+        <div className="w-full max-w-sm">
+          <EmptyTicket tone="over" title="This circle isn't here" body="It may have been deleted, or it's private. If someone sent you here, ask them for an invite.">
+            <button type="button" onClick={() => router.push('/circles')} className="h-12 rounded-full bg-[var(--navy)] px-7 text-[13.5px] font-extrabold text-white">Go to Circles</button>
+          </EmptyTicket>
+        </div>
+      </div>
+    </>
+  )
   const isPrivateCircle = ((circle as any)?.visibility || 'public') === 'private'
   const reloadAfterJoin = async () => { const [m, p] = await Promise.allSettled([circleJoinRequestService.listMembers(circleId), circleService.listPacts(circleId)]); if (m.status === 'fulfilled') setMembers(m.value.data || []); if (p.status === 'fulfilled') setPacts(p.value.data || []) }
   const handleJoin = async () => {

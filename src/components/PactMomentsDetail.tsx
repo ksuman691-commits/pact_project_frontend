@@ -976,9 +976,10 @@ export default function PactMomentsDetail({
             <span className="shrink-0 rounded-full ring-[1.5px] ring-white/70">
               <Avatar name={current.authorName || current.username || 'You'} avatarUrl={current.avatarUrl} onFire={current.onFire} size={28} />
             </span>
-            <span className="min-w-0 flex-1 truncate">
-              <span className="font-extrabold">{mineOnScreen ? 'You' : current.authorName || current.username || 'Someone'}</span>
-              <span className="font-semibold text-white/75"> · {whenOf(current, true)}</span>
+            {/* A long name gives way; the time always shows. */}
+            <span className="flex min-w-0 flex-1">
+              <span className="truncate font-extrabold">{mineOnScreen ? 'You' : current.authorName || current.username || 'Someone'}</span>
+              <span className="shrink-0 whitespace-pre font-semibold text-white/75"> · {whenOf(current, true)}</span>
             </span>
           </ProfileLink>
         ) : shownText ? (
@@ -986,9 +987,9 @@ export default function PactMomentsDetail({
             <span className="shrink-0 rounded-full ring-[1.5px] ring-white/70">
               <Avatar name={shownText.full_name || shownText.username} avatarUrl={shownText.avatar_url} onFire={shownText.on_fire} size={28} />
             </span>
-            <span className="min-w-0 flex-1 truncate">
-              <span className="font-extrabold">{shownText.user_id === Number(viewerId) ? 'You' : shownText.full_name || shownText.username}</span>
-              <span className="font-semibold text-white/75"> · {postedAgo(shownText.created_at)}</span>
+            <span className="flex min-w-0 flex-1">
+              <span className="truncate font-extrabold">{shownText.user_id === Number(viewerId) ? 'You' : shownText.full_name || shownText.username}</span>
+              <span className="shrink-0 whitespace-pre font-semibold text-white/75"> · {postedAgo(shownText.created_at)}</span>
             </span>
           </ProfileLink>
         ) : (

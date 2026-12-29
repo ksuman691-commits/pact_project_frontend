@@ -160,6 +160,13 @@ export function activeDeadline(dare: Dare): { target: string; verb: 'respond' | 
   return null
 }
 
+/** Waiting on this person: to answer, post proof, mark it or pay. The Dares list and the number on its tab both use it. */
+export function needsYou(dare: Dare, viewerId?: number | null): boolean {
+  // An open dare that's over and that people took lives on as each of their dares.
+  if (dare.is_open && !isActive(dare) && (dare.recipient_count ?? 0) > 0) return false
+  return isActive(dare) && nextStep(dare, dareRole(dare, viewerId)) !== null
+}
+
 export interface DareFace {
   name: string
   username?: string | null

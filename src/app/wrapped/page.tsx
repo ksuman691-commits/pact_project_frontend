@@ -176,7 +176,7 @@ export default function WrappedPage() {
   if (data.empty) {
     return (
       <main id="main" className="flex min-h-dvh flex-col justify-center gap-4 bg-[#20232B] px-8 text-white">
-        <h1 className="text-[28px] font-extrabold leading-[1.05] tracking-[-0.02em]">Nothing to wrap for {data.year} yet.</h1>
+        <h1 className="text-[28px] font-extrabold leading-[1.05] tracking-[-0.02em] text-white">Nothing to wrap for {data.year} yet.</h1>
         <p className="text-[14.5px] text-white/75">Your year starts with one moment. What will you show up for?</p>
         <Link href="/pacts/create" className="mt-2 flex h-12 items-center justify-center rounded-full bg-[#FFE08A] font-extrabold text-[#20232B]">Start a pact</Link>
         <button type="button" onClick={close} className="h-11 font-bold text-white/75 underline">Not now</button>
