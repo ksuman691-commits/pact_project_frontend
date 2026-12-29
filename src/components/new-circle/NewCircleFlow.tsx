@@ -15,7 +15,7 @@ import { circleAdvancedService, circleService } from '@/services/api'
 import { useFollowers, useFollowing } from '@/hooks/useFollows'
 import { useCircles } from '@/hooks/useCircles'
 import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
-import { circleIdeaByName, circleIdeas, sameCircleName, type CircleIdea } from '@/lib/circleIdeas'
+import { circleIdeaByName, circleIdeas, groupCircleIdeas, sameCircleName, type CircleIdea } from '@/lib/circleIdeas'
 import { useAuthStore } from '@/store/auth'
 import { shareCircle, type ShareKind } from '@/lib/circleInvite'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
@@ -32,9 +32,6 @@ const PAPER = '#FFFFFF'
 const SOFT = '#ECEEF2'
 
 type Step = 'name' | 'who' | 'live'
-
-/** How many ideas (lib/circleIdeas.ts) sit under an empty name. The rest are in Find your people. */
-const IDEAS_SHOWN = 6
 
 function pill(on: boolean): React.CSSProperties {
   return on ? { background: 'var(--navy)', color: '#FFFFFF', border: '0.5px solid var(--navy)' } : { background: CARD, color: INK, border: `0.5px solid ${LINE}` }
@@ -120,7 +117,8 @@ export default function NewCircleFlow({
   const alreadyOpen = idea ? lookup.data?.find((circle) => sameCircleName(circle.name, idea.name)) : undefined
 
   const myCircles = (useCircles().data || []) as { name: string }[]
-  const ideas = circleIdeas().filter((option) => !myCircles.some((circle) => sameCircleName(circle.name, option.name))).slice(0, IDEAS_SHOWN)
+  // One idea from each group (lib/circleIdeas.ts) under an empty name. The rest are in Find your people.
+  const ideas = groupCircleIdeas(circleIdeas().filter((option) => !myCircles.some((circle) => sameCircleName(circle.name, option.name)))).map((group) => group.ideas[0])
 
   const pickIdea = (next: CircleIdea) => {
     setName(next.name)

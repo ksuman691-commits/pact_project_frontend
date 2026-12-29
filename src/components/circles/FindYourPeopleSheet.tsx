@@ -89,7 +89,7 @@ function CircleTile({ circle }: { circle: DiscoverCircle }) {
   )
 }
 
-/** The part of a name that matches the search, in bold red: "Getting <b>fit</b>ter". */
+/** The part of a name that matches the search, in bold red: "<b>Gym</b> 2027". */
 function Highlight({ text, term }: { text: string; term: string }) {
   const t = term.trim()
   const at = t ? text.toLowerCase().indexOf(t.toLowerCase()) : -1
@@ -170,14 +170,14 @@ function SkeletonRow() {
 
 /** Quick searches. The API matches circle names and descriptions, so each looks for a word stem. */
 const TRY: { label: string; q: string }[] = [
-  { label: '🏃 Fitness', q: 'fit' },
+  { label: '🏋️ Gym', q: 'gym' },
+  { label: '🧘 Yoga', q: 'yoga' },
   { label: '📚 Exams', q: 'exam' },
+  { label: '🎸 Hobbies', q: 'hobb' },
+  { label: '💼 Jobs', q: 'job' },
+  { label: '👋 Meet people', q: 'meet' },
   { label: '📖 Reading', q: 'read' },
-  { label: '🧘 Calm', q: 'calm' },
-  { label: '🗣️ Languages', q: 'language' },
   { label: '💰 Money', q: 'money' },
-  { label: '✍️ Writing', q: 'writ' },
-  { label: '📵 Screen time', q: 'screen' },
 ]
 
 const RECENT_KEY = 'cp:circle-search-recent'
@@ -366,7 +366,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                   <div className="min-w-0">
                     <h2 className="text-[25px] font-extrabold leading-[1] tracking-[-0.0225em]">Find your people!</h2>
                     <p className="mt-2.5 max-w-[300px] text-[13.5px] font-medium leading-[1.4]">
-                      Who do you want to show up with? Join an open circle, post your first moment, and they&apos;ll keep you going.
+                      Join an open circle, or start your own.
                     </p>
                   </div>
                   <button type="button" onClick={onClose} aria-label="Close" tabIndex={searchMode ? -1 : 0} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/60">
@@ -379,7 +379,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
             <div className="flex items-center gap-2">
               <form
                 role="search"
-                className={`relative flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 transition-shadow ${searchMode ? 'shadow-[0_0_0_3px_rgba(255,255,255,0.45),0_8px_22px_rgba(120,16,20,0.3)]' : 'shadow-[0_6px_18px_rgba(120,16,20,0.25)]'}`}
+                className={`relative flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 transition-shadow ${searchMode ? 'shadow-[0_0_0_3px_rgba(255,255,255,0.45),0_8px_22px_rgba(36,59,112,0.18)]' : 'shadow-[0_6px_18px_rgba(36,59,112,0.12)]'}`}
                 onSubmit={(event) => {
                   event.preventDefault()
                   if (query.trim()) pick(query)
@@ -399,7 +399,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                   value={query}
                   onFocus={enterSearch}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder={searchMode ? 'Fitness, exams, reading…' : 'What do you want to show up for?'}
+                  placeholder={searchMode ? 'Gym, UPSC, guitar…' : 'What do you want to show up for?'}
                   aria-label="Search open circles"
                   className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] font-medium shadow-none outline-none ring-0 placeholder:font-normal focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-[#8A8C93] [&::-webkit-search-cancel-button]:hidden"
                   style={{ color: INK }}
@@ -534,13 +534,11 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
               </div>
             )}
 
-            {!discover.isLoading && !discover.isError && <CircleIdeas className={circles.length === 0 ? 'mt-6' : ''} ideas={ideasHere} busyId={starting} onStart={(idea) => void startIdea(idea)} />}
+            {!discover.isLoading && !discover.isError && <CircleIdeas className={circles.length === 0 ? 'mt-6' : ''} ideas={ideasHere} flat={searching} busyId={starting} onStart={(idea) => void startIdea(idea)} />}
 
-            {/* "Don't see yours?" used to be a link card that closed the sheet in the same tap, so
-                the sheet's own Back cancelled the trip and you landed on Circles again. Now one
-                button, which waits for the sheet to close and then opens New circle. */}
-            <div className="mt-7 flex flex-col items-center gap-2.5 pb-2">
-              <p className="text-[12.5px] font-semibold" style={{ color: MUTED }}>Don&apos;t see yours?</p>
+            {/* Waits for the sheet to close before it opens New circle: the sheet's own Back would
+                otherwise cancel the trip and land you on Circles again. */}
+            <div className="mt-7 flex flex-col items-center pb-2">
               <button
                 type="button"
                 onClick={() => closeThenNavigate(onClose, () => router.push('/circles/create'))}
@@ -548,7 +546,7 @@ export default function FindYourPeopleSheet({ open, onClose }: { open: boolean; 
                 style={{ background: INK_BUTTON }}
               >
                 <Plus className="size-[18px]" strokeWidth={2.8} aria-hidden="true" />
-                Create a circle
+                {ideasHere.length > 0 ? 'Something else' : 'Create a circle'}
               </button>
             </div>
           </div>

@@ -6,7 +6,7 @@ import { circleInitials } from '@/lib/circleInitials'
 
 /**
  * The way into open circles from the Circles tab: solid red like the tab, with a faint shine and
- * a peek at real circles to join ("Exam season, Getting fitter and 9 more").
+ * a peek at real circles to join ("Morning walkers, Book club and 9 more").
  */
 export default function FindYourPeopleCard({ onOpen }: { onOpen: () => void }) {
   const discover = useDiscoverCircles('')
