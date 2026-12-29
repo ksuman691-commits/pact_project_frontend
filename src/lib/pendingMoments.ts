@@ -43,6 +43,13 @@ export function addPendingMoment(moment: PendingMoment) {
   emit()
 }
 
+/** The note was changed before the server's list had the moment. */
+export function editPendingMoment(id: number, words: Pick<PendingMoment, 'caption' | 'gif'>) {
+  if (!pending.some((moment) => moment.id === id)) return
+  pending = pending.map((moment) => (moment.id === id ? { ...moment, ...words } : moment))
+  emit()
+}
+
 /** The server now has these ids: stop showing the local copies. */
 export function settlePendingMoments(pactId: number, serverIds: Iterable<number>) {
   const ids = new Set(serverIds)

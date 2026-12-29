@@ -19,6 +19,8 @@ export interface PactText {
   on_fire: boolean
   comment_count: number
   latest_comment: PhotoComment | null
+  /** Its writer changed it after posting. */
+  edited?: boolean
   /** Only its writer still sees one the team took down. */
   taken_down: { reason_label?: string; note?: string | null } | null
 }
@@ -29,6 +31,7 @@ export const TEXT_MAX = 300
 export const pactTextService = {
   list: async (pactId: number) => (await api.get(`/api/pacts/${pactId}/texts`, { params: { limit: 200 } })).data as PactText[],
   create: async (pactId: number, text: string, gif: string | null) => (await api.post(`/api/pacts/${pactId}/texts`, { text, gif })).data as PactText,
+  edit: async (pactId: number, textId: number, text: string, gif: string | null) => (await api.patch(`/api/pacts/${pactId}/texts/${textId}`, { text, gif })).data as PactText,
   remove: async (pactId: number, textId: number) => (await api.delete(`/api/pacts/${pactId}/texts/${textId}`)).data,
   report: async (pactId: number, textId: number, reason: MomentReportReason, note?: string) =>
     (await api.post(`/api/pacts/${pactId}/texts/${textId}/report`, { reason, note: note || undefined })).data,

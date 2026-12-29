@@ -17,7 +17,7 @@ export default function PactChatButton({ pactId, onDark = false }: { pactId: num
       href={`/pacts/${pactId}/chat?room=${room.room}`}
       aria-label={`${room.room === 'watchers' ? 'Watchers’ room' : 'Pact chat'}${unread ? `, ${unread} new` : ''}`}
       className={`relative flex size-11 shrink-0 items-center justify-center rounded-full ${onDark ? 'text-white' : 'text-[var(--ink)]'}`}
-      style={onDark ? { background: 'rgba(0,0,0,0.32)', backdropFilter: 'blur(8px)' } : undefined}
+      style={onDark ? { background: 'var(--cp-glass, rgba(0,0,0,0.32))', backdropFilter: 'blur(8px)' } : undefined}
     >
       <MessageSquare className="size-5" strokeWidth={2} aria-hidden="true" />
       {unread > 0 && (

@@ -12,7 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Flag, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Plus, Share } from 'lucide-react';
+import { Flag, Pencil, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Plus, Share } from 'lucide-react';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportSheet from '@/components/ui/ReportSheet';
@@ -26,14 +26,15 @@ import LivingFlame, { AvatarFlame } from './fire/LivingFlame';
 import LikeHeart, { useHeartPlay } from './likes/LikeHeart';
 import ProfileLink from './ProfileLink';
 import PactGallery, { buildGalleryTiles, textItems } from './PactGallery';
-import TextPostCard from '@/components/pacts/TextPost';
+import TextPostCard, { useTextPostActions } from '@/components/pacts/TextPost';
 import { textAudience, textsOf } from '@/lib/api/pactTexts';
 import { useReportPact } from '@/hooks/usePactActions';
 import { useAuthStore } from '@/store/auth';
 import { useDeleteMoment, usePactStoriesToday } from '@/hooks/useStories';
 import DeleteMomentSheet from './stories/DeleteMomentSheet';
+import EditNoteSheet, { type NoteTarget } from './stories/EditNoteSheet';
 import { MarkProgress } from './brand/CircleMark';
-import { isPhotoStory, postedAgo } from '@/lib/stories';
+import { isPhotoStory, postedAgo, postedAt as formatPostedAt } from '@/lib/stories';
 import { pactLocalToday } from '@/lib/pactCompletionState';
 import { settlePendingMoments, usePendingMoments } from '@/lib/pendingMoments';
 import { getDisplayName } from '@/lib/displayName';
@@ -238,17 +239,6 @@ function getDurationProgress(pact: any) {
 }
 
 /** "6:12 am" today, "Yesterday", otherwise "17 Oct". */
-function formatPostedAt(raw?: string | null) {
-  if (!raw) return null;
-  const date = new Date(raw);
-  if (Number.isNaN(date.getTime())) return null;
-  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const dayDiff = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86400000);
-  if (dayDiff === 0) return date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
-  if (dayDiff === 1) return 'Yesterday';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-}
-
 /** One segment per day for short pacts (10 days or fewer), a plain bar for longer ones. */
 function DayBar({ day, total }: { day: number; total: number }) {
   const filled = Math.max(0, Math.min(total, day));
@@ -425,6 +415,7 @@ export default function FeedPactCard({
   const galleryItems = useMemo(() => (shownProofs.length > 0 ? [...shownProofs, ...textItems(texts)] : shownProofs), [shownProofs, texts]);
   const tiles = useMemo(() => buildGalleryTiles(galleryItems), [galleryItems]);
   const activeProof = tiles[activeProofIndex] ?? tiles[0] ?? null;
+  const [editingNote, setEditingNote] = useState<NoteTarget | null>(null);
   const [commentsAll, setCommentsAll] = useState(false);
   const openComments = (all = false) => {
     setCommentsAll(all);
@@ -867,7 +858,14 @@ export default function FeedPactCard({
   const likeLabelCount = likeCount > 0 ? formatCompactCount(likeCount) : null;
   const chatLabelCount = shownCommentCount > 0 ? formatCompactCount(shownCommentCount) : null;
 
-  const hasMenu = uploadAllowed || (deletableMoment && pact.id != null) || canReport;
+  // The three dots are about what's on screen too: edit or delete your own post, report someone else's text.
+  const editableNote: NoteTarget | null = deletableMoment?.proofId != null && activeProof
+    ? { proofId: deletableMoment.proofId, note: activeProof.description ?? '', gif: activeProof.gif ?? null, day: slideDay }
+    : null;
+  const postMenu = useTextPostActions(user && !lockedForMe && !hideHeroAndTitle ? activePost : null, weekly);
+  // Nobody reports their own pact.
+  const reportable = canReport && !isCreator;
+  const hasMenu = uploadAllowed || (deletableMoment && pact.id != null) || reportable || postMenu.rows != null;
   const kebab = (onPhoto: boolean) => !hasMenu ? null : (
     <div className="pointer-events-auto relative flex-shrink-0" onClick={(event) => event.stopPropagation()}>
       <button
@@ -886,11 +884,15 @@ export default function FeedPactCard({
             <SettingsButton icon={<Camera />} title={postedToday ? 'Add another moment' : postLabel} arrow onClick={() => { setMoreMenuOpen(false); startPost({ kind: 'camera' }); }} />
           </SheetGroup>
         )}
-        {((deletableMoment && pact.id != null) || canReport) && <SheetGroup>
+        {(postMenu.rows || (deletableMoment && pact.id != null) || reportable) && <SheetGroup>
+          {postMenu.rows?.(() => setMoreMenuOpen(false))}
+          {editableNote && <SettingsButton icon={<Pencil />} title={editableNote.note ? 'Edit the note' : 'Add a note'} arrow onClick={() => { setMoreMenuOpen(false); setEditingNote(editableNote); }} />}
           {deletableMoment && pact.id != null && <SettingsButton icon={<Trash2 />} title="Delete this moment" danger onClick={() => { setMoreMenuOpen(false); setConfirmDeleteMoment(true); }} />}
-          {canReport && <SettingsButton icon={<Flag />} title="Report this pact" danger onClick={() => { setMoreMenuOpen(false); setReportSheetOpen(true); }} />}
+          {reportable && <SettingsButton icon={<Flag />} title="Report this pact" danger onClick={() => { setMoreMenuOpen(false); setReportSheetOpen(true); }} />}
         </SheetGroup>}
       </Sheet>
+      {postMenu.sheets}
+      {editingNote && <EditNoteSheet pactId={Number(pact.id)} target={editingNote} weekly={weekly} onClose={() => setEditingNote(null)} />}
       <BodyPortal>
         <DeleteMomentSheet
           open={confirmDeleteMoment && !!deletableMoment}
@@ -1399,8 +1401,8 @@ export default function FeedPactCard({
                 <FitMedia src={momentStory!.video_url} video={!isPhotoStory(momentStory!)} />
               </div>
             )}
-            {/* Whose photo this is and which day it counts for: follows the swipe. */}
-            {tiles.length > 0 && (slideDay != null || slideWho) && (
+            {/* Whose photo this is and which day it counts for: follows the swipe. A text says it itself. */}
+            {tiles.length > 0 && activeProof?.type !== 'text' && (slideDay != null || slideWho) && (
               <span className="pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-black/60 py-1 pl-1 pr-2.5 text-[12.5px] font-bold text-white">
                 {slideDay != null && (
                   <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[11.5px] font-extrabold text-[var(--ink)]">{slot(slideDay, weekly)}</span>
@@ -1471,7 +1473,7 @@ export default function FeedPactCard({
                 </div>
                 {lonePost && (
                   <div className={fit ? 'px-3 pt-2' : 'px-3.5 pt-3'}>
-                    <TextPostCard post={{ ...lonePost, comment_count: photoCommentCount ?? lonePost.comment_count }} weekly={weekly} showWriter={lonePost.user_id !== Number(pact.creator_id)} />
+                    <TextPostCard post={{ ...lonePost, comment_count: photoCommentCount ?? lonePost.comment_count }} weekly={weekly} menu={false} />
                     {texts.length > 1 && <p className="px-1 pt-2 text-[12.5px] font-bold text-[var(--navy)]">{texts.length - 1} more {texts.length === 2 ? 'post' : 'posts'}</p>}
                   </div>
                 )}
