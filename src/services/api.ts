@@ -716,6 +716,11 @@ export type ChatSummary = {
   unread: number
   duration_days: number | null
   start_date: string | null
+  /** The pact's newest photo, or its newest video when it has no photo. */
+  photo_url?: string | null
+  video_url?: string | null
+  /** The circle of a circle pact, when you're in it. */
+  circle?: { id: number; name: string; icon_emoji: string | null; photo_url: string | null } | null
 }
 export type ChatPerson = { id: number; name: string; username: string | null; avatar_url: string | null; on_fire?: boolean | null; is_creator: boolean; removed: boolean; in_pact: boolean }
 

@@ -3,6 +3,7 @@
 import { TabLabel } from '@/components/TabTop'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
+import ChatPicture from './ChatPicture'
 import { useMyChats } from '@/hooks/usePactChat'
 import type { ChatSummary } from '@/services/api'
 
@@ -26,6 +27,7 @@ function Row({ c }: { c: ChatSummary }) {
   const t = tag(c)
   return (
     <Link href={`/pacts/${c.pact_id}/chat?room=${c.room}`} className="flex min-h-[72px] items-center gap-3 border-b border-[var(--line)] px-4 py-3 last:border-b-0">
+      <ChatPicture chat={c} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className={`truncate text-[13.5px] font-extrabold ${c.closed ? 'text-[#3F4148]' : ''}`}>{c.title}</span>
