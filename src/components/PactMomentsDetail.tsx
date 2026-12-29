@@ -12,7 +12,7 @@ import { cleanTitle } from '@/lib/titleCase'
 import Panel from '@/components/ui/Panel'
 import { daysLeftInWeek, rhythmFinish } from '@/lib/pactRhythm'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, Check, ChevronLeft, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, Plus, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Flag, Globe, Heart, Image as ImageIcon, Lock, MessageCircle, Play, Plus, Repeat, RotateCcw, Share, Share2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import LockedMedia from '@/components/private/LockedMedia'
 import WatchersSheet from '@/components/private/WatchersSheet'
@@ -38,6 +38,7 @@ import { chapterOf, chapters, dayDate, storyDays, type StoryDay } from '@/lib/pa
 import PactDaysSheet from '@/components/pacts/PactDaysSheet'
 import DayNoteSheet from '@/components/pacts/DayNoteSheet'
 import DayShareSheet from '@/components/pacts/DayShareSheet'
+import { closeThenNavigate } from '@/hooks/useBackToClose'
 import BodyPortal from '@/components/BodyPortal'
 import { feelingLabel, formatMetric } from '@/lib/pactStory'
 import { startsWhen } from '@/lib/startsWhen'
@@ -55,8 +56,6 @@ import { useQuery } from '@tanstack/react-query'
 import { socialService } from '@/services/api'
 import { queryKeys } from '@/lib/queryKeys'
 import { MARK_PATH, MARK_RED } from '@/lib/circleMark'
-import PactStoryPlayer from '@/components/story/PactStoryPlayer'
-import type { StoryInput } from '@/lib/storyBeats'
 import { shareUrl } from '@/lib/siteUrl'
 import { slot, slotOf, weekTiles } from '@/lib/pactWhen'
 
@@ -133,7 +132,8 @@ function EndedResult({
   needed,
   days,
   moments,
-  onRecap,
+  mine,
+  onPhotos,
 }: {
   kept: boolean
   endedText: string
@@ -144,10 +144,12 @@ function EndedResult({
   needed: number | null
   days: DayMark[] | null
   moments: Moment[]
-  onRecap: (() => void) | null
+  /** Your own result, on a pact you joined. */
+  mine: FinishRule | null
+  onPhotos: (() => void) | null
 }) {
   const thumbs = moments.filter((m) => m.url).slice(-3)
-  // A week per row up to 4 weeks; longer pacts use smaller dots so the recap bar still fits.
+  // A week per row up to 4 weeks; longer pacts use smaller dots so the photos bar still fits.
   const cols = total <= 28 ? 7 : total <= 60 ? 10 : 15
   const parts = [rule.unit === 'week' ? `${posted} ${posted === 1 ? 'day' : 'days'} posted` : `${posted} posted`, rests ? `${rests} rest ${rests === 1 ? 'day' : 'days'}` : null, needed ? `${needed} ${rule.unit === 'week' ? `${unitWord(needed, 'week')} ` : ''}needed` : null].filter(Boolean)
   return (
@@ -175,6 +177,11 @@ function EndedResult({
         <span className="text-[16px] font-bold tracking-[-0.005em]">of {rule.total} {unitWord(rule.total, rule.unit)}</span>
       </div>
       <p className="relative mt-1.5 text-[12.5px] font-semibold" style={{ color: SOFT_TEXT }}>{parts.join(' · ')}</p>
+      {mine && (
+        <p className="relative mt-1.5 text-[13.5px] font-extrabold">
+          {mine.done >= mine.needed ? 'You completed yours' : 'You didn’t complete yours'} · {Math.min(mine.total, mine.done)} of {mine.total} {unitWord(mine.total, mine.unit)}
+        </p>
+      )}
 
       {days && (
         <div
@@ -190,10 +197,10 @@ function EndedResult({
 
       <div className="flex-1" />
 
-      {onRecap && (
+      {onPhotos && (
         <button
           type="button"
-          onClick={onRecap}
+          onClick={onPhotos}
           className="relative mt-4 flex h-[60px] w-full items-center gap-3 rounded-[18px] bg-white pl-2.5 pr-2 text-left text-[var(--ink)] transition active:scale-[0.99]"
           style={{ boxShadow: '0 0 0 0.75px var(--edge-btn)' }}
         >
@@ -213,14 +220,12 @@ function EndedResult({
             ))}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13.5px] font-extrabold leading-tight">Watch the story</span>
+            <span className="block truncate text-[13.5px] font-extrabold leading-tight">See the photos</span>
             <span className="block text-[12px] font-semibold text-[var(--muted)]">
               {total} days{moments.length ? ` · ${moments.length} ${moments.length === 1 ? 'moment' : 'moments'}` : ''}
             </span>
           </span>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
-            <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
-          </span>
+          <ChevronRight className="mr-1 size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -746,61 +751,15 @@ export default function PactMomentsDetail({
   const showTurnOnTips = isCreatorView && myTips.data != null && !myTips.data.enabled
   // Private pact tier: the server already stripped the media; show the ask instead.
   const lockedForMe = Boolean(pact?.media_locked) && pact?.can_view_media === false
-  // The pact told as a story (Phase 3): from the ended page, ?story=1, a Journeys row,
-  // or "Story so far" mid-pact. Only the creator's own moments and notes.
-  const [storyOpen, setStoryOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('story') === '1')
-  const canWatchStory = story.length > 1 && !lockedForMe && pact?.can_view_moments !== false
-  const closeStory = () => {
-    setStoryOpen(false)
-    if (typeof window === 'undefined') return
-    const url = new URL(window.location.href)
-    if (!url.searchParams.has('story')) return
-    url.searchParams.delete('story')
-    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
-  }
-  const { done: ruleDone, needed: ruleNeeded, total: ruleTotal, unit: ruleUnit } = rule
-  const storyInput: StoryInput | null = useMemo(() => {
-    if (!canWatchStory) return null
-    const creator = pactCreatorId != null ? String(pactCreatorId) : null
-    const notes = new Map<number, string>()
-    ;(dayNotes.data ?? []).forEach((n) => {
-      if (creator == null || String(n.user_id) === creator) notes.set(n.day_number, n.text)
-    })
-    const fmt = (iso?: string | null) => {
-      if (!iso) return ''
-      const d = new Date(`${iso.slice(0, 10)}T00:00:00`)
-      return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
-    }
-    const first = story[0]?.date
-    const last = story[story.length - 1]?.date
-    return {
-      title: cleanTitle(pact?.title || ''),
-      why: pact?.description || null,
-      name: creatorName.split(' ')[0],
-      dates: first && last ? `${fmt(first)} – ${fmt(last)}` : '',
-      story,
-      chapters: chapterList,
-      moments: orderedMoments.filter((m) => creator == null || String(m.userId) === creator),
-      notes,
-      ended: presentationEnded,
-      kept: completionLooksSuccessful,
-      counted: Math.min(ruleTotal, ruleDone),
-      needed: Number(pact?.days_required ?? 0) ? ruleNeeded : null,
-      countUnit: ruleUnit,
-      countTotal: ruleTotal,
-      people: (participants || [])
-        .filter((p: any) => creator == null || String(p?.id ?? p?.user_id) !== creator)
-        .map((p: any) => ({ name: String(p?.full_name || p?.username || p?.user?.full_name || p?.user?.username || 'Someone'), avatarUrl: p?.avatar_url ?? p?.user?.avatar_url ?? null })),
-      comments: Number(pact?.comment_count ?? 0),
-      unit,
-    }
-  }, [unit, canWatchStory, pactCreatorId, dayNotes.data, story, chapterList, orderedMoments, presentationEnded, completionLooksSuccessful, ruleDone, ruleNeeded, ruleTotal, ruleUnit, pact?.title, pact?.description, pact?.days_required, pact?.comment_count, creatorName, participants])
+  // A finished pact's photos open full screen, from the first one or from the day tapped.
+  const hasPhotos = orderedMoments.some((m) => m.url) && !lockedForMe && pact?.can_view_moments !== false
+  // On a pact you joined, the result above is its creator's: yours is said under it.
+  const myResult = presentationEnded && isParticipant && !isCreatorView && pact?.my_finish_total != null ? finishRule(pact, { mine: true }) : null
   // "6 of 23 days to finish", or "6 of 23 days posted" once the days left can't cover it.
   const finish = useMemo(
     () => (isMoments75 && !presentationEnded ? finishLineFor(pact, { dayNo: currentDay, postedToday, fallbackPosted: fallbackCompleted }) : null),
     [isMoments75, presentationEnded, pact, currentDay, postedToday, fallbackCompleted],
   )
-  const storyLink = pact?.id ? shareUrl(`/pacts/${pact.id}`) : ''
   const [watchersOpen, setWatchersOpen] = useState(false)
   const watchers = useWatchers(Number(pact?.id), isCreatorView && Boolean(pact?.media_locked))
   const pendingAsks = Array.isArray((watchers.data as any)?.pending) ? (watchers.data as any).pending.length : 0
@@ -831,6 +790,15 @@ export default function PactMomentsDetail({
     container.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
   }, [shownDay, strip])
 
+  const openPhotos = () => {
+    const first = orderedMoments.find((m) => m.url)
+    if (!first) return
+    setSelectedTextId(null)
+    setSelectedDay(first.day ?? null)
+    setSelectedMomentId(first.id)
+    setViewerOpen(true)
+  }
+
   const openViewer = () => {
     if (!current || !orderedMoments.length) return
     const index = Math.max(0, orderedMoments.findIndex((moment) => moment.id === current.id))
@@ -842,6 +810,8 @@ export default function PactMomentsDetail({
     // The picture is at the top of the page: bring it back into view.
     if (typeof window !== 'undefined' && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
     goToDay(entry.day)
+    // The result card stays put on a finished pact, so the day's photo opens over it.
+    if (presentationEnded && hasPhotos && orderedMoments.some((m) => m.url && m.day === entry.day)) setViewerOpen(true)
   }
 
 
@@ -1162,7 +1132,6 @@ export default function PactMomentsDetail({
                 bestDay={bestDay}
                 onJump={(d) => selectDay({ day: d })}
                 onAllDays={!immersive && story.length >= 7 ? () => setDaysOpen(true) : undefined}
-                onStory={canWatchStory && !visualDayEnded && currentDay >= 8 ? () => setStoryOpen(true) : undefined}
               />
             )}
             <div className="flex shrink-0 items-center gap-2">
@@ -1303,7 +1272,8 @@ export default function PactMomentsDetail({
                 needed={Number(pact?.days_required ?? 0) ? rule.needed : null}
                 days={dayMarks(pact)}
                 moments={moments}
-                onRecap={canWatchStory ? () => setStoryOpen(true) : null}
+                mine={myResult}
+                onPhotos={hasPhotos ? openPhotos : null}
               />
             )
           ) : (
@@ -1713,16 +1683,6 @@ export default function PactMomentsDetail({
           </div>
         </BodyPortal>
       )}
-      {storyInput && (
-        <PactStoryPlayer
-          open={storyOpen}
-          onClose={closeStory}
-          input={storyInput}
-          link={storyLink}
-          canSave={isCreatorView}
-          privatePact={pact?.visibility !== 'public' || Boolean(pact?.media_locked)}
-        />
-      )}
       <DayShareSheet open={shareOpen} onClose={() => setShareOpen(false)} link={dayLink} dayCard={dayCard} thenNow={thenNow} onSharePact={() => void sharePact()} />
       <DayNoteSheet
         open={noteOpen}
@@ -1742,7 +1702,8 @@ export default function PactMomentsDetail({
         weekly={weeklyPact}
         name={creatorName.split(' ')[0] || 'they'}
         selected={shownDay}
-        onPick={(d) => selectDay({ day: d })}
+        // The photo opens once the sheet has gone, or the sheet's own step back would close it.
+        onPick={(d) => (presentationEnded ? closeThenNavigate(() => setDaysOpen(false), () => selectDay({ day: d })) : selectDay({ day: d }))}
         feelings={perDay.feelings}
         metrics={perDay.metrics}
         unit={unit}

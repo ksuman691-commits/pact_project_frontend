@@ -1,13 +1,14 @@
 'use client'
 
 /**
- * Profile Journeys (storytelling Phase 3): days shown up, a calendar of the last 26
- * weeks, and finished pacts as rows of dots with their verdict. Tapping one plays its
- * story. Someone else's profile shows only their Everyone pacts.
+ * Profile Journeys: days shown up, a calendar of the last 26 weeks, and finished pacts as rows
+ * of dots with their verdict. Tapping one opens the pact; it no longer plays a story (owner,
+ * 29 Dec 2026). Pacts they joined count from the day they joined. Someone else's profile shows
+ * only their Everyone pacts.
  */
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { Lock, Play } from 'lucide-react'
+import { ChevronRight, Lock } from 'lucide-react'
 import api from '@/services/api'
 import { cleanTitle } from '@/lib/titleCase'
 
@@ -26,6 +27,8 @@ export interface JourneyPact {
   finish_total?: number
   dots: string
   private: boolean
+  /** Someone else's pact: start, days and dots begin on the day they joined. */
+  joined?: boolean
 }
 
 export interface Journeys {
@@ -138,39 +141,40 @@ export default function JourneysTab({ username, signedIn = true }: { username: s
       </section>
 
       {data.pacts.length === 0 ? (
-        <p className="px-1 text-[13px] text-[var(--muted)]">{data.owner ? 'Finish a pact and its story lives here.' : 'No finished Everyone pacts yet.'}</p>
+        <p className="px-1 text-[13px] text-[var(--muted)]">{data.owner ? 'Pacts you finish show up here.' : 'No finished Everyone pacts yet.'}</p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {data.pacts.map((pact) => {
-            const href = `/pacts/${pact.id}?story=1`
+            const href = `/pacts/${pact.id}`
             return (
               <li key={pact.id}>
                 <Link
                   href={signedIn ? href : `/auth/login?next=${encodeURIComponent(href)}`}
                   className="flex items-center gap-3 rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-3.5 transition active:scale-[0.99]"
-                  aria-label={`${cleanTitle(pact.title)}: ${pact.verdict === 'kept' ? 'completed' : 'not completed'}. Play its story`}
+                  aria-label={`${cleanTitle(pact.title)}: ${pact.verdict === 'kept' ? 'completed' : 'not completed'}${pact.joined ? ', joined' : ''}`}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       {pact.private && <Lock className="size-3.5 shrink-0 text-[var(--muted)]" strokeWidth={2.6} aria-label="Only you or your circle" />}
                       <span className="truncate text-[14px] font-extrabold tracking-[-0.005em] text-[var(--ink)]">{cleanTitle(pact.title)}</span>
                     </span>
-                    <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold text-[var(--muted)]">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-[var(--muted)]">
                       <span
                         className="rounded-full px-2 py-[2px] text-[11.5px] font-extrabold"
                         style={pact.verdict === 'kept' ? { background: '#E9EEF8', color: '#243B70' } : { background: '#FDECEA', color: '#B42318' }}
                       >
                         {pact.verdict === 'kept' ? 'Completed' : 'Not completed'}
                       </span>
-                      {shortDate(pact.start)} – {shortDate(pact.end)} · {pact.finish_unit === 'week' ? `${pact.finish_done} of ${pact.finish_total} weeks` : `${pact.posted + pact.rests} of ${pact.days}`}
+                      <span>
+                        {pact.joined && 'Joined · '}
+                        {shortDate(pact.start)} – {shortDate(pact.end)} · {pact.finish_unit === 'week' ? `${pact.finish_done} of ${pact.finish_total} weeks` : `${pact.posted + pact.rests} of ${pact.days}`}
+                      </span>
                     </span>
                     <span className="mt-2 block">
                       <Dots dots={pact.dots} />
                     </span>
                   </span>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-white">
-                    <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
-                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-[var(--muted)]" strokeWidth={2.2} aria-hidden="true" />
                 </Link>
               </li>
             )
