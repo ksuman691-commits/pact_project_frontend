@@ -501,8 +501,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
         >
           {step === 'who' ? (
             <div className="mx-auto w-full max-w-md px-1 pb-1">
-              <h2 className="text-[26px] font-bold leading-[1.05] tracking-[-0.0175em]">Who sees it?</h2>
-              <p className="mt-1.5 text-[13.5px] font-medium">They see every day you show up, and every day you don&apos;t.</p>
+              <h2 className="text-[26px] font-bold leading-[1.05] tracking-[-0.0175em]">Who sees your pact?</h2>
+              <p className="mt-1.5 text-[13.5px] font-medium">A pact is a promise you prove with photos. They see when you show up, and when you don&apos;t.</p>
             </div>
           ) : step === 'what' ? (
             <PactWriteCard

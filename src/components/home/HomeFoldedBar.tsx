@@ -68,7 +68,7 @@ export default function HomeFoldedBar({
           <CircleMark size={26} />
         </button>
         <div className="mr-1 min-w-0 flex-1">{children}</div>
-        <QuickCreateButtons onCreatePact={onCreatePact} onCreateDare={onCreateDare} />
+        <QuickCreateButtons onCreatePact={onCreatePact} onCreateDare={onCreateDare} still />
         <NotificationsButton count={notificationCount} onClick={onNotificationsClick} />
       </div>
     </div>
