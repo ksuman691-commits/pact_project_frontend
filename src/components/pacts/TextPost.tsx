@@ -14,6 +14,7 @@ import ReportSheet from '@/components/ui/ReportSheet'
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet'
 import { SettingsButton } from '@/components/profile/SettingsGroup'
 import { pactTextService, useRefreshTexts, writerFirstName, type PactText } from '@/lib/api/pactTexts'
+import type { Per } from '@/lib/finishRule'
 import { slot } from '@/lib/pactWhen'
 import { postedAt } from '@/lib/stories'
 import { useAuthStore } from '@/store/auth'
@@ -37,7 +38,7 @@ function textSize(text: string, big: boolean) {
  * What can be done with a text: edit or delete your own, report someone else's.
  * `rows` go in any menu (null when there's no post); `sheets` is what they open, and stays mounted outside that menu.
  */
-export function useTextPostActions(post: PactText | null, weekly = false) {
+export function useTextPostActions(post: PactText | null, per: Per = false) {
   const { user } = useAuthStore()
   const refresh = useRefreshTexts()
   const [asking, setAsking] = useState<{ what: 'edit' | 'delete' | 'report'; post: PactText } | null>(null)
@@ -88,7 +89,7 @@ export function useTextPostActions(post: PactText | null, weekly = false) {
       {asking?.what === 'edit' && target && (
         <TextPostSheet
           pactId={target.pact_id}
-          when={target.day_number != null ? slot(target.day_number, weekly) : null}
+          when={target.day_number != null ? slot(target.day_number, per) : null}
           onClose={() => setAsking(null)}
           edit={{ title: 'Edit post', text: target.text, gif: target.gif, save: ({ text, gif }) => pactTextService.edit(target.pact_id, target.id, text, gif) }}
         />
@@ -120,9 +121,9 @@ export function useTextPostActions(post: PactText | null, weekly = false) {
 }
 
 /** The three dots on the post itself, where no other menu holds its actions (the pact page, lists). */
-function TextPostMenu({ post, weekly = false, className = '' }: { post: PactText; weekly?: boolean; className?: string }) {
+function TextPostMenu({ post, per = false, className = '' }: { post: PactText; per?: Per; className?: string }) {
   const [open, setOpen] = useState(false)
-  const { rows, sheets, mine } = useTextPostActions(post, weekly)
+  const { rows, sheets, mine } = useTextPostActions(post, per)
   return (
     // The photo area behind it takes taps and holds; the menu and its sheets must not reach it.
     <span className={className} onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
@@ -136,7 +137,7 @@ function TextPostMenu({ post, weekly = false, className = '' }: { post: PactText
         <MoreHorizontal className="size-[22px]" aria-hidden="true" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} label={mine ? 'Your post' : 'This post'}>
-        <SheetTitle sub={post.day_number != null ? slot(post.day_number, weekly) : undefined}>{mine ? 'Your post' : `${writerFirstName(post)}'s post`}</SheetTitle>
+        <SheetTitle sub={post.day_number != null ? slot(post.day_number, per) : undefined}>{mine ? 'Your post' : `${writerFirstName(post)}'s post`}</SheetTitle>
         <SheetGroup>{rows?.(() => setOpen(false))}</SheetGroup>
       </Sheet>
       {sheets}
@@ -145,10 +146,10 @@ function TextPostMenu({ post, weekly = false, className = '' }: { post: PactText
 }
 
 /** The post itself, as on the writing screen: a face, a name and when, then the words, then the GIF. */
-function Words({ post, weekly, big = false, clamp = '', children }: { post: PactText; weekly: boolean; big?: boolean; clamp?: string; children?: React.ReactNode }) {
+function Words({ post, per, big = false, clamp = '', children }: { post: PactText; per: Per; big?: boolean; clamp?: string; children?: React.ReactNode }) {
   const { user } = useAuthStore()
   const mine = user?.id != null && Number(user.id) === post.user_id
-  const when = [post.day_number != null ? slot(post.day_number, weekly) : null, postedAt(post.created_at), post.edited ? 'Edited' : null].filter(Boolean).join(' · ')
+  const when = [post.day_number != null ? slot(post.day_number, per) : null, postedAt(post.created_at), post.edited ? 'Edited' : null].filter(Boolean).join(' · ')
   const face = big ? 40 : 36
   return (
     <div className="flex gap-3">
@@ -173,13 +174,13 @@ function Words({ post, weekly, big = false, clamp = '', children }: { post: Pact
  * A text as a slide, where a photo would be: a white page with the CirclePact mark in the corner, like
  * a tweet (owner, 29 Dec). Its own three dots show only where no menu above it holds its actions.
  */
-export function TextPostSlide({ post, weekly = false, page = false, menu = false }: { post: PactText; weekly?: boolean; /** On the pact page, under its buttons. */ page?: boolean; menu?: boolean }) {
+export function TextPostSlide({ post, per = false, page = false, menu = false }: { post: PactText; per?: Per; /** On the pact page, under its buttons. */ page?: boolean; menu?: boolean }) {
   return (
     // The hairlines set the white slide off from the white card around it.
     <div className={`absolute inset-0 flex flex-col bg-white text-[var(--ink)] ${page ? '' : 'border-y border-[var(--hairline)]'}`}>
       <div className={`flex h-11 shrink-0 items-center justify-between ${page ? 'mt-[64px] pl-5 pr-1.5' : 'mt-2 px-4'}`}>
         <CircleMark size={28} title="CirclePact" />
-        {menu && <TextPostMenu post={post} weekly={weekly} />}
+        {menu && <TextPostMenu post={post} per={per} />}
       </div>
       {/* Safe centring: a post too tall for the slide starts at its first line. On a card it fades out at
           the bottom and a tap opens the whole of it; on the pact page it scrolls. */}
@@ -188,7 +189,7 @@ export function TextPostSlide({ post, weekly = false, page = false, menu = false
       >
         {/* A little above the middle, where a short post looks centred under the mark. */}
         <div className="mb-auto mt-auto pb-[8%]">
-          <Words post={post} weekly={weekly} big />
+          <Words post={post} per={per} big />
         </div>
       </div>
     </div>
@@ -196,17 +197,17 @@ export function TextPostSlide({ post, weekly = false, page = false, menu = false
 }
 
 /** A text in a list (a pact with no photo yet, or one that has ended), and on a feed card without a photo. */
-export default function TextPostCard({ post, weekly = false, menu = true, onComment }: { post: PactText; weekly?: boolean; /** Off where the card around it has the menu. */ menu?: boolean; onComment?: () => void }) {
+export default function TextPostCard({ post, per = false, menu = true, onComment }: { post: PactText; per?: Per; /** Off where the card around it has the menu. */ menu?: boolean; onComment?: () => void }) {
   const { user } = useAuthStore()
   const said = post.latest_comment
   return (
     <div className={`rounded-[18px] border border-[var(--hairline)] bg-white pb-3.5 pl-3.5 text-[var(--ink)] ${menu ? 'pr-1 pt-1' : 'pr-3.5 pt-3'}`}>
       <div className={`flex items-center justify-between ${menu ? 'h-11' : 'mb-2.5'}`}>
         <CircleMark size={24} title="CirclePact" />
-        {menu && <TextPostMenu post={post} weekly={weekly} className="shrink-0" />}
+        {menu && <TextPostMenu post={post} per={per} className="shrink-0" />}
       </div>
       <div className={menu ? 'pr-2.5' : ''}>
-        <Words post={post} weekly={weekly} clamp={onComment ? '' : 'line-clamp-[9]'}>
+        <Words post={post} per={per} clamp={onComment ? '' : 'line-clamp-[9]'}>
           {said && (
             <p className="mt-2.5 line-clamp-2 break-words text-[13px] leading-[1.4]">
               <span className="font-extrabold">{Number(user?.id) === said.user_id ? 'You' : String(said.full_name || said.username).trim().split(/\s+/)[0]}</span> {said.text}

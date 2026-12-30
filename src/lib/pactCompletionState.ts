@@ -48,7 +48,7 @@ export function resolvePactCompletionViewState(
   const lastPactDate = addDays(pact.start_date, pact.duration_days - 1);
   if (today <= lastPactDate) return null;
 
-  // Same rule as the server's finaliser: rest days count, and weekly pacts are judged by weeks.
+  // Same rule as the server's finaliser: rest days count, and weekly and monthly pacts are judged by weeks and months.
   const rule = finishRule(pact, { fallbackPosted: fallbackDaysCompleted });
   return rule.done >= rule.needed ? 'provisional_completed' : 'provisional_not_completed';
 }

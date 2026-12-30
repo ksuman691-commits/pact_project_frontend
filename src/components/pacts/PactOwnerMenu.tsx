@@ -14,7 +14,9 @@ import { cleanTopic } from '@/lib/topics'
 import { lastDayOn } from '@/lib/pactEnded'
 import { queryKeys } from '@/lib/queryKeys'
 import { closeThenNavigate } from '@/hooks/useBackToClose'
-import { countsWeeks, slotOf } from '@/lib/pactWhen'
+import { spanOf } from '@/lib/finishRule'
+import { lengthOf } from '@/lib/pactRhythm'
+import { perOf, slotOf } from '@/lib/pactWhen'
 
 type PactLike = {
   id: number | string
@@ -36,7 +38,8 @@ type PactLike = {
 }
 
 type SheetName = null | 'menu' | 'edit' | 'extend' | 'calendar' | 'topics'
-const EXTEND_OPTIONS = [7, 14, 21, 30]
+/** What can be added, in days; a weekly or monthly pact grows by whole weeks or months. The server takes up to 90. */
+const EXTEND_OPTIONS = { day: [7, 14, 21, 30], week: [7, 14, 28, 56], month: [30, 60, 90] }
 
 function serverReason(error: any, fallback: string): string {
   return error?.response?.data?.detail && typeof error.response.data.detail === 'string' ? error.response.data.detail : fallback
@@ -56,7 +59,9 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
   const [busy, setBusy] = useState(false)
   const [title, setTitle] = useState(pact.title ?? '')
   const [details, setDetails] = useState(pact.description ?? '')
-  const [extra, setExtra] = useState(7)
+  const per = perOf(pact)
+  const [extra, setExtra] = useState(EXTEND_OPTIONS[per || 'day'][0])
+  const addTitle = per === 'month' ? 'Add months' : per ? 'Add weeks' : 'Add days'
   const [time, setTime] = useState('07:00')
   const [topicList, setTopicList] = useState<string[]>(Array.isArray(pact.topics) ? pact.topics : [])
   const [topicDraft, setTopicDraft] = useState('')
@@ -110,7 +115,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
   }
 
   const saveExtend = () =>
-    void run(() => pactService.extend(pactId, extra), `Extended by ${extra} days`, "Couldn't extend this pact. Try again.")
+    void run(() => pactService.extend(pactId, extra), `Extended by ${lengthOf(extra, per)}`, "Couldn't extend this pact. Try again.")
 
   const remove = async () => {
     setBusy(true)
@@ -145,7 +150,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
     setSheet(null)
     setConfirming(question)
   }
-  const day = pact.current_day != null && total ? slotOf(Number(pact.current_day), total, countsWeeks(pact)) : null
+  const day = pact.current_day != null && total ? slotOf(Number(pact.current_day), total, perOf(pact)) : null
   const open = pact.allow_joins !== false
   const tiles: SheetTile[] = [
     ...(role === 'creator' ? [{ icon: <Pencil strokeWidth={2} />, label: 'Edit', onClick: () => setSheet('edit') }] : []),
@@ -169,7 +174,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
         open={sheet !== null}
         onClose={() => setSheet(null)}
         locked={busy}
-        label={sheet === 'edit' ? 'Edit pact' : sheet === 'extend' ? 'Add days' : sheet === 'calendar' ? 'Add to calendar' : sheet === 'topics' ? 'Topics' : 'Pact options'}
+        label={sheet === 'edit' ? 'Edit pact' : sheet === 'extend' ? addTitle : sheet === 'calendar' ? 'Add to calendar' : sheet === 'topics' ? 'Topics' : 'Pact options'}
       >
         {sheet === 'menu' && (
           <>
@@ -190,11 +195,11 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
                   />
                 )}
                 {!running ? (
-                  <SettingsInfo icon={<CalendarPlus />} title="Add days" sub="This pact has ended. Start a new one to keep going." />
+                  <SettingsInfo icon={<CalendarPlus />} title={addTitle} sub="This pact has ended. Start a new one to keep going." />
                 ) : isPaid ? (
-                  <SettingsInfo icon={<CalendarPlus />} title="Add days" sub="People paid to watch this pact as it is, so its length stays." value={<Lock className="size-4" aria-hidden="true" />} />
+                  <SettingsInfo icon={<CalendarPlus />} title={addTitle} sub="People paid to watch this pact as it is, so its length stays." value={<Lock className="size-4" aria-hidden="true" />} />
                 ) : (
-                  <SettingsButton icon={<CalendarPlus />} title="Add days" value={total ? `${total} days` : undefined} arrow onClick={() => setSheet('extend')} />
+                  <SettingsButton icon={<CalendarPlus />} title={addTitle} value={total ? lengthOf(total, per) : undefined} arrow onClick={() => setSheet('extend')} />
                 )}
               </SheetGroup>
             )}
@@ -241,7 +246,7 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
 
         {sheet === 'calendar' && (
           <>
-            <SheetTitle sub={`A reminder every ${pact.proof_submission_frequency === 'weekly' ? 'week' : 'day'} until the pact ends. We never read your calendar.`}>Add to your calendar</SheetTitle>
+            <SheetTitle sub={`A reminder every ${{ week: 'week', month: '30 days', day: 'day' }[perOf(pact) || 'day']} until the pact ends. We never read your calendar.`}>Add to your calendar</SheetTitle>
             <SheetGroup>
               <label className="flex min-h-[60px] items-center justify-between gap-3 px-4 text-[14px] font-bold">
                 Remind me at
@@ -325,9 +330,9 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
 
         {sheet === 'extend' && (
           <>
-            <SheetTitle sub="Keep going without starting over. Your streak and moments stay.">Add days</SheetTitle>
-            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Days to add">
-              {EXTEND_OPTIONS.map((n) => (
+            <SheetTitle sub="Keep going without starting over. Your streak and moments stay.">{addTitle}</SheetTitle>
+            <div className={`grid ${per === 'month' ? 'grid-cols-3' : 'grid-cols-4'} gap-2`} role="radiogroup" aria-label={`${addTitle.slice(4)} to add`}>
+              {EXTEND_OPTIONS[per || 'day'].map((n) => (
                 <button
                   key={n}
                   type="button"
@@ -336,15 +341,15 @@ export default function PactOwnerMenu({ pact, role = 'creator', onDark = false, 
                   onClick={() => setExtra(n)}
                   className={`h-[60px] rounded-[18px] text-[16px] font-extrabold tabular-nums tracking-[-0.01em] ${extra === n ? 'bg-[var(--navy)] text-white' : 'border border-[var(--hairline)] bg-white'}`}
                 >
-                  +{n}
+                  +{n / spanOf(per)}
                 </button>
               ))}
             </div>
             <p className="px-1 text-[13px] font-semibold">
-              {total ? `${total} → ${total + extra} days` : `+${extra} days`}
+              {total ? `${lengthOf(total, per)} → ${lengthOf(total + extra, per)}` : `+${lengthOf(extra, per)}`}
               {lastDayOn(pact.end_date, extra) ? ` · last day ${lastDayOn(pact.end_date, extra)}` : ''}
             </p>
-            <SheetButton onClick={saveExtend} disabled={busy}>{busy ? 'Adding…' : `Add ${extra} days`}</SheetButton>
+            <SheetButton onClick={saveExtend} disabled={busy}>{busy ? 'Adding…' : `Add ${lengthOf(extra, per)}`}</SheetButton>
           </>
         )}
       </Sheet>

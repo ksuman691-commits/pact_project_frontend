@@ -46,9 +46,9 @@ import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { dayNotePromptFor, metricUnit } from '@/lib/pactStory';
 import { startsWhen } from '@/lib/startsWhen';
-import { finishLineFor, finishRule, unitWord } from '@/lib/finishRule';
+import { finishLineFor, finishRule, pactWindow, rulePer, spanOf, unitWord } from '@/lib/finishRule';
+import { perOf, slot, slotOf } from '@/lib/pactWhen';
 import { shareUrl } from '@/lib/siteUrl';
-import { slot, slotOf } from '@/lib/pactWhen';
 
 // Support (the old swipe-right vote-support action) has been removed —
 // Cheer and Join now cover that ground, so "skip" is the only remaining
@@ -563,9 +563,9 @@ export default function FeedPactCard({
   const sameDayTiles = slideDay != null ? tiles.filter((tile) => Number(tile.day) === slideDay) : [];
   const positionInDay = activeProof ? sameDayTiles.findIndex((tile) => tile.id === activeProof.id) + 1 : 0;
   const totalDays = Number(pact.total_days ?? pact.duration_days ?? progressInfo?.totalDays ?? 0);
-  // Days, or weeks on an "Every week" pact.
+  // Days, or weeks or months on a weekly or monthly pact.
   const rule = finishRule(pact);
-  const weekly = rule.unit === 'week';
+  const per = rulePer(rule);
   const finishedPact = pactEnded && (pact.status === 'completed' || rule.done >= rule.needed);
   // The chip is always TODAY's progress, matching Home and the "Post Day N" button. The day of the
   // clip on screen is a separate, smaller "Posted Day N" chip, only when it adds something.
@@ -576,17 +576,17 @@ export default function FeedPactCard({
     : starts
       ? `Starts ${starts}`
     : dayNo
-      ? slotOf(dayNo, totalDays, weekly)
+      ? slotOf(dayNo, totalDays, per)
       : null;
-  const postLabel = starts ? 'Post Day 0' : weekly ? `Post ${slot(dayNo || 1, true).toLowerCase()}` : `Post Day ${dayNo || 1}`;
+  const postLabel = starts ? 'Post Day 0' : per ? `Post ${slot(dayNo || 1, per).toLowerCase()}` : `Post Day ${dayNo || 1}`;
   const privateTag = pact.media_locked ? (pact.watch_price ? `Private · ₹${pact.watch_price}` : 'Private') : null;
   const todayKey = new Date().toDateString();
   // The page may know about today's videos (stories); the card's own moments
   // also catch photos. Either one means you've posted today.
   const postedToday =
     Boolean(postedTodayProp) ||
-    // An "Every week" pact is done for the week after one post.
-    (weekly && todayPacts.some((row) => row.id === pact.id && row.posted_today)) ||
+    // A weekly or monthly pact is done for the week or month after one post.
+    (per && todayPacts.some((row) => row.id === pact.id && row.posted_today)) ||
     // Words don't count: only a photo or video does.
     tiles.some((tile) => tile.type !== 'text' && tile.uploadedAt && new Date(tile.uploadedAt).toDateString() === todayKey && (!tile.uploader || tile.uploader === user?.username));
   // Your own live pact: your face sits in the CirclePact watch, filling with red as
@@ -602,9 +602,9 @@ export default function FeedPactCard({
           const days = Math.floor(leftMs / 86_400_000);
           return {
             endsAt: todayEndsAt,
-            elapsed: 1 - Math.min(1, leftMs / ((todayRow.weekly ? 7 : 1) * 86_400_000)),
-            // An "Every week" pact is done, or closes, for the week.
-            when: todayRow.weekly ? 'this week' : 'today',
+            elapsed: 1 - Math.min(1, leftMs / (spanOf(perOf(todayRow)) * 86_400_000)),
+            // A weekly or monthly pact is done, or closes, for the week or month.
+            when: perOf(todayRow) ? `this ${perOf(todayRow)}` : 'today',
             done: Boolean(todayRow.posted_today || postedToday),
             leftLabel: days >= 2 ? `${days} days` : hours > 0 ? `${hours}h ${minutes}m` : `${Math.max(1, minutes)}m`,
           };
@@ -724,7 +724,7 @@ export default function FeedPactCard({
   const handleCopyShareLink = async () => {
     const url = shareUrl(resolvedDetailHref);
     // The goal and the ask go with the link, so the person opening it knows why they got it.
-    const text = `${pactInviteMessage({ title: pact.title, mine: isOwnPact, day: dayNo || null, totalDays: totalDays || null, weekly, creatorName: pact.creator_full_name || pact.creator_username })} ${url}`;
+    const text = `${pactInviteMessage({ title: pact.title, mine: isOwnPact, day: dayNo || null, totalDays: totalDays || null, per, creatorName: pact.creator_full_name || pact.creator_username })} ${url}`;
 
     try {
       if (navigator.clipboard?.writeText) {
@@ -862,7 +862,7 @@ export default function FeedPactCard({
   const editableNote: NoteTarget | null = deletableMoment?.proofId != null && activeProof
     ? { proofId: deletableMoment.proofId, note: activeProof.description ?? '', gif: activeProof.gif ?? null, day: slideDay }
     : null;
-  const postMenu = useTextPostActions(user && !lockedForMe && !hideHeroAndTitle ? activePost : null, weekly);
+  const postMenu = useTextPostActions(user && !lockedForMe && !hideHeroAndTitle ? activePost : null, per);
   // Nobody reports their own pact.
   const reportable = canReport && !isCreator;
   const hasMenu = uploadAllowed || (deletableMoment && pact.id != null) || reportable || postMenu.rows != null;
@@ -892,12 +892,12 @@ export default function FeedPactCard({
         </SheetGroup>}
       </Sheet>
       {postMenu.sheets}
-      {editingNote && <EditNoteSheet pactId={Number(pact.id)} target={editingNote} weekly={weekly} onClose={() => setEditingNote(null)} />}
+      {editingNote && <EditNoteSheet pactId={Number(pact.id)} target={editingNote} per={per} onClose={() => setEditingNote(null)} />}
       <BodyPortal>
         <DeleteMomentSheet
           open={confirmDeleteMoment && !!deletableMoment}
           day={deletableMoment?.day ?? null}
-          weekly={weekly}
+          per={per}
           busy={deletingMoment}
           onCancel={() => setConfirmDeleteMoment(false)}
           onConfirm={async () => {
@@ -971,7 +971,7 @@ export default function FeedPactCard({
     !watch && privateTag ? { text: privateTag, lock: true, style: { background: '#fff', color: 'var(--navy)' } } : null,
   ].filter(Boolean) as { text: string; tick?: boolean; lock?: boolean; style: React.CSSProperties }[];
   // You wrote today (or this week) but haven't shown it: say so, or it looks done.
-  const photoStillNeeded = uploadAllowed && !starts && !postedToday && texts.some((post) => post.user_id === Number(user?.id) && post.day_number != null && post.day_number > 0 && slot(post.day_number, weekly) === slot(dayNo || 1, weekly));
+  const photoStillNeeded = uploadAllowed && !starts && !postedToday && texts.some((post) => post.user_id === Number(user?.id) && post.day_number != null && post.day_number > 0 && slot(post.day_number, per) === slot(dayNo || 1, per));
   const noPhotoCaption = (
     <div className={`pointer-events-none text-[var(--ink)] ${fit ? 'px-3.5 pb-2 pt-2' : 'px-[18px] pb-2.5 pt-3'}`}>
       {pills.length > 0 && (
@@ -992,7 +992,7 @@ export default function FeedPactCard({
             <span className="shrink-0">{badgeText}</span>
             {finish && <span className="truncate text-[var(--muted)]">{finish.long}</span>}
           </div>
-          {photoStillNeeded && <p className="mt-1 text-[12.5px] font-medium text-[var(--muted)]">A photo is still needed for {weekly ? slot(dayNo || 1, true).toLowerCase() : `Day ${dayNo || 1}`}</p>}
+          {photoStillNeeded && <p className="mt-1 text-[12.5px] font-medium text-[var(--muted)]">A photo is still needed for {per ? slot(dayNo || 1, per).toLowerCase() : `Day ${dayNo || 1}`}</p>}
           <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-[#E3E6EC]">
             <div className="cp-fill-x h-full rounded-full" style={{ width: `${Math.round(progressShare * 100)}%`, background: pactEnded && !finishedPact ? '#F87171' : '#243B70' }} />
           </div>
@@ -1033,8 +1033,8 @@ export default function FeedPactCard({
     });
   })();
   // One mark per day for pacts up to about six weeks, a plain bar for longer ones.
-  const segmented = totalDays > 0 && (weekly || totalDays <= 45);
-  const progressRight = pactEnded ? badgeText : starts ? badgeText : dayNo && totalDays ? (weekly ? slotOf(dayNo, totalDays, true) : `Day ${dayNo}/${totalDays}`) : null;
+  const segmented = totalDays > 0 && (per || totalDays <= 45);
+  const progressRight = pactEnded ? badgeText : starts ? badgeText : dayNo && totalDays ? (per ? slotOf(dayNo, totalDays, per) : `Day ${dayNo}/${totalDays}`) : null;
   const progressLeft = pactEnded
     ? null
     : showMomentum && !starts
@@ -1051,12 +1051,12 @@ export default function FeedPactCard({
           : null;
   const progressBar = segmented && !pactEnded ? (
       <div className="flex flex-1 gap-[2px]" aria-hidden="true">
-        {Array.from({ length: weekly ? rule.total : totalDays }, (_, i) => {
-          if (weekly) {
-            // One mark per week: navy once it has a post, a lighter blue for the open one.
-            const thisWeek = Math.max(0, Math.ceil(dayNo / 7) - 1);
-            const kept = (Array.isArray(pact.moment_days) ? pact.moment_days : []).some((d: any) => Math.ceil(Number(d) / 7) - 1 === i) || (i === thisWeek && dayNo > 0 && postedToday);
-            return <span key={i} className="h-[3px] flex-1 rounded-[2px]" style={{ background: kept ? '#243B70' : i === thisWeek && dayNo > 0 ? '#9FB0D6' : 'var(--hairline)' }} />;
+        {Array.from({ length: per ? rule.total : totalDays }, (_, i) => {
+          if (per) {
+            // One mark per week or month: navy once it has a post, a lighter blue for the open one.
+            const open = Math.max(0, pactWindow(dayNo, per));
+            const kept = (Array.isArray(pact.moment_days) ? pact.moment_days : []).some((d: any) => pactWindow(Number(d), per) === i) || (i === open && dayNo > 0 && postedToday);
+            return <span key={i} className="h-[3px] flex-1 rounded-[2px]" style={{ background: kept ? '#243B70' : i === open && dayNo > 0 ? '#9FB0D6' : 'var(--hairline)' }} />;
           }
           const dayIndex = i + 1;
           const background =
@@ -1378,7 +1378,7 @@ export default function FeedPactCard({
               // Takes whatever height the card gives it; the slides fill that.
               <div className="absolute inset-0">
                 {tiles.length > 0 ? (
-                  <PactGallery proofs={galleryItems} weekly={weekly} interactive={false} fillHeight uprightFills dotsPosition="none" hideProofBadge onActiveIndexChange={setActiveProofIndex} />
+                  <PactGallery proofs={galleryItems} per={per} interactive={false} fillHeight uprightFills dotsPosition="none" hideProofBadge onActiveIndexChange={setActiveProofIndex} />
                 ) : (
                   <div className="cp-media-loading relative size-full bg-[var(--ink)]">
                     <FitMedia src={momentStory!.video_url} video={!isPhotoStory(momentStory!)} uprightFills={!isPhotoStory(momentStory!)} />
@@ -1388,7 +1388,7 @@ export default function FeedPactCard({
             ) : tiles.length > 0 ? (
               <PactGallery
                 proofs={galleryItems}
-                weekly={weekly}
+                per={per}
                 interactive={false}
                 aspectClassName={edgeToEdge ? 'aspect-[4/5] cp-feed-photo' : 'aspect-[4/5]'}
                 dotsPosition="none"
@@ -1405,7 +1405,7 @@ export default function FeedPactCard({
             {tiles.length > 0 && activeProof?.type !== 'text' && (slideDay != null || slideWho) && (
               <span className="pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-black/60 py-1 pl-1 pr-2.5 text-[12.5px] font-bold text-white">
                 {slideDay != null && (
-                  <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[11.5px] font-extrabold text-[var(--ink)]">{slot(slideDay, weekly)}</span>
+                  <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[11.5px] font-extrabold text-[var(--ink)]">{slot(slideDay, per)}</span>
                 )}
                 <span className="truncate">{[slideWho, slideWhen].filter(Boolean).join(' · ')}</span>
               </span>
@@ -1473,7 +1473,7 @@ export default function FeedPactCard({
                 </div>
                 {lonePost && (
                   <div className={fit ? 'px-3 pt-2' : 'px-3.5 pt-3'}>
-                    <TextPostCard post={{ ...lonePost, comment_count: photoCommentCount ?? lonePost.comment_count }} weekly={weekly} menu={false} />
+                    <TextPostCard post={{ ...lonePost, comment_count: photoCommentCount ?? lonePost.comment_count }} per={per} menu={false} />
                     {texts.length > 1 && <p className="px-1 pt-2 text-[12.5px] font-bold text-[var(--navy)]">{texts.length - 1} more {texts.length === 2 ? 'post' : 'posts'}</p>}
                   </div>
                 )}
@@ -1515,16 +1515,16 @@ export default function FeedPactCard({
           photoCommentCount == null
             ? null
             : activePost
-              ? { id: activePost.id, kind: 'text', count: photoCommentCount, all: commentsAll, label: `${activePost.user_id === Number(user?.id) ? 'Your' : `${String(activePost.full_name || activePost.username).split(/\s+/)[0]}'s`} post${activePost.day_number != null ? ` · ${slot(activePost.day_number, weekly)}` : ''}` }
+              ? { id: activePost.id, kind: 'text', count: photoCommentCount, all: commentsAll, label: `${activePost.user_id === Number(user?.id) ? 'Your' : `${String(activePost.full_name || activePost.username).split(/\s+/)[0]}'s`} post${activePost.day_number != null ? ` · ${slot(activePost.day_number, per)}` : ''}` }
               : activeProof
-                ? { id: Number(activeProof.id), count: photoCommentCount, all: commentsAll, label: `${slideWho === 'You' ? 'Your' : `${slideWho || 'Someone'}'s`} ${activeProof.type === 'video' ? 'video' : 'photo'}${slideDay != null ? ` · ${slot(slideDay, weekly)}` : ''}` }
+                ? { id: Number(activeProof.id), count: photoCommentCount, all: commentsAll, label: `${slideWho === 'You' ? 'Your' : `${slideWho || 'Someone'}'s`} ${activeProof.type === 'video' ? 'video' : 'photo'}${slideDay != null ? ` · ${slot(slideDay, per)}` : ''}` }
                 : null
         }
         onPhotoCountChange={(id, count) => setPhotoCounts((prev) => ({ ...prev, [activePost ? -id : id]: count }))}
         question={pact.moment_question ?? null}
         askerName={isOwnPact ? 'You' : String(creatorAvatarName || creatorLabel || 'They').split(/\s+/)[0]}
         creatorId={pact.creator_id ?? null}
-        weekly={weekly}
+        per={per}
       />
 
       {reportSheetOpen && (

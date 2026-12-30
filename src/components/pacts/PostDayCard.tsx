@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { lastDayOn } from '@/lib/pactEnded'
-import { canStillMiss, unitWord, type FinishRule } from '@/lib/finishRule'
-import { timeLeft } from '@/lib/timeLeft'
+import { canStillMiss, finishRule, pactWindow, rulePer, spanOf, unitWord, type FinishRule } from '@/lib/finishRule'
 import { slot } from '@/lib/pactWhen'
+import { timeLeft } from '@/lib/timeLeft'
 import PostChoices, { type PostStart } from './PostChoices'
 
 /** Minutes left in today, in the pact's own time zone (a day closes at its midnight). */
@@ -65,26 +65,26 @@ export default function PostDayCard({ day, totalDays, rule, endDate, timeZone, a
     const timer = window.setInterval(() => setMinutesLeft(minutesLeftToday(timeZone)), 30_000)
     return () => window.clearInterval(timer)
   }, [timeZone])
-  const weekly = rule?.unit === 'week'
-  // An "Every week" pact stays open to the end of its pact week (or the pact, if that's sooner).
-  const daysMore = weekly ? Math.max(0, Math.min(Math.ceil(day / 7) * 7, totalDays) - day) : 0
+  const per = rulePer(rule)
+  // A weekly or monthly pact stays open to the end of its pact week or month (or the pact, if that's sooner).
+  const daysMore = per ? Math.max(0, Math.min((pactWindow(day, per) + 1) * spanOf(per), totalDays) - day) : 0
   const left = minutesLeft != null && daysMore > 0 ? timeLeft(new Date(Date.now() + minutesLeft * 60_000 + daysMore * 86_400_000).toISOString()) : leftValue(minutesLeft)
   const [today] = useState(() => todayLabel(timeZone))
   const spare = rule ? canStillMiss(rule, day) : 0
   const lastDay = lastDayOn(endDate)
   const facts = [
-    left && !starts ? { value: left, label: weekly ? 'left this week' : 'left today', color: 'var(--navy)' } : null,
+    left && !starts ? { value: left, label: per ? `left this ${per}` : 'left today', color: 'var(--navy)' } : null,
     { value: `${spare} ${unitWord(spare, rule?.unit ?? 'day')}`, label: 'you can miss', color: 'var(--ink)' },
     lastDay ? { value: lastDay, label: 'last day', color: 'var(--ink)' } : null,
   ].filter(Boolean) as { value: string; label: string; color: string }[]
 
-  const postLabel = weekly && !starts ? `Post ${slot(day, true).toLowerCase()}` : `Post Day ${starts ? 0 : day}`
+  const postLabel = per && !starts ? `Post ${slot(day, per).toLowerCase()}` : `Post Day ${starts ? 0 : day}`
 
   return (
     <div className="flex flex-col items-center rounded-[26px] bg-[var(--pacts-bg)] px-5 pb-5 pt-[30px] text-center text-[var(--ink)]">
       {today && <p className="text-[13.5px] font-semibold text-[var(--muted)]">{today}</p>}
-      <h2 className="mt-1.5 text-balance text-[clamp(32px,10.2vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em]">{starts ? `Starts ${starts}` : day === 1 ? `${slot(1, weekly)} starts today` : `${slot(day, weekly)} is open`}</h2>
-      <p className="mt-2 text-[14px] leading-snug">{starts ? `${slot(1, weekly)} opens then. Anything you post before it is Day 0.` : weekly ? 'One photo or short video this week is all it takes.' : alone ? 'One photo or a short video is all it takes.' : 'Nobody has posted yet. Be first.'}</p>
+      <h2 className="mt-1.5 text-balance text-[clamp(32px,10.2vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em]">{starts ? `Starts ${starts}` : day === 1 ? `${slot(1, per)} starts today` : `${slot(day, per)} is open`}</h2>
+      <p className="mt-2 text-[14px] leading-snug">{starts ? `${slot(1, per)} opens then. Anything you post before it is Day 0.` : per ? `One photo or short video this ${per} is all it takes.` : alone ? 'One photo or a short video is all it takes.' : 'Nobody has posted yet. Be first.'}</p>
       <dl className="mb-6 mt-6 grid w-full" style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}>
         {facts.map((fact, i) => (
           <div key={fact.label} className={`flex flex-col-reverse px-1 ${i ? 'border-l border-black/25' : ''}`}>

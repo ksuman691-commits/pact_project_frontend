@@ -15,6 +15,7 @@ import UserAvatarLink from '@/components/UserAvatarLink';
 import { parseApiDate } from '@/lib/dareCountdown';
 import MomentGif from '@/components/MomentGif';
 import WatcherReportSheet from '@/components/WatcherReportSheet';
+import type { Per } from '@/lib/finishRule';
 import { slot } from '@/lib/pactWhen';
 
 const INK = '#20232B';
@@ -105,7 +106,7 @@ function CommentRow({
   onDeleted,
   likeOverride,
   onLike,
-  weekly = false,
+  per = false,
 }: {
   comment: PactComment;
   pactId: number;
@@ -117,7 +118,7 @@ function CommentRow({
   onDeleted: (comment: PactComment) => void;
   likeOverride?: { liked: boolean; count: number };
   onLike: (comment: PactComment, next: boolean) => void;
-  weekly?: boolean;
+  per?: Per;
 }) {
   const own = me != null && comment.user_id === me;
   const name = own ? 'You' : nameOf(comment);
@@ -171,7 +172,7 @@ function CommentRow({
               <Camera className="mr-1 inline size-[13px] -translate-y-px" strokeWidth={2.2} role="img" aria-label="Posted with a photo or video" />
             )}
             {comment.answer_label ? `voted ${comment.answer_label} · ` : ''}
-            {comment.day_number != null ? `${slot(comment.day_number, weekly)} · ` : ''}
+            {comment.day_number != null ? `${slot(comment.day_number, per)} · ` : ''}
             {shortAgo(comment.created_at)}
           </span>
         </div>
@@ -240,7 +241,7 @@ function CommentRow({
 
 function Replies({
   pactId,
-  weekly,
+  per,
   parentId,
   me,
   highlightId,
@@ -250,7 +251,7 @@ function Replies({
   onDeleted,
   onLike,
 }: {
-  weekly: boolean;
+  per: Per;
   pactId: number;
   parentId: number;
   me?: number;
@@ -280,7 +281,7 @@ function Replies({
         <CommentRow
           key={reply.id}
           comment={reply}
-          weekly={weekly}
+          per={per}
           pactId={pactId}
           me={me}
           small
@@ -308,8 +309,8 @@ interface CommentSectionProps {
   /** First name of whoever asked it ("Priya asks"). */
   askerName?: string;
   creatorId?: number | null;
-  /** An "Every week" pact: Week 2, not Day 9. */
-  weekly?: boolean;
+  /** A weekly or monthly pact: Week 2 or Month 2, not Day 9. */
+  per?: Per;
   /** The day on screen on the pact page: new comments belong to it and its comments come first. */
   day?: number | null;
   photo?: CommentPhoto | null;
@@ -325,7 +326,7 @@ export default function CommentSection({
   question = null,
   askerName = 'They',
   creatorId = null,
-  weekly = false,
+  per = false,
   day = null,
   photo = null,
   onPhotoCountChange,
@@ -506,8 +507,8 @@ export default function CommentSection({
   const chipDay = latestDay;
   const quickReplies =
     me != null && creatorId != null && me === Number(creatorId)
-      ? ['Thank you all', weekly ? 'See you next week' : 'See you tomorrow', weekly ? 'Same time next week?' : 'Same time tomorrow?']
-      : [chipDay ? (weekly ? `Strong ${slot(chipDay, true).toLowerCase()}` : `Strong Day ${chipDay}`) : 'Strong one', 'How did it feel?', weekly ? 'Same time next week?' : 'Same time tomorrow?'];
+      ? ['Thank you all', per ? `See you next ${per}` : 'See you tomorrow', per ? `Same time next ${per}?` : 'Same time tomorrow?']
+      : [chipDay ? (per ? `Strong ${slot(chipDay, per).toLowerCase()}` : `Strong Day ${chipDay}`) : 'Strong one', 'How did it feel?', per ? `Same time next ${per}?` : 'Same time tomorrow?'];
 
   const deleted = (comment: PactComment) => {
     // Taking a comment down takes its replies with it.
@@ -544,7 +545,7 @@ export default function CommentSection({
       )}
       <div className="flex shrink-0 items-center px-5 pb-0.5 pt-2">
         <span className="text-[12px] font-semibold" style={{ color: MUTED }}>
-          {listed} {listed === 1 ? 'comment' : 'comments'} · {!photo && day != null && dayCount > 0 ? `${slot(day, weekly)} first` : 'newest first'}
+          {listed} {listed === 1 ? 'comment' : 'comments'} · {!photo && day != null && dayCount > 0 ? `${slot(day, per)} first` : 'newest first'}
         </span>
       </div>
 
@@ -584,7 +585,7 @@ export default function CommentSection({
                 <div key={comment.id}>
                   <CommentRow
                     comment={comment}
-                    weekly={weekly}
+                    per={per}
                     pactId={pactId}
                     me={me}
                     highlighted={highlightId === comment.id}
@@ -608,7 +609,7 @@ export default function CommentSection({
                   {open && (
                     <Replies
                       pactId={pactId}
-                      weekly={weekly}
+                      per={per}
                       parentId={comment.id}
                       me={me}
                       highlightId={highlightId}

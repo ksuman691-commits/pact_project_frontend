@@ -9,6 +9,9 @@ import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { fireConfetti, stopConfetti } from '@/lib/celebrations'
 import { EASE, haptic } from '@/lib/motion'
 import OthersDoingThis from '@/components/occasions/OthersDoingThis'
+import { spanOf, type Per } from '@/lib/finishRule'
+import { lengthOf } from '@/lib/pactRhythm'
+import { slotShort } from '@/lib/pactWhen'
 
 const MAX_DOTS = 30
 
@@ -20,6 +23,7 @@ const MAX_DOTS = 30
 export default function PactLiveBeat({
   title,
   days,
+  per = false,
   hasDay1,
   subtitle,
   inviteLabel,
@@ -32,6 +36,8 @@ export default function PactLiveBeat({
 }: {
   title: string
   days: number
+  /** A weekly or monthly pact: one dot per week or month, and its length in those. */
+  per?: Per
   hasDay1: boolean
   subtitle: string
   inviteLabel: string
@@ -47,7 +53,7 @@ export default function PactLiveBeat({
   const reduce = useReduceMotion()
   const [mounted, setMounted] = useState(false)
   const [typed, setTyped] = useState(reduce ? title : '')
-  const dots = Math.min(Math.max(days, 1), MAX_DOTS)
+  const dots = Math.min(Math.max(Math.ceil(days / spanOf(per)), 1), MAX_DOTS)
 
   useEffect(() => setMounted(true), [])
 
@@ -95,21 +101,21 @@ export default function PactLiveBeat({
       </h2>
 
       <motion.div
-        className="flex size-[92px] items-center justify-center rounded-full text-[24px] font-extrabold"
+        className="flex size-[92px] shrink-0 items-center justify-center rounded-full text-[24px] font-extrabold"
         style={{ border: `4px ${hasDay1 ? 'solid' : 'dashed'} rgba(255,255,255,${hasDay1 ? 1 : 0.55})`, opacity: hasDay1 ? 1 : 0.85 }}
         initial={reduce ? { scale: 1, rotate: -6 } : { scale: 2.6, rotate: -18, opacity: 0 }}
         animate={{ scale: 1, rotate: -6, opacity: hasDay1 ? 1 : 0.85 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14, delay: reduce ? 0 : 0.9 }}
         aria-hidden="true"
       >
-        D1
+        {slotShort(1, per)}
       </motion.div>
 
-      <div className="mx-auto mt-5 grid w-[240px] grid-cols-[repeat(15,1fr)] gap-[5px]" aria-hidden="true">
+      <div className="mx-auto mt-5 flex w-[240px] flex-wrap justify-center gap-[5px]" aria-hidden="true">
         {Array.from({ length: dots }).map((_, i) => (
           <motion.i
             key={i}
-            className="block h-[10px] rounded-full"
+            className="block h-[10px] w-[11px] rounded-full"
             style={{ border: '0.5px solid rgba(255,255,255,0.4)', background: i === 0 && hasDay1 ? '#FFFFFF' : 'transparent', borderColor: i === 0 && hasDay1 ? '#FFFFFF' : undefined }}
             initial={reduce ? false : { opacity: 0, scale: 0.3 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -119,7 +125,7 @@ export default function PactLiveBeat({
       </div>
 
       <motion.div {...rise(1.9)} className="mb-4 mt-3 text-[12.5px] opacity-80">
-        {subtitle} · {days} {days === 1 ? 'day' : 'days'}
+        {subtitle} · {lengthOf(days, per)}
       </motion.div>
       {message && (
         <motion.p

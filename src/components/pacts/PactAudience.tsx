@@ -15,8 +15,8 @@ import { useBackToClose } from '@/hooks/useBackToClose'
 import { useCircles } from '@/hooks/useCircles'
 import { lastDayOn } from '@/lib/pactEnded'
 import { useFollowers } from '@/hooks/useFollows'
-import { countsWeeks, slot } from '@/lib/pactWhen'
-import { pactWeek } from '@/lib/finishRule'
+import { pactWindow } from '@/lib/finishRule'
+import { perOf, slot } from '@/lib/pactWhen'
 
 const INK = '#20232B'
 const MUTED = '#5F6572'
@@ -50,11 +50,11 @@ function timeOf(value?: string | null) {
 
 /** Everyone in the pact, with the moment they posted today (if any). Posted first, then you, then the rest. */
 export function buildPeople({ pact, participants, moments, currentDay, viewerId, creatorName }: Params): Person[] {
-  const weekly = countsWeeks(pact)
+  const per = perOf(pact)
   const today = new Map<string, PostedMoment>()
   moments.forEach((moment) => {
-    // An "Every week" pact asks once a week: anyone who posted this week is done.
-    const now = weekly ? moment.day != null && moment.day > 0 && currentDay > 0 && pactWeek(moment.day) === pactWeek(currentDay) : moment.day === currentDay
+    // A weekly or monthly pact asks once: anyone who posted this week or month is done.
+    const now = per ? moment.day != null && moment.day > 0 && currentDay > 0 && pactWindow(moment.day, per) === pactWindow(currentDay, per) : moment.day === currentDay
     if (!now || moment.userId == null) return
     const key = String(moment.userId)
     const prior = today.get(key)
@@ -212,7 +212,7 @@ export function PactAudienceLine({
   }
   const reach = kind === 'followers' ? ' · shown to followers' : kind === 'public' ? ' · shown to everyone' : ''
   const lockedPrice = kind === 'paid' && price ? `Watch for ${price} to see moments` : null
-  const subtitle = ended ? 'Ended' : !canViewMoments ? lockedPrice || `Moments are for ${kind === 'followers' ? 'followers' : 'members'}` : `${starts ? `Starts ${starts}` : postedLine(posted, countsWeeks(pact) ? 'this week' : 'today')}${reach}`
+  const subtitle = ended ? 'Ended' : !canViewMoments ? lockedPrice || `Moments are for ${kind === 'followers' ? 'followers' : 'members'}` : `${starts ? `Starts ${starts}` : postedLine(posted, perOf(pact) ? `this ${perOf(pact)}` : 'today')}${reach}`
 
   // Ring members: the circle's own faces when we have them, otherwise the people in the pact.
   const postedIds = new Set(posted.map((person) => person.id))
@@ -347,7 +347,7 @@ export function PactAudienceSheet({
   const inCircle = pact?.circle_id != null
   const visibility: string = pact?.visibility || 'public'
   const locked = Boolean(pact?.media_locked)
-  const weekly = countsWeeks(pact)
+  const per = perOf(pact)
 
   // Who can see the moments, and who can't, in plain words.
   const canSee: { icon: React.ReactNode; title: string; sub: string; href?: string }[] = []
@@ -394,7 +394,7 @@ export function PactAudienceSheet({
             <PageHero
               tone="navy"
               // Today first: who has posted. Who can see the moments follows below.
-              title={ended ? 'Who can see' : starts ? `Starts ${starts}` : weekly ? `${slot(currentDay, true)} · this week` : `Day ${currentDay} · today`}
+              title={ended ? 'Who can see' : starts ? `Starts ${starts}` : per ? `${slot(currentDay, per)} · this ${per}` : `Day ${currentDay} · today`}
               tagline={<>Started by {isCreatorView ? 'you' : creatorName}{from ? ` · ${from}${to ? ` – ${to}` : ''}` : ''}</>}
               line={headline}
             >
@@ -406,7 +406,7 @@ export function PactAudienceSheet({
                   </span>
                   <span>
                     <span className="block text-[19px] font-extrabold leading-none tabular-nums">{posted.length}<span className="text-[12.5px] font-bold text-[var(--muted)]"> of {people.length}</span></span>
-                    <span className="mt-1 block text-[12px] font-semibold text-[var(--muted)]">{ended ? 'Posted last day' : weekly ? 'Posted this week' : `Posted · Day ${currentDay}`}</span>
+                    <span className="mt-1 block text-[12px] font-semibold text-[var(--muted)]">{ended ? 'Posted last day' : per ? `Posted this ${per}` : `Posted · Day ${currentDay}`}</span>
                   </span>
                 </div>
                 )}
@@ -436,13 +436,13 @@ export function PactAudienceSheet({
             </PageHero>
           </div>
 
-          <Section>{ended || starts ? 'In this pact' : weekly ? 'Who’s posted this week' : 'Who’s posted today'}</Section>
+          <Section>{ended || starts ? 'In this pact' : per ? `Who’s posted this ${per}` : 'Who’s posted today'}</Section>
           {(() => {
             // The person who started it leads, on a card of its own; everyone who joined
             // follows under a labelled divider, so it's clear who set the pact up.
             const starter = people.find((person) => person.isCreator) ?? null
             const joiners = people.filter((person) => person !== starter)
-            const postLabel = weekly && !starts ? `Post ${slot(currentDay, true).toLowerCase()}` : `Post Day ${starts ? 0 : currentDay}`
+            const postLabel = per && !starts ? `Post ${slot(currentDay, per).toLowerCase()}` : `Post Day ${starts ? 0 : currentDay}`
             const row = (person: Person, lead = false) => {
               const at = timeOf(person.moment?.uploadedAt)
               const didPost = Boolean(person.moment)
@@ -474,7 +474,7 @@ export function PactAudienceSheet({
                     ) : didPost ? (
                       <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E9EEF8', color: '#243B70' }}>
                         <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
-                        Posted{weekly ? ' this week' : at ? ` · ${at}` : ' today'}
+                        Posted{per ? ` this ${per}` : at ? ` · ${at}` : ' today'}
                       </span>
                     ) : (
                       <span className="mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-extrabold" style={{ background: '#E9EEF8', color: '#243B70' }}>

@@ -21,6 +21,7 @@ import MomentGif from '@/components/MomentGif'
 import LikeButton from '@/components/LikeButton'
 import { AvatarFlame } from '@/components/fire/LivingFlame'
 import { shareUrl } from '@/lib/siteUrl'
+import type { Per } from '@/lib/finishRule'
 import { slot, slotOf } from '@/lib/pactWhen'
 
 export interface ViewerMoment {
@@ -57,8 +58,8 @@ interface MomentViewerProps {
   liked: boolean
   /** The pact's length, for "Day 28 of 30" in the header. */
   totalDays?: number
-  /** An "Every week" pact: weeks, not days. */
-  weekly?: boolean
+  /** A weekly or monthly pact: weeks or months, not days. */
+  per?: Per
   /** Comments on the pact, shown under the comment button. */
   commentCount?: number
   onClose: () => void
@@ -163,7 +164,7 @@ function FeedVideo({ src, muted, onToggleSound }: { src?: string; muted: boolean
  * at the bottom. Tap anywhere to hide all of it and see just the photo; tap again to
  * bring it back. Opens at the moment you tapped; nothing moves on by itself.
  */
-export default function MomentViewer({ moments, startIndex, pactId, title, pactHref, likeCount, liked, totalDays, weekly = false, commentCount = 0, onClose, onIndexChange, onComment }: MomentViewerProps) {
+export default function MomentViewer({ moments, startIndex, pactId, title, pactHref, likeCount, liked, totalDays, per = false, commentCount = 0, onClose, onIndexChange, onComment }: MomentViewerProps) {
   const me = useAuthStore((state) => state.user)
   const router = useRouter()
   const { remove: removeMoment, deleting } = useDeleteMoment()
@@ -287,7 +288,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 else itemRefs.current.delete(i)
               }}
               className="relative h-[100dvh] w-full snap-start snap-always overflow-hidden bg-black"
-              aria-label={slot(moment.day ?? i + 1, weekly)}
+              aria-label={slot(moment.day ?? i + 1, per)}
               onClick={toggleChrome}
             >
               {moment.type === 'video' ? (
@@ -323,11 +324,11 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
                 </OverlayClose.Provider>
                 {moment.day != null && (
                   <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-extrabold tabular-nums" style={GLASS}>
-                    {weekly ? slotOf(moment.day, totalDays, true) : `Day ${moment.day}${totalDays && moment.day > 0 ? `/${totalDays}` : ''}`}
+                    {per ? slotOf(moment.day, totalDays, per) : `Day ${moment.day}${totalDays && moment.day > 0 ? `/${totalDays}` : ''}`}
                   </span>
                 )}
                 {typeof moment.id === 'number' && mine && (
-                  <button type="button" aria-label={`More about your ${slot(moment.day ?? i + 1, weekly)} moment`} aria-haspopup="dialog" onClick={() => setMenuTarget(moment)} className="flex size-11 shrink-0 items-center justify-center rounded-full">
+                  <button type="button" aria-label={`More about your ${slot(moment.day ?? i + 1, per)} moment`} aria-haspopup="dialog" onClick={() => setMenuTarget(moment)} className="flex size-11 shrink-0 items-center justify-center rounded-full">
                     <MoreHorizontal className="size-6" />
                   </button>
                 )}
@@ -382,7 +383,7 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
         <ReportMomentSheet pactId={pactId} proofId={reportTarget.id} onClose={() => setReportTarget(null)} />
       )}
       <Sheet open={menuTarget != null} onClose={() => setMenuTarget(null)} label="Your moment" layer="top">
-        <SheetTitle sub={menuTarget?.day != null ? slot(menuTarget.day, weekly) : undefined}>Your moment</SheetTitle>
+        <SheetTitle sub={menuTarget?.day != null ? slot(menuTarget.day, per) : undefined}>Your moment</SheetTitle>
         <SheetGroup>
           <SettingsButton
             icon={<Pencil />}
@@ -396,11 +397,11 @@ export default function MomentViewer({ moments, startIndex, pactId, title, pactH
           <SettingsButton icon={<Trash2 />} title="Delete this moment" danger onClick={() => { setDeleteTarget(menuTarget); setMenuTarget(null) }} />
         </SheetGroup>
       </Sheet>
-      {editTarget && <EditNoteSheet pactId={pactId} target={editTarget} weekly={weekly} layer="top" onClose={() => setEditTarget(null)} />}
+      {editTarget && <EditNoteSheet pactId={pactId} target={editTarget} per={per} layer="top" onClose={() => setEditTarget(null)} />}
       <DeleteMomentSheet
         open={deleteTarget != null}
         day={deleteTarget?.day ?? null}
-        weekly={weekly}
+        per={per}
         busy={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={async () => {

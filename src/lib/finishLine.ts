@@ -1,3 +1,4 @@
+import { finishRule } from '@/lib/finishRule'
 // How close a pact is to its finish line, in one place, so the feed card and the
 // pact page say the same thing.
 //
@@ -16,8 +17,8 @@ export interface FinishLineInput {
   totalDays: number
   /** Whether today's day is already posted (then today can't add another day). */
   postedToday: boolean
-  /** "week" for an "Every week" pact, where every number above counts weeks (lib/finishRule.ts). */
-  unit?: 'day' | 'week'
+  /** "week" or "month" for a weekly or monthly pact, where every number above counts those (lib/finishRule.ts). */
+  unit?: 'day' | 'week' | 'month'
 }
 
 export interface FinishLine {
@@ -42,5 +43,5 @@ export function finishLine({ needed, done, dayNo, totalDays, postedToday, unit =
   if (left > open) {
     return { left, reachable: false, short: posted, long: posted }
   }
-  return { left, reachable: true, short: unit === 'week' ? `${left} more ${left === 1 ? 'week' : 'weeks'} to finish` : `${left} more to finish`, long: counted ? posted : unit === 'week' ? `Post in ${needed} ${needed === 1 ? 'week' : 'weeks'} to finish` : `Post ${needed} days to finish` }
+  return { left, reachable: true, short: unit !== 'day' ? `${left} more ${unit}${left === 1 ? '' : 's'} to finish` : `${left} more to finish`, long: counted ? posted : unit !== 'day' ? `Post in ${needed} ${unit}${needed === 1 ? '' : 's'} to finish` : `Post ${needed} days to finish` }
 }

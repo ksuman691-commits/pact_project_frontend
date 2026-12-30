@@ -88,7 +88,7 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
   // The small line above already says "Pact ended"; the heading gives the number instead of repeating it.
   const heading = data.kept ? 'You kept it.' : `${counted} of ${needed} ${unitWord(needed, unit)}.`
   const days = (n: number, word = 'day') => `${n} ${word}${n === 1 ? '' : 's'}`
-  const posted = unit === 'week' ? `${days(counted, 'week')} posted` : `${days(data.daysPosted)} posted${data.restDays ? ` and ${days(data.restDays, 'rest day')}` : ''}`
+  const posted = unit !== 'day' ? `${days(counted, unit)} posted` : `${days(data.daysPosted)} posted${data.restDays ? ` and ${days(data.restDays, 'rest day')}` : ''}`
   const line = data.kept
     ? `${posted}; you needed ${needed}. ${data.circleName ? `Everyone in ${data.circleName} saw you do it.` : 'Every one of them was you showing up.'}`
     : `${posted}; ${needed} needed to finish. Those ${unit}s still count toward your Circle Score. Go again while it's fresh.`
@@ -147,8 +147,8 @@ export default function PactFinishedSheet({ data, onClose, onNext }: { data: Pac
         </p>
 
         <div className="mt-6 flex gap-2.5">
-          {unit === 'week' ? (
-            <Stat value={counted} label={counted === 1 ? 'Week posted' : 'Weeks posted'} delay={0.8} />
+          {unit !== 'day' ? (
+            <Stat value={counted} label={`${unit === 'month' ? 'Month' : 'Week'}${counted === 1 ? '' : 's'} posted`} delay={0.8} />
           ) : (
             <Stat value={data.daysPosted} label={data.daysPosted === 1 ? 'Day posted' : 'Days posted'} delay={0.8} />
           )}

@@ -29,7 +29,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useDiscoverCircles } from '@/hooks/useDiscoverCircles'
 import { circleService, type DiscoverCircle } from '@/services/api'
-import { slotOf } from '@/lib/pactWhen'
+import { spanOf } from '@/lib/finishRule'
+import { perOf, slotOf } from '@/lib/pactWhen'
 
 /** Hours left until the end of the pact's last day: the midnight that starts end_date. */
 function hoursLeft(pact: TodayPact): number | null {
@@ -66,15 +67,15 @@ function useWindow(pact: TodayPact) {
     endsAt,
     ms,
     left: ms != null ? leftLabel(ms) : null,
-    // How long this window is: a day, or a week for an "Every week" pact.
-    span: (pact.weekly ? 7 : 1) * 86_400_000,
-    when: pact.weekly ? 'this week' : 'today',
+    // How long this window is: a day, or a week or month for a weekly or monthly pact.
+    span: spanOf(perOf(pact)) * 86_400_000,
+    when: perOf(pact) ? `this ${perOf(pact)}` : 'today',
     lastHours: ms != null && ms < 3 * 3_600_000,
     ends: ms == null && hours != null && hours < 24 ? endsLabel(hours) : null,
   }
 }
 
-const dayLabelOf = (pact: TodayPact) => (pact.day && pact.total_days ? slotOf(pact.day, pact.total_days, Boolean(pact.weekly)) : null)
+const dayLabelOf = (pact: TodayPact) => (pact.day && pact.total_days ? slotOf(pact.day, pact.total_days, perOf(pact)) : null)
 
 function Flame() {
   return (

@@ -8,6 +8,8 @@ import MomentGif from '@/components/MomentGif';
 import { TextPostSlide } from '@/components/pacts/TextPost';
 import type { PactText } from '@/lib/api/pactTexts';
 import ProofCarousel from './ProofCarousel';
+import type { Per } from '@/lib/finishRule';
+import { slot } from '@/lib/pactWhen';
 
 /** The newest comment under one photo. */
 export type PhotoComment = { id: number; user_id: number; username: string; full_name?: string | null; text: string };
@@ -123,8 +125,8 @@ interface PactGalleryProps {
   fillHeight?: boolean;
   /** A normal upright phone video fills the slide however short it is (see fit.ts). */
   uprightFills?: boolean;
-  /** An "Every week" pact: a text post's menu says Week 2, not Day 9. */
-  weekly?: boolean;
+  /** A weekly or monthly pact: a text post's menu says Week 2, not Day 9. */
+  per?: Per;
   /**
    * Extra non-tile slide appended after the real photos/cheers — used by
    * FeedPactCard's "+ Add today" CTA when there's already at least one
@@ -198,7 +200,7 @@ export default function PactGallery({
   hideProofBadge = false,
   fillHeight = false,
   uprightFills = false,
-  weekly = false,
+  per = false,
   trailingSlot,
 }: PactGalleryProps) {
   const [carouselOpen, setCarouselOpen] = useState(false);
@@ -335,7 +337,7 @@ export default function PactGallery({
               }`}
             >
               {tile.type === 'text' ? (
-                tile.post && <TextPostSlide post={tile.post} weekly={weekly} />
+                tile.post && <TextPostSlide post={tile.post} per={per} />
               ) : tile.type === 'image' ? (
                 failedTileKeys.has(`${tile.kind}-${tile.id}`) ? (
                   <button

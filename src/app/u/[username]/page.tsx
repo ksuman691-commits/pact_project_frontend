@@ -1,6 +1,7 @@
 'use client'
 
-import { slotOf } from '@/lib/pactWhen'
+import { spanOf } from '@/lib/finishRule'
+import { perOf, slotOf } from '@/lib/pactWhen'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -188,9 +189,9 @@ export default function PublicProfilePage() {
             <ul className="mt-3 flex flex-col gap-2.5">
               {p.running.map((pact) => {
                 const total = pact.total_days || pact.day
-                const weekly = pact.weekly === true
-                const posted = weekly ? pact.weeks_posted ?? 0 : pact.days_posted
-                const of = weekly ? Math.ceil(total / 7) : total
+                const per = perOf(pact)
+                const posted = per ? pact.weeks_posted ?? 0 : pact.days_posted
+                const of = per ? Math.ceil(total / spanOf(per)) : total
                 return (
                   <li key={pact.id}>
                     <Link
@@ -200,9 +201,9 @@ export default function PublicProfilePage() {
                       <span className="block truncate text-[14.5px] font-extrabold tracking-[-0.005em]">{pact.title}</span>
                       <span className="mt-2 flex items-center gap-2 text-[12.5px] font-semibold text-[var(--muted)]">
                         <span className="rounded-full bg-[var(--navy)] px-2.5 py-[3px] text-[12px] font-extrabold text-white">
-                          {slotOf(pact.day, total, weekly)}
+                          {slotOf(pact.day, total, per)}
                         </span>
-                        {posted} {weekly ? 'week' : 'day'}{posted === 1 ? '' : 's'} posted
+                        {posted} {per || 'day'}{posted === 1 ? '' : 's'} posted
                       </span>
                       <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-[var(--hairline)]" aria-hidden="true">
                         <span className="block h-full rounded-full bg-[var(--navy)]" style={{ width: `${Math.min(100, (posted / Math.max(1, of)) * 100)}%` }} />

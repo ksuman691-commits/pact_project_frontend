@@ -1,5 +1,6 @@
 import confetti from 'canvas-confetti'
 import { prefersReducedMotion } from '@/lib/motion'
+import type { Per } from '@/lib/finishRule'
 
 /** Brand colours, so the confetti looks like CirclePact and not a party shop. */
 const COLORS = ['#243B70', '#20232B', '#9CA2AD', '#CDD1D8', '#2E7D5B']
@@ -49,8 +50,8 @@ export interface CheckInExtras {
 
 export interface CheckInCelebrationData extends CheckInExtras {
   kind: 'check-in'
-  /** An "Every week" pact: say the week, not the day. */
-  weekly?: boolean
+  /** A weekly or monthly pact: say the week or month, not the day. */
+  per?: Per
   pactId: number
   title?: string | null
   day?: number | null

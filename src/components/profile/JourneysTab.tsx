@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Lock } from 'lucide-react'
 import api from '@/services/api'
 import { cleanTitle } from '@/lib/titleCase'
+import { unitWord, type FinishUnit } from '@/lib/finishRule'
 
 export interface JourneyPact {
   id: number
@@ -21,8 +22,8 @@ export interface JourneyPact {
   verdict: 'kept' | 'ended'
   posted: number
   rests: number
-  /** Progress in the pact's own unit (weeks for "Every week"); missing on older servers. */
-  finish_unit?: 'day' | 'week'
+  /** Progress in the pact's own unit (weeks or months when it asks once in each); missing on older servers. */
+  finish_unit?: FinishUnit
   finish_done?: number
   finish_total?: number
   dots: string
@@ -167,7 +168,7 @@ export default function JourneysTab({ username, signedIn = true }: { username: s
                       </span>
                       <span>
                         {pact.joined && 'Joined · '}
-                        {shortDate(pact.start)} – {shortDate(pact.end)} · {pact.finish_unit === 'week' ? `${pact.finish_done} of ${pact.finish_total} weeks` : `${pact.posted + pact.rests} of ${pact.days}`}
+                        {shortDate(pact.start)} – {shortDate(pact.end)} · {pact.finish_unit && pact.finish_unit !== 'day' ? `${pact.finish_done} of ${pact.finish_total} ${unitWord(pact.finish_total ?? 0, pact.finish_unit)}` : `${pact.posted + pact.rests} of ${pact.days}`}
                       </span>
                     </span>
                     <span className="mt-2 block">

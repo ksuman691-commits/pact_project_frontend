@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import api from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { startsWhen } from '@/lib/startsWhen'
+import { perOf } from '@/lib/pactWhen'
 
 export interface TodayPact {
   id: number
@@ -21,8 +22,10 @@ export interface TodayPact {
   total_days?: number | null
   /** You started it (not joined). */
   mine?: boolean
-  /** "Every week": posted_today means this pact week, and day_ends_at is when the week closes. */
+  /** Weekly: posted_today means this pact week, and day_ends_at is when the week closes. */
   weekly?: boolean
+  /** The same for every pact: 'week' and 'month' are open until day_ends_at. Read it with perOf(). */
+  period?: 'day' | 'week' | 'month'
   /** When today's check-in closes: midnight in the pact's time zone (UTC ISO). */
   day_ends_at?: string | null
   /** Who nudged you on this pact today: "Priya and 2 others nudged you". */

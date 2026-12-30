@@ -9,6 +9,7 @@ import type { MomentQuestion } from '@/services/api';
 import { cleanTitle } from '@/lib/titleCase';
 import { useBackToClose } from '@/hooks/useBackToClose';
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
+import type { Per } from '@/lib/finishRule';
 
 interface CommentsBottomSheetProps {
   pactId: number;
@@ -25,8 +26,8 @@ interface CommentsBottomSheetProps {
   question?: MomentQuestion | null;
   askerName?: string;
   creatorId?: number | null;
-  /** An "Every week" pact: its comments say Week 2, not Day 9. */
-  weekly?: boolean;
+  /** A weekly or monthly pact: its comments say Week 2, not Day 9. */
+  per?: Per;
   /** The day on screen: new comments belong to it, and its comments come first. */
   day?: number | null;
   /** The photo on screen: the sheet opens on its comments. */
@@ -51,7 +52,7 @@ export default function CommentsBottomSheet({
   question = null,
   askerName,
   creatorId = null,
-  weekly = false,
+  per = false,
   day = null,
   photo = null,
   onPhotoCountChange,
@@ -114,7 +115,7 @@ export default function CommentsBottomSheet({
               askerName={askerName}
               creatorId={creatorId}
               day={day}
-              weekly={weekly}
+              per={per}
               photo={photo}
               onPhotoCountChange={onPhotoCountChange}
             />

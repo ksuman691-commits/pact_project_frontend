@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { occasionService } from '@/services/api'
 import { retryTransient } from '@/lib/transient'
+import { perOf } from '@/lib/pactWhen'
 
 /**
  * "4 of 6 showed up on Day 12" on an Everyone pact people are doing together,
@@ -18,15 +19,15 @@ export default function ShowedUpLine({ pactId, enabled }: { pactId: number; enab
   })
   if (!data || data.people < 2 || data.day < 1) return null
 
-  // One count per day, or per week on an "Every week" pact.
-  const weekly = data.weekly === true && !!data.weeks?.length
-  const counts = weekly ? (data.weeks as number[]) : data.days
+  // One count per day, or per week or month on a weekly or monthly pact.
+  const per = data.weeks?.length ? perOf(data) : false
+  const counts = per ? (data.weeks as number[]) : data.days
   const now = counts.length
   // Before anyone posts today (or this week), the last one's count says more than "0 of 6".
   const showYesterday = (counts[now - 1] ?? 0) === 0 && now > 1
   const at = showYesterday ? now - 1 : now
   const count = counts[at - 1] ?? 0
-  const line = `${count} of ${data.people} showed up ${weekly ? `in Week ${at}` : `on Day ${at}`}`
+  const line = `${count} of ${data.people} showed up ${per ? `in ${per === 'month' ? 'Month' : 'Week'} ${at}` : `on Day ${at}`}`
   const recent = counts.slice(-14)
   const max = Math.max(data.people, 1)
 

@@ -30,7 +30,8 @@ import { pactCover } from '@/lib/pactCover'
 import { cleanTitle } from '@/lib/titleCase'
 import { searchService, type SearchKind, type SearchResults } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
-import { countsWeeks, slotOf, slotShort } from '@/lib/pactWhen'
+import type { Per } from '@/lib/finishRule'
+import { perOf, slotOf, slotShort } from '@/lib/pactWhen'
 
 const RECENTS_KEY = 'cp:recent-searches:v1'
 const MAX_RECENTS = 6
@@ -73,8 +74,8 @@ const first = (name?: string | null) => String(name || '').trim().split(/\s+/)[0
 const members = (n: number) => (n === 1 ? '1 member' : `${n} members`)
 
 /** "Isha · Day 2 of 30" */
-function pactSub(owner: string | null, day: number | null | undefined, total: number | null | undefined, live = true, weekly = false): string {
-  const when = !live ? 'Ended' : day && total && day > 0 ? slotOf(day, total, weekly) : 'Starting soon'
+function pactSub(owner: string | null, day: number | null | undefined, total: number | null | undefined, live = true, per: Per = false): string {
+  const when = !live ? 'Ended' : day && total && day > 0 ? slotOf(day, total, per) : 'Starting soon'
   return [owner, when].filter(Boolean).join(' · ')
 }
 
@@ -160,9 +161,9 @@ function SearchBody({ onClose, initialText, initialKind }: { onClose: () => void
               return (
                 <SearchRow
                   key={p.id}
-                  lead={<SearchThumb url={pactCover(p) ?? pactCover(own)} text={p.status === 'active' && p.day ? slotShort(p.day, countsWeeks(p) || countsWeeks(own)) : cleanTitle(p.title).charAt(0).toUpperCase()} />}
+                  lead={<SearchThumb url={pactCover(p) ?? pactCover(own)} text={p.status === 'active' && p.day ? slotShort(p.day, perOf(p) || perOf(own)) : cleanTitle(p.title).charAt(0).toUpperCase()} />}
                   title={cleanTitle(p.title)}
-                  sub={pactSub(yours ? 'Yours' : first(p.creator?.full_name || p.creator?.username), p.day, p.total_days, p.status === 'active', countsWeeks(p) || countsWeeks(own))}
+                  sub={pactSub(yours ? 'Yours' : first(p.creator?.full_name || p.creator?.username), p.day, p.total_days, p.status === 'active', perOf(p) || perOf(own))}
                   query={debounced}
                   onOpen={() => open(`/pacts/${p.id}`)}
                   action={
@@ -402,9 +403,9 @@ function Landing({
               return (
                 <SearchRow
                   key={id}
-                  lead={<SearchThumb url={pactCover(p)} text={day ? slotShort(day, countsWeeks(p)) : cleanTitle(p.title).charAt(0).toUpperCase()} />}
+                  lead={<SearchThumb url={pactCover(p)} text={day ? slotShort(day, perOf(p)) : cleanTitle(p.title).charAt(0).toUpperCase()} />}
                   title={cleanTitle(p.title)}
-                  sub={pactSub(first(p.creator_full_name || p.creator_username), day, Number(p.duration_days || 0), true, countsWeeks(p))}
+                  sub={pactSub(first(p.creator_full_name || p.creator_username), day, Number(p.duration_days || 0), true, perOf(p))}
                   onOpen={() => onOpen(`/pacts/${id}`)}
                   action={<RowAction label="Join" doneLabel="Joined" name={p.title} done={quick.isDone('pact', id)} busy={quick.isBusy('pact', id)} onClick={() => void quick.joinPact(id, p.visibility === 'public')} />}
                 />

@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import TextPostSheet from './TextPostSheet'
 import { storyKeys } from '@/hooks/useStories'
+import type { Per } from '@/lib/finishRule'
 import { slot } from '@/lib/pactWhen'
 import { editPendingMoment } from '@/lib/pendingMoments'
 import { queryKeys } from '@/lib/queryKeys'
@@ -20,12 +21,12 @@ export interface NoteTarget {
 const NOTE_MAX = 120
 
 /** Change the words or GIF on your own photo or video. The photo stays: it is the proof for its day. */
-export default function EditNoteSheet({ pactId, target, weekly = false, layer, onClose }: { pactId: number; target: NoteTarget; weekly?: boolean; layer?: 'normal' | 'top'; onClose: () => void }) {
+export default function EditNoteSheet({ pactId, target, per = false, layer, onClose }: { pactId: number; target: NoteTarget; per?: Per; layer?: 'normal' | 'top'; onClose: () => void }) {
   const queryClient = useQueryClient()
   return (
     <TextPostSheet
       pactId={pactId}
-      when={[target.day != null ? slot(target.day, weekly) : null, 'The photo or video stays'].filter(Boolean).join(' · ')}
+      when={[target.day != null ? slot(target.day, per) : null, 'The photo or video stays'].filter(Boolean).join(' · ')}
       layer={layer}
       onClose={onClose}
       edit={{
