@@ -35,6 +35,16 @@ export function useOpenDares(options?: { enabled?: boolean }) {
   });
 }
 
+/** The same dares in Home's order: yours, then people you follow, then the rest, ending soonest first. */
+export function useHomeOpenDares(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: queryKeys.dares.openHome(),
+    queryFn: () => dareService.getOpen(0, 20, 'home'),
+    enabled: options?.enabled ?? true,
+    staleTime: 30_000,
+  });
+}
+
 export function useMyDares(options?: { enabled?: boolean }) {
   return useInfiniteQuery({
     queryKey: queryKeys.dares.mine(),

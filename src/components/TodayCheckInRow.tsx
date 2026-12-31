@@ -323,6 +323,7 @@ export default function TodayCheckInRow({
   peers = [],
   streak = 0,
   circles = [],
+  openDare = null,
 }: {
   onCreatePact?: () => void
   /** These three are for the bar Home's top folds into. */
@@ -333,6 +334,8 @@ export default function TodayCheckInRow({
   streak?: number
   /** The viewer's circles, for the Moments row. */
   circles?: MomentsCircle[]
+  /** A dare someone sent to everyone: under the check-in, or above it once today's are all in. */
+  openDare?: ReactNode
 }) {
   const router = useRouter()
   const { pacts, upcoming, isLoading } = useTodayStatus()
@@ -398,6 +401,9 @@ export default function TodayCheckInRow({
       </ul>
     )
 
+  // Nothing left to check in to today: the open dare takes the check-in's place.
+  const dareFirst = pacts.length > 0 && waiting.length === 0
+
   const momentsRow = STORIES_ENABLED ? (
     <MomentsRow data={moments} onViewOwn={() => setViewing('me')} onPost={addMoment} onView={(person) => setViewing(person.userId)} />
   ) : null
@@ -406,6 +412,7 @@ export default function TodayCheckInRow({
     <section aria-label="Today" className="mb-1 flex flex-col gap-2">
       {welcome && <WelcomeCard firstName={String(user?.full_name || user?.username || '').trim().split(/\s+/)[0]} />}
       {momentsRow}
+      {!isLoading && dareFirst && openDare}
       {isLoading ? (
         <>
           <div className="pact-shimmer h-[60px] rounded-[24px]" aria-hidden="true" />
@@ -430,10 +437,14 @@ export default function TodayCheckInRow({
               New pact
             </button>
           </div>
+          {openDare}
           {setupRail}
         </>
       ) : pacts.length === 0 && early.length === 0 ? (
-        setupRail
+        <>
+          {setupRail}
+          {openDare}
+        </>
       ) : (
         <>
           <h2 className="sr-only">Today</h2>
@@ -446,6 +457,7 @@ export default function TodayCheckInRow({
             onSeeAll={() => setListOpen(true)}
             onAddMoment={addMoment}
           />
+          {!dareFirst && openDare}
           {setupRail}
         </>
       )}

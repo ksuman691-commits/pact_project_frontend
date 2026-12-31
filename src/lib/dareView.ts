@@ -251,6 +251,9 @@ export function compactLeft(target: string | null | undefined, now = Date.now())
   return minutes < 1 ? '<1m' : `${minutes}m`
 }
 
+/** An open dare stops taking people here (OPEN_DARE_MAX on the server). */
+export const OPEN_DARE_MAX = 50
+
 /** How many times you can cheer someone on while they do your dare (CHEERS_PER_DARE on the server). */
 export const CHEERS_PER_DARE = 2
 
