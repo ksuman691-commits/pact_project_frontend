@@ -155,6 +155,8 @@ export function useUploadDareProof(dareId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.detail(dareId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.dares.mine() });
+      // In a dare to everyone, posting yours opens the others'.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dares.peopleAll() });
       toast.success('Proof uploaded successfully!');
     },
     onError: (error: any) => {

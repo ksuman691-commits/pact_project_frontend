@@ -125,6 +125,11 @@ export default function DareOnBeat({ dare, side, onClose, onGo }: { dare: Dare; 
               ? `We'll tell you when the proof is in.${reward ? ` You pay ₹${reward} once you mark it done.` : ''}`
               : `Post ${proofWords(dare)} before time runs out.${reward ? ` ₹${reward} is yours when ${other} marks it done.` : ''}`}
           </p>
+          {!sender && dare.proofs_shared && (
+            <p className="mt-1.5 text-[12.5px] leading-[1.4]" style={{ color: '#C9C8CF' }}>
+              The others in it can see you&apos;re in. Once you post, you see each other&apos;s proof.
+            </p>
+          )}
         </motion.section>
         <PushRow text={sender ? `Get the proof on your phone the moment ${other} posts it.` : 'Get a reminder before your time runs out.'} />
       </div>

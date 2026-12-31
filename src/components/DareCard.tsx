@@ -379,7 +379,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
   } else if (next === 'post_proof') {
     bar = (
       <>
-        <p className={note}>{dare.asked_again ? `${otherName} asked for new proof. ` : ''}{proofAsk(dare) === 'video' ? 'Video' : proofAsk(dare) === 'photo' ? 'Photo' : 'Photo or video'} proof goes straight to {otherName}</p>
+        <p className={note}>{dare.asked_again ? `${otherName} asked for new proof. ` : ''}{proofAsk(dare) === 'video' ? 'Video' : proofAsk(dare) === 'photo' ? 'Photo' : 'Photo or video'} proof goes {dare.proofs_shared ? `to ${otherName} and the others who post` : `straight to ${otherName}`}</p>
         <button type="button" className={primary} onClick={() => setProofOpen(true)}>
           <Camera className="size-4" strokeWidth={2.2} aria-hidden="true" />
           Post proof
@@ -578,7 +578,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
       )}
       {role === 'doer' && state === 'in_progress' && (
         <div onClick={stop}>
-          <DareProofUploadModal isOpen={proofOpen} onClose={() => setProofOpen(false)} dareId={dare.id} dareTitle={dare.title} toName={creator.name} method={proofAsk(dare)} />
+          <DareProofUploadModal isOpen={proofOpen} onClose={() => setProofOpen(false)} dareId={dare.id} dareTitle={dare.title} toName={creator.name} method={proofAsk(dare)} seenByOthers={Boolean(dare.proofs_shared)} />
         </div>
       )}
       {role === 'creator' && (
@@ -664,7 +664,7 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         description={
           state === 'completed'
             ? 'It is removed everywhere, including shared links. The dare stays marked done.'
-            : "It is removed right away. You'll be back to posting proof before the time runs out."
+            : `It is removed right away. You'll be back to posting proof before the time runs out.${dare.proofs_shared ? " The others' photos close until you post again." : ''}`
         }
         confirmLabel="Delete proof"
         cancelLabel="Keep it"

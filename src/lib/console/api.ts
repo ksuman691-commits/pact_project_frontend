@@ -87,6 +87,10 @@ export interface ReportItem {
   recipients: number;
   accepted: number;
   reward_amount: number | null;
+  /** Set when the report is about one person's proof in a dare to everyone, not the dare. */
+  proof_by?: string | null;
+  proof_media?: { url: string | null; type: string }[];
+  proof_caption?: string | null;
   resolved_at: string | null;
 }
 

@@ -2,7 +2,7 @@
 
 import LogoSpinner from '@/components/LogoSpinner';
 import React, { useEffect, useState } from 'react';
-import { Camera, Check, Globe, Lock, UserPlus, Users, X } from 'lucide-react';
+import { Camera, Check, Globe, UserPlus, Users, X } from 'lucide-react';
 import { FlowFooter } from '@/components/flow/FlowHero';
 import { useCreateDareFlow } from '@/context/CreateDareFlowContext';
 import { useSearchUsers } from '@/hooks/useUserQueries';
@@ -89,8 +89,8 @@ export default function RecipientsStep() {
             <ul className="mt-3 flex flex-col gap-3 text-[13px] leading-[1.4] text-[var(--ink)]">
               {[
                 { icon: <Globe className="size-4" strokeWidth={2.2} />, text: `Everyone sees the dare and your name. Up to ${MAX_OPEN_TAKERS} people can take it.` },
-                { icon: <Camera className="size-4" strokeWidth={2.2} />, text: 'Each person sends their proof to you, and you mark it done.' },
-                { icon: <Lock className="size-4" strokeWidth={2.2} />, text: 'Their proof stays between you two unless they share it.' },
+                { icon: <Camera className="size-4" strokeWidth={2.2} />, text: 'Each person posts their proof. You see all of it, and you mark it done.' },
+                { icon: <Users className="size-4" strokeWidth={2.2} />, text: 'People who take it see who else is in. Once they post, they see what the others posted.' },
               ].map((line) => (
                 <li key={line.text} className="flex items-start gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--dare)] text-[var(--ink)]" aria-hidden="true">{line.icon}</span>

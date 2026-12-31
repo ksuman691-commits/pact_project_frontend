@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import DetailPageHeader from '@/components/DetailPageHeader';
 import DareCard from '@/components/DareCard';
 import DareStoryCard from '@/components/dares/DareStoryCard';
+import OpenDarePeople from '@/components/dares/OpenDarePeople';
 import { useSeedBackHistory } from '@/hooks/useSeedBackHistory';
 import { useDareDetail } from '@/hooks/useDareQueries';
 import { useShareDare } from '@/hooks/useDareMutations';
@@ -115,6 +116,9 @@ export default function DareDetailPage() {
       <DetailPageHeader title="Dare" fallbackHref="/dares" />
       <div className="mx-auto max-w-2xl space-y-4 px-[10px] py-3 sm:px-6">
         <DareCard dare={dare} variant="detail" />
+
+        {/* Not on a copy someone shared to Discover: that opens one person's proof, not the dare. */}
+        {dare.proofs_shared && (dare.is_open || role !== 'viewer') && <OpenDarePeople openDareId={dare.is_open ? dare.id : dare.open_dare_id} mineAbove={!dare.is_open} />}
 
         {role === 'doer' && state === 'completed' && (
           <button

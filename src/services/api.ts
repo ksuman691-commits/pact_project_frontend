@@ -1,3 +1,4 @@
+import type { OpenDareWall } from '@/types';
 import axios, { AxiosInstance, AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
 
 /** An open circle from /api/circles/discover. */
@@ -1108,6 +1109,10 @@ export const dareService = {
     const response = await api.get(`/api/dares/${id}`);
     return { ...response, data: mapDare(response.data) };
   },
+  /** Who's in a dare to everyone, and what they posted once you've posted yours. */
+  getPeople: async (openDareId: number): Promise<OpenDareWall> => (await api.get<OpenDareWall>(`/api/dares/${openDareId}/people`)).data,
+  /** Report one person's proof in a dare to everyone; `id` is their own dare. You stay in the dare. */
+  reportProof: (id: number, reason: string, note?: string) => api.post(`/api/dares/${id}/proof/report`, { reason, note: note || undefined }),
   claim: (id: number) => api.post(`/api/dares/${id}/claim`),
   accept: (id: number) => api.post(`/api/dares/${id}/accept`),
   /** Before saying yes: ask once for a bigger reward. */
