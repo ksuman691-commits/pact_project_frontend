@@ -1090,9 +1090,9 @@ export const dareService = {
       return null;
     }
   },
-  /** Dares anyone on CirclePact can take right now, newest first. */
-  getOpen: async (skip = 0, limit = 20) => {
-    const response = await api.get('/api/dares/open', { params: { skip, limit } });
+  /** Dares anyone on CirclePact can take right now, newest first. `home`: yours, then people you follow, then the rest, ending soonest first. */
+  getOpen: async (skip = 0, limit = 20, order: 'new' | 'home' = 'new') => {
+    const response = await api.get('/api/dares/open', { params: order === 'new' ? { skip, limit } : { skip, limit, order } });
     return normalizeListResponse(response, mapDare);
   },
   /** Dare everyone on CirclePact. */

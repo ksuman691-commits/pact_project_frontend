@@ -122,6 +122,7 @@ export const queryKeys = {
     mine: () => [...queryKeys.dares.all, 'mine'],
     today: () => [...queryKeys.dares.all, 'today'] as const,
     open: () => [...queryKeys.dares.all, 'open'] as const,
+    openHome: () => [...queryKeys.dares.all, 'open-home'] as const,
     details: () => [...queryKeys.dares.all, 'detail'],
     detail: (id: number) => [...queryKeys.dares.details(), id],
     recipients: (dareId: number) => [...queryKeys.dares.detail(dareId), 'recipients'],

@@ -13,6 +13,7 @@ import { STORIES_ENABLED } from '@/lib/stories'
 import CreatePactFlowModal from '@/components/create-pact-flow/CreatePactFlowModal'
 import CreateDareModal from '@/components/CreateDareModal'
 import PactFeed from '@/components/PactFeed'
+import HomeOpenDare from '@/components/home/HomeOpenDare'
 import SuggestedPacts from '@/components/home/SuggestedPacts'
 import { APP_REFRESH_EVENT } from '@/components/AppPullToRefresh'
 import { useAuthStore } from '@/store/auth'
@@ -174,6 +175,7 @@ export default function FeedTab() {
               peers={momentPeople.people}
               streak={currentStreak}
               circles={STORIES_ENABLED ? circles : []}
+              openDare={!paidOnly && user.id ? <HomeOpenDare key={user.id} userId={user.id} /> : null}
             />
           </div>
         )}
