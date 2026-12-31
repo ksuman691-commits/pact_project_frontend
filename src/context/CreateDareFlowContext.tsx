@@ -106,7 +106,11 @@ export function CreateDareFlowProvider({
       setGroupSending(true);
       try {
         const { recipient_user_ids: _one, audience: _audience, reward_amount: _reward, ...payload } = dareDraftToApiPayload(draft, 0) as Record<string, unknown>;
-        const response = await dareService.createOpen(payload);
+        const response = await dareService.createOpen({
+          ...payload,
+          // RecipientsStep has told them that the people in it see each other's proof.
+          proofs_shared: true,
+        });
         await queryClient.invalidateQueries({ queryKey: queryKeys.dares.all, refetchType: 'all' });
         showSentDares(queryClient, [response.data]);
         setCreatedDare({ id: response.data.id, title: draft.title.trim(), sentTo: [], failedFor: [], open: true });

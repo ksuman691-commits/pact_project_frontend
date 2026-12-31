@@ -92,6 +92,18 @@ export function useDareDetail(dareId: number | null | undefined, options?: { ena
   });
 }
 
+/** Who's in a dare to everyone. The server leaves the photos out until you've posted your own. */
+export function useOpenDarePeople(openDareId: number | null | undefined) {
+  return useQuery({
+    queryKey: queryKeys.dares.people(openDareId ?? 0),
+    queryFn: () => dareService.getPeople(openDareId as number),
+    enabled: !!openDareId,
+    staleTime: 15_000,
+    refetchOnWindowFocus: 'always',
+    retry: (count, error: any) => ![403, 404].includes(error?.response?.status) && count < 2,
+  });
+}
+
 /** Today's CirclePact dare (one shared dare everyone joins), or null when none is live. */
 export function useTodaysDare(options?: { enabled?: boolean }) {
   return useQuery({

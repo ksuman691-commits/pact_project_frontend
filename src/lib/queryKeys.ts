@@ -123,6 +123,9 @@ export const queryKeys = {
     today: () => [...queryKeys.dares.all, 'today'] as const,
     open: () => [...queryKeys.dares.all, 'open'] as const,
     openHome: () => [...queryKeys.dares.all, 'open-home'] as const,
+    /** Who's in a dare to everyone; `peopleAll` covers every one of them. */
+    peopleAll: () => [...queryKeys.dares.all, 'people'] as const,
+    people: (openDareId: number) => [...queryKeys.dares.all, 'people', openDareId] as const,
     details: () => [...queryKeys.dares.all, 'detail'],
     detail: (id: number) => [...queryKeys.dares.details(), id],
     recipients: (dareId: number) => [...queryKeys.dares.detail(dareId), 'recipients'],

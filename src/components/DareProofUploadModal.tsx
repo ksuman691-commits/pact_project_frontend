@@ -3,7 +3,7 @@
 import { MarkTicker } from '@/components/brand/CircleMark';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ImagePlus, RotateCcw, X, Zap } from 'lucide-react';
+import { ImagePlus, RotateCcw, Users, X, Zap } from 'lucide-react';
 import LogoMark from '@/components/LogoMark';
 import StoryCaptureSheet from '@/components/stories/StoryCaptureSheet';
 import toast from 'react-hot-toast';
@@ -21,6 +21,8 @@ interface Props {
   toName?: string;
   /** What the dare asks for. Anything else lets the doer pick photo or video. */
   method?: string | null;
+  /** A dare to everyone: the others in it see this proof once they've posted theirs. */
+  seenByOthers?: boolean;
 }
 
 /** One-tap answers to "How did it go?". Tapping one fills the box; typing replaces it. */
@@ -43,9 +45,10 @@ const MAX_PHOTOS = 4;
  * Dare proof uses the same camera as Moments (photo/video switch, filters), or
  * a photo or video from the phone's gallery. Photo proof can be up to 4 photos
  * sent together. It's reviewed with an optional line on how it went and sent
- * straight to the person who dared. Nothing is posted until "Send".
+ * straight to the person who dared. In a dare to everyone the others who post see it too,
+ * and this screen says so. Nothing is posted until "Send".
  */
-export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitle, toName, method }: Props) {
+export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitle, toName, method, seenByOthers = false }: Props) {
   useBackToClose(isOpen, onClose);
   const upload = useUploadDareProof(dareId);
   const [clip, setClip] = useState<Clip | null>(null);
@@ -144,7 +147,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
         firstMode="photo"
         pactId={0}
         pactTitle={dareTitle || 'Dare proof'}
-        introText={`Shoot your proof or pick it from your gallery. It goes straight to ${first}.`}
+        introText={`Shoot your proof or pick it from your gallery. ${seenByOthers ? `${first} and the others who post will see it.` : `It goes straight to ${first}.`}`}
         onCaptured={(captured) => setClip({ ...captured, url: URL.createObjectURL(captured.blob) })}
         onClose={onClose}
       />,
@@ -243,6 +246,18 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
           </div>
         </div>
 
+        {seenByOthers && (
+          <div className="flex items-start gap-3 rounded-[16px] bg-[var(--dare)] p-3.5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--card)] text-[var(--navy)]" aria-hidden="true">
+              <Users className="size-[18px]" strokeWidth={2.2} />
+            </span>
+            <p className="min-w-0 text-[13px] leading-[1.4] text-[var(--ink)]">
+              <span className="block text-[14px] font-bold">Everyone who posts sees it</span>
+              {first} and the people in this dare who have posted their own, now or later. Then you see theirs too.
+            </p>
+          </div>
+        )}
+
         <div className="mt-auto flex gap-2.5 pt-2">
           <button
             type="button"
@@ -260,7 +275,7 @@ export default function DareProofUploadModal({ isOpen, onClose, dareId, dareTitl
             className="flex h-[52px] flex-[1.6] items-center justify-center gap-2 rounded-full bg-[var(--navy)] text-[14.5px] font-bold text-[var(--dare)] disabled:opacity-60"
           >
             {busy ? <MarkTicker size={16} color="currentColor" /> : <Zap className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />}
-            {rendering !== null ? (rendering > 0 ? `Adding edits ${Math.round(rendering * 100)}%` : 'Adding edits…') : upload.isPending ? 'Sending…' : `Send to ${first}`}
+            {rendering !== null ? (rendering > 0 ? `Adding edits ${Math.round(rendering * 100)}%` : 'Adding edits…') : upload.isPending ? 'Sending…' : seenByOthers ? 'Post' : `Send to ${first}`}
           </button>
         </div>
         <p className="text-center text-[12.5px] text-[var(--muted)]">{isPhoto ? `Up to ${MAX_PHOTOS} photos. ` : ''}You can delete your proof anytime.</p>

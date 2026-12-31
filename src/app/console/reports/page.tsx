@@ -39,6 +39,7 @@ function reasons(item: ReportItem): string {
 }
 
 function sentTo(item: ReportItem): string {
+  if (item.proof_by) return `proof by ${item.proof_by}, in a dare to everyone`;
   if (item.is_official) return 'The dare of the day';
   if (item.audience === 'individual') return 'to 1 person';
   if (item.audience === 'circle') return `to a circle (${item.recipients} people)`;
@@ -53,7 +54,7 @@ function Detail({ item, status, onDone }: { item: ReportItem; status: Status; on
     try {
       if (what === 'dismiss') await consoleApi.dismissReports(item.dare_id);
       else await consoleApi.removeReported(item.dare_id);
-      toast.success(what === 'dismiss' ? 'Reports dismissed. The dare shows again.' : 'Dare removed');
+      toast.success(what === 'dismiss' ? item.proof_by ? 'Reports dismissed. The proof shows again.' : 'Reports dismissed. The dare shows again.' : item.proof_by ? 'Proof removed' : 'Dare removed');
       onDone();
     } catch (error) {
       toast.error(errorText(error));
@@ -73,10 +74,20 @@ function Detail({ item, status, onDone }: { item: ReportItem; status: Status; on
         {item.description && <p className="mt-1 text-[12.5px] opacity-80">{item.description}</p>}
         <div className="mt-1.5 text-[12.5px] opacity-75">
           {sentTo(item)}
-          {item.reward_amount ? ` · ₹${item.reward_amount} reward` : ''} · {item.accepted} accepted
+          {item.reward_amount ? ` · ₹${item.reward_amount} reward` : ''}{item.proof_by ? '' : ` · ${item.accepted} accepted`}
           {item.hidden ? ' · hidden for now' : ''}
         </div>
       </div>
+      {/* The reported proof itself, so nobody has to judge it unseen. */}
+      {(item.proof_media ?? []).map((media, i) =>
+        !media.url ? null : media.type === 'video' ? (
+          <video key={media.url} src={media.url} controls playsInline preload="metadata" className="mt-3 max-h-[420px] w-full rounded-[14px] bg-black" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={media.url} src={media.url} alt={`Reported proof ${i + 1}`} className="mt-3 max-h-[420px] w-full rounded-[14px] bg-[var(--card-muted)] object-contain" />
+        ),
+      )}
+      {item.proof_caption && <p className="mt-2 break-words text-[12.5px]">“{item.proof_caption}”</p>}
       <div className="mt-3 text-[12.5px] leading-[1.55]">
         <b>
           {item.open_reports} {item.open_reports === 1 ? 'report' : 'reports'}
@@ -87,14 +98,16 @@ function Detail({ item, status, onDone }: { item: ReportItem; status: Status; on
       {status === 'open' ? (
         <>
           <p className="mt-3 text-[12.5px] leading-[1.5] text-[var(--muted)]">
-            Remove takes it out of the app for everyone, tells the sender why, and cancels the reward. Dismiss keeps it and closes these reports.
+            {item.proof_by
+              ? 'Remove hides this proof from everyone else and tells the person who posted it. The dare carries on for the others. Dismiss shows it again and closes these reports.'
+              : 'Remove takes it out of the app for everyone, tells the sender why, and cancels the reward. Dismiss keeps it and closes these reports.'}
           </p>
           <div className="mt-4 flex gap-2">
             <button type="button" disabled={busy != null} onClick={() => void act('dismiss')} className="h-11 rounded-full border border-[var(--hairline)] bg-white px-4 text-[13px] font-bold disabled:opacity-40">
               {busy === 'dismiss' ? 'Dismissing…' : 'Dismiss'}
             </button>
             <button type="button" disabled={busy != null} onClick={() => void act('remove')} className="h-11 rounded-full px-4 text-[13px] font-bold text-white disabled:opacity-40" style={{ background: RED }}>
-              {busy === 'remove' ? 'Removing…' : 'Remove dare'}
+              {busy === 'remove' ? 'Removing…' : item.proof_by ? 'Remove proof' : 'Remove dare'}
             </button>
           </div>
           <p className="mt-2 text-[12px] text-[#8A8C93]">Remove asks for your authenticator code.</p>

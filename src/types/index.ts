@@ -342,6 +342,8 @@ export interface Dare {
   my_dare_id?: number | null;
   /** On a taker's own dare: the open dare it came from. */
   open_dare_id?: number | null;
+  /** An open dare, or a taker's own: the people in it see who's in, and each other's proof. */
+  proofs_shared?: boolean;
   // Real field: the viewer's own recipient status on this dare, or null if
   // the viewer isn't a recipient (e.g. they're the creator, or it's a
   // public dare they haven't claimed). Drives Accept/Decline/Upload Proof
@@ -385,6 +387,30 @@ export interface Dare {
   isCompletedByMe?: boolean;
   isPendingForMe?: boolean;
   isDeclinedByMe?: boolean;
+}
+
+/** Someone in a dare sent to everyone, as the others in it see them. */
+export interface OpenDarePerson {
+  person: DarePerson;
+  is_me: boolean;
+  /** Their own dare. Only the sender can open it; for the others it's what a report is about. */
+  dare_id: number;
+  state: 'posted' | 'doing';
+  posted_at?: string | null;
+  /** Empty until the viewer has posted their own proof. */
+  proof_type?: string | null;
+  proof_media: { url: string | null; type: 'photo' | 'video' | 'checklist' }[];
+  proof_caption?: string | null;
+}
+
+export interface OpenDareWall {
+  open_dare_id: number;
+  shared: boolean;
+  role: 'sender' | 'taker' | 'viewer';
+  can_see_proofs: boolean;
+  in_count: number;
+  posted_count: number;
+  people: OpenDarePerson[];
 }
 
 export interface AuthToken {
