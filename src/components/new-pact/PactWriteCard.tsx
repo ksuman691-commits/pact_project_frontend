@@ -5,6 +5,7 @@ import { CalendarDays, Plus, Shuffle, X } from 'lucide-react'
 import CircleMark from '@/components/brand/CircleMark'
 import { pillClass, RuleRow, TearLine, WriteBox } from '@/components/flow/WriteCard'
 import { IDEAS, type Frequency } from '@/lib/pactSentence'
+import { addIsoDays, sayDate } from '@/lib/pactDates'
 import { spanOf } from '@/lib/finishRule'
 import { lengthOf, perOfFrequency, rhythmPlan } from '@/lib/pactRhythm'
 import type { OccasionStarter } from '@/services/api'
@@ -39,7 +40,7 @@ export interface PactRules {
   tomorrow: string
   nextMonday: string
   maxStart: string
-  /** null is today. */
+  /** null goes back to the day written in the sentence, else today. */
   onStart: (iso: string | null) => void
 }
 
@@ -167,6 +168,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
           {/* What the picks below add up to, in one plain sentence. */}
           <div className="mb-2.5" aria-live="polite">
             <h2 className="text-[14px] font-extrabold leading-tight tracking-[-0.005em] text-[var(--navy)]">{plan.title}</h2>
+            <p className="mt-0.5 text-[12.5px] font-bold leading-snug text-[var(--ink)]">{rules.start === rules.today ? 'Today' : sayDate(rules.start)} to {sayDate(addIsoDays(rules.start, rules.days - 1), rules.start)}</p>
             <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-[var(--muted)]">{plan.body}</p>
           </div>
           <div className="flex flex-col gap-2">
@@ -229,7 +231,7 @@ export default function PactWriteCard({ text, onText, boxRef, typing, withPeople
                   { value: rules.tomorrow, label: 'Tomorrow' },
                   ...(rules.nextMonday !== rules.tomorrow ? [{ value: rules.nextMonday, label: startDay(rules.nextMonday), hint: dayName(rules.nextMonday, true) }] : []),
                 ]}
-                onChange={(iso) => rules.onStart(iso === rules.today ? null : iso)}
+                onChange={rules.onStart}
                 extra={
                   <span className={`relative flex flex-auto items-center justify-center px-1 ${pillClass('paper', picked)}`}>
                     {picked ? dayName(rules.start) : <CalendarDays className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />}

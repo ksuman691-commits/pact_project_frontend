@@ -116,6 +116,63 @@ export function deadlineIn(text: string, today = new Date()): { date: Date; days
   return { date, days, label: date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }
 }
 
+// Whole month names only: "mark" and "marathon" aren't March.
+const MONTH = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?'
+const DAY = '(\\d{1,2})(?:st|nd|rd|th)?'
+const TO = '\\s*(?:to|till?|until|upto|up to|through|se|[-–—])\\s*(?:the\\s+)?'
+// "1 Jan to 21 Jan", "Jan 1 - Jan 21", "1 to 21 Jan", "Jan 1 to 21": which group holds what.
+const RANGES: { pattern: RegExp; at: [fromDay: number, fromMonth: number, toDay: number, toMonth: number] }[] = [
+  { pattern: new RegExp(`\\b${DAY}\\s+(?:of\\s+)?${MONTH}${TO}${DAY}\\s+(?:of\\s+)?${MONTH}\\b`), at: [1, 2, 3, 4] },
+  { pattern: new RegExp(`\\b${MONTH}\\s+${DAY}${TO}${MONTH}\\s+${DAY}\\b`), at: [2, 1, 4, 3] },
+  { pattern: new RegExp(`\\b${DAY}${TO}${DAY}\\s+(?:of\\s+)?${MONTH}\\b`), at: [1, 3, 2, 3] },
+  { pattern: new RegExp(`\\b${MONTH}\\s+${DAY}${TO}${DAY}\\b(?!\\s*(?:days?|weeks?|months?|km|am|pm|pages?|min))`), at: [2, 1, 3, 1] },
+]
+const STARTING = [
+  { pattern: new RegExp(`\\b(?:from|starting|starts?|beginning)\\s+(?:on\\s+|from\\s+)?${DAY}\\s+(?:of\\s+)?${MONTH}\\b`), at: [1, 2] },
+  { pattern: new RegExp(`\\b(?:from|starting|starts?|beginning)\\s+(?:on\\s+|from\\s+)?${MONTH}\\s+${DAY}\\b`), at: [2, 1] },
+]
+
+/** A real date, or null for 31 Feb. */
+function dateOf(year: number, month: string, day: string): Date | null {
+  const date = new Date(year, MONTHS.indexOf(month), Number(day))
+  return date.getMonth() === MONTHS.indexOf(month) && date.getDate() === Number(day) ? date : null
+}
+
+/**
+ * The dates written in the sentence: "1 Jan to 21 Jan" gives both, "from 5 Jan" only the start.
+ * Before this, 1 Jan was ignored as a start, and a pact written on 31 Dec said Day 2 on New Year's
+ * Day (tester feedback, 1 Jan 2027). A range that is already on starts today and keeps its end.
+ * Starts can be up to 90 days ahead, as in the picker.
+ */
+export function datesIn(text: string, now = new Date()): { start: Date; end: Date | null; days: number | null } | null {
+  const t = (text || '').toLowerCase()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const apart = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / 86_400_000)
+  for (const { pattern, at } of RANGES) {
+    const m = t.match(pattern)
+    if (!m) continue
+    // Last year's too: "25 Dec to 5 Jan" read on 1 Jan is still going.
+    for (const year of [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]) {
+      const from = dateOf(year, m[at[1]], m[at[0]])
+      let to = dateOf(year, m[at[3]], m[at[2]])
+      if (from && to && to < from) to = dateOf(year + 1, m[at[3]], m[at[2]])
+      if (!from || !to || to < today) continue
+      const start = from < today ? today : from
+      const days = apart(start, to) + 1
+      return days >= 2 && days <= 365 && apart(today, start) <= 90 ? { start, end: to, days } : null
+    }
+    return null
+  }
+  for (const { pattern, at } of STARTING) {
+    const m = t.match(pattern)
+    if (!m) continue
+    const thisYear = dateOf(today.getFullYear(), m[at[1]], m[at[0]])
+    const start = thisYear && thisYear < today ? dateOf(today.getFullYear() + 1, m[at[1]], m[at[0]]) : thisYear
+    return start && apart(today, start) <= 90 ? { start, end: null, days: null } : null
+  }
+  return null
+}
+
 /** "#buildinpublic" written in the sentence: the tags, and the sentence without them. */
 export function hashtagsIn(text: string): { tags: string[]; rest: string } {
   const tags: string[] = []
