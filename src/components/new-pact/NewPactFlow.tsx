@@ -19,7 +19,7 @@ import { useFollowers } from '@/hooks/useFollows'
 import { useUser } from '@/hooks/useUserQueries'
 import { useAuthStore } from '@/store/auth'
 import { createStory, putStoryVideo, requestStoryUploadUrl } from '@/lib/api/stories'
-import { deadlineIn, hashtagsIn, parseSentence, typedTitle, withLength, type Frequency } from '@/lib/pactSentence'
+import { datesIn, deadlineIn, hashtagsIn, parseSentence, typedTitle, withLength, type Frequency } from '@/lib/pactSentence'
 import { occasionService, suggestionService, type OccasionStarter } from '@/services/api'
 import { suggestTopicsFrom, cleanTopic } from '@/lib/topics'
 import { metricUnit } from '@/lib/pactStory'
@@ -37,6 +37,7 @@ import { pactInviteMessage } from '@/lib/inviteMessages'
 import { shareUrl } from '@/lib/siteUrl'
 import { spanOf, type Per } from '@/lib/finishRule'
 import { apiFrequency, lengthOf, perOfFrequency, rhythmOf } from '@/lib/pactRhythm'
+import { daysCovered, MAX_AHEAD, sayDate, sayDates } from '@/lib/pactDates'
 
 const INK = '#20232B'
 const MUTED = '#5F6572'
@@ -167,7 +168,8 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   const [topicDraft, setTopicDraft] = useState('')
   // The "why", optional: it opens the pact's story on Day 1 and closes it on the last day.
   const [why, setWhy] = useState('')
-  // When it starts: today unless they pick another day (an occasion brings its own).
+  // When it starts, once they've picked. Until then it's the day written in the sentence, else today
+  // (an occasion brings its own).
   const [startDate, setStartDate] = useState<string | null>(null)
   // "Do it with me": others can join and run it alongside. On unless they close it.
   const [allowJoins, setAllowJoins] = useState(true)
@@ -205,7 +207,10 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   }
 
   const today = localToday()
-  const start = occasion?.pact_start && occasion.pact_start > today ? occasion.pact_start : startDate && startDate > today ? startDate : today
+  // "1 Jan to 21 Jan" written in the sentence sets both ends; anything picked on the card wins.
+  const written = datesIn(text)
+  const wanted = (occasion?.pact_start && occasion.pact_start > today ? occasion.pact_start : null) ?? startDate ?? (written && isoDate(written.start))
+  const start = wanted && wanted > today ? wanted : today
   const startsLater = start > today
   const startLabel = new Date(`${start}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   const nextMonday = (() => {
@@ -255,13 +260,16 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
     }
     setText(next)
   }
-  const deadline = deadlineIn(text)
+  // A date to end on, offered when the length says otherwise, counted from the day it starts.
+  // "From 5 Jan" is a start, so it isn't offered as an end.
+  const endsOn = written ? written.end : deadlineIn(text)?.date
+  const deadline = endsOn ? { days: daysCovered(start, isoDate(endsOn)), label: sayDate(isoDate(endsOn)) } : null
 
   const parsed = parseSentence(text)
   const frequency = pickedFrequency ?? parsed.frequency ?? 'Every day'
   const per = perOfFrequency(frequency)
   // Picked for this rhythm, else typed in the sentence (in whole weeks or months), else a good default.
-  const daysFor = (f: Frequency) => pickedDays[f] ?? (parsed.days ? wholeLength(parsed.days, perOfFrequency(f)) : USUAL_DAYS[f])
+  const daysFor = (f: Frequency) => pickedDays[f] ?? (written?.days ? wholeLength(written.days, perOfFrequency(f)) : parsed.days ? wholeLength(parsed.days, perOfFrequency(f)) : USUAL_DAYS[f])
   const days = daysFor(frequency)
   const pickDays = (n: number) => {
     setPickedDays((picked) => ({ ...picked, [frequency]: n }))
@@ -275,6 +283,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
   }
   const cleanText = text.trim()
   const ready = cleanText.length >= 4
+  const lastDate = addDays(start, days - 1)
   // Kept exactly as typed; the length shows on its own chip.
   const title = ready ? typedTitle(cleanText) : ''
   const circle = circles.find((c) => Number(c.id) === circleId)
@@ -462,7 +471,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
       <div className="flex flex-wrap items-center gap-1.5">
         <span key={frequency} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: NAVY }}>{rhythmOf(frequency)}</span>
         <span key={`d${days}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: NAVY }}>{lengthOf(days, per)}</span>
-        {startsLater && <span className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: INK }}>Starts {startLabel}</span>}
+        <span key={`${start}${lastDate}`} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#E9EEF8', color: INK }}>{sayDates(start, lastDate)}</span>
         {[...new Set([...(occasion ? [occasion.topic] : []), ...topics])].slice(0, 3).map((t) => (
           <span key={t} className="cp-pop-in flex h-6 items-center rounded-full px-2 text-[11.5px] font-bold" style={{ background: '#F1F3F6', color: NAVY }}>#{t}</span>
         ))}
@@ -513,7 +522,7 @@ export default function NewPactFlow({ onExit, initialCircleId = null, initialTex
               withPeople={showPeople}
               audience={audienceMissing ? null : audienceLabel}
               hint={first ? 'Your first pact. Start small: 7 days is plenty.' : null}
-              rules={{ frequency, onFrequency: pickFrequency, days, onDays: pickDays, deadline, start, today, tomorrow: addDays(today, 1), nextMonday, maxStart: addDays(today, 90), onStart: setStartDate }}
+              rules={{ frequency, onFrequency: pickFrequency, days, onDays: pickDays, deadline, start, today, tomorrow: addDays(today, 1), nextMonday, maxStart: addDays(today, MAX_AHEAD), onStart: setStartDate }}
               occasion={occasion ? { topic: occasion.topic, title: occasion.title, when: startsLater ? `starts ${startLabel}` : 'starts today' } : null}
               topics={topics}
               onClearOccasion={() => setOccasion(null)}

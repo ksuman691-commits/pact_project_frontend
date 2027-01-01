@@ -12,7 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Flag, Pencil, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Plus, Share } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Flag, Pencil, Trash2, MessageCircle, Check, Camera, Heart, MoreHorizontal, Lock, Plus, Share } from 'lucide-react';
 import Sheet, { SheetGroup, SheetTitle } from '@/components/ui/Sheet';
 import { SettingsButton } from '@/components/profile/SettingsGroup';
 import ReportSheet from '@/components/ui/ReportSheet';
@@ -25,6 +25,7 @@ import Avatar from './Avatar';
 import LivingFlame, { AvatarFlame } from './fire/LivingFlame';
 import LikeHeart, { useHeartPlay } from './likes/LikeHeart';
 import ProfileLink from './ProfileLink';
+import PactEditForms, { extendTitle, isPaidPact, pactEditLabel, type PactEditView } from '@/components/pacts/PactEditForms';
 import PactGallery, { buildGalleryTiles, textItems } from './PactGallery';
 import TextPostCard, { useTextPostActions } from '@/components/pacts/TextPost';
 import { textAudience, textsOf } from '@/lib/api/pactTexts';
@@ -49,6 +50,8 @@ import { startsWhen } from '@/lib/startsWhen';
 import { finishLineFor, finishRule, pactWindow, rulePer, spanOf, unitWord } from '@/lib/finishRule';
 import { perOf, slot, slotOf } from '@/lib/pactWhen';
 import { shareUrl } from '@/lib/siteUrl';
+import { pactDates, sayDates } from '@/lib/pactDates';
+import { lengthOf } from '@/lib/pactRhythm';
 
 // Support (the old swipe-right vote-support action) has been removed —
 // Cheer and Join now cover that ground, so "skip" is the only remaining
@@ -287,6 +290,9 @@ export default function FeedPactCard({
   const reportMutation = useReportPact(pact.id);
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  // The creator's own pact: its words, dates and length, in the same sheet as the menu.
+  const [editView, setEditView] = useState<PactEditView | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [confirmDeleteMoment, setConfirmDeleteMoment] = useState(false);
   const { remove: removeMoment, deleting: deletingMoment } = useDeleteMoment();
   const [commentSheetOpen, setCommentSheetOpen] = useState(false);
@@ -865,19 +871,23 @@ export default function FeedPactCard({
   const postMenu = useTextPostActions(user && !lockedForMe && !hideHeroAndTitle ? activePost : null, per);
   // Nobody reports their own pact.
   const reportable = canReport && !isCreator;
-  const hasMenu = uploadAllowed || (deletableMoment && pact.id != null) || reportable || postMenu.rows != null;
+  const editDates = isCreator && !pactEnded && pact.id != null ? pactDates(pact) : null;
+  const editable = editDates != null && !editDates.over;
+  const closeMenu = () => setMoreMenuOpen(false);
+  const hasMenu = editable || uploadAllowed || (deletableMoment && pact.id != null) || reportable || postMenu.rows != null;
   const kebab = (onPhoto: boolean) => !hasMenu ? null : (
     <div className="pointer-events-auto relative flex-shrink-0" onClick={(event) => event.stopPropagation()}>
       <button
         type="button"
-        onClick={() => setMoreMenuOpen(true)}
+        onClick={() => { setEditView(null); setMoreMenuOpen(true); }}
         aria-label={`More about ${cleanTitle(pact.title)}`}
         aria-haspopup="dialog"
         className={`flex h-11 w-11 items-center justify-center rounded-full ${onPhoto ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}
       >
         <MoreHorizontal className="h-[22px] w-[22px]" />
       </button>
-      <Sheet open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} label={cleanTitle(pact.title)}>
+      <Sheet open={moreMenuOpen} onClose={closeMenu} locked={savingEdit} label={editView ? pactEditLabel(pact, editView) : cleanTitle(pact.title)}>
+        {editView ? <PactEditForms pact={pact} view={editView} onDone={closeMenu} busy={savingEdit} onBusy={setSavingEdit} /> : <>
         <SheetTitle sub={badgeText}>{cleanTitle(pact.title)}</SheetTitle>
         {uploadAllowed && (
           <SheetGroup>
@@ -890,6 +900,14 @@ export default function FeedPactCard({
           {deletableMoment && pact.id != null && <SettingsButton icon={<Trash2 />} title="Delete this moment" danger onClick={() => { setMoreMenuOpen(false); setConfirmDeleteMoment(true); }} />}
           {reportable && <SettingsButton icon={<Flag />} title="Report this pact" danger onClick={() => { setMoreMenuOpen(false); setReportSheetOpen(true); }} />}
         </SheetGroup>}
+        {editable && <SheetGroup>
+          <SettingsButton icon={<Pencil />} title="Edit pact" sub="Title and details" arrow onClick={() => setEditView('edit')} />
+          {!isPaidPact(pact) && <>
+            <SettingsButton icon={<CalendarDays />} title="Dates" value={sayDates(editDates.start, editDates.last)} arrow onClick={() => setEditView('dates')} />
+            <SettingsButton icon={<CalendarPlus />} title={extendTitle(pact)} value={totalDays ? lengthOf(totalDays, per) : undefined} arrow onClick={() => setEditView('extend')} />
+          </>}
+        </SheetGroup>}
+        </>}
       </Sheet>
       {postMenu.sheets}
       {editingNote && <EditNoteSheet pactId={Number(pact.id)} target={editingNote} per={per} onClose={() => setEditingNote(null)} />}

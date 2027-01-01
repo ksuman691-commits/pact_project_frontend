@@ -563,6 +563,8 @@ export const pactService = {
   nudge: (pactId: number, memberId: number) => api.post(`/api/pacts/${pactId}/nudge/${memberId}`),
   /** Creator only; refused once anyone has paid or after the pact has ended. */
   extend: (id: number, days: number) => api.post(`/api/pacts/${id}/extend`, { days }),
+  /** YYYY-MM-DD. `last_day` is the last day itself, not end_date (the day after it). */
+  changeDates: (id: number, dates: { start_date: string; last_day: string }) => api.put(`/api/pacts/${id}/dates`, dates),
   uploadProof: (id: number, payload: any) =>
     api.post(`/api/pacts/${id}/upload-proof`, payload),
   uploadProofFile: (id: number, file: File, proofType: 'photo' | 'video' | 'checklist' = 'photo', caption?: string, dayNumber?: number, onProgress?: (fraction: number) => void, extra?: { gif?: string | null; metric_value?: number | null }) => {
