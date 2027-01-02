@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import type { Dare, DareState } from '@/types';
 import Avatar from '@/components/Avatar';
 import ProofMedia from '@/components/dares/ProofMedia';
+import DareTalkLine from '@/components/dares/DareTalkLine';
 import ConfirmModal from '@/components/ConfirmModal';
 import DareProofUploadModal from '@/components/DareProofUploadModal';
 import DareRewardPaySheet from '@/components/dares/DareRewardPaySheet';
@@ -568,6 +569,8 @@ export default function DareCard({ dare, variant = 'feed', slim = false }: DareC
         <div className={`flex items-center gap-3 px-3.5 ${slim ? 'min-h-[52px] py-1' : 'min-h-[60px] py-2.5'}`} onClick={stop}>
           {bar}
         </div>
+        {/* On the dare's own page the messages are right under the card. */}
+        {!detail && involved && <DareTalkLine dare={dare} name={otherName} />}
       </article>
 
       {/* Sheets and dialogs sit outside the card so taps inside them never open the dare. */}

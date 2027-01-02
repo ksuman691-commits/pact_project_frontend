@@ -80,6 +80,8 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
           .slice(0, 4)
           .join(' · ');
 
+  const wrote = dares.filter((d) => d.talk?.unread);
+
   const open = () => (one ? router.push(`/dares/${dares[0].id}`) : setListOpen(true));
   // Proof that's in, or a finished dare, is theirs: calling it off only reaches people still answering or doing it.
   // Nor someone sending new proof: walking away from them is opting out, on their own dare's page.
@@ -157,7 +159,10 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
               ))}
             </span>
           )}
-          <p className="min-w-0 flex-1 text-[12.5px] leading-[1.35] text-[var(--muted)]">{line}</p>
+          <p className="min-w-0 flex-1 text-[12.5px] leading-[1.35] text-[var(--muted)]">
+            {line}
+            {wrote.length > 0 && <b className="block font-semibold text-[var(--navy)]">{people(wrote)} wrote to you</b>}
+          </p>
           {cheerable.length > 0 ? (
             <button
               type="button"
@@ -186,7 +191,7 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
               <button
                 key={d.id}
                 type="button"
-                onClick={() => closeThenNavigate(() => setListOpen(false), () => router.push(`/dares/${d.id}`))}
+                onClick={() => closeThenNavigate(() => setListOpen(false), () => router.push(`/dares/${d.id}${d.talk?.unread ? '?talk=1' : ''}`))}
                 className="flex min-h-[54px] w-full items-center gap-3 px-4 py-2 text-left active:bg-[var(--card-muted)]"
               >
                 <span className="inline-flex size-9 shrink-0 rounded-full">
@@ -194,7 +199,7 @@ export default function CircleDareCard({ circle, dares }: { circle: string; dare
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-bold leading-snug">{face?.name ?? 'Someone'}</span>
-                  <span className="block truncate text-[12.5px] leading-snug text-[var(--muted)]">{STATE_LABEL[dareState(d)]}</span>
+                  <span className="block truncate text-[12.5px] leading-snug text-[var(--muted)]">{STATE_LABEL[dareState(d)]}{d.talk?.unread ? <b className="font-semibold text-[var(--navy)]"> · New message</b> : null}</span>
                 </span>
                 <ChevronRight className="-mr-1 size-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
               </button>

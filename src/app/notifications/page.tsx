@@ -36,6 +36,8 @@ const notificationTarget = (notification: any) => {
   if (notification?.subtype === 'payment_check') return notification.related_pact_id ? `/pacts/${notification.related_pact_id}?watchers=1` : '/profile/tips/inbox';
   // "Priya wants to watch your pact" opens the pact with the asks sheet up.
   if (`${notification?.title || ''}`.toLowerCase().includes('wants to watch your pact') && notification.related_pact_id) return `/pacts/${notification.related_pact_id}?watchers=1`;
+  // "Priya wrote on your dare" opens the dare at the messages.
+  if (notification.related_dare_id && notification.subtype === 'dare_message') return `/dares/${notification.related_dare_id}?talk=1`;
   if (notification.related_dare_id) return `/dares/${notification.related_dare_id}`;
   if (notification.related_pact_id) {
     // Join-request notifications land the creator directly in the pact's

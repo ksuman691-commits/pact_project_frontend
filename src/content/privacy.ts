@@ -3,7 +3,7 @@
 // Rendered by src/components/legal/LegalText.tsx.
 // Items in [square brackets] must be filled in before this goes live.
 
-export const PRIVACY_UPDATED = '1 January 2027';
+export const PRIVACY_UPDATED = '2 January 2027';
 // Sent with consent; must match PRIVACY_VERSION in the backend's app/core/legal.py.
 export const PRIVACY_VERSION = '2026-12-12';
 
@@ -103,6 +103,7 @@ You can switch it off at any time. We'll stop sharing from then on and ask partn
 - **Everyone on CirclePact** can see your name, username, profile photo, bio, Circle Score and streaks.
 - **Pacts and moments** are shown to the audience you pick for each pact: everyone, your followers, or a circle. Private moments are shown only to people who've been given access.
 - **Dare proof** is shown to you and the person who dared you. In a dare sent to everyone, the other people in it can also see that you're in, and see your proof once they've posted their own. We tell you on the screen where you post it. If you choose to share a finished dare, anyone can see it.
+- **Messages under a dare** are seen only by the two of you: the person who sent it and the person who did it. Our moderators see a message only if one of you reports it, with the few before it.
 - **Your UPI ID** is shown only to people who choose to tip you or buy access to your paid pact.
 - **Circle members** can see who's in the circle and who has shown up.
 - Anything you make public can be seen, saved and shared by others, including outside CirclePact.

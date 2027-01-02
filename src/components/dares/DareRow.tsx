@@ -47,9 +47,9 @@ export default function DareRow({ dare }: { dare: Dare }) {
       </ProfileLink>
       <span className="min-w-0 flex-1">
         <Link
-          href={`/dares/${dare.id}`}
+          href={`/dares/${dare.id}${dare.talk?.unread ? '?talk=1' : ''}`}
           className="text-[13.5px] font-extrabold leading-tight tracking-[-0.005em] text-[var(--ink)] after:absolute after:inset-0"
-          aria-label={`${dare.title}. ${who}, ${when}. ${done ? (money ?? 'Done') : status}`}
+          aria-label={`${dare.title}. ${who}, ${when}. ${done ? (money ?? 'Done') : status}${dare.talk?.unread ? `. New message from ${other}` : ''}`}
         >
           <span className="line-clamp-1">{dare.title}</span>
         </Link>
@@ -61,6 +61,12 @@ export default function DareRow({ dare }: { dare: Dare }) {
         {dare.proof_caption && (
           <span className="mt-1 line-clamp-1 rounded-[4px_12px_12px_12px] bg-[var(--card-muted)] px-2 py-0.5 text-[12.5px] font-semibold text-[var(--ink)]">
             “{dare.proof_caption}”
+          </span>
+        )}
+        {(dare.talk?.unread ?? 0) > 0 && dare.talk?.last && (
+          <span className="mt-1 flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink)]">
+            <span className="size-2 shrink-0 rounded-full bg-[var(--navy)]" aria-hidden="true" />
+            <span className="min-w-0 truncate">{dare.talk.last.mine ? 'You' : other}: {dare.talk.last.body}</span>
           </span>
         )}
         {dare.can_ask_second_look && <span className="mt-0.5 block text-[12.5px] font-semibold text-[var(--navy)]">Did it? Ask for a second look</span>}

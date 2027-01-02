@@ -1,4 +1,4 @@
-import type { OpenDareWall } from '@/types';
+import type { DareTalkMessage, DareTalkPage, OpenDareWall } from '@/types';
 import axios, { AxiosInstance, AxiosRequestHeaders, InternalAxiosRequestConfig } from 'axios';
 
 /** An open circle from /api/circles/discover. */
@@ -1115,6 +1115,12 @@ export const dareService = {
   getPeople: async (openDareId: number): Promise<OpenDareWall> => (await api.get<OpenDareWall>(`/api/dares/${openDareId}/people`)).data,
   /** Report one person's proof in a dare to everyone; `id` is their own dare. You stay in the dare. */
   reportProof: (id: number, reason: string, note?: string) => api.post(`/api/dares/${id}/proof/report`, { reason, note: note || undefined }),
+  /** The sender and the person who did it, talking under the proof. Only the two of them can. */
+  getTalk: async (id: number, beforeId?: number) => (await api.get<DareTalkPage>(`/api/dares/${id}/talk`, { params: { before_id: beforeId } })).data,
+  say: async (id: number, body: string) => (await api.post<DareTalkMessage>(`/api/dares/${id}/talk`, { body })).data,
+  readTalk: (id: number, lastId: number) => api.post(`/api/dares/${id}/talk/read`, { last_id: lastId }),
+  deleteTalk: (id: number, messageId: number) => api.delete(`/api/dares/${id}/talk/${messageId}`),
+  reportTalk: (id: number, messageId: number, reason: string) => api.post(`/api/dares/${id}/talk/${messageId}/report`, { reason }),
   claim: (id: number) => api.post(`/api/dares/${id}/claim`),
   accept: (id: number) => api.post(`/api/dares/${id}/accept`),
   /** Before saying yes: ask once for a bigger reward. */
