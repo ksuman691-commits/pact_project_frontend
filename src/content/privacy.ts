@@ -3,7 +3,7 @@
 // Rendered by src/components/legal/LegalText.tsx.
 // Items in [square brackets] must be filled in before this goes live.
 
-export const PRIVACY_UPDATED = '1 January 2027';
+export const PRIVACY_UPDATED = '2 January 2027';
 // Sent with consent; must match PRIVACY_VERSION in the backend's app/core/legal.py.
 export const PRIVACY_VERSION = '2026-12-12';
 
