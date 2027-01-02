@@ -74,6 +74,12 @@ export default function NotificationRealtimeBridge() {
             queryClient.invalidateQueries({ queryKey: ['pact-chat', Number(parsed.chat.pact_id), parsed.chat.room] });
             queryClient.invalidateQueries({ queryKey: ['my-chats'] });
           }
+          if (parsed.dare_talk && typeof parsed.dare_talk === 'object') {
+            // Someone wrote under a dare: the open dare with its messages, and the line on its card.
+            queryClient.invalidateQueries({ queryKey: queryKeys.dares.detail(Number(parsed.dare_talk.dare_id)) });
+            queryClient.invalidateQueries({ queryKey: queryKeys.dares.mine() });
+            queryClient.invalidateQueries({ queryKey: queryKeys.notifications.list() });
+          }
           if (parsed.moment && typeof parsed.moment === 'object') {
             // Every moments list (Home row, See All, pact rings) and the circles' "posted today" counts.
             queryClient.invalidateQueries({ queryKey: ['stories'] });

@@ -203,6 +203,12 @@ export interface ChatReportItem {
   context: { id: number; username: string | null; body: string; sent_at: string }[];
 }
 
+/** A reported message between the two people on a dare. The body is the words as they were reported. */
+export interface DareMessageReportItem extends Omit<ChatReportItem, 'kind' | 'room' | 'hidden' | 'removed' | 'pact_id' | 'pact_title'> {
+  dare_id: number;
+  dare_title: string | null;
+}
+
 export interface ContentItem {
   kind: 'pact' | 'moment' | 'text';
   id: number;
@@ -421,6 +427,17 @@ export const consoleApi = {
   setOfficial: (id: number, on: boolean) => client.post<ConsoleCircle>(`/circles/${id}/official`, { on }).then((r) => r.data),
   chatReports: (status: 'open' | 'dismissed' | 'removed' = 'open') =>
     client.get<ChatReportItem[]>('/chat-reports', { params: { status } }).then((r) => r.data),
+  /** Reported messages between the two people on a dare. An API from before they existed has none. */
+  dareMessageReports: (status: 'open' | 'dismissed' | 'removed' = 'open') =>
+    client
+      .get<DareMessageReportItem[]>('/dare-message-reports', { params: { status } })
+      .then((r) => r.data)
+      .catch((error) => {
+        if (error?.response?.status === 404) return [];
+        throw error;
+      }),
+  dismissDareMessage: (messageId: number) => client.post(`/dare-message-reports/${messageId}/dismiss`).then((r) => r.data),
+  removeDareMessage: (messageId: number) => client.post(`/dare-message-reports/${messageId}/remove`).then((r) => r.data),
   dismissChat: (messageId: number) => client.post(`/chat-reports/${messageId}/dismiss`).then((r) => r.data),
   removeChat: (messageId: number, removeFromChat: boolean) =>
     client.post(`/chat-reports/${messageId}/remove`, { remove_from_chat: removeFromChat }).then((r) => r.data),

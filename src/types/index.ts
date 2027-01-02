@@ -281,6 +281,24 @@ export interface DareRewardState {
   unconfirmed?: boolean;
 }
 
+/** One message between the two people in a dare. */
+export interface DareTalkMessage {
+  id: number;
+  user_id: number;
+  is_mine: boolean;
+  body: string;
+  /** Taken down by staff; the body is empty. */
+  removed: boolean;
+  created_at: string;
+}
+
+export interface DareTalkPage {
+  /** False when the other person closed their account. */
+  can_post: boolean;
+  has_more: boolean;
+  messages: DareTalkMessage[];
+}
+
 export interface DareAsk {
   amount: number;
   note?: string | null;
@@ -374,6 +392,8 @@ export interface Dare {
   ask?: DareAsk | null;
   /** The sender's cheers while they do it, once there is one. Only the two of them see it. */
   cheer?: { count: number; left: number; sent_at?: string | null } | null;
+  /** What the two of them said, once proof was posted. Null for anyone else, and across a block. */
+  talk?: { count: number; unread: number; last?: { mine: boolean; body: string; at: string } | null } | null;
   shared_publicly?: boolean;
   completed_at?: string | null;
   proof_caption?: string | null;

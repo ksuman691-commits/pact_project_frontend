@@ -128,6 +128,8 @@ export const queryKeys = {
     people: (openDareId: number) => [...queryKeys.dares.all, 'people', openDareId] as const,
     details: () => [...queryKeys.dares.all, 'detail'],
     detail: (id: number) => [...queryKeys.dares.details(), id],
+    /** What the two people in it say to each other. */
+    talk: (dareId: number) => [...queryKeys.dares.detail(dareId), 'talk'] as const,
     recipients: (dareId: number) => [...queryKeys.dares.detail(dareId), 'recipients'],
     stats: (dareId: number) => [...queryKeys.dares.detail(dareId), 'stats'],
     verification: (dareId: number) => [...queryKeys.dares.detail(dareId), 'verification'],
